@@ -4,6 +4,7 @@ import { h, shuffle, pickNew, chance, rand, wait, wiggle, cheer } from '../ui.js
 import { LETTER_INFO, UPPER, wordsFor, tokenize, base, ALL_LETTERS } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { fireflyRound, hideRound } from './play.js';
 
 const L = (t) => h('span.letter', t);
 const say = (api, t) => speak(t, 'posypka');
@@ -86,7 +87,7 @@ export function pairs(node) {
   runExercise({
     area: 'reading', node, rounds: 6,
     intro: 'Mrrr. Velká písmenka znáš. Najdeme k nim kamarády, malá písmenka!',
-    round: (stage, i, api) => pairsRound(stage, api, node.letters, node.known),
+    round: (stage, i, api) => (i % 2 ? pairsRound : fireflyRound)(stage, api, node.letters, node.known),
   });
 }
 
@@ -111,7 +112,7 @@ export function read(node) {
   runExercise({
     area: 'reading', node, rounds: 5,
     intro: 'Prrr. Teď budeš číst ty, {jmeno}! Já jen poslouchám a předu.',
-    round: (stage, i, api) => readRound(stage, api, node.known),
+    round: (stage, i, api) => (i % 2 ? readRound : hideRound)(stage, api, node.known),
   });
 }
 
@@ -161,7 +162,7 @@ export function build(node) {
 
 export const readingBossRound = (stage, api, node) => {
   const r = rand(0, 99) / 100;
-  if (r < 0.34 || (node.type === 'rescue' && node.known.length < 8)) return pairsRound(stage, api, node.letters || node.known, node.known);
-  if (r < 0.67) return readRound(stage, api, node.known);
+  if (r < 0.34 || (node.type === 'rescue' && node.known.length < 8)) return (chance(0.5) ? pairsRound : fireflyRound)(stage, api, node.letters || node.known, node.known);
+  if (r < 0.67) return (chance(0.5) ? readRound : hideRound)(stage, api, node.known);
   return buildRound(stage, api, node.known);
 };

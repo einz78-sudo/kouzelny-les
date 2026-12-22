@@ -3,6 +3,7 @@
 import { h, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { hopRound } from './play.js';
 
 export const NUM = ['nula', 'jedna', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct', 'dvacet'];
 export const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
@@ -58,22 +59,41 @@ export function numberButtons(stage, api, correct, opts, key, wrongText, label) 
   })));
 }
 
-// Kolik je korálků?
-export function countRound(stage, api, max) {
+// Kumula skáče po kamenech: k číslu, o tolik dál, o tolik zpátky.
+const hop = (stage, api, o) => hopRound(stage, Object.assign(api, { num: NUM }), o);
+export function hopCountRound(stage, api, max) {
   const n = pickNew(range(1, max), (x) => `m:${x}`);
-  // korálky jdou ťukáním počítat nahlas
-  const row = beads(n);
-  let counted = 0;
+  return hop(stage, api, { max, from: 0, goal: n, key: `m:${n}`, label: String(n), top: [countable(n)], ask: 'Kolik je tu korálků? Doskákej se mnou na to číslo.', wrong: 'Zkus je spočítat ještě jednou, ťukej na každý korálek.' });
+}
+export function hopAddRound(stage, api, max) {
+  const [a, b] = pickNew(pairs(range(1, max - 1), (x) => range(1, max - x)), ([x, y]) => `ex:${x}+${y}`);
+  return hop(stage, api, { max, from: a, goal: a + b, hops: b, key: `ex:${a}+${b}`, label: `${a} + ${b} = ${a + b}`, top: [h('div.eq', `${a} + ${b} = `, h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'a', `${NUM[b]}?`, 'Skákej se mnou po kamenech dopředu.'], wrong: HOP_AGAIN });
+}
+export function hopSubRound(stage, api, max) {
+  const [a, b] = pickNew(pairs(range(2, max), (x) => range(1, x - 1)), ([x, y]) => `ex:${x}-${y}`);
+  return hop(stage, api, { max, from: a, goal: a - b, hops: b, key: `ex:${a}-${b}`, label: `${a} − ${b} = ${a - b}`, top: [h('div.eq', `${a} − ${b} = `, h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'bez', `${NUM[b]}?`, 'Skákej se mnou po kamenech zpátky.'], wrong: HOP_AGAIN });
+}
+const HOP_AGAIN = 'Každý korálek je jeden skok. Zkus to ještě jednou.';
+
+// Řada korálků, na které se dá ťukat a počítat nahlas.
+function countable(n) {
+  const row = beads(n); let counted = 0;
   [...row.children].forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.c) return; counted++; b.dataset.c = 1; b.style.transform = 'scale(1.2)'; sfx.pop(); sayK(`${NUM[counted]}.`);
   }));
+  return row;
+}
+
+// Kolik je korálků?
+export function countRound(stage, api, max) {
+  const n = pickNew(range(1, max), (x) => `m:${x}`);
   api.say('Kolik je tu korálků? Můžeš na ně ťukat a počítat.');
-  stage.append(row);
+  stage.append(countable(n));
   numberButtons(stage, api, n, numberChoices(n, 1, max), `m:${n}`, () => 'Zkus je spočítat ještě jednou, ťukej na každý korálek.', String(n));
 }
 
 export function count(node) {
-  runExercise({ area: 'math', node, rounds: 5, intro: 'Vrrr! Ahoj {jmeno}, já jsem Kumula! Hop hop, budeme počítat korálky.', round: (s, i, api) => countRound(s, api, node.max) });
+  runExercise({ area: 'math', node, rounds: 5, intro: 'Vrrr! Ahoj {jmeno}, já jsem Kumula! Hop hop, budeme počítat korálky.', round: (s, i, api) => (i % 2 ? countRound : hopCountRound)(s, api, node.max) });
 }
 
 // Nasbírej N hub do košíku
@@ -170,7 +190,7 @@ export function addRound(stage, api, max) {
   numberButtons(stage, api, a + b, numberChoices(a + b, 2, max), `ex:${a}+${b}`, () => 'Spočítej všechny korálky dohromady.', `${a} + ${b} = ${a + b}`);
 }
 export function add(node) {
-  runExercise({ area: 'math', node, rounds: 5, intro: 'Hop hop! Sčítání! Dáme korálky dohromady.', round: (s, i, api) => addRound(s, api, node.max) });
+  runExercise({ area: 'math', node, rounds: 5, intro: 'Hop hop! Sčítání! Dáme korálky dohromady.', round: (s, i, api) => (i % 2 ? addRound : hopAddRound)(s, api, node.max) });
 }
 
 // Odčítání: některé korálky odletí
@@ -183,11 +203,12 @@ export function subRound(stage, api, max) {
   numberButtons(stage, api, a - b, numberChoices(a - b, 0, max), `ex:${a}-${b}`, () => 'Spočítej jen ty korálky, které zůstaly svítit.', `${a} − ${b} = ${a - b}`);
 }
 export function sub(node) {
-  runExercise({ area: 'math', node, rounds: 5, intro: 'Hop hop! Odčítání. Některé korálky se odkutálí pryč.', round: (s, i, api) => subRound(s, api, node.max) });
+  runExercise({ area: 'math', node, rounds: 5, intro: 'Hop hop! Odčítání. Některé korálky se odkutálí pryč.', round: (s, i, api) => (i % 2 ? subRound : hopSubRound)(s, api, node.max) });
 }
 
+const either = (a, b) => (...args) => (chance(0.5) ? a : b)(...args);
 const KINDS = {
-  count: countRound, collect: collectRound, more: moreRound, compare: compareRound, add: addRound, sub: subRound,
+  count: either(countRound, hopCountRound), collect: collectRound, more: moreRound, compare: compareRound, add: either(addRound, hopAddRound), sub: either(subRound, hopSubRound),
   split5: (s, a) => splitRound(s, a, 5), split: (s, a) => splitRound(s, a, pick([5, 10])),
 };
 export const mathBossRound = (stage, api, node) => {
