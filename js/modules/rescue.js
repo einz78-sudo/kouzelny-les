@@ -30,7 +30,9 @@ function half([a, b, c, d], seed) { // půlka šlahounu s trny a lístky
 }
 function vine([a, b, c, d], k) {
   const ab = mid(a, b), bc = mid(b, c), cd = mid(c, d), abc = mid(ab, bc), bcd = mid(bc, cd), m = mid(abc, bcd);
-  return { m, svg: `<g class="vine" data-k="${k}"><g class="half l">${half([a, ab, abc, m], 7 + k)}</g><g class="half r">${half([m, bcd, cd, d], 31 + k)}</g></g>` };
+  const q = Math.hypot(bcd[0] - abc[0], bcd[1] - abc[1]) / 11, dx = (bcd[0] - abc[0]) / q, dy = (bcd[1] - abc[1]) / q; // zakryje spoj obou půlek
+  const seam = `M${r1(m[0] - dx)} ${r1(m[1] - dy)}L${r1(m[0] + dx)} ${r1(m[1] + dy)}`;
+  return { m, svg: `<g class="vine" data-k="${k}"><g class="half l">${half([a, ab, abc, m], 7 + k)}</g><g class="half r">${half([m, bcd, cd, d], 31 + k)}</g><g class="seam">${line(seam, '#4f9a3a', 9)}<g transform="translate(-1 -2)">${line(seam, '#a4dc72', 2.6, 0.9)}</g></g></g>` };
 }
 const scissors = () => vol('M-4 4L44-26Q48-14 40-8L4 10Z', '#dfe8f5', { w: 4, sw: 4 }) + vol('M-4-4L44 26Q48 14 40 8L4-10Z', '#f4f8ff', { w: 4, sw: 4 }) + [-14, 14].map((y) => `<circle cx="-18" cy="${y}" r="12" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="-18" cy="${y}" r="12" fill="none" stroke="#ff74b0" stroke-width="6"/>`).join('');
 

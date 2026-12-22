@@ -472,6 +472,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .rescue-pet[data-life="0"] .body { filter: saturate(.68) brightness(.97); }
 .rescue-pet[data-life="1"] .body { filter: saturate(.84); }
 .rescue-pet .half { transform-box: fill-box; transform-origin: center; transition: transform .8s ease-in, opacity .8s ease-in; }
+.rescue-pet .cut .seam { display: none; }
 .rescue-pet .cut .l { transform: translate(-60px, 90px) rotate(-50deg); opacity: 0; }
 .rescue-pet .cut .r { transform: translate(60px, 90px) rotate(50deg); opacity: 0; }
 .rescue-pet .bloom { transform: scale(0); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .6s .25s cubic-bezier(.3, 1.7, .5, 1); }
