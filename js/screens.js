@@ -6,7 +6,7 @@ import { forestHtml, roomSvg, PLACES, WALLS, SURFACES, FLOOR } from './scenes.js
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
 import { CURSIVE } from './data/cursive.js';
-import { speak, sfx, stop, czechVoices } from './speech.js';
+import { speak, sfx, stop, czechVoices, loadOwn, OWN } from './speech.js';
 import { nav } from './nav.js';
 import { pic, badgePic } from './pics.js';
 import { Recorder, saveRec, listRecs, deleteRec } from './rec.js';
@@ -150,7 +150,7 @@ export function areaScreen(id) {
     const cls = ['node']; if (!unlocked) cls.push('locked'); if (n.type === 'boss') cls.push('boss'); if (current === k) cls.push('current');
     const el = h('button.' + cls.join('.'), { style: `left:${pts[k][0]}px;top:${pts[k][1]}%` },
       h('div.disc', h('span' + (n.type === 'intro' || n.type === 'pairs' || n.type === 'write' ? '.letter' : ''), !unlocked ? '🔒' : n.type === 'boss' ? pic('boss', n.boss) : n.type === 'rescue' ? pic('pet', n.pet) : n.icon)),
-      h('div.stars', stars ? '🌸' : s.resume?.[n.id] ? '🌱' : ''),
+      h('div.stars', stars ? (s.nodes[n.id].bud ? '🌷' : '🌸') : s.resume?.[n.id] ? '🌱' : ''),
       h('div.name', n.name));
     el.addEventListener('click', () => {
       if (!unlocked) { sfx.oops(); speak('Tahle cestička se otevře, až si vyzkoušíš ty před ní.', a.guide); return; }
@@ -413,10 +413,37 @@ export async function parentScreen() {
   content.append(h('h3', 'Psaní – psací písmena'), h('div.panel', h('div.letter-grid', ...Object.keys(CURSIVE).map((l) => cell(`w:${l}`, l)))));
   content.append(h('h3', 'Počítání – čísla'), h('div.panel', h('div.letter-grid', ...Array.from({ length: 21 }, (_, n) => cell(`m:${n}`, n)))));
 
+  // Hlásky vlastním hlasem: když Posypčina nezní dobře, namluví ji někdo doma.
+  const ownBox = h('div.letter-grid.sounds');
+  content.append(h('h3', 'Hlásky'), h('div.panel', h('div', 'Ťukni na písmeno a poslechni si hlásku. Když nezní dobře, podrž 🎤 a řekni ji sám: krátce „m“, ne „em“.'), ownBox));
+  const drawOwn = async () => {
+    const mine = (await listRecs().catch(() => [])).filter((r) => r.word.startsWith(OWN));
+    ownBox.replaceChildren(...ALL_LETTERS.filter((l) => LETTER_INFO[l].sound === l).map((l) => {
+      const has = mine.filter((r) => r.word === OWN + l);
+      const mic = h('button.mic', { 'aria-label': `Namluvit ${l}` }, '🎤');
+      let r = null; let held = false;
+      const end = async () => {
+        held = false; if (!r) return; const x = r; r = null; mic.classList.remove('on');
+        const blob = await x.stop();
+        for (const old of has) await deleteRec(old.id);
+        await saveRec(OWN + l, blob); await loadOwn(); drawOwn();
+      };
+      mic.addEventListener('pointerdown', async (e) => {
+        e.preventDefault(); stop(); held = true; const x = new Recorder();
+        try { await x.start(); } catch (err) { held = false; mic.textContent = '🚫'; return; }
+        r = x; mic.classList.add('on'); if (!held) { r = null; mic.classList.remove('on'); x.stop(); }
+      });
+      for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) mic.addEventListener(ev, end);
+      return h('div' + (has.length ? '.mine' : ''), h('button.play', { onclick: () => speak(`${l}.`, 'posypka') }, l), h('span', mic,
+        has.length ? h('button.mic', { 'aria-label': `Vrátit Posypčino ${l}`, onclick: async () => { for (const old of has) await deleteRec(old.id); await loadOwn(); drawOwn(); } }, '↩️') : null));
+    }));
+  };
+  drawOwn();
+
   // Nahrávky
   const recBox = h('div.rec-list');
   content.append(h('h3', 'Nahrávky čtení'), h('div.panel', recBox));
-  const allRecs = await listRecs().catch(() => []);
+  const allRecs = (await listRecs().catch(() => [])).filter((r) => !r.word.startsWith(OWN));
   const recs = allRecs.filter((r) => !r.blob.type.startsWith('image/'));
   const dict = allRecs.filter((r) => r.blob.type.startsWith('image/'));
   if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna.'));

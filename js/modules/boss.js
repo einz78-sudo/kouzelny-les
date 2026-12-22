@@ -1,10 +1,10 @@
 // Strážci lesa (velké boss fighty) a záchranné výpravy (malé boss fighty, kde se vysvobozuje mazlíček z trní).
 // Legrační, ne zlí. Bez časového limitu. Každá správná odpověď vezme strážci srdíčko / ustřihne šlahoun.
 // Po 5 chybách nabídne průvodce procvičení a nový pokus.
-import { h, show, guide, wait, pick, newSession, PRAISE, RETRY, cheer, wiggle } from '../ui.js';
+import { h, show, guide, wait, pick, deal, newSession, PRAISE, RETRY, cheer, wiggle } from '../ui.js';
 import { AREAS, BOSSES } from '../data/curriculum.js';
 import { PETS } from '../data/pets.js';
-import { finish } from '../engine.js';
+import { finish, runExercise } from '../engine.js';
 import { stat } from '../state.js';
 import { sfx, stop, speak } from '../speech.js';
 import { nav } from '../nav.js';
@@ -57,6 +57,7 @@ export function bossFight(areaId, node) {
 
   newSession();
   let left = boss.hp; let misses = 0; let busy = false; let missed = new Set(); let dirty = false;
+  let tape = null; const wrong = []; // zadání, která se nepovedla
   const api = {
     guide: g, stage,
     say: (t) => g.say(t),
@@ -72,7 +73,7 @@ export function bossFight(areaId, node) {
       next();
     },
     miss(key, text) {
-      misses++;
+      misses++; if (tape && !wrong.includes(tape)) wrong.push(tape);
       dirty = true;
       if (key && !missed.has(key)) { missed.add(key); stat(key, false); }
       sfx.oops(); wiggle(face);
@@ -87,7 +88,15 @@ export function bossFight(areaId, node) {
     }
     missed = new Set(); dirty = false;
     stage.replaceChildren();
-    await ROUNDS[areaId](stage, api, node);
+    const round = deal(() => ROUNDS[areaId](stage, api, node));
+    tape = round.tape;
+    await round.result;
+  }
+
+  // Procvičení beze strachu ze srdíček: nejdřív zadání, která se pletla, případně pár podobných, a pak hned nový pokus.
+  function practise() {
+    stop();
+    runExercise({ area: areaId, node, rounds: Math.max(3, wrong.length), tapes: wrong, round: (st, i, a) => ROUNDS[areaId](st, a, { ...node, practice: true }), onDone: () => bossFight(areaId, node) });
   }
 
   async function retreat() {
@@ -98,7 +107,7 @@ export function bossFight(areaId, node) {
     stage.replaceChildren(
       h('div', { style: 'font-size:34px;font-weight:800;text-align:center;max-width:700px' }, text),
       h('div.row',
-        h('button.btn.big', { onclick: () => nav.area(areaId) }, '🌿 Procvičit'),
+        h('button.btn.big', { onclick: practise }, '🌿 Procvičit'),
         h('button.btn.big.pink', { onclick: () => bossFight(areaId, node) }, '🔁 Zkusit znovu')),
     );
     await g.say('To nevadí, {jmeno}. Pojď si to se mnou procvičit.');

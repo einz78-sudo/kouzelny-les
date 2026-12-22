@@ -138,7 +138,7 @@ export const towerBossRound = async (stage, api, node) => {
     api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.']);
     await freeWrite(stage, w, api);
   } else {
-    api.guide.say(node.type === 'rescue' ? ['Napiš slovo', `${w}.`, 'Ustřihneš šlahoun!'] : ['Fičák rozfoukal slovo', `${w}.`, 'Napiš ho znovu!']);
+    api.guide.say(node.practice ? ['Napiš slovo', `${w}.`] : node.type === 'rescue' ? ['Napiš slovo', `${w}.`, 'Ustřihneš šlahoun!'] : ['Fičák rozfoukal slovo', `${w}.`, 'Napiš ho znovu!']);
     await traceWord(stage, api, w, 'faint');
   }
   await api.ok(null);

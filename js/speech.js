@@ -2,9 +2,11 @@
 // Až budou hotové předem nahrané AI hlasy, stačí je dát do složky audio/ a zapsat do audio/manifest.json
 // ve tvaru { "posypka|Text věty": "soubor.mp3" } – hra je pak přehraje místo hlasu iPadu.
 import { S, personalize } from './state.js';
+import { listRecs } from './rec.js';
 
 let manifest = {};
 let voices = [];
+const own = {}; // hlásky namluvené doma: písmeno -> adresa nahrávky
 let current = null;
 
 const VOICE_STYLE = {
@@ -13,7 +15,16 @@ const VOICE_STYLE = {
   narrator: { pitch: 1.0, rate: 0.95 },
 };
 
+// Hlásky, které někdo namluvil v rodičovském koutku, mají přednost před Posypčinými.
+export const OWN = 'hlaska:';
+export async function loadOwn() {
+  for (const l of Object.keys(own)) { URL.revokeObjectURL(own[l]); delete own[l]; }
+  const recs = await listRecs().catch(() => []);
+  for (const r of recs) { const l = r.word.startsWith(OWN) && r.word.slice(OWN.length); if (l && !own[l]) own[l] = URL.createObjectURL(r.blob); }
+}
+
 export async function initSpeech() {
+  loadOwn();
   try {
     const r = await fetch('audio/manifest.json');
     if (r.ok) manifest = await r.json();
@@ -28,7 +39,7 @@ export async function initSpeech() {
 async function saveVoices() {
   if (FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
   try {
-    const cache = await caches.open('kouzelny-les-hlasy');
+    const cache = await caches.open('kouzelny-les-hlasy-2');
     const have = new Set((await cache.keys()).map((r) => r.url));
     for (const file of new Set(Object.values(manifest))) {
       const url = new URL(`audio/${file}`, location.href).href;
@@ -64,11 +75,11 @@ const COLLECT = location.search.includes('collect');
 if (COLLECT) window.__phrases = new Set();
 
 // Zvířátka na Paloučku mluví Posypčiným hlasem.
-function fileFor(text, who) { const v = who === 'narrator' ? 'posypka' : who; return manifest[`${v}|${text}`] || null; }
+function fileFor(text, who) { const v = who === 'narrator' ? 'posypka' : who; const f = manifest[`${v}|${text}`]; return own[text.slice(0, -1)] || (f ? `audio/${f}` : null); }
 
 function playFile(file) {
   return new Promise((res) => {
-    const a = new Audio(`audio/${file}`);
+    const a = new Audio(file);
     current = a;
     a.onended = a.onerror = () => res();
     a.play().catch(() => res());

@@ -8,6 +8,7 @@ import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
+// tapes = hotová zadání k procvičení, onDone = co dál místo závěrečné obrazovky (procvičení před strážcem)
 // again: false = nepovedená kola se na konci nevracejí (psaní, kde se tah opravuje hned).
 const MAX_AGAIN = 4;
 const FORWARD = { posypka: 'Ještě jednou, prrr, zvládneš to.', kumula: 'Ještě jednou, hop, zvládneš to.' };
@@ -29,10 +30,12 @@ export function runExercise(spec) {
 
   // Rozdělané cvičení pokračuje tam, kde skončilo.
   s.resume ||= {};
-  let i = s.resume[spec.node.id] || 0;
+  let i = spec.onDone ? 0 : s.resume[spec.node.id] || 0;
   if (i >= total) i = 0;
   for (let k = 0; k < i; k++) dots.children[k].classList.add('done');
 
+  if (!i) delete s.resumeMiss?.[spec.node.id];
+  let hard = s.resumeMiss?.[spec.node.id] || 0; // kolik kol se nepovedlo napoprvé
   const again = [];           // kola, která se napoprvé nepovedla
   const log = [];             // co se dělalo: { text, first }
   let cur = null; let busy = false; let extra = 0; let anyMiss = false;
@@ -51,7 +54,13 @@ export function runExercise(spec) {
       await g.say(text || pick(PRAISE[who]));
       await wait(250);
       if (!screen.isConnected) return;
-      if (!cur.tries) { i++; if (i < total) s.resume[spec.node.id] = i; else delete s.resume[spec.node.id]; save(); }
+      if (!cur.tries) {
+        i++; if (cur.missed) hard++;
+        if (!spec.onDone) {
+          if (i < total) { s.resume[spec.node.id] = i; (s.resumeMiss ||= {})[spec.node.id] = hard; } else { delete s.resume[spec.node.id]; delete s.resumeMiss?.[spec.node.id]; }
+          save();
+        }
+      }
       busy = false;
       next();
     },
@@ -66,12 +75,12 @@ export function runExercise(spec) {
   let shown = i;
   async function next() {
     const redo = i >= total ? again.shift() : null;
-    if (i >= total && !redo) return finish(spec.area, spec.node, { clean: !anyMiss, log });
+    if (i >= total && !redo) return spec.onDone ? spec.onDone() : finish(spec.area, spec.node, { clean: !anyMiss, log, bloom: hard <= total / 5 });
     cur = { i: redo ? redo.i : i, dot: shown++, tries: redo ? redo.tries : 0, tape: null, missed: false, keys: new Set() };
     [...dots.children].forEach((d, k) => d.classList.toggle('now', k === cur.dot));
     stage.replaceChildren();
     if (redo) { await g.say(FORWARD[who]); if (!screen.isConnected) return; }
-    const { result, tape } = deal(() => spec.round(stage, cur.i, api), redo?.tape);
+    const { result, tape } = deal(() => spec.round(stage, cur.i, api), redo?.tape || spec.tapes?.[cur.i]);
     cur.tape = tape;
     await result;
   }
@@ -91,12 +100,14 @@ export function runExercise(spec) {
 
 // Konec cvičení. Žádná měna ani známka: odměnou je zachráněné zvířátko, nový kamarád a to, co už jde.
 // Chyba není trest, jen znamení, co si ještě zopakovat.
-export function finish(areaId, node, { boss = null, pet = null, clean = false, log = [] } = {}) {
+export function finish(areaId, node, { boss = null, pet = null, clean = false, log = [], bloom = true } = {}) {
   const s = S();
   const area = AREAS[areaId];
   const rec = s.nodes[node.id] || { stars: 0, plays: 0 };
   const firstTime = !rec.stars;
   rec.stars = 3; rec.plays++;
+  // Květ = šlo to samo, poupě = ještě roste. Nic to nezamyká a jednou rozkvetlé už neuvadne.
+  const wasBud = !!rec.bud; rec.bud = !bloom && (firstTime || wasBud);
   if (firstTime) rec.firstAt = Date.now();
   s.nodes[node.id] = rec;
 
@@ -115,10 +126,10 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
   if (areaId === 'reading' && AREAS.reading.nodes.filter((n) => n.type === 'intro').every((n) => s.nodes[n.id]?.stars) && giveBadge('letters')) newBadges.push('letters');
 
   if (newPet) return showRescue({ area, pet: newPet, newBadges });
-  showReward({ area, node, boss, newBadges, log });
+  showReward({ area, node, boss, newBadges, log, bud: rec.bud, opened: wasBud && !rec.bud });
 }
 
-async function showReward({ area, node, boss, newBadges, log }) {
+async function showReward({ area, node, boss, newBadges, log, bud, opened }) {
   const who = area.guide;
   const g = guide(who);
   // Místo známky popis: co se povedlo a k čemu se ještě vrátíme.
@@ -126,6 +137,7 @@ async function showReward({ area, node, boss, newBadges, log }) {
   const list = (title, items, cls) => (items.length ? h('div.did', h('div.did-title', title), h('div.did-row', ...items.slice(0, 8).map((x) => h('span.did-chip' + cls, x.text)))) : null);
   const parts = [
     h('h2', boss ? `${BOSSES[boss].name} je kamarád!` : 'Hotovo!'),
+    boss ? null : h('div.bloom.pop', bud ? '🌷' : '🌸'),
     list('Tohle ti šlo', good, ''), list('Tohle si ještě zopakujeme', later, '.later'),
   ].filter(Boolean);
   const extras = h('div.extras');
@@ -139,7 +151,8 @@ async function showReward({ area, node, boss, newBadges, log }) {
   show(screen);
   sfx.win(); if (boss) confetti(['🌸', '✨', '🍄', '⭐']);
   cheer(g.el.firstChild);
-  await g.say(boss ? BOSSES[boss].friend : pick(PRAISE[who]));
+  if (opened) confetti(['🌸', '✨']);
+  await g.say(boss ? BOSSES[boss].friend : bud ? 'Tady roste poupě. Rozkvete, až si to zopakuješ.' : opened ? 'Podívej, poupě rozkvetlo!' : pick(PRAISE[who]));
 }
 
 // Vysvobození mazlíčka: trní spadne, zvířátko vyskočí, poděkuje a stěhuje se na Palouček.

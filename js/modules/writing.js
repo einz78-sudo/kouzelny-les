@@ -107,6 +107,7 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
     box.append(ink);
     stage.append(box);
 
+    let slips = 0; // bez cestičky: po druhém sjetí se cestička slabě ukáže
     let si = 0; let idx = 0; let doneD = []; let curPts = [];
     const placeStart = () => {
       const s = strokes[si]; if (!s) { start.style.display = 'none'; return; }
@@ -194,6 +195,7 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
       for (let j = Math.max(0, idx - 6); j < Math.min(s.pts.length, idx + 12); j++) near = Math.min(near, dist(p, s.pts[j]));
       if (near > OFF) {
         drawing = false; onMiss?.(); wiggle(box);
+        if (mode === 'free' && ++slips === 2) g.querySelectorAll('[opacity="0"]').forEach((p) => p.setAttribute('opacity', 0.12));
         resetStroke();
         return;
       }
@@ -226,14 +228,16 @@ const STEP_TEXT = {
 };
 
 export function write(node) {
-  const steps = ['finger', 'guide', 'faint'];
+  // Každé písmeno tři kroky s cestičkou, nakonec všechna ještě jednou úplně bez ní (jako u strážce).
+  // Písmena s čárkou a háčkem už mají známý tvar, stačí jeden krok s cestičkou.
+  const steps = node.letters.length > 3 ? ['guide'] : ['finger', 'guide', 'faint'];
+  const plan = [...node.letters.flatMap((l) => steps.map((mode) => [l, mode])), ...node.letters.map((l) => [l, 'free'])];
   runExercise({
-    area: node.area || 'writing', node, rounds: node.letters.length * steps.length,
+    area: node.area || 'writing', node, rounds: plan.length,
     intro: node.area === 'mill' ? 'Mňau! Vítej v psacím mlýně! Naučíme se další psací písmenka.' : 'Mňau! Vítej u potůčku! Budeme psát psací písmenka, jako perem ve škole.',
     again: false,
     round: async (stage, i, api) => {
-      const l = node.letters[Math.floor(i / steps.length)];
-      const mode = steps[i % steps.length];
+      const [l, mode] = plan[i];
       const big = h('div', { style: 'display:flex;gap:16px;align-items:center' });
       stage.append(big);
       const boxPromise = writeLetter(stage, l, mode, {
@@ -255,8 +259,9 @@ export function write(node) {
 
 export const writingBossRound = async (stage, api, node) => {
   const l = pickNew(node.letters, (x) => `w:${x}`);
-  api.guide.say(node.type === 'rescue' ? ['Napiš písmenko', `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : ['Chobotnička rozmazala písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
-  await writeLetter(stage, l, 'free', {
+  const mode = node.practice ? 'faint' : 'free';
+  api.guide.say(node.practice ? STEP_TEXT.faint(l) : node.type === 'rescue' ? ['Napiš písmenko', `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : ['Chobotnička rozmazala písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
+  await writeLetter(stage, l, mode, {
     onMiss: () => api.miss(`w:${l}`, 'Cestička utekla. Zkus to znovu od zelené tečky.'),
     onHint: (k) => api.guide.say(k === 'dot' ? 'Nezapomeň na tečku!' : 'Začni u zelené tečky.'),
   });
