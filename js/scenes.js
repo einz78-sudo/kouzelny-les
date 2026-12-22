@@ -172,18 +172,53 @@ export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt }
   return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}</div>`;
 }
 
-// ---------------- Pozadí cvičení: mýtinka mezi stromy ----------------
-export function backdrop(season) {
-  const key = `bg:${season}`; if (cache[key]) return cache[key];
-  const S = SEASON[season], winter = season === 'winter';
-  const trunk = (x, w, c) => vol(`M${x - w * 0.42} -30Q${x - w * 0.3} 330 ${x - w * 0.86} 640Q${x - w * 0.3} 610 ${x} 636Q${x + w * 0.4} 610 ${x + w * 0.9} 640Q${x + w * 0.34} 330 ${x + w * 0.46} -30Z`, c, { w: 22, tex: line([-0.22, 0, 0.2].map((k) => `M${x + w * k} 0q${w * 0.1} 170 ${-w * 0.05} 330t${w * 0.03} 260`).join(''), dark(c, 0.5), 6, 0.45) + line([-0.12, 0.1].map((k) => `M${x + w * k} 30q${w * 0.08} 150 0 300t0 240`).join(''), lite(c, 0.5), 4, 0.4) });
-  const bark = winter ? '#8a7466' : '#a0683f';
-  return (cache[key] = still(draw('0 0 1180 820', () => `<rect width="1180" height="820" fill="${lin(...S.sky, 'v')}"/>` + glow(600, 200, 520, '#fffbd0', 0.95) +
-    farTrees(420, 22, S.far[0], 1.7, 3) + `<ellipse cx="590" cy="360" rx="900" ry="120" fill="${rad('#fffbe0', 0.8, 0.6)}"/>` + farTrees(470, 15, S.far[1], 1.9, 8) +
-    `<path d="${hillPath(440, 46, 9, 820, 1180)}" fill="${lin(S.hill[0], S.hill[1], null, 'v')}"/>` + [[210, 474, 0.72], [985, 478, 0.74]].map(([x, y, s], i) => at(x, y, s, winter ? pine(S.pine[i], 1) : tree(S.trees[i], i + 4))).join('') +
-    trunk(22, 130, bark) + trunk(1160, 134, dark(bark, 0.12)) +
-    vol(hillPath(588, 26, 17, 820, 1180), S.hill[2], { w: 14, sw: 4, sh: 0, hi: 0.8 }) + `<ellipse cx="590" cy="650" rx="520" ry="110" fill="${rad(S.light, 0.6, 0.5)}"/>` + (winter ? '' : tufts(40, 0, 1180, 610, 810, 5, S.tuft[1]) + S.flowers.slice(0, 3).map((c, i) => flower([70, 1110, 1040][i], [640, 660, 760][i], c, 1)).join('')) +
-    (S.leaf ? at(-30, 26, 1, branch(S.leaf)) + `<g transform="translate(1210 30) scale(-1 1)">${branch(S.leaf)}</g>` : ''), 'width="1180" height="820"')));
+// ---------------- Pozadí cvičení: každé místo na mapě má vlastní krajinu ----------------
+// Uprostřed je klid pro úkol, místo se pozná podle krajů. W × H = na šířku i na výšku, g = kde začíná zem.
+const trunk = (x, w, c, g) => { const k = g / 610; return vol(`M${x - w * 0.42} -30Q${x - w * 0.3} ${330 * k} ${x - w * 0.86} ${640 * k}Q${x - w * 0.3} ${610 * k} ${x} ${636 * k}Q${x + w * 0.4} ${610 * k} ${x + w * 0.9} ${640 * k}Q${x + w * 0.34} ${330 * k} ${x + w * 0.46} -30Z`, c, { w: 22, tex: line([-0.22, 0, 0.2].map((q) => `M${x + w * q} 0q${w * 0.1} ${170 * k} ${-w * 0.05} ${330 * k}t${w * 0.03} ${260 * k}`).join(''), dark(c, 0.5), 6, 0.45) + line([-0.12, 0.1].map((q) => `M${x + w * q} 30q${w * 0.08} ${150 * k} 0 ${300 * k}t0 ${240 * k}`).join(''), lite(c, 0.5), 4, 0.4) }); };
+const bigStone = (t, c, x, y, s = 1) => at(x, y, s, stone(c, false) + `<text x="-3" y="14" text-anchor="middle" font-size="40" font-weight="900" fill="${INK}" ${FONT}>${t}</text>`);
+const bookPile = (x, y, s) => at(x, y, s, shadow(6, 4, 92, 16, 0.45) + [['#5fae5a', 84, 0], ['#ff7eb6', 74, 6], ['#4a78e8', 80, -5], ['#ffcf3a', 62, 4], ['#b18cf0', 68, -3]].map(([c, w, dx], k) => vol(box(dx - w, -28 - k * 29, w * 2, 28, 7), c, { w: 6, sw: 4.5 }) + line(`M${dx - w + 16} ${-22 - k * 29}v17M${dx - w + 26} ${-22 - k * 29}v17`, '#fff6d8', 4, 0.8) + vol(box(dx + w - 46, -24 - k * 29, 46, 20, 4), '#fffaf0', { w: 3, sw: 3.5, tex: line(`M${dx + w - 40} ${-17 - k * 29}h40M${dx + w - 40} ${-10 - k * 29}h40`, '#cdbfa8', 2.2) })).join('') + book(0, -172, 1.15));
+const flour = (x, y, s, t) => at(x, y, s, shadow(4, 0, 36, 10) + vol('M-25 0Q-32-36-14-48Q-22-58-12-60H12Q22-58 14-48Q32-36 25 0Q0 8-25 0Z', '#f3e0b8', { w: 7, sw: 4.5 }) + line('M-13-48q13 6 26 0', '#a87840', 4) + `<text y="-12" text-anchor="middle" font-size="26" font-weight="900" fill="#8a5732" ${FONT}>${t}</text>`);
+const letter = (x, y, s, rot) => at(x, y, s, vol(box(-34, -23, 68, 46, 6), '#fffaf0', { w: 6, sw: 4.5 }) + line('M-32-20L0 6L32-20', INK, 4) + `<path d="M0 14c-9-6-9-14-3-14q3 0 3 3q0-3 3-3c6 0 6 8-3 14Z" fill="#ff5f8a"/>`, rot);
+const flags = (x0, x1, y0, y1, dip) => { const n = Math.round((x1 - x0) / 74), Y = (t) => y0 + (y1 - y0) * t + dip * 4 * t * (1 - t); return line(`M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + dip * 2} ${x1} ${y1}`, INK, 5) + Array.from({ length: n }, (_, k) => { const t = (k + 0.5) / n, x = f(x0 + (x1 - x0) * t), y = f(Y(t)); return vol(`M${x - 21} ${y}H${x + 21}L${x} ${y + 44}Z`, ['#ff74b0', '#ffcf3a', '#6cc25a', '#7ab8f5', '#b18cf0'][k % 5], { w: 5, sw: 4 }); }).join(''); };
+const bunting = (W) => flags(-10, W / 2 - 40, 60, -46, 26) + flags(W / 2 + 40, W + 10, -46, 60, 26); // uprostřed nahoře zůstává místo pro postup
+const wideWater = (W, y, h, c) => `<path d="M-20 ${y}Q${W * 0.25} ${y - 26} ${W * 0.5} ${y}T${W + 20} ${y - 6}V${y + h}Q${W * 0.75} ${y + h + 24} ${W * 0.5} ${y + h}T-20 ${y + h}Z" fill="${lin(...c, null, 'v')}" stroke="${INK}" stroke-width="4.5"/>` + line([0.1, 0.34, 0.62, 0.86].map((t, k) => `M${f(W * t)} ${y + 24 + (k % 2) * h * 0.4}q26-10 52 0`).join(''), '#fff', 5, 0.75);
+const balloon = (x, y, c) => line(`M${x} ${y + 36}q-10 40 4 84`, INK, 3) + vol(el(x, y, 28, 35), c, { w: 8, sw: 4 });
+
+// back = za zemí (kopce, stavby), front = na zemi a po krajích. Stavby stojí na zadním kopci u y = g - 20.
+export const VIEW = {
+  reading: { season: 'autumn', back: (W, g, k) => at(W - 215 * k, g - 14, 1.02 * k, gladeArt(0, 0)) + at(150 * k, g - 60, 0.95 * k, tree('#f2bd3a', 4)),
+    front: (W, H, g) => trunk(8, 104, '#a0683f', g + 20) + bigStone('a', '#ffc4de', 74, g + 74, 0.9) + bigStone('m', '#ffe98a', 176, g + 48, 0.62) + bigStone('l', '#c9dcff', W - 70, g + 96, 0.85) },
+  writing: { season: 'autumn', hills: 40, back: (W, g, k) => at(W - 322 * k, g - 12, 1.1 * k, streamArt(0, 0) + wheel(196, -34)) + at(120 * k, g - 50, 0.9 * k, tree('#f08a3a', 6)) + at(240 * k, g - 46, 0.55 * k, tree('#f2bd3a', 3)),
+    front: (W, H, g) => wideWater(W, g + 44, H - g > 300 ? 150 : 92, ['#a5e2ff', '#4fa8ee']) + REED(38, g + 96, 1.5) + REED(W - 40, g + 90, 1.6) + LILY(150, g + 104, '#ffb2d6') + LILY(W - 170, g + 120, '#fff') + frog(W - 118, g + 78, 1) + at(60, g + 20, 0.8, stone('#a9b3c4')) },
+  math: { season: 'autumn', sky: ['#ffc98a', '#ffe9c0', '#fff6dc'], hill: ['#d9ea8c', '#a5cb5c', '#b6d667', '#8fbf50'], round: true, back: (W, g, k) => at(168 * k, g - 66, 1.2 * k, shroomHouse('#f0463c')) + at(W - 170 * k, g - 70, 1.35 * k, shroomHouse('#a07be8')) + at(W / 2 + 60 * k, g - 236, 0.6 * k, shroomHouse('#ffa23e')) + at(W / 2 - 110 * k, g - 238, 0.62 * k, mushroom('#ffb52e')),
+    front: (W, H, g) => at(26, g + 78, 2.1, mushroom('#ffa23e')) + at(128, g + 74, 1.05, mushroom('#f0463c')) + at(W - 34, g + 90, 2.3, mushroom('#f0463c')) + at(W - 150, g + 76, 1, mushroom('#a07be8')) },
+  library: { season: 'winter', sky: ['#6a74c8', '#b9b4ec', '#ffe2ec'], back: (W, g, k) => at(W - 200 * k, g - 26, 1.15 * k, libraryArt(0, 0)) + at(110 * k, g - 56, 0.95 * k, pine('#2f8a72', 1)),
+    front: (W, H, g) => bookPile(84, g + 62, 0.95) + bookPile(W - 52, g + 104, 0.72) },
+  mill: { season: 'winter', back: (W, g, k) => at(W - 240 * k, g - 14, 1.2 * k, millArt(0, 0) + wheel(42, -44)) + at(90 * k, g - 50, 1 * k, pine('#2f8a72', 1)) + at(210 * k, g - 60, 0.7 * k, pine('#287a68', 1)),
+    front: (W, H, g) => flour(56, g + 62, 1.5, 'c') + flour(136, g + 74, 1.15, 's') + flour(W - 60, g + 92, 1.45, 'k') + at(W - 150, g + 78, 0.8, feather(0, 40)) },
+  bridge: { season: 'winter', sky: ['#7cc0ee', '#d6f0fb', '#fff3df'], back: (W, g, k) => `<g transform="translate(${W / 2} ${g - 12}) scale(${W / 500} ${W / 720})">${tenBridgeArt(0, 0).replace(/<text[^>]*>\d+<\/text>/g, '')}</g>`, // prkna bez čísel, ať se nepletou do příkladů
+    front: (W, H, g) => at(58, g + 62, 1.1, pine('#2f8a72', 1)) + at(W - 54, g + 70, 1.2, pine('#287a68', 1)) },
+  castle: { season: 'spring', sky: ['#ffb7d8', '#ffdcec', '#fff3e2'], back: (W, g, k) => at(W - 225 * k, g - 22, 1.02 * k, castleArt(0, 0)) + at(130 * k, g - 54, 1 * k, tree('#ffb2d6', 4)) + at(270 * k, g - 62, 0.62 * k, tree('#ffd9ea', 6)),
+    front: (W, H, g) => vol(scallop(20, g + 40, 108, 54, 11, 3), '#5fb85c', { w: 12 }) + vol(scallop(W - 10, g + 46, 100, 56, 11, 5), '#5fb85c', { w: 12 }) + [[14, 20], [62, 8], [92, 44], [30, 62]].map(([x, y], i) => flower(x, g + y, ['#ff8fc4', '#fff', '#ffd84d', '#ff8fc4'][i], 1.1) + flower(W - x, g + y + 6, ['#fff', '#ff8fc4', '#ff8fc4', '#ffd84d'][i], 1.1)).join('') },
+  tower: { season: 'spring', sky: ['#58b4f7', '#a9dfff', '#eafaff'], low: true, back: (W, g, k) => cloud(W * 0.22, 200, 1.5, 0) + cloud(W * 0.56, 330, 1.1, 0) + at(W - 200 * k, g - 6, 1.3 * k, towerArt(0, 0)) + letter(170 * k, g - 330 * k, 0.95 * k, -14) + letter(300 * k, g - 250 * k, 0.6 * k, 12) + letter(92 * k, g - 190 * k, 0.7 * k, 8) + line(`M${60 * k} ${g - 290 * k}q30-24 60 0M${196 * k} ${g - 222 * k}q26-20 52 0`, '#fff', 6, 0.9),
+    front: (W, H, g) => at(66, g + 40, 1.15, post(0, 0, 'A–Ž')) + flower(150, g + 60, '#ffd84d', 1.1) + flower(W - 60, g + 70, '#ff8fc4', 1.2) + flower(W - 116, g + 96, '#c7a6ff', 1) },
+  market: { season: 'spring', sky: ['#ffd98a', '#fff0c4', '#fffbe8'], back: (W, g, k) => at(W - 132 * k, g + 10, 1.12 * k, marketStall(0, '#5fae5a', ['#ffcf3a', '#e2a767', '#ffcf3a', '#e2a767', '#ff9a3d'])) + at(130 * k, g + 10, 1.12 * k, marketStall(0, '#ff74b0', ['#f0463c', '#ff9a3d', '#f0463c', '#ffcf3a', '#8fd062'])),
+    front: (W, H, g) => bunting(W) + balloon(W - 40, g - 230, '#ff74b0') + balloon(34, g - 215, '#7ab8f5') + at(60, g + 78, 1.15, crate(['#f0463c', '#ff9a3d', '#8fd062'])) + at(W - 62, g + 84, 1.15, crate(['#ffcf3a', '#ffcf3a', '#e2a767'])) },
+};
+const marketStall = (x, c, goods) => at(x, 0, 1, shadow(8, 6, 92, 16, 0.45) + vol(box(-72, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + vol(box(59, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + goods.map((q, k) => vol(el(-46 + k * 23, -64 - (k % 2) * 9, 12), q, { w: 4, sw: 3.5 })).join('') + vol(box(-82, -56, 164, 58, 8), '#d2935a', { w: 8, tex: line('M-82-36h164M-82-16h164', '#8a5530', 3, 0.5) }) +
+  vol(`M-72-168H72L92-104${[0, 1, 2, 3, 4, 5].map(() => 'q-15.3 22-30.7 0').join('')}Z`, '#fffaf0', { w: 10, tex: [0, 1, 2].map((k) => `<path d="M${-72 + k * 48}-168h24L${-61.4 + k * 61.4}-80h-30.7Z" fill="${c}"/>`).join('') }));
+const crate = (goods) => shadow(4, 4, 54, 11, 0.45) + goods.map((c, k) => vol(el(-24 + k * 24, -44 - (k % 2) * 8, 17), c, { w: 5, sw: 4 })).join('') + vol(box(-48, -40, 96, 42, 6), '#d2935a', { w: 6, sw: 4.5, tex: line('M-48-20h96', '#8a5530', 4, 0.6) });
+
+export function backdrop(area, tall = false) {
+  const key = `bg:${area}:${tall}`; if (cache[key]) return cache[key];
+  const V = VIEW[area], S = SEASON[V.season], winter = V.season === 'winter', [W, H, g] = tall ? [820, 1180, 560] : [1180, 820, 580];
+  const sky = V.sky || S.sky, hill = V.hill || S.hill, k = tall ? 0.86 : 1, y = V.low ? g - 60 : g - 140;
+  return (cache[key] = still(draw(`0 0 ${W} ${H}`, () => `<rect width="${W}" height="${H}" fill="${lin(...sky, 'v')}"/>` + glow(W / 2, 200, 520, '#fffbd0', 0.8) +
+    (V.low ? '' : farTrees(g - 170, 22, S.far[0], 1.5, 3) + `<ellipse cx="${W / 2}" cy="${g - 230}" rx="900" ry="120" fill="${rad('#fffbe0', 0.8, 0.6)}"/>` + farTrees(g - 118, 15, S.far[1], 1.6, 8)) +
+    (V.round ? vol(`M-40 ${H}V${g - 60}C${W * 0.2} ${g - 70} ${W * 0.28} ${g - 262} ${W / 2} ${g - 262}S${W * 0.8} ${g - 70} ${W + 40} ${g - 60}V${H}Z`, hill[0], { w: 20, sw: 4, sh: 0.12 }) + tufts(18, W * 0.36, W * 0.64, g - 190, g - 40, 7, S.tuft[0])
+      : `<path d="${hillPath(y, 40, 9, H, W)}" fill="${lin(hill[0], hill[1], null, 'v')}"/>`) +
+    V.back(W, g, k) + vol(hillPath(g + 10, 18, 17, H, W), hill[2], { w: 14, sw: 4, sh: 0, hi: 0.8 }) + `<ellipse cx="${W / 2}" cy="${g + 80}" rx="${W * 0.44}" ry="110" fill="${rad(S.light, 0.6, 0.5)}"/>` +
+    (winter ? '' : tufts(tall ? 60 : 40, 0, W, g + 34, H - 10, 5, S.tuft[1])) + V.front(W, H, g), `width="${W}" height="${H}"`)));
 }
 
 // ---------------- Palouček: pět míst vedle sebe, posouvá se prstem ----------------

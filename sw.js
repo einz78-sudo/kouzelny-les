@@ -1,12 +1,12 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v17';
+const CACHE = 'kouzelny-les-v18';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
   'js/art.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/syllables.js', 'js/engine.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
-  'js/modules/meadow.js', 'js/modules/post.js', 'js/modules/reading.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
+  'js/modules/meadow.js', 'js/modules/post.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
   'js/pics.js', 'js/progress.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
   'js/state.js', 'js/ui.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

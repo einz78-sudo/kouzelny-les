@@ -1,4 +1,3 @@
-import { backdrop } from './scenes.js';
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached } from './state.js';
@@ -29,7 +28,6 @@ setInterval(() => {
   }
 }, 15000);
 
-for (const season of ['autumn', 'winter', 'spring']) document.documentElement.style.setProperty(`--bg-${season}`, `url("${backdrop(season)}")`);
 initSpeech();
 nav.start();
 

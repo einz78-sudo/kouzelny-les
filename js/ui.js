@@ -1,4 +1,5 @@
 import { CHAR } from './art.js';
+import { VIEW, backdrop } from './scenes.js';
 import { S, personalize } from './state.js';
 import { speak, sfx, joinParts } from './speech.js';
 
@@ -22,8 +23,14 @@ export function h(sel, attrs, ...kids) {
 
 export const charSvg = (who) => h('div', { html: CHAR[who] });
 
+// Pozadí podle místa na mapě, na šířku i na výšku (kreslí se, až když je potřeba).
+function dress(screen) {
+  const id = [...screen.classList].find((c) => VIEW[c]); if (!id) return;
+  screen.style.setProperty('--bg', `url("${backdrop(id)}")`); screen.style.setProperty('--bg-tall', `url("${backdrop(id, true)}")`);
+}
 export function show(screen) {
   const a = app();
+  if (screen.matches('.area')) dress(screen);
   a.replaceChildren(screen);
 }
 

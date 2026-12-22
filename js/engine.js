@@ -6,6 +6,7 @@ import { S, save, stat, giveBadge, limitReached } from './state.js';
 import { AREAS, BOSSES, BADGES } from './data/curriculum.js';
 import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
+import { rescueScene } from './modules/rescue.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
 // tapes = hotová zadání k procvičení, onDone = co dál místo závěrečné obrazovky (procvičení před strážcem)
@@ -157,12 +158,12 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened }) {
 
 // Vysvobození mazlíčka: trní spadne, zvířátko vyskočí, poděkuje a stěhuje se na Palouček.
 async function showRescue({ area, pet, newBadges }) {
-  const petEl = h('div.rescued', pic('pet', pet.id));
+  const petEl = rescueScene(pet, 5, 5); petEl.classList.add('free');
   const extras = h('div.extras');
   for (const id of newBadges) { const b = BADGES.find((x) => x.id === id); extras.append(h('div.newfriend', h('span.e', badgePic(b)), h('span', `Odznak: ${b.name}`))); }
-  const screen = h('div.screen.reward.rescue',
+  const screen = h('div.screen.area.reward.rescue.' + area.id,
     h('h2', 'Zachráněno! 🎉'),
-    h('div.rescue-stage', h('div.fall', '🌿'), h('div.fall.f2', '🌿'), h('div.fall.f3', '🌿'), petEl),
+    petEl,
     h('div.pet-name', pet.name.replace(/^./, (c) => c.toUpperCase())),
     h('div.pet-why', `Odměna ${pet.why}`),
     extras,
