@@ -35,7 +35,7 @@ export async function initSpeech() {
   window.speechSynthesis?.addEventListener?.('voiceschanged', load);
 }
 
-// Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 13 MB, jen jednou).
+// Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 15 MB, jen jednou).
 async function saveVoices() {
   if (FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
   try {
