@@ -1,0 +1,480 @@
+import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
+import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
+import { AREAS, BADGES, ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
+import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText } from './progress.js';
+import { forestHtml, roomSvg, PLACES, WALLS, SURFACES, FLOOR } from './scenes.js';
+import { PETS } from './data/pets.js';
+import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
+import { CURSIVE } from './data/cursive.js';
+import { speak, sfx, stop, czechVoices } from './speech.js';
+import { nav } from './nav.js';
+import { pic, badgePic } from './pics.js';
+import { Recorder, saveRec, listRecs, deleteRec } from './rec.js';
+import * as R from './modules/reading.js';
+import { write } from './modules/writing.js';
+import { MATH } from './modules/math.js';
+import { bossFight } from './modules/boss.js';
+import { LIBRARY } from './modules/library.js';
+import { BRIDGE } from './modules/bridge.js';
+import { CASTLE } from './modules/castle.js';
+import { TOWER } from './modules/post.js';
+import { MARKET } from './modules/market.js';
+import { workshop } from './modules/workshop.js';
+
+// ---------------- Úvod ----------------
+export function startScreen() {
+  const go = h('button.btn.big.pink', 'Hrát ▶');
+  const ask = S().name ? null : h('input', { placeholder: 'Jak se jmenuješ?', style: 'font-size:28px;padding:12px 20px;border-radius:999px;border:4px solid #2a2233;text-align:center;font-family:inherit;width:340px' });
+  const screen = h('div.screen.start',
+    h('h1', 'Kouzelný les'),
+    h('div.trio', h('div', { html: charSvg('posypka').innerHTML }), h('div.holka', { html: charSvg('holka').innerHTML }), h('div', { html: charSvg('kumula').innerHTML })),
+    ask, go);
+  go.addEventListener('click', async () => {
+    if (ask && ask.value.trim()) { S().name = ask.value.trim(); save(); }
+    sfx.unlock(); sfx.tap();
+    nav.map();
+    const s = S();
+    const first = !s.nodes || Object.keys(s.nodes).length === 0;
+    await speak(first ? 'Mňau! Ahoj {jmeno}! Já jsem Posypka.' : 'Mňau! Ahoj {jmeno}! Vítej zpátky v kouzelném lese.', 'posypka');
+    await speak(first ? 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.' : 'Hop hop! Kam se dneska vydáme?', 'kumula');
+  });
+  show(screen);
+}
+
+// ---------------- Mapa lesa ----------------
+function areaProgress(id) {
+  const a = AREAS[id]; const s = S();
+  const done = a.nodes.filter((n) => s.nodes[n.id]?.stars).length;
+  return `${done} / ${a.nodes.length}`;
+}
+// Kamarádi ze strážců postávají v lese u svého místa.
+const FRIEND_AT = {
+  skritek: [125, 655, 1], zmatlik: [470, 900, 1], chobotnicka: [1010, 760, 1], brucoun: [1400, 850, 1],
+  prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
+  drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
+};
+
+export function mapScreen(chapter) {
+  stop();
+  const s = S();
+  const last = AREAS[s.lastArea];
+  chapter = chapter || s.mapChapter || (last ? last.chapter : maxChapter());
+  if (!CHAPTERS[chapter - 1]) chapter = 1;
+  s.mapChapter = chapter; save();
+  const ch = CHAPTERS[chapter - 1];
+  const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => p.id);
+  const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
+  const at = (last && last.chapter === chapter && PLACES[s.lastArea]) || PLACES.house;
+  const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
+  const forest = forestHtml({ season: ch.season, places, pets, friends, holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
+  const scene = h('div.scene', { html: forest });
+  scene.addEventListener('click', (e) => {
+    const lk = e.target.closest('[data-locked]');
+    if (lk) {
+      sfx.oops();
+      const id = lk.dataset.locked; const b = lastBoss(AREAS[id].needs);
+      speak(['Tahle část lesa je zatím v mlze.', `Otevře se, až porazíš strážce: ${BOSSES[b.boss].name}.`], AREAS[id].guide);
+      return;
+    }
+    const g = e.target.closest('[data-go]'); if (!g) return;
+    const id = g.dataset.go; sfx.tap();
+    g.classList.add('tapped');
+    if (id === 'house') return setTimeout(() => nav.house(), 250);
+    if (id === 'meadow') return setTimeout(() => nav.meadow(), 250);
+    s.lastArea = id; save();
+    setTimeout(() => nav.area(id), 300);
+  });
+
+  // Přepínání ročních období (kapitol). Zamčené kapitoly jdou prohlédnout, ale místa jsou v mlze.
+  const tabs = h('div.chapters', ...CHAPTERS.map((c) => h('button.chap' + (c.id === chapter ? '.on' : '') + (chapterOpen(c.id) ? '' : '.closed'),
+    { onclick: () => { sfx.tap(); mapScreen(c.id); if (!chapterOpen(c.id)) speak(`${c.name} je zatím v mlze. Uvidíš, co tě tam čeká!`, 'posypka'); } },
+    `${c.icon} ${c.short}${chapterOpen(c.id) ? '' : ' 🔒'}`)),
+  h('button.chap' + (festivalOpen() ? '.party' : '.closed'), { onclick: () => { sfx.tap(); if (festivalOpen()) festivalScreen(); else speak('Letní slavnost bude, až porazíš všechny strážce jarního lesa.', 'posypka'); } }, `☀️ Slavnost${festivalOpen() ? '' : ' 🔒'}`));
+
+  const gear = parentGear();
+  const screen = h('div.screen.map', scene,
+    h('div.topbar', h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
+    gear);
+  show(screen);
+  // Na výšku se les posouvá prstem do stran; začneme u hráčka
+  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (at.x / 1600) * w - scene.clientWidth / 2); });
+}
+
+// ---------------- Letní slavnost ----------------
+export function festivalScreen() {
+  stop();
+  const s = S();
+  giveBadge('festival');
+  const friends = Object.keys(BOSSES).map((b) => ['boss', b]);
+  const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => ['pet', p.id]);
+  const date = new Date().toLocaleDateString('cs-CZ');
+  const diploma = h('div.diploma',
+    h('div', { style: 'font-size:28px;font-weight:800' }, '🏅 Vysvědčení z Kouzelného lesa 🏅'),
+    h('div', { style: 'font-size:52px;font-weight:900' }, s.name || 'Prvňáček'),
+    h('div', { style: 'font-size:24px' }, 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a nakupovat za koruny.'),
+    h('div', { style: 'font-size:22px;opacity:.7' }, `Posypka a Kumula · ${date}`));
+  const screen = h('div.screen.festival',
+    h('div.topbar', h('button.icon-btn', { onclick: () => nav.map(3) }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '☀️ Letní slavnost'), h('div.spacer')),
+    h('div.party-row', h('div', { html: charSvg('posypka').innerHTML }), h('div.holka', { html: charSvg('holka').innerHTML }), h('div', { html: charSvg('kumula').innerHTML })),
+    h('div.party-friends', ...[...friends, ...pets].map((e, k) => h('span.critter', { style: `animation-delay:${(k % 6) * 0.3}s` }, pic(...e)))),
+    diploma);
+  show(screen);
+  confetti(['🎉', '⭐', '🍥', '💗', '🌸', '☀️']); sfx.win();
+  (async () => {
+    await speak('Mňau! Hurá, {jmeno}! Zvládla jsi celý kouzelný les. Jsi opravdová prvňačka!', 'posypka');
+    await speak('Vrrr! Hop hop! Všichni kamarádi ti přišli zatleskat!', 'kumula');
+  })();
+}
+
+// ---------------- Cesta v části lesa ----------------
+export function isUnlocked(area, k) {
+  const s = S();
+  // Dítě si vybírá: vždy jsou otevřené tři další kroky za posledním hotovým.
+  const last = area.nodes.reduce((m, n, i) => (s.nodes[n.id]?.stars ? i : m), -1);
+  return s.settings.unlockAll || k <= last + 3;
+}
+
+export function areaScreen(id) {
+  stop();
+  if (!AREAS[id] || !areaOpen(id)) return mapScreen();
+  const a = AREAS[id]; const s = S();
+  const gap = 180; const w = a.nodes.length * gap + 200;
+  const path = h('div.path', { style: `width:${w}px` });
+  const pts = a.nodes.map((n, k) => [170 + k * gap, 50 + Math.sin(k * 0.9) * 20]);
+  path.innerHTML = `<svg class="trail" width="${w}" viewBox="0 0 ${w} 100" preserveAspectRatio="none"><polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".9" stroke-dasharray="2 22"/></svg>`;
+  let current = -1;
+  a.nodes.forEach((n, k) => {
+    const unlocked = isUnlocked(a, k);
+    const stars = s.nodes[n.id]?.stars || 0;
+    if (unlocked && !stars && current < 0) current = k;
+    const cls = ['node']; if (!unlocked) cls.push('locked'); if (n.type === 'boss') cls.push('boss'); if (current === k) cls.push('current');
+    const el = h('button.' + cls.join('.'), { style: `left:${pts[k][0]}px;top:${pts[k][1]}%` },
+      h('div.disc', h('span' + (n.type === 'intro' || n.type === 'pairs' || n.type === 'write' ? '.letter' : ''), !unlocked ? '🔒' : n.type === 'boss' ? pic('boss', n.boss) : n.type === 'rescue' ? pic('pet', n.pet) : n.icon)),
+      h('div.stars', stars ? '🌸' : s.resume?.[n.id] ? '🌱' : ''),
+      h('div.name', n.name));
+    el.addEventListener('click', () => {
+      if (!unlocked) { sfx.oops(); speak('Tahle cestička se otevře, až si vyzkoušíš ty před ní.', a.guide); return; }
+      sfx.tap(); nav.node(id, n);
+    });
+    path.append(el);
+  });
+  const wrap = h('div.path-wrap', path);
+  const g = guide(a.guide);
+  const extra = id === 'reading' ? h('button.btn', { onclick: () => studio() }, '🎤 Nahrávárna') : null;
+  const screen = h('div.screen.area.' + id,
+    h('div.topbar', h('button.icon-btn', { onclick: () => { sfx.tap(); nav.map(a.chapter); } }, '🗺️'),
+      h('div.chip', { style: 'font-size:26px' }, a.name), extra, h('div.spacer')),
+    wrap, g.el);
+  show(screen);
+  const focus = current >= 0 ? current : a.nodes.length - 1;
+  requestAnimationFrame(() => { wrap.scrollLeft = Math.max(0, pts[focus][0] - wrap.clientWidth / 2); });
+  const hi = a.guide === 'kumula' ? 'Hop hop!' : 'Mňau!';
+  const msg = current < 0 ? `${hi} Všechno hotovo! Můžeš si cokoliv zopakovat.`
+    : current === 0 && !s.nodes[a.nodes[0].id] ? `${hi} Vítej v části ${a.name}! Ťukni na žlutý kroužek.`
+      : a.nodes[current].type === 'boss' ? `${hi} Pozor, čeká tu strážce! Zvládneš to.`
+        : a.nodes[current].type === 'rescue' ? `${hi} Pozor, v trní je zamotané zvířátko! Pomůžeš mu?` : `${hi} Pokračujeme na žlutém kroužku.`;
+  g.say(msg);
+}
+
+const MODULES = { reading: R, library: LIBRARY, castle: CASTLE, math: MATH, bridge: BRIDGE, market: MARKET, tower: TOWER };
+export function openNode(areaId, n) {
+  if (n.type === 'boss' || n.type === 'rescue') return bossFight(areaId, n);
+  if (areaId === 'writing' || areaId === 'mill') return write(n);
+  return MODULES[areaId][n.type](n);
+}
+
+// ---------------- Nahrávárna ----------------
+async function studio() {
+  stop();
+  const s = S();
+  const known = GROUPS.filter((grp, g) => s.nodes[`r-intro-${g}`]?.stars).flat();
+  const words = known.length >= 8 ? wordsFor(known) : WORDS.slice(0, 12);
+  const g = guide('posypka');
+  const stage = h('div.stage');
+  const screen = h('div.screen.area.reading',
+    h('div.topbar', h('button.icon-btn', { onclick: () => nav.area('reading') }, '⬅️'), h('div.chip', { style: 'font-size:26px' }, '🎤 Nahrávárna'), h('div.spacer')),
+    stage, g.el);
+  show(screen);
+  let idx = Math.floor(Math.random() * words.length);
+  const render = () => {
+    const [w, pic] = words[idx % words.length];
+    const rec = h('button.rec-btn', '🎤');
+    const play = h('button.icon-btn', { style: 'visibility:hidden' }, '▶');
+    const nxt = h('button.btn', 'Další slovo ➜');
+    let r = null; let url = null;
+    stage.replaceChildren(h('div.pic', pic), h('div.card', { style: 'height:auto;padding:16px 44px;font-size:110px' }, h('span.letter', w)), h('div.row', { style: 'align-items:center' }, rec, play), nxt);
+    rec.addEventListener('click', async () => {
+      if (!r) {
+        try { r = new Recorder(); await r.start(); rec.classList.add('on'); rec.textContent = '⏹'; g.say('Nahrávám. Přečti slovo nahlas a pak ťukni na čtvereček.', { silent: true }); } catch (e) { r = null; g.say('Mikrofon není povolený. Požádej tátu, ať ho povolí.'); }
+      } else {
+        const blob = await r.stop(); r = null; rec.classList.remove('on'); rec.textContent = '🎤';
+        await saveRec(w, blob);
+        url = URL.createObjectURL(blob); play.style.visibility = 'visible';
+        sfx.ok(); g.cheer(); g.say('Prrr, krásně! Poslechni si, jak čteš.');
+      }
+    });
+    play.addEventListener('click', () => { if (url) new Audio(url).play(); });
+    nxt.addEventListener('click', () => { idx++; render(); });
+  };
+  render();
+  g.say('Tady si můžeš nahrát, jak čteš. Ťukni na mikrofon, přečti slovo a ťukni znovu.');
+}
+
+// ---------------- Domeček ----------------
+export function houseScreen(tab = 'shop') {
+  stop();
+  const s = S();
+  s.itemPos ||= {}; s.wall ||= 'ruzova'; s.walls ||= ['ruzova'];
+  s.items = s.items.map((i) => (i === 'korunka' ? 'drahokam' : i));
+  s.itemPos2 ||= {};
+  // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
+  for (const k of Object.keys(s.itemPos2)) {
+    if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
+  }
+  const stage = h('div.room-stage');
+  stage.innerHTML = roomSvg(s.wall);
+  const room = h('div.room', stage);
+  const g = guide('posypka');
+
+  // Pokoj má souřadnice 1000 × 640. Věci se pokládají na nábytek (SURFACES) nebo na zem,
+  // obrázky a balónky visí na zdi. Postavičky mají skutečnou velikost vůči nábytku.
+  const place = (el, x, y) => { el.style.left = `${x / 10}%`; el.style.top = `${y / 6.4}%`; el.style.zIndex = el.dataset.kind === 'wall' ? 1 : Math.round(y); };
+  function snap(kind, x, y) {
+    x = Math.min(970, Math.max(30, x));
+    if (kind === 'wall') return [x, Math.min(400, Math.max(50, y))];
+    if (kind === 'small') {
+      let best = null;
+      for (const [x1, x2, sy] of SURFACES) {
+        if (x < x1 + 8 || x > x2 - 8) continue;
+        const d = Math.abs(y - sy);
+        if (d < 70 && (!best || d < best[1])) best = [sy, d];
+      }
+      if (best) return [x, best[0]];
+    }
+    return [x, Math.min(FLOOR[1], Math.max(FLOOR[0], y))]; // jinak spadne na zem
+  }
+  function draggable(el, key, kind, size, def) {
+    el.dataset.kind = kind;
+    el.style.setProperty('--size', size);
+    let [x, y] = s.itemPos2[key] || def;
+    place(el, x, y);
+    let drag = null; let moved = false;
+    const toRoom = (e) => { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 1000, ((e.clientY - r.top) / r.height) * 640]; };
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      const [px, py] = toRoom(e); drag = [e.clientX, e.clientY, x - px, y - py]; moved = false; el.classList.add('lifted'); el.style.zIndex = 900;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 6) moved = true;
+      const [px, py] = toRoom(e);
+      el.style.left = `${(px + drag[2]) / 10}%`; el.style.top = `${(py + drag[3]) / 6.4}%`;
+    });
+    const end = (e) => {
+      if (!drag) return;
+      el.classList.remove('lifted');
+      if (moved) {
+        const [px, py] = toRoom(e);
+        [x, y] = snap(kind, px + drag[2], py + drag[3]);
+        el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 300);
+        s.itemPos2[key] = [Math.round(x), Math.round(y)]; save(); sfx.pop();
+      } else { cheer(el); sfx.tap(); el.onTap?.(); }
+      drag = null; place(el, x, y);
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    return el;
+  }
+  // [kdo, výchozí místo, výška, kam smí, co řekne]
+  const chars = [
+    ['posypka', [505, 360], 130, 'small', 'Mňau! Prrr, tady je nám krásně.'],
+    ['holka', [560, 615], 270, 'floor', ''],
+    ['kumula', [400, 610], 150, 'small', 'Vrrr! Hop hop, to je ale útulný domeček!'],
+  ];
+  for (const [who, def, size, kind, line] of chars) {
+    const el = draggable(h('div.room-char', { html: charSvg(who).innerHTML }), `char:${who}`, kind, size, def);
+    if (line) el.onTap = () => speak(line, who);
+    stage.append(el);
+  }
+  for (const it of ITEMS.filter((i) => s.items.includes(i.id))) {
+    stage.append(draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
+  }
+
+  // Šuplík dole: dílna, tapety, kamarádi, odznaky
+  const tabs = { shop: '🔨 Dílna', walls: '🎨 Tapety', badges: '🏅 Odznaky' };
+  const tray = h('div.tray-content');
+  const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => houseScreen(k) }, v)));
+  // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
+  const make = (what, take, name) => {
+    const done = () => {
+      take(); save(); if (s.items.length >= 5) giveBadge('house');
+      houseScreen(tab);
+      speak(['Hurá!', `${name}`, 'je v domečku. Můžeš to prstem přesunout, kam chceš.'], 'posypka');
+    };
+    sfx.tap();
+    if (s.gifts > 0) { s.gifts--; sfx.win(); done(); } else workshop(what, done, () => houseScreen(tab));
+  };
+  const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
+  if (tab === 'shop') {
+    for (const it of ITEMS) {
+      const owned = s.items.includes(it.id);
+      tray.append(h('button.shop-card' + (owned ? '.owned' : '.can'), { onclick: () => !owned && make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name) },
+        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', '✔️') : how()));
+    }
+  } else if (tab === 'walls') {
+    const TILES = { ruzova: ['🌸', '⚪', '🩷'], modra: ['⭐', '🔵', '🌙'], zelena: ['🍃', '🟢', '🌼'], zluta: ['🟡', '🟠', '⚪'] };
+    for (const [id, w] of Object.entries(WALLS)) {
+      const owned = s.walls.includes(id);
+      const look = `background:${w.base};border-color:${w.dot}`;
+      tray.append(h('button.shop-card' + (s.wall === id ? '.on' : ''), {
+        onclick: () => {
+          if (owned) { s.wall = id; save(); sfx.tap(); houseScreen('walls'); return; }
+          make({ name: w.name, swatch: look, tiles: TILES[id] }, () => { s.walls.push(id); s.wall = id; }, `Tapeta ${w.name.toLowerCase()}`);
+        },
+      }, h('span.swatch', { style: look }), h('span.n', w.name), owned ? h('div.price', s.wall === id ? '✔️' : 'Použít') : how()));
+    }
+  } else {
+    for (const b of BADGES) tray.append(h('div.shop-card' + (s.badges.includes(b.id) ? '.on' : '.missing'), h('span.e', badgePic(b)), h('span.n', b.name)));
+  }
+  const screen = h('div.screen.housescr',
+    h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '🏡 Domeček'), h('div.spacer')),
+    room, h('div.tray', tabBar, tray), g.el);
+  show(screen);
+  setTimeout(() => g.el.classList.add('hide'), 6000);
+  if (tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : s.items.length ? 'Prrr. Věci v domečku můžeš prstem přesouvat, kam chceš!' : 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.');
+}
+
+// ---------------- Dost na dnes ----------------
+// Ozubené kolečko do rodičovského koutku: podržet 3 vteřiny (prstem i myší).
+function parentGear() {
+  const gear = h('button.parent-gear', h('div.ring'), '⚙️');
+  let t = null;
+  const startHold = (e) => { e.preventDefault(); gear.classList.add('holding'); t = setTimeout(() => { gear.classList.remove('holding'); nav.parent(); }, 3000); };
+  const endHold = () => { gear.classList.remove('holding'); clearTimeout(t); };
+  gear.addEventListener('pointerdown', startHold);
+  gear.addEventListener('pointerup', endHold); gear.addEventListener('pointerleave', endHold); gear.addEventListener('pointercancel', endHold);
+  return gear;
+}
+
+export function enoughScreen() {
+  stop();
+  const screen = h('div.screen.enough',
+    h('div.trio', ...['posypka', 'kumula'].map((w) => { const el = h('div', { html: charSvg(w).innerHTML }); el.addEventListener('click', () => { sfx.tap(); cheer(el); }); return el; })),
+    h('h2', 'Pro dnešek stačí 🌙'),
+    h('p', 'Posypka a Kumula jdou spinkat. Les bude zítra zase čekat. Moc ti to dnes šlo, {jmeno}!'),
+    parentGear());
+  show(screen);
+  speak('Mňau, prrr… Pro dnešek stačí, {jmeno}. Moc ti to dnes šlo! Les bude zítra zase čekat.', 'posypka');
+}
+
+// ---------------- Rodičovský koutek ----------------
+export async function parentScreen() {
+  stop();
+  const s = S();
+  const fmt = (sec) => `${Math.round(sec / 60)} min`;
+  const content = h('div.content');
+  const back = h('button.btn', { onclick: () => nav.map() }, '← Zpět do hry');
+  const screen = h('div.screen.parent', h('div.topbar', back, h('div.spacer'), h('div', { style: 'font-size:20px;font-weight:800' }, 'Rodičovský koutek')), content);
+  show(screen);
+
+  // Přehled
+  const doneNodes = Object.values(s.nodes).filter((n) => n.stars).length;
+  const totalNodes = Object.values(AREAS).reduce((a, x) => a + x.nodes.length, 0);
+  content.append(h('h2', 'Přehled'), h('div.panel',
+    h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnes hrála ${fmt(playedToday())}`),
+    h('div', `Zachránění mazlíčci: ${Object.keys(s.pets || {}).length} z ${PETS.length} · Strážci: ${s.bosses.length}`),
+    h('div', ...Object.values(AREAS).map((a) => h('div', `${a.subject}: ${areaProgress(a.id)}`)))));
+
+  // Čas po dnech
+  const days = [];
+  for (let k = 13; k >= 0; k--) { const d = new Date(Date.now() - k * 864e5); const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; days.push([`${d.getDate()}.${d.getMonth() + 1}.`, s.days[key] || 0]); }
+  const max = Math.max(60, ...days.map((d) => d[1]));
+  content.append(h('h3', 'Čas ve hře (posledních 14 dní)'), h('div.panel', { style: 'padding-bottom:34px' }, h('div.bars', ...days.map(([l, v]) => h('div', { style: `height:${(v / max) * 100}%`, title: fmt(v) }, h('span', l))))));
+
+  // Co teď procvičovat
+  const rate = Object.entries(s.stats).filter(([, v]) => v.ok + v.err >= 2).map(([k, v]) => [k, v.err / (v.ok + v.err)]).filter(([, r]) => r > 0.3).sort((a, b) => b[1] - a[1]);
+  const weak = (...pre) => rate.filter(([k]) => pre.some((p) => k.startsWith(p))).slice(0, 6).map(([k]) => k.slice(k.indexOf(':') + 1).replace(/^10-(\d+)$/, 'doplnit $1 do 10').replace('-', ' − ').replace('+', ' + '));
+  const tips = [
+    ['Písmena a slabiky', weak('r:', 's:'), 'Hledejte spolu doma věci, které na ně začínají.'],
+    ['Slova', weak('wd:', 'wb:', 'ph:'), 'Napište je na lístečky a přiřaďte k věcem nebo obrázkům.'],
+    ['Psaní', weak('w:', 'd:'), 'Zkuste je prstem do mouky nebo krupice.'],
+    ['Příklady', weak('ex:', 'sp:'), 'Vyložte je z fazolí nebo knoflíků, po pěti v řadě.'],
+  ].filter(([, items]) => items.length);
+  content.append(h('h3', 'Co si teď zopakovat'), h('div.panel', ...(tips.length
+    ? tips.map(([t, items, tip]) => h('p', { style: 'margin:6px 0' }, h('b', `${t}: `), `${items.join(', ')}. ${tip}`))
+    : [h('div', 'Zatím nic zvláštního. Objeví se tu, co se {jmeno} plete, a nápad, jak to zkusit i bez iPadu.')])));
+
+  // Písmena
+  const cell = (key, label) => {
+    const st = s.stats[key]; const tot = st ? st.ok + st.err : 0;
+    const cls = !tot ? '' : st.err / tot > 0.3 ? '.bad' : '.good';
+    return h('div' + cls, label, h('small', tot ? `${st.ok}✓ ${st.err}✗` : '–'));
+  };
+  content.append(h('h3', 'Čtení – malá písmena (zelená = jde, červená = chybuje)'), h('div.panel', h('div.letter-grid', ...ALL_LETTERS.map((l) => cell(`r:${l}`, l)))));
+  content.append(h('h3', 'Psaní – psací písmena'), h('div.panel', h('div.letter-grid', ...Object.keys(CURSIVE).map((l) => cell(`w:${l}`, l)))));
+  content.append(h('h3', 'Počítání – čísla'), h('div.panel', h('div.letter-grid', ...Array.from({ length: 21 }, (_, n) => cell(`m:${n}`, n)))));
+
+  // Nahrávky
+  const recBox = h('div.rec-list');
+  content.append(h('h3', 'Nahrávky čtení'), h('div.panel', recBox));
+  const allRecs = await listRecs().catch(() => []);
+  const recs = allRecs.filter((r) => !r.blob.type.startsWith('image/'));
+  const dict = allRecs.filter((r) => r.blob.type.startsWith('image/'));
+  if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna.'));
+  for (const r of recs.slice(0, 30)) {
+    const url = URL.createObjectURL(r.blob);
+    recBox.append(h('div', h('button.btn', { onclick: () => new Audio(url).play() }, '▶'), h('b', r.word), h('span', new Date(r.at).toLocaleString('cs-CZ')),
+      h('button.btn', { onclick: async () => { await deleteRec(r.id); parentScreen(); } }, '🗑')));
+  }
+
+  if (dict.length) {
+    content.append(h('h3', 'Diktáty'), h('div.panel.dictations', ...dict.slice(0, 12).map((r) => {
+      const url = URL.createObjectURL(r.blob);
+      return h('figure', h('img', { src: url, alt: `Napsané slovo ${r.word}` }), h('figcaption', `${r.word} · ${new Date(r.at).toLocaleDateString('cs-CZ')} `, h('button.btn', { onclick: async () => { await deleteRec(r.id); parentScreen(); } }, '🗑')));
+    })));
+  }
+
+  // Nastavení
+  const lim = h('select', ...[0, 10, 15, 20, 30, 45].map((m) => { const o = h('option', { value: m }, m ? `${m} minut` : 'bez limitu'); if (m === s.settings.limit) o.selected = true; return o; }));
+  lim.addEventListener('change', () => { s.settings.limit = Number(lim.value); save(); });
+  const pen = h('input', { type: 'checkbox' }); pen.checked = s.settings.penOnly;
+  pen.addEventListener('change', () => { s.settings.penOnly = pen.checked; save(); });
+  const voices = czechVoices();
+  const vsel = h('select', h('option', { value: '' }, 'automaticky'), ...voices.map((v) => { const o = h('option', { value: v.voiceURI }, v.name); if (v.voiceURI === s.settings.voice) o.selected = true; return o; }));
+  vsel.addEventListener('change', () => { s.settings.voice = vsel.value; save(); });
+  const unlock = h('input', { type: 'checkbox' }); unlock.checked = s.settings.unlockAll;
+  unlock.addEventListener('change', () => { s.settings.unlockAll = unlock.checked; save(); });
+  const extra = h('button.btn', { onclick: () => { s.settings.extraToday = today(); s.settings.extraFrom = playedToday(); save(); extra.textContent = '✔ Ještě 10 minut'; } }, '+10 minut hned teď');
+  const zero = h('button.btn', { onclick: () => { s.days[today()] = 0; s.settings.extraToday = ''; save(); zero.textContent = '✔ Dnešní čas je 0 min'; } }, 'Vynulovat dnešní čas');
+  const name = h('input', { value: s.name, style: 'width:160px' });
+  name.addEventListener('change', () => { s.name = name.value.trim(); save(); });
+  let armed = false;
+  const reset = h('button.btn', { style: 'background:#ffd9d9' }, 'Smazat celý postup');
+  reset.addEventListener('click', () => {
+    if (!armed) { armed = true; reset.textContent = 'Opravdu smazat? Ťukni znovu'; setTimeout(() => { armed = false; reset.textContent = 'Smazat celý postup'; }, 4000); return; }
+    resetAll(); nav.start();
+  });
+  // Záloha: soubor zůstane u rodiče, nikam se neposílá.
+  const file = h('input', { type: 'file', accept: '.json,application/json' });
+  const restore = h('div');
+  file.addEventListener('change', async () => {
+    const data = file.files[0] && parseBackup(await file.files[0].text());
+    if (!data) { restore.replaceChildren('Tenhle soubor není záloha hry.'); return; }
+    const n = Object.values(data.nodes).filter((x) => x.stars).length;
+    restore.replaceChildren(h('button.btn', { style: 'background:#ffd9d9', onclick: () => { restoreState(data); nav.start(); } }, `Přepsat postup zálohou (${n} splněných úkolů)`));
+  });
+  const backup = h('button.btn', { onclick: async () => {
+    const f = new File([exportState()], `kouzelny-les-${today()}.json`, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { /* zrušeno */ } return; }
+    const a = h('a', { href: URL.createObjectURL(f), download: f.name }); a.click();
+  } }, '💾 Uložit zálohu postupu');
+  content.append(h('h3', 'Záloha'), h('div.panel', backup, h('label', 'Obnovit ze souboru:', file), restore, h('div', { style: 'font-size:15px;opacity:.7' }, 'Nahrávky a diktáty v záloze nejsou, jen postup ve hře.')));
+
+  content.append(h('h3', 'Nastavení'), h('div.panel',
+    h('label', 'Denní limit hraní:', lim, extra, zero),
+    h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
+    h('label', 'Hlas iPadu:', vsel, h('button.btn', { onclick: () => speak('Mňau! Ahoj {jmeno}, já jsem Posypka.', 'posypka') }, '▶ Posypka'), h('button.btn', { onclick: () => speak('Vrrr! A já jsem Kumula.', 'kumula') }, '▶ Kumula')),
+    h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),
+    h('label', unlock, 'Odemknout všechny úkoly ({jmeno} může přeskakovat)'),
+    h('label', 'Jméno hráčky:', name),
+    h('div', { style: 'margin-top:14px' }, reset)));
+}

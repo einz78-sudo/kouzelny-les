@@ -1,0 +1,481 @@
+:root {
+  --ink: #2a2233;
+  --cream: #fffaf0;
+  --leaf: #cfeec8;
+  --leaf-dark: #5fae5a;
+  --moss: #2f6b3a;
+  --pink: #ff5fa2;
+  --pink-soft: #ffd6ea;
+  --blue: #3f6fd8;
+  --blue-soft: #d7e3ff;
+  --sun: #ffcf3a;
+  --stone: #b9b3c4;
+  --radius: 28px;
+  --shadow: 0 6px 0 rgba(42, 34, 51, .18);
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--leaf);
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+#app { position: fixed; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+button { font-family: inherit; color: inherit; border: none; background: none; padding: 0; cursor: pointer; }
+.btn {
+  background: var(--cream); border: 4px solid var(--ink); border-radius: 999px;
+  padding: 14px 30px; font-size: 26px; font-weight: 800; box-shadow: var(--shadow);
+  transition: transform .1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(42, 34, 51, .18); }
+.btn.big { font-size: 36px; padding: 20px 54px; }
+.btn.pink { background: var(--pink); color: white; }
+.btn.blue { background: var(--blue); color: white; }
+.btn.green { background: var(--leaf-dark); color: white; }
+.icon-btn {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--cream); border: 4px solid var(--ink);
+  font-size: 30px; display: grid; place-items: center; box-shadow: var(--shadow); flex: none;
+}
+.icon-btn:active { transform: translateY(4px); box-shadow: none; }
+
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fadein .3s; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Společný rámeček ---------- */
+.topbar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; z-index: 5; }
+.topbar .spacer { flex: 1; }
+.purse { display: flex; gap: 10px; }
+.chip {
+  display: flex; align-items: center; gap: 6px; background: var(--cream); border: 3px solid var(--ink);
+  border-radius: 999px; padding: 6px 14px; font-size: 24px; font-weight: 800;
+}
+.chip .e { font-size: 26px; }
+.level-chip { background: var(--sun); }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink); background: var(--cream); }
+.dots i.done { background: var(--leaf-dark); }
+.dots i.now { background: var(--sun); }
+
+/* Průvodce s bublinou */
+.guide { display: flex; align-items: flex-end; gap: 10px; padding: 0 18px 10px; min-height: 120px; z-index: 4; pointer-events: none; }
+.guide .avatar { width: 116px; height: 116px; flex: none; pointer-events: auto; }
+.guide .avatar svg { width: 100%; height: 100%; }
+.bubble {
+  position: relative; background: var(--cream); border: 4px solid var(--ink); border-radius: 26px;
+  padding: 14px 20px; font-size: 26px; font-weight: 700; max-width: 640px; margin-bottom: 34px;
+  pointer-events: auto; display: flex; align-items: center; gap: 12px;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -18px; bottom: 14px; border: 10px solid transparent;
+  border-right-color: var(--ink); border-width: 10px 16px 10px 0;
+}
+.bubble .say { font-size: 26px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun); flex: none; }
+.bounce { animation: bounce .6s; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-22px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
+.wiggle { animation: wiggle .45s; }
+@keyframes wiggle { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+.pop { animation: pop .35s; }
+@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 10px 20px; position: relative; min-height: 0; }
+
+/* ---------- Úvod ---------- */
+.start { align-items: center; justify-content: center; gap: 26px; background: radial-gradient(circle at 50% 40%, #f3fff0, var(--leaf)); }
+.start h1 { font-size: 64px; margin: 0; letter-spacing: 1px; color: var(--moss); text-shadow: 0 4px 0 #fff; }
+.trio { display: flex; align-items: flex-end; gap: 10px; }
+.trio svg { width: 200px; height: 200px; }
+.trio .holka svg { width: 230px; height: 230px; }
+.trio > div { animation: float 3s ease-in-out infinite; }
+.trio > div:nth-child(2) { animation-delay: .6s; }
+.trio > div:nth-child(3) { animation-delay: 1.2s; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+/* ---------- Mapa ---------- */
+.map { overflow: hidden; }
+.map-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map .topbar { position: relative; }
+.map-areas { position: absolute; inset: 0; }
+.area-spot {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.area-spot .disc {
+  width: 150px; height: 150px; border-radius: 50%; border: 5px solid var(--ink); background: var(--cream);
+  display: grid; place-items: center; box-shadow: var(--shadow); overflow: hidden;
+}
+.area-spot .disc .emo { font-size: 84px; }
+.area-spot .disc svg { width: 128px; height: 128px; }
+.area-spot .label { background: var(--cream); border: 4px solid var(--ink); border-radius: 18px; padding: 6px 16px; font-size: 22px; font-weight: 800; text-align: center; }
+.area-spot .label small { display: block; font-size: 16px; font-weight: 700; opacity: .7; }
+.area-spot:active .disc { transform: scale(.96); }
+.creature { position: absolute; font-size: 40px; transform: translate(-50%, -50%); animation: float 4s ease-in-out infinite; pointer-events: none; }
+.holka-walker { position: absolute; width: 110px; height: 110px; transform: translate(-50%, -80%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out; pointer-events: none; }
+.holka-walker svg { width: 100%; height: 100%; }
+.map-bottom { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 14px; }
+.parent-gear { position: absolute; right: 18px; bottom: 18px; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.6); border: 3px solid rgba(42,34,51,.4); font-size: 26px; display: grid; place-items: center; }
+.parent-gear .ring { position: absolute; inset: -6px; border-radius: 50%; border: 6px solid var(--pink); clip-path: inset(0 0 0 0); opacity: 0; }
+.parent-gear.holding .ring { opacity: 1; animation: ring 3s linear forwards; }
+@keyframes ring { from { clip-path: polygon(50% 50%, 50% 0, 50% 0); } 25% { clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 50%); } 50% { clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 100%, 50% 100%); } 75% { clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 100%, 0 100%, 0 50%); } to { clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 0); } }
+
+/* ---------- Cesta v části lesa ---------- */
+.area { background: var(--leaf); }
+.area.reading { background: linear-gradient(#fff1f8, #ffd6ea); }
+.area.writing { background: linear-gradient(#eef6ff, #cfe2ff); }
+.area.math { background: linear-gradient(#f3fff0, #cfeec8); }
+.path-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; position: relative; }
+.path { position: relative; height: 100%; min-height: 420px; }
+.path svg.trail { position: absolute; inset: 0; height: 100%; }
+.node {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.node .disc {
+  width: 104px; height: 104px; border-radius: 50%; border: 5px solid var(--ink); background: var(--cream);
+  display: grid; place-items: center; font-size: 44px; font-weight: 900; box-shadow: var(--shadow);
+}
+.node.current .disc { background: var(--sun); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.node.locked .disc { background: #e9e5ee; color: #a59fb0; border-color: #a59fb0; box-shadow: none; }
+.node.boss .disc { width: 140px; height: 140px; font-size: 70px; background: #ffe9a8; }
+.node .name { font-size: 18px; font-weight: 800; background: rgba(255,255,255,.85); border-radius: 12px; padding: 2px 10px; white-space: nowrap; }
+.node .stars { font-size: 22px; letter-spacing: -2px; height: 26px; }
+
+/* ---------- Karty a dlaždice ---------- */
+.row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+.card {
+  min-width: 120px; height: 140px; padding: 0 18px; border-radius: var(--radius); border: 5px solid var(--ink); background: var(--cream);
+  display: grid; place-items: center; font-size: 88px; font-weight: 800; box-shadow: var(--shadow); line-height: 1;
+}
+.card.small { min-width: 96px; height: 108px; font-size: 64px; }
+.card.emoji { font-size: 84px; }
+.card.sel { background: var(--sun); transform: translateY(-6px); }
+.card.ok { background: #c6f0c0; border-color: var(--leaf-dark); }
+.card.gone { visibility: hidden; }
+.card:active { transform: translateY(4px); box-shadow: none; }
+.letter { font-family: "Avenir Next", "Nunito", var(--font); font-weight: 700; }
+.huge { font-size: 200px; line-height: 1; }
+.pic { font-size: 120px; line-height: 1; }
+
+.slots { display: flex; gap: 12px; }
+.slot { width: 100px; height: 120px; border-radius: 20px; border: 5px dashed var(--ink); display: grid; place-items: center; font-size: 76px; font-weight: 800; background: rgba(255,255,255,.5); }
+.slot.filled { border-style: solid; background: #c6f0c0; }
+.tiles .card { font-size: 72px; min-width: 100px; height: 116px; }
+
+/* ---------- Psaní ---------- */
+.write-box { position: relative; background: #fffdf6; border: 5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); touch-action: none; }
+.write-box svg, .write-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.write-box canvas { touch-action: none; }
+
+/* ---------- Počítání ---------- */
+.beads { display: flex; gap: 24px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.bar { display: flex; flex-direction: column-reverse; gap: 2px; padding: 6px; border-radius: 18px; }
+.bead { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff6c0, #f0b400 60%, #b98400); }
+.bead-row.small { max-width: 200px; gap: 4px; }
+.bead-row.small .bead { width: 34px; height: 34px; border-width: 2px; }
+.bead.blue { background: radial-gradient(circle at 35% 30%, #d7e9ff, #3f6fd8 60%, #23408a); }
+.bead.pink { background: radial-gradient(circle at 35% 30%, #ffe2f0, #ff5fa2 60%, #b8336c); }
+.bead.gone { opacity: .2; }
+.bead-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 620px; }
+.mush { font-size: 64px; transition: transform .4s, opacity .4s; }
+.mush.picked { transform: translateY(180px) scale(.5); opacity: 0; }
+.basket { font-size: 110px; position: relative; }
+.basket b { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 40px; color: white; text-shadow: 0 2px 0 var(--ink); }
+.groups { display: flex; gap: 40px; }
+.group { min-width: 220px; min-height: 200px; border-radius: var(--radius); border: 5px solid var(--ink); background: var(--cream); padding: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-content: center; justify-content: center; box-shadow: var(--shadow); font-size: 48px; max-width: 330px; }
+.sign { font-size: 72px; min-width: 110px; }
+.eq { font-size: 80px; font-weight: 900; display: flex; align-items: center; gap: 18px; }
+.q { font-size: 64px; font-weight: 900; min-width: 96px; height: 110px; border: 5px dashed var(--ink); border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.6); }
+
+/* ---------- Odměna ---------- */
+.reward { align-items: center; justify-content: center; gap: 14px; padding-top: 10px; background: radial-gradient(circle at 50% 35%, #fffbe0, var(--leaf)); text-align: center; }
+.reward h2 { font-size: 52px; margin: 0; }
+.reward .big-stars { font-size: 84px; letter-spacing: 6px; }
+.reward .big-stars span { display: inline-block; opacity: .25; filter: grayscale(1); }
+.reward .big-stars span.on { opacity: 1; filter: none; animation: pop .5s backwards; }
+.reward .gain { font-size: 34px; font-weight: 800; display: flex; gap: 24px; justify-content: center; }
+.reward .extras { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1000px; }
+.reward .newfriend { font-size: 24px; font-weight: 800; background: var(--cream); border: 4px solid var(--ink); border-radius: 24px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; }
+.reward .newfriend .e { font-size: 48px; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confetti i { position: absolute; top: -40px; font-size: 34px; font-style: normal; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(115vh) rotate(540deg); } }
+
+/* ---------- Strážce ---------- */
+.boss-head { display: flex; align-items: center; gap: 18px; }
+.boss-face { font-size: 110px; line-height: 1; }
+.boss-face.hit { animation: wiggle .5s; filter: brightness(1.3); }
+.boss-hp { font-size: 36px; letter-spacing: 2px; }
+.boss-hp .lost { opacity: .2; filter: grayscale(1); }
+
+/* ---------- Domeček ---------- */
+.housescr { background: #fbe3d0; }
+.room { position: relative; flex: 1; min-height: 0; margin: 0 18px; container-type: size; display: grid; place-items: center; touch-action: none; }
+.room-stage { position: relative; width: min(100cqw, 156.25cqh); height: min(64cqw, 100cqh); container-type: size; border: 5px solid var(--ink); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); touch-action: none; }
+.room-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Výška věci v jednotkách pokoje (1000 = šířka pokoje): --size / 10 cqw. Spodek věci leží na ploše. */
+.room-stage .item { position: absolute; font-size: calc(var(--size) * 0.09cqw); line-height: 1; transform: translate(-50%, -95%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.room-stage .item[data-kind="wall"] { transform: translate(-50%, -50%); }
+.room-char { position: absolute; width: calc(var(--size) * 0.1cqw); height: calc(var(--size) * 0.1cqw); transform: translate(-50%, -96%); touch-action: none; cursor: grab; filter: drop-shadow(0 6px 0 rgba(42,34,51,.18)); }
+.room-char svg { width: 100%; height: 100%; display: block; }
+/* Chytá se jen za nakreslenou postavičku, ne za průhledný čtverec kolem, aby šly vzít věci za ní. */
+.room-char { pointer-events: none; } .room-char svg * { pointer-events: visiblePainted; }
+.lifted { filter: drop-shadow(0 18px 6px rgba(42,34,51,.3)) !important; scale: 1.12; }
+.settle { transition: top .25s cubic-bezier(.3,1.4,.6,1), left .25s; }
+.tray { margin: 12px 18px 0; background: var(--cream); border: 5px solid var(--ink); border-radius: var(--radius) var(--radius) 0 0; border-bottom: none; padding: 10px 12px 12px; }
+.tray-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; }
+.tab.on { background: var(--sun); }
+.tray-content { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.shop-card { flex: none; width: 118px; min-height: 118px; border-radius: 22px; border: 4px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; }
+.shop-card .e { font-size: 48px; line-height: 1.1; }
+.shop-card .n { font-size: 15px; font-weight: 800; text-align: center; line-height: 1.15; }
+.shop-card .price { display: flex; gap: 6px; font-size: 16px; font-weight: 900; }
+.shop-card.can { background: #fff8d6; }
+.shop-card.owned { opacity: .55; }
+.shop-card.on { background: #d5f3d0; }
+.shop-card.missing { opacity: .3; filter: grayscale(1); }
+.swatch { width: 64px; height: 64px; border-radius: 16px; border: 8px dotted; }
+.housescr .guide { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 0; padding: 0; transition: opacity .6s; }
+.housescr .guide.hide { opacity: 0; }
+.housescr .guide .avatar { display: none; }
+.housescr .bubble { margin: 0 0 0 30px; }
+.housescr .bubble::before { display: none; }
+
+/* ---------- Palouček a záchrana ---------- */
+.meadow { position: relative; flex: 1; min-height: 0; margin: 0 18px; border: 5px solid var(--ink); border-radius: var(--radius); overflow-x: auto; overflow-y: hidden; box-shadow: var(--shadow); container-type: size; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.meadow::-webkit-scrollbar { display: none; }
+.meadow-world { position: relative; height: 100%; overflow: hidden; }
+.meadow-bg { position: absolute; top: 0; height: 100%; }
+.meadow-pet { position: absolute; font-size: clamp(70px, 19cqh, 150px); transform: translate(-50%, -96%); transition: left 1.6s ease-in-out, top 1.6s ease-in-out; }
+.meadow-pet .pe { position: relative; line-height: 1; transform-origin: center bottom; }
+.meadow-pet .hat { position: absolute; left: 50%; top: -.62em; transform: translateX(-50%); font-size: .53em; z-index: 2; }
+.meadow-pet .about { display: none; position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); flex-direction: column; align-items: center; white-space: nowrap; }
+.meadow-pet.sel { z-index: 3; }
+.meadow-pet.sel .about { display: flex; }
+.meadow-pet .tag { font-size: 19px; font-weight: 900; background: var(--sun); border: 3px solid var(--ink); border-radius: 12px; padding: 0 12px; }
+.meadow-pet .love { font-size: 14px; letter-spacing: -1px; }
+.places { display: flex; gap: 8px; }
+.place-tab { width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--ink); background: var(--cream); font-size: 28px; display: grid; place-items: center; }
+.place-tab.nobody { opacity: .5; }
+.place-tab.on { background: var(--sun); opacity: 1; box-shadow: var(--shadow); }
+.floaty { position: absolute; top: 0; left: 50%; font-size: 40px; animation: floaty 1.2s ease-out forwards; pointer-events: none; }
+@keyframes floaty { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -110px); opacity: 0; } }
+.pet-info { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 18px; padding: 0 14px; }
+.pet-info b { font-size: 22px; }
+.shop-card.waiting { opacity: .75; }
+.shop-card.waiting .e { filter: grayscale(1) brightness(.5); }
+.shop-card .n.small { font-size: 12px; font-weight: 700; opacity: .8; }
+.empty { font-size: 20px; font-weight: 700; padding: 20px; }
+.tangle { position: relative; display: grid; place-items: center; }
+.tangle .pet { line-height: 1; filter: saturate(.6); }
+.tangle .vines { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
+.tangle .vine { transition: transform .6s, opacity .6s; transform-box: fill-box; transform-origin: center; }
+.tangle .vine.cut { transform: translateY(60px) rotate(25deg); opacity: 0; }
+.node.rescue .disc { background: #d5f3d0; }
+.node.rescue.locked .disc { background: #e9e5ee; }
+.rescue .rescue-stage { position: relative; width: 240px; height: 200px; }
+.rescued { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: 170px; line-height: 1; animation: jumpout 1.2s .3s backwards; }
+@keyframes jumpout { 0% { transform: translate(-50%, 40px) scale(.6); filter: saturate(.4); } 50% { transform: translate(-50%, -70px) scale(1.15); } 75% { transform: translate(-50%, 0) scale(.95); } 100% { transform: translate(-50%, 0) scale(1); } }
+.fall { position: absolute; top: 40px; left: 30%; font-size: 60px; animation: vinefall 1s forwards; }
+.fall.f2 { left: 55%; animation-delay: .15s; }
+.fall.f3 { left: 42%; top: 90px; animation-delay: .3s; }
+@keyframes vinefall { to { transform: translateY(200px) rotate(90deg); opacity: 0; } }
+.pet-name { font-size: 40px; font-weight: 900; }
+.pet-why { font-size: 22px; font-weight: 700; opacity: .75; }
+
+/* ---------- Les ---------- */
+.scene { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.scene::-webkit-scrollbar { display: none; }
+.forest { position: relative; height: 100%; width: auto; aspect-ratio: 1.6; min-width: 100%; display: block; }
+.forest-bg, .forest-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.forest-live { pointer-events: auto; }
+.forest .place { cursor: pointer; transition: transform .2s; transform-box: fill-box; transform-origin: center bottom; }
+.forest .place.tapped { animation: placeTap .35s; }
+@keyframes placeTap { 50% { transform: scale(1.05); } }
+.forest .critter { animation: float 4s ease-in-out infinite; transform-box: fill-box; }
+.forest .walker { pointer-events: none; }
+
+/* ---------- Rodičovský koutek ---------- */
+.parent { background: #f6f4f9; overflow-y: auto; }
+.parent .content { padding: 0 24px 40px; max-width: 980px; margin: 0 auto; width: 100%; font-size: 18px; }
+.parent h2 { font-size: 30px; margin: 8px 0; }
+.parent h3 { font-size: 22px; margin: 22px 0 8px; }
+.panel { background: white; border-radius: 20px; padding: 16px 20px; border: 2px solid #ddd6e6; }
+.letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.letter-grid div { border-radius: 12px; padding: 6px; text-align: center; font-size: 26px; font-weight: 800; background: #f1eef5; }
+.letter-grid div small { display: block; font-size: 13px; font-weight: 600; }
+.letter-grid .good { background: #d5f3d0; }
+.letter-grid .bad { background: #ffd9d9; }
+.bars { display: flex; gap: 6px; align-items: flex-end; height: 130px; }
+.bars div { flex: 1; background: var(--blue); border-radius: 6px 6px 0 0; position: relative; min-height: 2px; }
+.bars div span { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 12px; white-space: nowrap; }
+.parent label { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.parent select, .parent input { font-size: 18px; padding: 6px 10px; border-radius: 10px; border: 2px solid #ccc; font-family: inherit; }
+.parent .btn { font-size: 18px; padding: 8px 18px; border-width: 3px; }
+.rec-list { display: flex; flex-direction: column; gap: 8px; }
+.rec-list div { display: flex; align-items: center; gap: 12px; }
+
+/* ---------- Dost na dnes ---------- */
+.enough { align-items: center; justify-content: center; text-align: center; gap: 20px; background: linear-gradient(#2b3a67, #4a5f9b); color: white; }
+.enough h2 { font-size: 46px; margin: 0; }
+.enough p { font-size: 26px; margin: 0; max-width: 700px; }
+
+.rec-btn { width: 96px; height: 96px; border-radius: 50%; border: 5px solid var(--ink); background: #ff6b6b; font-size: 40px; box-shadow: var(--shadow); }
+.rec-btn.on { animation: pulse 1s infinite; background: #ff2d2d; }
+
+@media (max-height: 760px) {
+  .guide .avatar { width: 90px; height: 90px; }
+  .bubble { font-size: 22px; margin-bottom: 24px; }
+  .card { height: 116px; font-size: 72px; }
+  .huge { font-size: 160px; }
+  .pic { font-size: 96px; }
+}
+
+/* ---------- Kapitoly lesa ---------- */
+.area.library, .area.castle { background: linear-gradient(#fff1f8, #ffd6ea); }
+.area.library { background: linear-gradient(#f3f0ff, #dcd3ff); }
+.area.mill, .area.tower { background: linear-gradient(#eef6ff, #cfe2ff); }
+.area.bridge { background: linear-gradient(#f4f8ff, #d7e6f7); }
+.area.market { background: linear-gradient(#fffbe6, #ffe9b3); }
+.chapters { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.chap { font: inherit; font-size: 18px; font-weight: 800; padding: 7px 12px; border-radius: 999px; border: 4px solid var(--ink); background: var(--cream); box-shadow: 0 4px 0 rgba(42,34,51,.2); }
+.chap.on { background: var(--sun); }
+.chap.closed { opacity: .75; background: #e9e6ee; }
+.chap.party { background: #ffe066; animation: float 2.5s ease-in-out infinite; }
+.forest .fog { pointer-events: none; }
+.forest .falling { animation: fall linear infinite; pointer-events: none; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(60px, 1080px) rotate(240deg); opacity: .9; } }
+
+/* ---------- Kouzelná knihovna ---------- */
+.syls .sa { color: #d6336c; } .syls .sb { color: #2f5fc4; }
+.slot.sa { color: #d6336c; } .slot.sb { color: #2f5fc4; }
+.slot.wide, .card.wide { min-width: 150px; }
+.slot.wide { width: auto; padding: 0 16px; }
+.joinrow .card { transition: transform .5s cubic-bezier(.3,1.4,.6,1); }
+.joinrow.joined .slide-l { transform: translateX(14px); } .joinrow.joined .slide-r { transform: translateX(-14px); }
+.joinrow { gap: 60px; cursor: pointer; } .joinrow.joined { gap: 60px; }
+.wordcard { font-size: 46px !important; height: auto !important; padding: 14px 22px !important; min-width: 0 !important; }
+.gapbox { display: inline-block; min-width: 1.2em; border-bottom: 6px dashed var(--ink); text-align: center; color: #b0a8bd; }
+.gapbox.ok { color: var(--leaf-dark); border-bottom-style: solid; }
+
+/* ---------- Most přes desítku ---------- */
+.tenbar { display: flex; gap: 2px; padding: 6px 10px; border-radius: 30px; background: #7a4e2e; border: 3px solid var(--ink); }
+.tenbar i { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff6c0, #f0b400 60%, #b98400); }
+.tenbar.small i { width: 28px; height: 28px; }
+.tenbar i.gone { opacity: .2; }
+.teenview { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.teenview.small { gap: 8px; }
+.tenframe { display: grid; grid-template-columns: repeat(5, 64px); gap: 6px; padding: 10px; border: 5px solid var(--ink); border-radius: 16px; background: #fffaf0; }
+.tenframe i { width: 64px; height: 64px; border-radius: 10px; border: 3px dashed #c9c2d3; }
+.tenframe i.pink { border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #ffe2f0, #ff5fa2 60%, #b8336c); border-radius: 50%; }
+.tenframe i.blue { border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #d7e9ff, #3f6fd8 60%, #23408a); border-radius: 50%; }
+.numline { display: flex; gap: 10px; font-size: 64px; font-weight: 900; align-items: center; }
+.numline span { min-width: 90px; text-align: center; padding: 8px; border-radius: 16px; background: #fffaf0; border: 4px solid var(--ink); }
+.hint { font-size: 30px; font-weight: 800; color: #6a6378; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+/* ---------- Pohádkový hrad ---------- */
+.readcard { height: auto !important; padding: 18px 34px !important; max-width: 92vw; display: flex; align-items: center; gap: 16px; line-height: 1.25; text-align: center; }
+.icon-btn.mini { width: 54px; height: 54px; font-size: 26px; flex: none; }
+.card.scenecard { font-size: 64px; min-width: 170px; }
+.board { display: grid; grid-template-columns: repeat(5, auto); gap: 14px; }
+.board .card { min-width: 100px; height: 110px; font-size: 64px; }
+.storytext { font-size: 44px; font-weight: 700; line-height: 1.45; max-width: 860px; text-align: center; background: #fffaf0; border: 5px solid var(--ink); border-radius: 26px; padding: 18px 30px; font-family: "Avenir Next", "Nunito", var(--font); }
+.storytext.small { font-size: 26px; padding: 10px 18px; }
+.slot.word { width: auto; min-width: 120px; padding: 0 14px; font-size: 44px; height: 90px; }
+
+/* ---------- Tržiště ---------- */
+.coin { width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 60%, #8d939c); box-shadow: 0 4px 0 rgba(42,34,51,.25); }
+.coin.gold { background: radial-gradient(circle at 35% 30%, #fff6c0, #f0b400 60%, #b98400); }
+.coin b { font-size: 34px; line-height: 1; } .coin small { font-size: 14px; font-weight: 800; }
+.coin.small { width: 56px; height: 56px; } .coin.small b { font-size: 20px; } .coin.small small { font-size: 10px; }
+.coinbtn { background: none; border: none; padding: 4px; border-radius: 50%; }
+.coinbtn.ok .coin { outline: 6px solid var(--leaf-dark); }
+.dish { min-width: 320px; min-height: 90px; border-radius: 0 0 160px 160px; border: 5px solid var(--ink); background: #fffaf0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; padding: 8px 20px 18px; }
+.paid { font-size: 34px; font-weight: 800; }
+.goods { position: relative; font-size: 120px; line-height: 1; }
+.price-tag { position: absolute; right: -90px; top: 10px; font-size: 32px; font-weight: 900; background: var(--sun); border: 4px solid var(--ink); border-radius: 12px; padding: 4px 12px; transform: rotate(8deg); }
+.card.shape { width: 150px; height: 150px; padding: 10px; }
+.card.shape svg { width: 100%; height: 100%; }
+
+/* ---------- Letní slavnost ---------- */
+.festival { background: linear-gradient(#bfe6ff, #fff3b0 70%, #c6f0c0); }
+.party-row { display: flex; justify-content: center; align-items: flex-end; gap: 20px; }
+.party-row > div { width: 200px; height: 200px; animation: float 2.4s ease-in-out infinite; }
+.party-row .holka { width: 240px; height: 240px; }
+.party-row svg { width: 100%; height: 100%; }
+.party-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 54px; max-width: 900px; margin: 0 auto; }
+.party-friends .critter { display: inline-block; animation: float 3s ease-in-out infinite; }
+.diploma { margin: 16px auto; max-width: 760px; text-align: center; background: #fffaf0; border: 6px double var(--ink); border-radius: 24px; padding: 18px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+
+/* ---------- Mazlíčci rostou ---------- */
+.baby { scale: .8; }
+@media (max-width: 1000px) {
+  .map .chapters { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); z-index: 6; flex-wrap: nowrap; width: max-content; }
+  .map .topbar .chip { white-space: nowrap; }
+}
+.storypic { font-size: 70px !important; line-height: 1; }
+.storyrow { display: flex; gap: 18px; align-items: center; justify-content: center; }
+
+/* Popis místo známky, celá číselná řada, korálky s pořadím */
+.topbar-pad { width: 64px; }
+.dots i.again { border-style: dashed; }
+.numrow { gap: 12px; max-width: 1140px; }
+.numrow .card { min-width: 82px; height: 96px; padding: 0 10px; font-size: 56px; }
+.bead, .tenbar i, .tenframe i { display: grid; place-items: center; font-style: normal; font-weight: 900; line-height: 1; }
+.bead.num, .tenbar i.num, .tenframe i.num { color: #fff; font-size: 24px; text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 0 2px var(--ink); }
+.bead-row.small .num, .tenbar.small .num { font-size: 17px; }
+.tenframe i.num:not(.pink):not(.blue) { color: var(--ink); text-shadow: none; }
+.movable { cursor: pointer; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.6); }
+.hint { min-height: 1.2em; }
+.did { display: grid; gap: 8px; justify-items: center; }
+.did-title { font-size: 26px; font-weight: 800; }
+.did-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; }
+.did-chip { font-size: 28px; font-weight: 800; background: var(--cream); border: 4px solid var(--leaf-dark); border-radius: 18px; padding: 6px 18px; }
+.did-chip.later { border: 4px dashed #c9a24a; }
+.dictations { display: flex; flex-wrap: wrap; gap: 14px; }
+.dictations figure { margin: 0; }
+.dictations img { width: 220px; background: #fff; border: 2px solid #ccc; border-radius: 10px; display: block; }
+
+/* Dílna */
+.workshop { background: linear-gradient(#fff3dd, #f3d9b0); }
+.making { font-size: 64px; line-height: 1; transition: filter .6s, opacity .6s; }
+.making .swatch, .made .swatch { display: block; width: 72px; height: 72px; border-radius: 14px; border: 8px solid; }
+.made { font-size: 200px; line-height: 1.1; }
+.made .swatch { width: 200px; height: 200px; }
+.note { font-size: 44px; }
+.bead.mini { display: inline-grid; width: 34px; height: 34px; vertical-align: -4px; }
+.string { min-height: 74px; min-width: 420px; max-width: 760px; padding: 10px 18px; border-radius: 40px; background: linear-gradient(transparent 48%, #a8693a 48%, #a8693a 54%, transparent 54%); }
+.jar { width: 110px; height: 110px; border-radius: 26px; border: 5px solid var(--ink); background: rgba(255,255,255,.75); display: grid; place-items: center; box-shadow: var(--shadow); }
+.jar:active { transform: translateY(4px); }
+.pattern { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 14px; border-radius: 24px; background: var(--cream); border: 5px solid var(--ink); }
+.ptile { width: 72px; height: 72px; font-size: 52px; line-height: 1; display: grid; place-items: center; border-radius: 14px; border: 3px dashed #c9c2d3; }
+
+/* Kreslené pozadí cvičení (nastavuje main.js podle ročního období) */
+.area.reading, .area.writing, .area.math { background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.28)), var(--bg-autumn, #cfeec8) center / cover; }
+.area.library, .area.mill, .area.bridge { background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.28)), var(--bg-winter, #dcebfb) center / cover; }
+.area.castle, .area.tower, .area.market { background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.28)), var(--bg-spring, #d2f39c) center / cover; }
+
+/* Pohyb postaviček */
+@media (prefers-reduced-motion: no-preference) {
+  .eye { animation: blink 4.6s infinite; }
+  .sway { animation: sway 3.4s ease-in-out infinite alternate; transform-origin: 200px 290px; }
+  .wing { animation: wing 1.7s ease-in-out infinite alternate; transform-origin: 268px 302px; }
+  .tail { animation: wing 1.3s ease-in-out infinite alternate; transform-origin: 268px 352px; }
+  .wheel { animation: wheel 12s linear infinite; }
+  .smoke { animation: smoke 5s ease-in-out infinite alternate; }
+}
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+@keyframes wing { to { transform: rotate(-9deg); } }
+@keyframes wheel { to { transform: rotate(360deg); } }
+@keyframes smoke { to { transform: translate(8px, -9px); } }
+
+/* Malované obrázky (js/pics.js): velikost podle písma */
+.paint { width: 1.16em; height: 1.16em; margin: -.08em; display: inline-block; vertical-align: -.2em; pointer-events: none; -webkit-user-drag: none; }
+.room-stage .item .paint { display: block; margin: 0; width: 1.25em; height: 1.25em; }
+.boss-face .paint, .rescued .paint, .making .paint, .made .paint, .meadow-pet .paint, .tangle .paint { display: block; }

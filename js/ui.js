@@ -1,0 +1,108 @@
+import { CHAR } from './art.js';
+import { S, personalize } from './state.js';
+import { speak, sfx, joinParts } from './speech.js';
+
+export const app = () => document.getElementById('app');
+
+// Malý pomocník na tvorbu prvků: h('div.card.big', { onclick }, 'text', child)
+export function h(sel, attrs, ...kids) {
+  const [tag, ...cls] = sel.split('.');
+  const el = document.createElement(tag || 'div');
+  if (cls.length) el.className = cls.join(' ');
+  if (attrs && (typeof attrs !== 'object' || attrs instanceof Node || Array.isArray(attrs))) { kids.unshift(attrs); attrs = null; }
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(personalize(String(k))));
+  return el;
+}
+
+export const charSvg = (who) => h('div', { html: CHAR[who] });
+
+export function show(screen) {
+  const a = app();
+  a.replaceChildren(screen);
+}
+
+// Průvodce (Posypka/Kumula) s bublinou. Vrací objekt s metodou say().
+export function guide(who) {
+  const avatar = h('div.avatar', { html: CHAR[who] });
+  const text = h('span');
+  let last = '';
+  const again = h('button.say', { onclick: () => { sfx.tap(); speak(last, who); } }, '🔊');
+  const bubble = h('div.bubble', again, text);
+  bubble.style.visibility = 'hidden';
+  const el = h('div.guide', avatar, bubble);
+  avatar.addEventListener('click', () => { cheer(avatar); speak(last, who); });
+  return {
+    el,
+    say(t, { silent = false, show: visible = true } = {}) {
+      last = t; text.textContent = personalize(joinParts(t)); bubble.style.visibility = visible ? 'visible' : 'hidden';
+      return silent ? Promise.resolve() : speak(t, who);
+    },
+    cheer: () => cheer(avatar),
+  };
+}
+
+export function cheer(el) {
+  el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+}
+export function wiggle(el) {
+  el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
+}
+
+export function confetti(items = ['🍥', '💗', '⭐', '🌸', '✨']) {
+  const box = h('div.confetti');
+  for (let i = 0; i < 40; i++) {
+    const c = h('i', items[i % items.length]);
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+    c.style.animationDelay = `${Math.random() * 0.6}s`;
+    box.append(c);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 4500);
+}
+
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Losování. Během zadávání kola se tahy zapisují, aby šlo stejné zadání ukázat znovu, když se nepovedlo.
+let tape = null; let replay = null; let used = new Set();
+const drawn = (f) => { if (replay?.length) return replay.shift(); const v = f(); tape?.push(v); return v; };
+export const pick = (a) => drawn(() => a[Math.floor(Math.random() * a.length)]);
+export const rand = (lo, hi) => drawn(() => lo + Math.floor(Math.random() * (hi - lo + 1)));
+export const chance = (p) => drawn(() => Math.random() < p);
+export const newSession = () => { used = new Set(); };
+// Vybere úlohu, která v tomhle cvičení ještě nebyla. Častěji to, co se plete nebo co dlouho nebylo.
+// key = klíč do statistik (podle něj se úlohy i poznají), id = jiné rozlišení, když má víc úloh stejný klíč.
+export const pickNew = (list, key, id = key) => drawn(() => {
+  let pool = list.filter((x) => !used.has(id(x)));
+  if (!pool.length) { list.forEach((x) => used.delete(id(x))); pool = list; }
+  const w = pool.map((x) => {
+    const st = S().stats[key(x)]; const n = st ? st.ok + st.err : 0;
+    if (!n) return 1.5;
+    return 1 + 4 * (st.err / n) + Math.min(2, st.at ? (Date.now() - st.at) / (3 * 864e5) : 1);
+  });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0); let k = 0;
+  while (k < pool.length - 1 && (r -= w[k]) > 0) k++;
+  used.add(id(pool[k])); return pool[k];
+});
+// Zadá kolo a vrátí i zápis tahů; s předaným zápisem zadá totéž znovu.
+export function deal(round, old) {
+  tape = old ? null : []; replay = old ? [...old] : null;
+  try { const result = round(); return { result, tape: old || tape }; } finally { tape = null; replay = null; }
+}
+
+// Zvířecí mluva: Posypka mňouká a přede, Kumula malinko zavrní „Vrrr!“ a hopsá „Hop hop!“.
+export const PRAISE = {
+  posypka: ['Mňau, výborně, {jmeno}!', 'Prrr, super!', 'Mrrr, to je ono!', 'Mňaučko paráda!', 'Prrr, skvělé!', 'Mňau, přesně tak!', 'Šikulka, mrrr!'],
+  kumula: ['Vrrr, výborně, {jmeno}!', 'Hop hop, super!', 'Vrrr, to je ono!', 'Hop, paráda!', 'Hop hop, skvělé!', 'Vrrr, přesně tak!', 'Šikulka, hop!'],
+};
+export const RETRY = {
+  posypka: ['Mňau, skoro! Zkus to ještě jednou.', 'Mrrr, podívej se znovu.', 'To nevadí, mňau. Zkus jiné.', 'Ještě jednou, prrr, zvládneš to.'],
+  kumula: ['Hop, skoro! Zkus to ještě jednou.', 'Vrrr, podívej se znovu.', 'To nevadí, hop hop. Zkus jiné.', 'Ještě jednou, hop, zvládneš to.'],
+};

@@ -1,0 +1,167 @@
+// Světlinka písmen – čtení (průvodkyně Posypka).
+// Montessori: třístupňová lekce, hlásky, pohyblivá abeceda, sebekontrola s nápovědou.
+import { h, shuffle, pickNew, chance, rand, wait, wiggle, cheer } from '../ui.js';
+import { LETTER_INFO, UPPER, wordsFor, tokenize, base, ALL_LETTERS } from '../data/letters.js';
+import { runExercise } from '../engine.js';
+import { speak, sfx } from '../speech.js';
+
+const L = (t) => h('span.letter', t);
+const say = (api, t) => speak(t, 'posypka');
+const soundOf = (l) => LETTER_INFO[l]?.sound || l;
+
+function choices(correct, pool, n = 3) {
+  const others = shuffle(pool.filter((x) => x !== correct)).slice(0, n - 1);
+  return shuffle([correct, ...others]);
+}
+
+// --- Třístupňová lekce ---
+export function intro(node) {
+  const letters = node.letters;
+  runExercise({
+    area: 'reading', node, rounds: letters.length * 2,
+    intro: 'Mňau! Ahoj {jmeno}! Ukážu ti nová malá písmenka.',
+    round: (stage, i, api) => {
+      const l = letters[Math.floor(i / 2)];
+      const info = LETTER_INFO[l];
+      if (i % 2 === 0) {
+        // 1. stupeň: „Tohle je…“
+        return new Promise((resolve) => {
+          const big = h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', l));
+          const pic = h('div.pic', info.pic);
+          const go = h('button.btn.big.pink', 'Dál ➜');
+          stage.append(h('div.row', { style: 'align-items:center' }, big, pic), h('div', { style: 'font-size:30px;font-weight:800' }, `Velké ${UPPER(l)} už znáš, tohle je malé ${l}.`), go);
+          const tell = () => api.say(['Tohle je', `${soundOf(l)}.`, 'Jako', `${info.word}.`]);
+          big.addEventListener('click', () => { sfx.tap(); cheer(big); tell(); });
+          tell();
+          go.addEventListener('click', () => {
+            sfx.tap();
+            // 2. stupeň: „Ukaž mi…“
+            stage.replaceChildren();
+            const opts = choices(l, letters, Math.min(3, letters.length));
+            api.say(['Ukaž mi', `${soundOf(l)}.`]);
+            stage.append(h('div.row', ...opts.map((o) => {
+              const c = h('button.card', L(o));
+              c.addEventListener('click', () => {
+                if (o === l) { c.classList.add('ok'); api.ok(`r:${l}`, null, l); resolve(); } else { wiggle(c); api.miss(`r:${l}`, ['Tohle je', `${soundOf(o)}.`, 'Najdi', `${soundOf(l)}.`]); }
+              });
+              return c;
+            })));
+          });
+        });
+      }
+      // 3. stupeň: „Co je tohle?“ – vyber obrázek, který začíná touto hláskou
+      const opts = choices(l, letters, Math.min(3, letters.length));
+      api.say('Co je tohle? Ukaž obrázek, který k tomu písmenku patří.');
+      stage.append(h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', l)));
+      stage.append(h('div.row', ...opts.map((o) => {
+        const c = h('button.card.emoji', LETTER_INFO[o].pic);
+        c.addEventListener('click', () => {
+          if (o === l) { c.classList.add('ok'); api.ok(`r:${l}`, ['Ano!', `${soundOf(l)}.`, 'Jako', `${info.word}.`], l); } else { wiggle(c); api.miss(`r:${l}`, ['To je', `${LETTER_INFO[o].word}.`, 'Zkus jiný obrázek.']); }
+        });
+        return c;
+      })));
+    },
+  });
+}
+
+// --- Velké a malé ---
+export function pairsRound(stage, api, letters, known) {
+  const l = pickNew(letters, (x) => `r:${x}`);
+  const upToLow = chance(0.6);
+  const pool = [...new Set([...letters, ...known])];
+  const opts = choices(l, pool, 4);
+  const shown = upToLow ? UPPER(l) : l;
+  api.say(upToLow ? 'Najdi malé písmenko k velkému.' : 'Najdi velké písmenko k malému.');
+  stage.append(h('div.card', { style: 'height:auto;padding:10px 40px;background:#fff3a8' }, h('div.huge.letter', shown)));
+  stage.append(h('div.row', ...opts.map((o) => {
+    const c = h('button.card', L(upToLow ? o : UPPER(o)));
+    c.addEventListener('click', () => {
+      if (o === l) { c.classList.add('ok'); say(api, `${soundOf(l)}.`); api.ok(`r:${l}`, null, `${UPPER(l)} ${l}`); } else { wiggle(c); api.miss(`r:${l}`, ['Tohle je', `${soundOf(o)}.`, 'Hledáme', `${soundOf(l)}.`]); }
+    });
+    return c;
+  })));
+}
+
+export function pairs(node) {
+  runExercise({
+    area: 'reading', node, rounds: 6,
+    intro: 'Mrrr. Velká písmenka znáš. Najdeme k nim kamarády, malá písmenka!',
+    round: (stage, i, api) => pairsRound(stage, api, node.letters, node.known),
+  });
+}
+
+// --- Přečti a ukaž ---
+export function readRound(stage, api, known) {
+  const words = wordsFor(known);
+  const [w, pic] = pickNew(words, ([x]) => `wd:${x}`);
+  const others = shuffle(words.filter(([x]) => x !== w)).slice(0, 2);
+  const opts = shuffle([[w, pic], ...others]);
+  api.say('Přečti slovo a ukaž správný obrázek.');
+  stage.append(h('div.card', { style: 'height:auto;padding:16px 44px;font-size:110px' }, L(w)));
+  stage.append(h('div.row', ...opts.map(([ow, op]) => {
+    const c = h('button.card.emoji', op);
+    c.addEventListener('click', () => {
+      if (ow === w) { c.classList.add('ok'); api.ok(`wd:${w}`, ['Ano!', `${w}.`]); } else { wiggle(c); api.miss(null, ['Tohle je', `${ow}.`, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.']); }
+    });
+    return c;
+  })));
+}
+
+export function read(node) {
+  runExercise({
+    area: 'reading', node, rounds: 5,
+    intro: 'Prrr. Teď budeš číst ty, {jmeno}! Já jen poslouchám a předu.',
+    round: (stage, i, api) => readRound(stage, api, node.known),
+  });
+}
+
+// --- Pohyblivá abeceda: slyšíš slovo a skládáš ho z písmenek ---
+export function buildRound(stage, api, known) {
+  return new Promise((resolve) => {
+    const words = wordsFor(known).filter(([w]) => tokenize(w).length <= 5);
+    const [w, pic] = pickNew(words, ([x]) => `wb:${x}`);
+    const toks = tokenize(w);
+    const distract = shuffle(known.filter((k) => !toks.map(base).includes(k))).slice(0, 2);
+    const tiles = shuffle([...toks, ...distract]);
+    let pos = 0;
+    const slots = toks.map(() => h('div.slot'));
+    const hear = () => say(api, `${w}.`);
+    stage.append(
+      h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: hear }, pic), h('button.icon-btn', { onclick: hear }, '🔊')),
+      h('div.slots', ...slots),
+      h('div.row.tiles', ...tiles.map((t) => {
+        const c = h('button.card', L(t));
+        c.addEventListener('click', async () => {
+          if (c.classList.contains('gone')) return;
+          if (t === toks[pos]) {
+            sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop'); c.classList.add('gone');
+            speak(`${soundOf(base(t))}.`, 'posypka');
+            pos++;
+            if (pos === toks.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
+          } else {
+            wiggle(c);
+            api.miss(`r:${base(toks[pos])}`, ['Poslouchej:', `${w}.`, 'Jaké písmenko tam slyšíš teď?']);
+          }
+        });
+        return c;
+      })),
+    );
+    api.guide.say('Poslechni si slovo a slož ho z písmenek.', { silent: true });
+    say(api, ['Slož slovo', `${w}.`]);
+  });
+}
+
+export function build(node) {
+  runExercise({
+    area: 'reading', node, rounds: 4,
+    intro: 'Mňau! Tady je pohyblivá abeceda. Poslechni si slovo a poskládej ho.',
+    round: (stage, i, api) => buildRound(stage, api, node.known),
+  });
+}
+
+export const readingBossRound = (stage, api, node) => {
+  const r = rand(0, 99) / 100;
+  if (r < 0.34 || (node.type === 'rescue' && node.known.length < 8)) return pairsRound(stage, api, node.letters || node.known, node.known);
+  if (r < 0.67) return readRound(stage, api, node.known);
+  return buildRound(stage, api, node.known);
+};

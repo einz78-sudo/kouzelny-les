@@ -1,0 +1,120 @@
+// Pohádkový hrad – 3. kapitola čtení (průvodkyně Posypka).
+// Montessori: čtení s porozuměním přes příkazové kartičky („přečti a udělej“), skládání vět
+// a krátké pohádky. Dítě čte samo, hlas pomůže jen na požádání (🔊).
+import { h, shuffle, pick, pickNew, wait, wiggle } from '../ui.js';
+import { SENTENCES, BOARD, COMMANDS, STORIES } from '../data/stories.js';
+import { runExercise } from '../engine.js';
+import { speak, sfx } from '../speech.js';
+
+const say = (t) => speak(t, 'posypka');
+const readCard = (text, big = 58, audio = true) => h('div.card.readcard', { style: `font-size:${big}px` }, h('span.letter', text), audio ? h('button.icon-btn.mini', { onclick: (e) => { e.stopPropagation(); say(text); } }, '🔊') : null);
+
+// --- Přečti větu a ukaž obrázek ---
+export function sentenceRound(stage, api, level = 1) {
+  const [text, pic, others] = pickNew(SENTENCES[level], ([t]) => `se:${t}`);
+  api.say('Přečti větu a ukaž obrázek, který k ní patří.');
+  stage.append(readCard(text, level === 1 ? 64 : 52));
+  stage.append(h('div.row', ...shuffle([pic, ...others]).map((o) => {
+    const c = h('button.card.emoji.scenecard', o);
+    c.addEventListener('click', () => {
+      if (o === pic) { c.classList.add('ok'); api.ok(`se:${text}`, ['Ano!', text], text); } else { wiggle(c); api.miss(null, 'Přečti větu ještě jednou, slovo po slovu.'); }
+    });
+    return c;
+  })));
+}
+export function sentence(node) {
+  runExercise({ area: node.area, node, rounds: 5, intro: node.level === 1 ? 'Mňau! Vítej v pohádkovém hradě! Tady se čtou celé věty.' : 'Prrr. Teď delší věty. Čti pomalu, nikam nespěcháme.', round: (s, i, api) => sentenceRound(s, api, node.level) });
+}
+
+// --- Příkazové kartičky: přečti a udělej ---
+export function commandRound(stage, api, level = 1) {
+  return new Promise((resolve) => {
+    const [text, targets] = pickNew(COMMANDS[level], ([t]) => `cm:${t}`);
+    let k = 0;
+    api.say('Přečti kartičku a udělej, co se v ní píše.');
+    stage.append(readCard(text, level === 1 ? 56 : 44, false));
+    stage.append(h('div.board', ...shuffle(BOARD).map((o) => {
+      const c = h('button.card.emoji', o);
+      c.addEventListener('click', async () => {
+        if (c.classList.contains('ok')) return;
+        if (o === targets[k]) {
+          c.classList.add('ok'); sfx.pop(); k++;
+          if (k === targets.length) { await api.ok(`cm:${text}`, null, text); resolve(); }
+        } else { wiggle(c); api.miss(null, 'Mňau, přečti kartičku ještě jednou.'); }
+      });
+      return c;
+    })));
+  });
+}
+export function command(node) {
+  runExercise({ area: node.area, node, rounds: 5, intro: 'Mňau! Kouzelné příkazy. Přečti kartičku a udělej, co říká. Nahlas ti ji neřeknu, to je kouzlo!', round: (s, i, api) => commandRound(s, api, node.level) });
+}
+
+// --- Slož větu ze slov ---
+export function orderRound(stage, api) {
+  return new Promise((resolve) => {
+    const [text, pic] = pickNew(SENTENCES[1].filter(([t]) => t.split(' ').length >= 3), ([t]) => `so:${t}`);
+    const words = text.replace('.', '').split(' ');
+    // Čeština dovolí i sloveso na konci („Sova na stromě sedí“).
+    const orders = [words, [words[0], ...words.slice(2), words[1]]]; const laid = [];
+    let pos = 0;
+    const slots = words.map(() => h('div.slot.word'));
+    stage.append(h('div.pic', pic), h('div.slots', ...slots), h('div.row.tiles', ...shuffle(words).map((w) => {
+      const c = h('button.card.wordcard', h('span.letter', w));
+      c.addEventListener('click', async () => {
+        if (c.classList.contains('gone')) return;
+        if (orders.some((o) => o[pos] === w && laid.every((x, k) => x === o[k]))) {
+          laid.push(w);
+          sfx.pop(); slots[pos].textContent = w + (pos === words.length - 1 ? '.' : ''); slots[pos].classList.add('filled', 'pop'); c.classList.add('gone'); pos++;
+          if (pos === words.length) { await wait(300); await api.ok(`so:${text}`, laid.every((x, k) => x === words[k]) ? ['Ano!', text] : null, `${laid.join(' ')}.`); resolve(); }
+        } else { wiggle(c); api.miss(null, pos === 0 ? 'Věta začíná velkým písmenem.' : 'Podívej se na obrázek. Co se děje dál?'); }
+      });
+      return c;
+    })));
+    api.say('Šotek rozházel slova. Slož z nich větu k obrázku.');
+  });
+}
+export function order(node) {
+  runExercise({ area: node.area, node, rounds: 4, intro: 'Prrr. Věta začíná velkým písmenem a končí tečkou. Poskládáme ji!', round: (s, i, api) => orderRound(s, api) });
+}
+
+// --- Pohádka a otázky ---
+function questionRound(stage, api, st, qi, showText = false) {
+  const [q, answers] = st.q[qi];
+  if (showText) stage.append(h('div.storytext.small', ...st.text.map((t) => h('span', t + ' '))));
+  stage.append(readCard(q, 48));
+  stage.append(h('div.row', ...shuffle(answers).map((a) => {
+    const c = h('button.card.wordcard', h('span.letter', a));
+    c.addEventListener('click', () => {
+      if (a === answers[0]) { c.classList.add('ok'); api.ok(null); } else { wiggle(c); api.miss(null, 'Najdi to v pohádce. Je to tam napsané.'); }
+    });
+    return c;
+  })));
+  api.say('Přečti otázku a vyber odpověď.');
+}
+export function story(node) {
+  const st = STORIES[node.story];
+  runExercise({
+    area: node.area, node, rounds: 3,
+    intro: ['Mňau! Pohádka', `${st.title}.`, 'Přečti si ji sama. Když budeš chtít, ťukni na reproduktor.'],
+    round: (stage, i, api) => {
+      if (i === 0) {
+        return new Promise((resolve) => {
+          const done = h('button.btn.big.pink', '📖 Přečetla jsem');
+          stage.append(h('div.pic.storypic', st.pic), h('div.storytext', ...st.text.map((t) => h('span', t + ' '))), h('div.storyrow', h('button.icon-btn', { onclick: () => say(st.text) }, '🔊'), done));
+          done.addEventListener('click', async () => { sfx.tap(); await api.ok(null, 'Prrr, krásně! Teď ti položím otázky.'); resolve(); });
+        });
+      }
+      return questionRound(stage, api, st, i - 1, true);
+    },
+  });
+}
+
+const KINDS = {
+  sentence: (s, a) => sentenceRound(s, a, pick([1, 2])),
+  command: (s, a) => commandRound(s, a, pick([1, 2])),
+  order: (s, a) => orderRound(s, a),
+  storyq: (s, a) => { const st = pick(STORIES); return questionRound(s, a, st, pick([0, 1]), true); },
+};
+export const castleBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api);
+export const CASTLE = { sentence, command, order, story };

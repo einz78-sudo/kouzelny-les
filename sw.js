@@ -1,0 +1,43 @@
+// Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
+const CACHE = 'kouzelny-les-v15';
+const VOICES = 'kouzelny-les-hlasy'; // nahrávky, nemažou se s novou verzí
+const FILES = [
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
+  'js/art.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
+  'js/data/stories.js', 'js/data/syllables.js', 'js/engine.js', 'js/main.js', 'js/modules/boss.js',
+  'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
+  'js/modules/meadow.js', 'js/modules/post.js', 'js/modules/reading.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
+  'js/pics.js', 'js/progress.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
+  'js/state.js', 'js/ui.js',
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Nejdřív síť (aby se nové verze hned projevily), bez sítě z cache.
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  if (e.request.url.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
+  e.respondWith(
+    fetch(e.request).then((r) => {
+      const copy = r.clone();
+      if (r.ok && new URL(e.request.url).origin === location.origin) caches.open(CACHE).then((c) => c.put(e.request, copy));
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })),
+  );
+});
+
+// Nahrávka z iPadu, jinak ze sítě. Safari si o zvuk říká po částech (Range), proto se z uložené vyřízne kousek.
+async function voice(req) {
+  const hit = await caches.match(req.url);
+  if (!hit) return fetch(req);
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!range) return hit;
+  const buf = await hit.arrayBuffer(); const from = Number(range[1]); const to = Math.min(range[2] ? Number(range[2]) : Infinity, buf.byteLength - 1);
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buf.byteLength}` } });
+  return new Response(buf.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1), 'Content-Range': `bytes ${from}-${to}/${buf.byteLength}` } });
+}

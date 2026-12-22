@@ -1,0 +1,134 @@
+// Předčítání. Dočasně hlas iPadu (Web Speech API, čeština).
+// Až budou hotové předem nahrané AI hlasy, stačí je dát do složky audio/ a zapsat do audio/manifest.json
+// ve tvaru { "posypka|Text věty": "soubor.mp3" } – hra je pak přehraje místo hlasu iPadu.
+import { S, personalize } from './state.js';
+
+let manifest = {};
+let voices = [];
+let current = null;
+
+const VOICE_STYLE = {
+  posypka: { pitch: 1.1, rate: 0.95 },
+  kumula: { pitch: 0.95, rate: 0.95 },
+  narrator: { pitch: 1.0, rate: 0.95 },
+};
+
+export async function initSpeech() {
+  try {
+    const r = await fetch('audio/manifest.json');
+    if (r.ok) manifest = await r.json();
+    setTimeout(saveVoices, 8000);
+  } catch (e) { /* bez nahrávek */ }
+  const load = () => { voices = (window.speechSynthesis?.getVoices() || []).filter((v) => v.lang && v.lang.toLowerCase().startsWith('cs')); };
+  load();
+  window.speechSynthesis?.addEventListener?.('voiceschanged', load);
+}
+
+// Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 13 MB, jen jednou).
+async function saveVoices() {
+  if (FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
+  try {
+    const cache = await caches.open('kouzelny-les-hlasy');
+    const have = new Set((await cache.keys()).map((r) => r.url));
+    for (const file of new Set(Object.values(manifest))) {
+      const url = new URL(`audio/${file}`, location.href).href;
+      if (have.has(url)) continue;
+      const r = await fetch(url);
+      if (r.status === 200) await cache.put(url, r);
+    }
+  } catch (e) { /* bez internetu nebo málo místa: zkusí se příště */ }
+}
+
+export function czechVoices() { return voices; }
+
+function pickVoice() {
+  const want = S().settings.voice;
+  if (want) { const v = voices.find((x) => x.voiceURI === want); if (v) return v; }
+  return voices.find((v) => /premium|enhanced|vylepš/i.test(v.name)) || voices.find((v) => /zuzana/i.test(v.name)) || voices[0] || null;
+}
+
+let seq = 0;
+export function stop() {
+  seq++;
+  if (current) { current.pause(); current = null; }
+  window.speechSynthesis?.cancel();
+}
+
+const FAST = location.search.includes('test');
+// Text může být i pole kousků, např. ['Slož slovo', 'lama']. Každý kousek má vlastní nahrávku,
+// takže stačí namluvit každé slovo jednou místo všech kombinací. Když nějaký kousek chybí, přečte vše hlas iPadu.
+export const joinParts = (t) => (Array.isArray(t) ? t.join(' ').replace(/ ([.,!?])/g, '$1') : t);
+
+// Sběr vět pro generování nahrávek (jen při ?collect)
+const COLLECT = location.search.includes('collect');
+if (COLLECT) window.__phrases = new Set();
+
+// Zvířátka na Paloučku mluví Posypčiným hlasem.
+function fileFor(text, who) { const v = who === 'narrator' ? 'posypka' : who; return manifest[`${v}|${text}`] || null; }
+
+function playFile(file) {
+  return new Promise((res) => {
+    const a = new Audio(`audio/${file}`);
+    current = a;
+    a.onended = a.onerror = () => res();
+    a.play().catch(() => res());
+  });
+}
+
+export async function speak(text, who = 'narrator') {
+  stop();
+  const parts = Array.isArray(text) ? text : [text];
+  if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
+  if (FAST) return;
+  const files = parts.map((p) => fileFor(p, who));
+  if (files.every(Boolean)) {
+    const my = seq;
+    for (const f of files) { if (seq !== my) break; await playFile(f); }
+    return;
+  }
+  return tts(personalize(joinParts(text)), who);
+}
+
+function tts(text, who) {
+  const synth = window.speechSynthesis;
+  if (!synth) return Promise.resolve();
+  return new Promise((res) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'cs-CZ';
+    const v = pickVoice();
+    if (v) u.voice = v;
+    const st = VOICE_STYLE[who] || VOICE_STYLE.narrator;
+    u.pitch = st.pitch; u.rate = st.rate;
+    let done = false;
+    const end = () => { if (!done) { done = true; res(); } };
+    u.onend = end; u.onerror = end;
+    setTimeout(end, 1500 + text.length * 120);
+    synth.speak(u);
+  });
+}
+
+// Krátké zvukové efekty bez souborů (Web Audio).
+let ctx = null;
+function ac() {
+  if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function tone(freq, start, dur, type = 'sine', vol = 0.18) {
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(); const g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, c.currentTime + start);
+  g.gain.linearRampToValueAtTime(vol, c.currentTime + start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + dur);
+  o.connect(g).connect(c.destination);
+  o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05);
+}
+export const sfx = {
+  tap: () => tone(660, 0, 0.08, 'triangle', 0.12),
+  ok: () => { tone(784, 0, 0.12, 'triangle'); tone(1046, 0.1, 0.18, 'triangle'); },
+  oops: () => { tone(330, 0, 0.14, 'sine', 0.12); tone(294, 0.12, 0.18, 'sine', 0.12); },
+  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.11, 0.25, 'triangle')),
+  pop: () => tone(900, 0, 0.06, 'square', 0.06),
+  unlock: () => ac(),
+};
