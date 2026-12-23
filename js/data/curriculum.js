@@ -231,6 +231,20 @@ export const CABIN_ITEMS = [
   { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 800, y: 190, size: 78 },
 ];
 
+// Věci do karavanu v Jarním lese (scenes.js: vanSvg). Schválně jich je málo, ať je na podlaze místo.
+export const VAN_ITEMS = [
+  { id: 'volant', e: '🚐', name: 'Volant', kind: 'floor', x: 112, y: 556, size: 190 },
+  { id: 'hamaka', e: '🛌', name: 'Síť', kind: 'floor', x: 822, y: 590, size: 270 },
+  { id: 'palacinky', e: '🥞', name: 'Palačinky', kind: 'small', x: 400, y: 392, size: 62 },
+  { id: 'limonada', e: '🥤', name: 'Limonáda', kind: 'small', x: 496, y: 392, size: 72 },
+  { id: 'tulipany', e: '🌷', name: 'Tulipány', kind: 'small', x: 592, y: 392, size: 84 },
+  { id: 'harmonika', e: '🪗', name: 'Harmonika', kind: 'small', x: 262, y: 612, size: 92 },
+  { id: 'lampion', e: '🏮', name: 'Lampion', kind: 'wall', x: 862, y: 104, size: 104 },
+  { id: 'dalekohled', e: '🔭', name: 'Dalekohled', kind: 'small', x: 806, y: 252, size: 78 },
+  { id: 'zabka', e: '🐸', name: 'Žabka', kind: 'small', x: 910, y: 252, size: 64 },
+  { id: 'drak', e: '🪁', name: 'Drak', kind: 'wall', x: 190, y: 110, size: 120 },
+];
+
 // Věci do domečku. Vyrábějí se v dílně (modules/workshop.js).
 // kind: wall = na zeď, floor = velký kus na podlahu, small = na nábytek nebo na zem.
 // x, y = výchozí místo v pokoji 1000 × 640 (y = spodek věci, u věcí na zeď střed), size = výška.

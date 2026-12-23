@@ -142,7 +142,7 @@ function landscape(season, ids) {
     `<path d="${RIVER}" fill="none" stroke="${S.bank}" stroke-width="26" stroke-linejoin="round"/><path d="${RIVER}" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${RIVER}" fill="${lin(...S.water, 'v')}"/>` + line('M958 560q-34 36-50 76M842 660q-20 60-56 116M730 860q-26 50-44 110M880 610q-6 40-26 80M800 830q-26 60-40 130', '#fff', 6, 0.7) + line('M790 770q24 0 40-30M690 930q30 6 50-20', S.water[2], 5, 0.5) +
     [['M330 700Q470 700 530 770Q590 850 660 850', 46], ['M940 850Q1080 830 1130 770Q1170 720 1250 690', 44], ['M340 730Q250 850 60 980', 58]].map(([d, w]) => line(d, S.path[0], w + 9, 0.8) + line(d, S.path[1], w) + `<path d="${d}" fill="none" stroke="${S.path[2]}" stroke-width="7" stroke-dasharray="1 34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf0" stroke-width="5" stroke-dasharray="1 51" stroke-linecap="round" transform="translate(9 -9)"/>`).join('') +
     ids.map((id) => DRAW[id].art(P[id].x, P[id].y)).join('') +
-    big(1500, 900, 0.95, 4) + big(132, 900, 0.95, 3) + (winter ? cabinArt : cottageArt)(P.house.x, P.house.y) + meadowArt(P.meadow.x, P.meadow.y, winter ? '#eaf3ff' : '#b9e582') +
+    big(1500, 900, 0.95, 4) + big(132, 900, 0.95, 3) + ({ winter: cabinArt, spring: vanArt }[season] || cottageArt)(P.house.x, P.house.y) + meadowArt(P.meadow.x, P.meadow.y, winter ? '#eaf3ff' : '#b9e582') +
     S.flowers.slice(0, 3).map((c, i) => [[250, 890], [330, 850], [410, 920], [980, 910], [1390, 930], [1390, 830], [500, 960]].filter((_, k) => k % 3 === i).map(([x, y]) => flower(x, y, c, 1.1)).join('')).join('') +
     (winter ? at(1420, 946, 1, shadow(6, 6, 62, 14) + vol(el(0, -36, 48, 44), '#f6faff', { w: 11 }) + vol(el(0, -108, 34), '#f6faff', { w: 9 }) + line('M-46-60q-26-10-36-30M46-60q26-10 36-30', '#7a4e2e', 6) + `<circle cx="-11" cy="-114" r="4.5" fill="${INK}"/><circle cx="11" cy="-114" r="4.5" fill="${INK}"/><circle cy="-46" r="4.5" fill="${INK}"/><circle cy="-26" r="4.5" fill="${INK}"/>` + vol('M0-108l30 7l-30 5Z', '#ff9a3d', { w: 2, sw: 3 }) + line('M-14-94q14 10 28 0', INK, 3.5) + vol('M-32-78Q0-62 32-78L30-66Q0-52-30-66Z', '#f0463c', { w: 3, sw: 4 }))
       : at(232, 968, 0.8, mushroom(season === 'spring' ? '#ff8bbd' : '#f0463c')) + at(1440, 968, 0.7, mushroom('#ffb52e'))) + grassy(26, 0, 1600, 985, 1010, 40, 2) +
@@ -163,7 +163,7 @@ export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt }
   const P = PLACES, S = SEASON[season], H = P.house, M = P.meadow;
   const mine = pets.slice(-4);
   const live = draw('0 0 1600 1000', () =>
-    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${smoke(H.x, H.y)}${sign(H.lx, H.ly, season === 'winter' ? 'Srub' : 'Domeček', '')}</g>` +
+    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${season === 'spring' ? '' : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}</g>` +
     `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, 330, 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y - 104 - (k % 2) * 12}" width="86" height="86" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : `<text x="${M.x}" y="${M.y - 56}" font-size="48" text-anchor="middle">🐾</text>`}${sign(M.lx, M.ly, 'Palouček', '')}</g>` +
     places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x + (pl.id === 'writing' ? 50 : 0), y + 60, 400, 300)}${DRAW[pl.id].live(x, y)}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}</g>`; }).join('') +
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
@@ -341,6 +341,52 @@ export function cabinSvg() {
     line('M776 204v24l22-24M920 204v24l-22-24', INK, 5) + plank(747, 190, 202, 14, wood, 4) +
     // trámy pod stropem
     plank(-10, -8, 1020, 38, '#7a4a2a', 4) + [120, 460, 700].map((x) => plank(x, -10, 34, 64, '#8a5732', 4)).join(''), 'class="room-bg" preserveAspectRatio="none"');
+}
+export const VAN_SURFACES = [
+  [345, 655, 392],  // výklopný stolek pod oknem
+  [765, 955, 252],  // police nad sítí
+];
+// Krajina za oknem karavanu: dva stejné díly vedle sebe, takže při jízdě navazují (css .land).
+const wave = (y, a, n, base) => `M0 ${base}V${y}` + Array.from({ length: 80 }, (_, i) => `L${(i + 1) * 25} ${f(y - a * Math.sin(((i + 1) / 80) * 6.2832 * n))}`).join('') + `V${base}Z`;
+const cottage = (x, y, s, roof) => at(x, y, s, vol(box(-34, -50, 68, 52, 4), '#fff0d8', { w: 7 }) + vol('M-46-46L0-92L46-46Z', roof, { w: 7 }) + `<path d="${box(-22, -36, 16, 16, 2)}" fill="#9fdcff" stroke="${INK}" stroke-width="4"/>` + vol(box(6, -28, 17, 30, 3), '#a86a3d', { w: 3, sw: 4 }));
+const lamb = (x, y, s) => at(x, y, s, line('M-14-8V6M14-8V6', INK, 7) + vol(scallop(0, -22, 26, 18, 9, 2), '#ffffff', { w: 5, sw: 4 }) + vol(el(28, -30, 11, 13), '#5a4a5e', { w: 3, sw: 4 }));
+let landUrl = '';
+const land = () => (landUrl ||= still(draw('0 0 2000 300', () =>
+  cloud(240, 60, 0.7, 0) + cloud(820, 44, 0.6, 0) + cloud(1330, 66, 0.75, 0) + cloud(1790, 48, 0.55, 0) +
+  `<path d="M860 220L1010 96L1090 160L1180 84L1330 220Z" fill="#b4d0f0"/><path d="M1010 96l-34 28l24-4l14 12l16-14l18 6ZM1180 84l-32 29l24-4l12 12l18-14l20 8Z" fill="#fff"/>` +
+  `<path d="${wave(188, 16, 3, 300)}" fill="${lin('#b9e6b0', '#8fcf94', null, 'v')}"/>` + `<path d="${wave(216, 13, 2, 300)}" fill="${lin('#d2f39c', '#83cc62', null, 'v')}" stroke="${INK}" stroke-width="3.5"/>` +
+  // rozkvetlý sad s jehňátky
+  [[110, 0.36, '#ffb2d6'], [230, 0.42, '#ffd9ea'], [380, 0.38, '#ffb2d6']].map(([x, s, c], i) => at(x, 236, s, tree(c, i + 3))).join('') + lamb(168, 264, 0.8) + lamb(304, 270, 0.95) +
+  // jezero s plachetnicí
+  vol(el(690, 250, 180, 27), '#6cc7ff', { w: 9, sw: 4 }) + line('M590 244h40M740 262h52M650 268h34', '#fff', 4, 0.8) + at(690, 246, 0.9, line('M0-10V-92', INK, 6) + vol('M6-90L48-24H6Z', '#fff6e6', { w: 4, sw: 4 }) + vol('M-6-78L-36-24H-6Z', '#f0564c', { w: 4, sw: 4 }) + vol('M-44-16H46Q36 8 22 8H-22Q-38 8-44-16Z', '#a86a3d', { w: 4 })) +
+  // vesnička
+  cottage(1040, 246, 0.84, '#f0564c') + cottage(1130, 258, 0.95, '#a07be8') + at(1220, 248, 0.9, vol(box(-20, -96, 40, 98, 3), '#fff6e6', { w: 6 }) + vol('M-28-92L0-150L28-92Z', '#4aa3d8', { w: 6 }) + `<circle cy="-66" r="11" fill="#fff" stroke="${INK}" stroke-width="4"/>` + line('M0-66V-73M0-66H5', INK, 3)) + cottage(1306, 256, 0.88, '#ff9a3d') +
+  // balón nad květinami
+  at(1560, 146, 0.8, line('M-26 30L-14 74M26 30L14 74', INK, 4) + vol('M0-76Q58-74 56-20Q50 26 18 46H-18Q-50 26-56-20Q-58-74 0-76Z', '#ff7eb6', { w: 10, tex: line('M0-78V48M-28-72Q-44-10-14 48M28-72Q44-10 14 48', '#ffe066', 9) }) + vol(box(-18, 70, 36, 24, 5), '#c98a55', { w: 4, sw: 4 })) +
+  [[1450, 258], [1500, 274], [1560, 256], [1620, 272], [1690, 260]].map(([x, y], i) => flower(x, y, ['#ff7eb6', '#ffd84d', '#c7a6ff'][i % 3], 1)).join('') + at(1800, 236, 0.5, pine('#3aa36c', 0)) + at(1870, 242, 0.62, pine('#2f9462', 0)) + at(1940, 238, 0.46, pine('#3aa36c', 0)), 'width="2000" height="300"')));
+export function vanSvg() {
+  const wood = '#e2a767', mint = '#8fd9c8', hole = (x, y, w, h, r) => `M${x + r} ${y}Q${x} ${y} ${x} ${y + r}V${y + h - r}Q${x} ${y + h} ${x + r} ${y + h}H${x + w - r}Q${x + w} ${y + h} ${x + w} ${y + h - r}V${y + r}Q${x + w} ${y} ${x + w - r} ${y}Z`;
+  const rim = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="20"/><path d="${d}" fill="none" stroke="#f4f8ff" stroke-width="11"/>`;
+  const wide = hole(290, 96, 420, 190, 34), front = 'M-20 130Q-20 128 30 128H86Q104 128 110 150L134 300Q136 318 118 318H-20Z', shine = (d) => `<path d="${d}" fill="#fff" opacity=".28"/>`;
+  return `<div class="outside"><div class="land"><img src="${land()}" alt=""><img src="${land()}" alt=""></div></div>` + draw('0 0 1000 640', () =>
+    // stěna s vyříznutými okny
+    vol('M-20-20H1020V460H-20Z' + wide + 'M-20 318H118Q136 318 134 300L110 150Q104 128 86 128H-20Z', '#fff1d6', { w: 6, sw: 0 }) + vol('M-20-20H1020V60Q1010 34 960 34H40Q-10 34-20 60Z', mint, { w: 8 }) +
+    vol('M-20 352H1020V452H-20Z', mint, { w: 8, tex: line(Array.from({ length: 21 }, (_, i) => `M${i * 50} 352V452`).join(''), '#4fa896', 3, 0.5) }) + vol(box(-20, 342, 1040, 14, 4), '#ffffff', { w: 3, sw: 4 }) +
+    `<rect y="446" width="1000" height="200" fill="${lin('#d9a06a', '#f0c48c', null, 'v')}"/>` + line([0, 1, 2, 3].map((k) => `M0 ${450 + k * k * 11 + k * 28}H1000`).join(''), '#a86a3d', 3, 0.5) + vol(box(-20, 440, 1040, 13, 4), wood, { w: 3, sw: 4 }) +
+    shine('M330 104L300 200V270L390 104ZM440 104L354 278H384L470 104Z') + rim(wide) + rim(front) +
+    // záclonky a tyč
+    line('M262 84H738', INK, 13) + line('M262 84H738', '#ffcf3a', 6) + [0, 1].map((k) => `<g ${k ? 'transform="translate(1000 0) scale(-1 1)"' : ''}>${vol('M268 86H344Q340 170 306 210Q312 260 302 304Q284 312 266 302Z', '#ff9ccb', { w: 7, tex: [[290, 116], [318, 134], [284, 160], [300, 190], [282, 226], [290, 268], [322, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".9"/>`).join('') })}${vol(box(266, 204, 44, 13, 6), '#ffcf3a', { w: 3, sw: 4 })}</g>`).join('') +
+    // palubní deska u předního okna
+    vol('M-20 330H150Q176 332 176 360V452H-20Z', '#6c95d8', { w: 9 }) + vol(box(14, 356, 66, 34, 8), '#fff6e6', { w: 4, sw: 4 }) + line('M28 382A20 20 0 0 1 66 382M47 382L58 368', '#f0564c', 4) + [106, 134].map((x, i) => vol(el(x, 372, 9), ['#ffcf3a', '#7ed06a'][i], { w: 3, sw: 4 })).join('') +
+    // výklopný stolek, police, kobereček
+    line('M500 402V520', INK, 18) + line('M500 402V520', '#d5dcec', 9) + shadow(500, 524, 70, 9) + vol(box(458, 512, 84, 12, 6), '#b9c4da', { w: 3, sw: 4 }) + vol(box(338, 392, 324, 18, 9), wood, { w: 5 }) +
+    line('M790 266v24l22-24M930 266v24l-22-24', INK, 5) + vol(box(758, 252, 204, 14, 5), wood, { w: 4, sw: 4 }) +
+    shadow(500, 604, 230, 36, 0.25) + vol(el(500, 590, 210, 36), '#7cc8f0', { w: 8 }) + vol(el(500, 588, 160, 25), '#fff6e6', { w: 5, sw: 4 }) + vol(el(500, 587, 104, 15), '#ff9ccb', { w: 4, sw: 4 }), 'class="room-bg" preserveAspectRatio="none"');
+}
+function vanArt(x, y) { // Karavan na mapě
+  return shadow(x + 6, y + 10, 172, 22, 0.5) + vol(`M${x - 150} ${y - 26}V${y - 150}Q${x - 148} ${y - 196} ${x - 98} ${y - 196}H${x + 86}Q${x + 124} ${y - 194} ${x + 138} ${y - 140}L${x + 156} ${y - 84}V${y - 26}Q${x + 154} ${y - 14} ${x + 142} ${y - 14}H${x - 138}Q${x - 150} ${y - 14} ${x - 150} ${y - 26}Z`, '#fff6e6', { w: 13, tex: `<path d="M${x - 160} ${y - 84}H${x + 170}V${y}H${x - 160}Z" fill="#7fd3c0"/>` + line(`M${x - 160} ${y - 84}H${x + 170}`, INK, 5) }) +
+    vol(`M${x + 78} ${y - 166}H${x + 100}Q${x + 112} ${y - 160} ${x + 128} ${y - 98}H${x + 78}Z`, '#bfeaff', { w: 5 }) + [-118, -44].map((d) => vol(box(x + d, y - 160, 56, 48, 9), '#ffe9a0', { w: 5 }) + vol(`M${x + d} ${y - 160}h56v12q-7 9-14 0q-7 9-14 0q-7 9-14 0q-7 9-14 0Z`, '#ff8fc4', { w: 2, sw: 3.5 })).join('') + vol(box(x + 26, y - 152, 42, 134, 8), '#ff9ccb', { w: 6 }) + `<circle cx="${x + 58}" cy="${y - 82}" r="4.5" fill="${INK}"/>` +
+    vol(`M${x - 80} ${y - 40}c-20-13-18-27-7-27c4 0 6 3 7 6c1-3 4-6 8-6c10 0 12 15-8 27Z`, '#ff7eb6', { w: 3, sw: 4 }) + [-96, 108].map((d) => vol(el(x + d, y - 12, 27), '#4a4060', { w: 6 }) + vol(el(x + d, y - 12, 12), '#e6ecf8', { w: 3, sw: 4 })).join('') + vol(el(x + 150, y - 44, 8), '#ffe066', { w: 2, sw: 4 });
 }
 function cabinArt(x, y) { // Srub na mapě: stejně velký jako domeček, stěny z klád
   return shadow(x + 12, y + 8, 158, 24, 0.5) + vol(box(x + 62, y - 236, 34, 80, 5), '#a9b0c0', { w: 7 }) + [0, 1, 2, 3, 4].map((k) => vol(box(x - 126, y - 134 + k * 28, 252, 29, 13), k % 2 ? '#c4884f' : '#a8693a', { w: 6, sw: 4.5 }) + [-112, 112].map((d) => vol(el(x + d, y - 120 + k * 28, 9), '#f0cd98', { w: 2, sw: 3 })).join('')).join('') +

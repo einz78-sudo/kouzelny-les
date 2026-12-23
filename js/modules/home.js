@@ -3,6 +3,7 @@
 import { h, cheer, confetti, wait } from '../ui.js';
 import { speak, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
+import { PETS } from '../data/pets.js';
 
 const ALL = ['posypka', 'holka', 'kumula'];
 // Místa, kam se dá vlézt. Souřadnice jsou ve čtverci 200 × 200 jako obrázky věcí (js/pics.js).
@@ -20,9 +21,10 @@ const SPOT = {
 };
 Object.assign(SPOT, {
   palanda: { parts: true, grow: 1.25, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
+  hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
   kreslo: { grow: 1.35, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
-const FOOD = ['dort', 'susenky', 'muffin', 'pernicek'];
+const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
 const STORIES = [
   'Byl jednou jeden ježek a ten hledal čepici. Měl ji celou dobu na bodlinách!',
   'Liška a zajíc stavěli sněhuláka. V noci ožil a uvařil jim kakao.',
@@ -48,6 +50,7 @@ const CAMP = [ // ke kytaře
   tune('0 0 4 7 9 7 4:2 5 5 9 7 4 2 0:2 7 9 12 9 7 4 2:2 0 4 7 4 2 -1 0:2'),
   tune('7 7 4 7 9:2 7:2 5 4 2 5 4:4 7 7 4 7 12:2 9:2 7 5 4 2 0:4'),
 ];
+const TRIP = tune('7 7 4:2 7 7 4:2 7 7 9 7 5:3 -:1 5 5 2:2 5 5 2:2 5 5 7 5 4:3 -:1'); // Skákal pes, na cestu
 const SILENT = tune('7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 14:2 14 17:1.5 14:.5 11 12:3 16:3 12:1.5 7:.5 4 7:1.5 5:.5 2 0:4'); // Tichá noc
 const LULLABY = tune('0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:3');
 
@@ -88,7 +91,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   const puffs = (list, el, gap = 130) => list.forEach((t, k) => setTimeout(() => { if (!el.isConnected) return; const [x, y] = at(el); puff(t, x + (k % 3 - 1) * 26, y + 10); }, k * gap));
 
   function lights() {
-    const asleep = inside('postel').length === 3 || inside('palanda').length === 3;
+    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 3;
     night.classList.toggle('on', light.lamp || light.stars || asleep); sky.classList.toggle('on', light.stars);
   }
 
@@ -192,9 +195,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   let beatTimer = 0;
   function endDance() {
     if (!dancing) return; dancing = false; hush(); clearInterval(beatTimer);
-    stage.classList.remove('disco'); things.radio?.classList.remove('loud'); things.kytara?.classList.remove('loud'); ALL.forEach((w) => people[w].classList.remove('dance')); home();
+    stage.classList.remove('disco'); things.radio?.classList.remove('loud'); things.kytara?.classList.remove('loud'); things.harmonika?.classList.remove('loud'); ALL.forEach((w) => people[w].classList.remove('dance')); home();
   }
-  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP]]) if (things[id]) things[id].onTap = () => {
+  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP], ['harmonika', SONGS]]) if (things[id]) things[id].onTap = () => {
     if (busy) return true;
     if (dancing) { endDance(); return true; }
     stop(); hush(); gather({ posypka: [330, 606], holka: [500, 622], kumula: [670, 606] });
@@ -202,7 +205,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     beatTimer = setInterval(() => { if (!stage.isConnected) { clearInterval(beatTimer); return; } const [x, y] = at(things[id]); puff(['🎵', '🎶'][Math.random() < 0.5 ? 0 : 1], x, y); }, 600);
     (async () => {
       const said = await speak('Vrrr, tancujeme! Hop hop!', 'kumula');
-      for (let k = 0; said && dancing && k < 3; k++) if (!(await play(songs[song++ % songs.length], { beat: 290, stage }))) return;
+      for (let k = 0; said && dancing && k < 3; k++) if (!(await play(songs[song++ % songs.length], { beat: 290, stage, ...(id === 'harmonika' && { type: 'sawtooth', vol: 0.045 }) }))) return;
       if (dancing && stage.isConnected) endDance();
     })();
     return true;
@@ -272,11 +275,11 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     };
     if (glowing.krb) fire(true);
   }
-  if (things.kakao) things.kakao.onTap = () => { if (!busy) cocoa(); return true; };
-  async function cocoa() {
-    busy = true; endDance(); stop(); hush(); things.kakao.classList.add('eaten');
+  for (const [id, yum] of [['kakao', 'Mňam, kakao s bonbonky! To hřeje v bříšku.'], ['limonada', 'Mňam, limonáda! Ta šimrá v nose.']]) if (things[id]) things[id].onTap = () => { if (!busy) drink(id, yum); return true; };
+  async function drink(id, yum) {
+    busy = true; endDance(); stop(); hush(); things[id].classList.add('eaten');
     const spot = { posypka: [330, 600], holka: [500, 600], kumula: [670, 600] }; gather(spot);
-    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', 'kakao')); c.style.left = `${(spot[w][0] + shift) / 10}%`; stage.append(c); return c; });
+    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', id)); c.style.left = `${(spot[w][0] + shift) / 10}%`; stage.append(c); return c; });
     await wait(700);
     for (let r = 0; r < 3; r++) for (const [k, w] of ALL.entries()) {
       if (!stage.isConnected) return;
@@ -284,9 +287,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       if (r === 2) puffs(['💗'], people[w]);
       await wait(330);
     }
-    await speak('Mňam, kakao s bonbonky! To hřeje v bříšku.', 'posypka');
+    await speak(yum, 'posypka');
     if (!stage.isConnected) return;
-    cups.forEach((c) => c.remove()); things.kakao.classList.remove('eaten'); busy = false; home();
+    cups.forEach((c) => c.remove()); things[id].classList.remove('eaten'); busy = false; home();
   }
   const tree = (on) => { glowing.stromecek = on; things.stromecek.classList.toggle('lit', on); stage.classList.toggle('xmas', on); };
   if (things.stromecek) {
@@ -309,6 +312,41 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   if (things.sova) things.sova.onTap = () => { [0, 0.45, 0.62, 0.8].forEach((t, k) => note(k ? 370 : 392, t, k === 3 ? 0.5 : 0.22, 'sine', 0.16)); puffs(['🎵'], things.sova); };
   if (things.svicka) things.svicka.onTap = () => { light.lamp = !light.lamp; lights(); };
   if (things.darek) things.darek.onTap = () => { puffs([['🧸', '⭐', '🍬'], ['🚂', '🎈', '💗'], ['🪀', '🍭', '⭐'], ['🦄', '💗', '🎀']][Math.floor(Math.random() * 4)], things.darek, 180); sfx.ok(); };
+
+  // ---- Karavan: jízda, dalekohled, drak a žabka ----
+  let engine = 0;
+  function drive(on) {
+    if (stage.classList.contains('driving') === on) return;
+    stage.classList.toggle('driving', on); clearInterval(engine); engine = 0;
+    if (on) engine = setInterval(() => { if (!stage.isConnected) { clearInterval(engine); return; } note(70 + Math.random() * 8, 0, 0.12, 'sawtooth', 0.025); }, 130);
+  }
+  if (things.volant) things.volant.onTap = () => {
+    if (busy) return true;
+    endDance(); stop(); hush();
+    if (engine) { drive(false); sfx.ok(); home(); return true; }
+    // Kdo leží v síti, jede vleže dál; ostatní si stoupnou k volantu a k oknu.
+    const at0 = { holka: [236, 600], posypka: [410, 606], kumula: [530, 612] };
+    for (const w of ALL) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
+    note(330, 0, 0.18, 'square', 0.07); note(330, 0.26, 0.3, 'square', 0.07);
+    drive(true);
+    speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, vol: 0.08, stage }))) return; });
+    return true;
+  };
+  if (things.dalekohled) things.dalekohled.onTap = () => {
+    if (stage.querySelector('.scope')) return true;
+    stop(); const pet = PETS[Math.floor(Math.random() * PETS.length)];
+    const lens = h('div.scope', h('div.lens', pic('pet', pet.id))); stage.append(lens); sfx.pop();
+    speak('Mňau! Koukej, kdo je venku!', 'posypka'); setTimeout(() => lens.remove(), 4200); return true;
+  };
+  if (things.drak) things.drak.onTap = () => {
+    if (things.drak.classList.contains('flying')) return true;
+    things.drak.classList.add('flying'); [523, 659, 784, 1047, 784, 659].forEach((f, k) => note(f, k * 0.28, 0.35, 'sine', 0.07));
+    ALL.forEach((w, k) => setTimeout(() => { if (!where[w]) cheer(people[w]); }, 300 + k * 700)); setTimeout(() => things.drak.classList.remove('flying'), 4200); return true;
+  };
+  if (things.zabka) things.zabka.onTap = () => { for (const t of [0, 0.34]) for (let k = 0; k < 5; k++) note(170 + k * 14, t + k * 0.035, 0.05, 'sawtooth', 0.09); };
+  if (things.tulipany) things.tulipany.onTap = () => { puffs(['🦋', '🐝', '🦋', '🌸'], things.tulipany, 220); sfx.pop(); };
+  if (things.lampion) things.lampion.onTap = () => { light.lamp = !light.lamp; lights(); things.lampion.classList.toggle('lit', light.lamp); };
+  if (things.lampion && light.lamp) things.lampion.classList.add('lit');
 
   // ---- Světla, bubliny a zvířátka ----
   if (things.lucerna) things.lucerna.onTap = () => { light.lamp = !light.lamp; if (!light.lamp) light.stars = false; lights(); };

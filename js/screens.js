@@ -1,8 +1,8 @@
 import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
-import { AREAS, BADGES, ITEMS, CABIN_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
+import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText } from './progress.js';
-import { forestHtml, roomSvg, cabinSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, FLOOR } from './scenes.js';
+import { forestHtml, roomSvg, cabinSvg, vanSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
 import { CURSIVE } from './data/cursive.js';
@@ -81,8 +81,8 @@ export function mapScreen(chapter) {
     const id = g.dataset.go; sfx.tap();
     g.classList.add('tapped');
     if (id === 'house') {
-      if (chapter === 2 && !chapterOpen(2)) { sfx.oops(); speak('Srub se otevře, až se dostaneš do Zimního lesa.', 'kumula'); return; }
-      return setTimeout(() => nav.house(chapter === 2 ? 'srub' : 'dum'), 250);
+      if (!chapterOpen(chapter)) { sfx.oops(); speak(chapter === 2 ? 'Srub se otevře, až se dostaneš do Zimního lesa.' : 'Karavan se otevře, až se dostaneš do Jarního lesa.', 'kumula'); return; }
+      return setTimeout(() => nav.house(['dum', 'srub', 'karavan'][chapter - 1]), 250);
     }
     if (id === 'meadow') return setTimeout(() => nav.meadow(), 250);
     s.lastArea = id; save();
@@ -235,6 +235,10 @@ const HOMES = {
     title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
     spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
   },
+  karavan: {
+    title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
+    spots: { posypka: [395, 606], holka: [600, 604], kumula: [495, 616] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
+  },
 };
 let homeId = 'dum';
 export function houseScreen(tab = 'shop', id = homeId) {
@@ -310,7 +314,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
   const chars = [
     ['posypka', home.spots.posypka, 130, 'small', 'Mňau! Prrr, tady je nám krásně.'],
     ['holka', home.spots.holka, 270, 'floor', ''],
-    ['kumula', home.spots.kumula, 150, 'small', id === 'srub' ? 'Vrrr, tancujeme! Hop hop!' : 'Vrrr! Hop hop, to je ale útulný domeček!'],
+    ['kumula', home.spots.kumula, 150, 'small', id !== 'dum' ? 'Vrrr, tancujeme! Hop hop!' : 'Vrrr! Hop hop, to je ale útulný domeček!'],
   ];
   const people = {}; const things = {};
   for (const [who, def, size, kind, line] of chars) {
