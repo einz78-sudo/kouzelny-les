@@ -28,6 +28,16 @@ setInterval(() => {
   }
 }, 15000);
 
+// iPad nechává hru otevřenou na pozadí i přes noc, takže by na ní zůstalo včerejší „Pro dnešek stačí“.
+// Jakmile je zase čas na hraní, vrátíme se na začátek.
+const wakeUp = () => {
+  if (document.visibilityState === 'visible' && document.querySelector('.screen.enough') && !limitReached()) nav.start();
+};
+document.addEventListener('visibilitychange', wakeUp);
+addEventListener('pageshow', wakeUp);
+addEventListener('focus', wakeUp);
+setInterval(wakeUp, 15000);
+
 initSpeech();
 nav.start();
 
