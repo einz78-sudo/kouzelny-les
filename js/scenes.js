@@ -323,24 +323,24 @@ export function roomSvg(wallId = 'ruzova') {
 
 // ---------------- Srub (Zimní les) ----------------
 export const CABIN_SURFACES = [
-  [45, 235, 360],   // skříňka pod oknem
-  [520, 745, 372],  // stůl
-  [590, 740, 190],  // police na zdi
+  [205, 415, 372],  // skříňka pod oknem
+  [755, 940, 190],  // police na zdi nad palandou
 ];
 export function cabinSvg() {
   const wood = '#d2935a', deep = '#a8693a';
   const plank = (x, y, wd, h, c = wood, r = 5) => vol(box(x, y, wd, h, r), c, { w: Math.min(8, h * 0.3), sw: 4, tex: line(`M${x + 8} ${y + h * 0.4}q${wd / 2} ${h * 0.12} ${wd - 16} 0`, '#7a4626', 2.6, 0.35) });
   return draw('0 0 1000 640', () => Array.from({ length: 9 }, (_, k) => vol(box(-20, k * 49 - 4, 1040, 49, 20), k % 2 ? '#c4884f' : '#b97b45', { w: 9, sw: 4, tex: line(`M${60 + k * 70} ${k * 49 + 18}q90 8 190 0M${560 - k * 30} ${k * 49 + 28}q80 7 170 0`, '#7a4626', 3, 0.45) + `<ellipse cx="${(k * 317 + 120) % 960}" cy="${k * 49 + 20}" rx="13" ry="7" fill="none" stroke="#7a4626" stroke-width="3" opacity=".5"/>` })).join('') +
     `<rect width="1000" height="444" fill="${rad('#ffe2a0', 0.4, 0.5)}"/><rect y="440" width="1000" height="204" fill="${lin('#8a5a38', '#b57d4c', null, 'v')}"/>` + line([0, 1, 2, 3].map((k) => { const y = 450 + k * k * 11 + k * 28; return `M0 ${y}H1000` + Array.from({ length: 7 }, (_, i) => `M${i * 170 + (k % 2) * 85} ${y}l${(i - 3) * 5} ${28 + k * 14}`).join(''); }).join(''), '#5e3a20', 3, 0.6) + plank(-10, 430, 1020, 16, '#8a5732') +
-    shadow(500, 594, 300, 48, 0.3) + vol(scallop(500, 578, 270, 46, 26, 4), '#fbf6ee', { w: 11 }) +
-    // okno do zimy
-    at(60, 90, 1, `<path d="${box(0, 0, 170, 170, 8)}" fill="${lin('#5f78c8', '#dfeaff', null, 'v')}"/><circle cx="128" cy="38" r="17" fill="#fff8d8"/>` + `<path d="M3 128Q50 96 100 122T167 112V160Q167 167 160 167H10Q3 167 3 160Z" fill="#fff"/>` + at(42, 122, 0.36, pine('#2f8a72', 1)) + at(128, 128, 0.3, pine('#287a68', 1)) + [[22, 30], [54, 56], [88, 24], [104, 76], [146, 84], [30, 92], [72, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + line('M85 2V168M2 85H168', INK, 14) + line('M85 2V168M2 85H168', '#c98a55', 8) + `<path d="${box(0, 0, 170, 170, 8)}" fill="none" stroke="${INK}" stroke-width="18"/><path d="${box(0, 0, 170, 170, 8)}" fill="none" stroke="#c98a55" stroke-width="10"/>` + vol('M-8 172Q20 152 50 164Q86 150 118 164Q150 152 178 172V180H-8Z', '#ffffff', { w: 4, sw: 4 })) +
-    // skříňka, stůl, police
-    shadow(140, 482, 116, 13, 0.45) + vol(box(40, 372, 200, 104, 8), deep, { w: 10 }) + plank(52, 384, 84, 82, wood, 6) + plank(144, 384, 84, 82, wood, 6) + plank(30, 360, 220, 16, wood, 6) + vol(el(126, 424, 6), '#ffcf3a', { w: 2, sw: 3 }) + vol(el(154, 424, 6), '#ffcf3a', { w: 2, sw: 3 }) +
-    shadow(632, 492, 130, 12, 0.4) + [540, 712].map((x) => plank(x, 386, 18, 106, deep, 4)).join('') + plank(508, 372, 250, 20, wood, 7) +
-    line('M606 204v24l22-24M724 204v24l-22-24', INK, 5) + plank(582, 190, 166, 14, wood, 4) +
-    // lyže na zdi a trámy pod stropem
-    line('M800 70L930 250M930 70L800 250', INK, 15) + line('M800 70L930 250', '#5aa2f5', 8) + line('M930 70L800 250', '#f0463c', 8) + plank(-10, -8, 1020, 26, '#7a4a2a', 4) + [210, 500, 790].map((x) => plank(x, -10, 34, 52, '#8a5732', 4)).join(''), 'class="room-bg" preserveAspectRatio="none"');
+    shadow(566, 594, 260, 44, 0.3) + vol(scallop(560, 580, 230, 42, 24, 4), '#fbf6ee', { w: 11 }) +
+    // velké okno do zimy: venku stojí sněhulák a sáňky
+    at(195, 96, 1, `<path d="${box(0, 0, 230, 190, 8)}" fill="${lin('#5f78c8', '#dfeaff', null, 'v')}"/><circle cx="186" cy="42" r="19" fill="#fff8d8"/>` + `<path d="M3 140Q70 104 134 134T227 122V180Q227 187 220 187H10Q3 187 3 180Z" fill="#fff"/>` + at(36, 134, 0.42, pine('#2f8a72', 1)) + at(200, 136, 0.34, pine('#287a68', 1)) +
+      at(86, 168, 0.44, vol(el(0, -34, 44, 38), '#f6faff', { w: 9 }) + vol(el(0, -98, 30), '#f6faff', { w: 8 }) + `<circle cx="-10" cy="-104" r="4.5" fill="${INK}"/><circle cx="10" cy="-104" r="4.5" fill="${INK}"/>` + vol('M0-98l26 6l-26 5Z', '#ff9a3d', { w: 2, sw: 3 }) + vol('M-28-72Q0-58 28-72L26-60Q0-46-26-60Z', '#f0463c', { w: 3, sw: 4 })) +
+      line('M134 172H178Q188 170 186 160M144 172V163M168 172V163', INK, 6) + line('M134 172H178Q188 170 186 160', '#f0463c', 2.6) + line('M136 161H176', INK, 8) + line('M136 161H176', '#e2a767', 4) + [[22, 30], [64, 56], [98, 24], [144, 66], [206, 84], [30, 92], [112, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + line('M115 2V188M2 95H228', INK, 14) + line('M115 2V188M2 95H228', '#c98a55', 8) + `<path d="${box(0, 0, 230, 190, 8)}" fill="none" stroke="${INK}" stroke-width="18"/><path d="${box(0, 0, 230, 190, 8)}" fill="none" stroke="#c98a55" stroke-width="10"/>` + vol('M-8 192Q30 172 70 184Q116 170 160 184Q204 172 238 192V200H-8Z', '#ffffff', { w: 4, sw: 4 })) +
+    // skříňka a police
+    shadow(310, 482, 124, 13, 0.45) + vol(box(208, 384, 204, 92, 8), deep, { w: 10 }) + plank(220, 396, 86, 70, wood, 6) + plank(314, 396, 86, 70, wood, 6) + plank(198, 372, 224, 16, wood, 6) + vol(el(296, 432, 6), '#ffcf3a', { w: 2, sw: 3 }) + vol(el(324, 432, 6), '#ffcf3a', { w: 2, sw: 3 }) +
+    line('M776 204v24l22-24M920 204v24l-22-24', INK, 5) + plank(747, 190, 202, 14, wood, 4) +
+    // trámy pod stropem
+    plank(-10, -8, 1020, 26, '#7a4a2a', 4) + [120, 460, 700].map((x) => plank(x, -10, 34, 52, '#8a5732', 4)).join(''), 'class="room-bg" preserveAspectRatio="none"');
 }
 function cabinArt(x, y) { // Srub na mapě: stejně velký jako domeček, stěny z klád
   return shadow(x + 12, y + 8, 158, 24, 0.5) + vol(box(x + 62, y - 236, 34, 80, 5), '#a9b0c0', { w: 7 }) + [0, 1, 2, 3, 4].map((k) => vol(box(x - 126, y - 134 + k * 28, 252, 29, 13), k % 2 ? '#c4884f' : '#a8693a', { w: 6, sw: 4.5 }) + [-112, 112].map((d) => vol(el(x + d, y - 120 + k * 28, 9), '#f0cd98', { w: 2, sw: 3 })).join('')).join('') +

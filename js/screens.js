@@ -233,7 +233,7 @@ const HOMES = {
   },
   srub: {
     title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
-    spots: { posypka: [420, 612], holka: [500, 600], kumula: [590, 612] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
   },
 };
 let homeId = 'dum';

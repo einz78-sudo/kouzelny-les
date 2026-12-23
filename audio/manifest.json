@@ -1227,7 +1227,6 @@
 "posypka|je ve srubu!": "posypka/f45fa6c19f9b.mp3",
 "posypka|Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?": "posypka/b7726630885b.mp3",
 "posypka|Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.": "posypka/0dfb3a62a822.mp3",
-"kumula|Vrrr, držte se, jedeme!": "kumula/d9560d487bb1.mp3",
 "kumula|Vrrr, to je teplíčko! Pojďte se ohřát.": "kumula/4dc51e0855da.mp3",
 "kumula|Srub se otevře, až se dostaneš do Zimního lesa.": "kumula/2c503db92f8b.mp3",
 "posypka|Krb": "posypka/1e7cc496595d.mp3",
@@ -1238,8 +1237,6 @@
 "posypka|kakao.": "posypka/fe6a2b57074b.mp3",
 "posypka|Kytara": "posypka/6a6c7faf5881.mp3",
 "posypka|kytara.": "posypka/546df54e153f.mp3",
-"posypka|Sáně": "posypka/71b95a6c6b31.mp3",
-"posypka|sáně.": "posypka/4d4fe01ed417.mp3",
 "posypka|Křeslo": "posypka/4d72f57f1e1c.mp3",
 "posypka|křeslo.": "posypka/cf8546b0739e.mp3",
 "posypka|Stromeček": "posypka/ca08d4eb5f90.mp3",
@@ -1249,11 +1246,7 @@
 "posypka|sněžítko.": "posypka/ece9518a5c63.mp3",
 "posypka|Perníček": "posypka/50ed1dc3e00c.mp3",
 "posypka|perníček.": "posypka/1d669cecb77e.mp3",
-"posypka|Závin": "posypka/f0fd3420c06b.mp3",
-"posypka|závin.": "posypka/2f51b445271d.mp3",
 "posypka|Svíčka": "posypka/db83120e9334.mp3",
 "posypka|svíčka.": "posypka/11481a8d47e8.mp3",
-"posypka|Sova": "posypka/3b80cbf01d6d.mp3",
-"posypka|Sněhulák": "posypka/f3c9f4c0453d.mp3",
-"posypka|sněhulák.": "posypka/f3e3823ec33d.mp3"
+"posypka|Sova": "posypka/3b80cbf01d6d.mp3"
 }

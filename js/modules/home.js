@@ -20,10 +20,9 @@ const SPOT = {
 };
 Object.assign(SPOT, {
   palanda: { parts: true, grow: 1.25, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
-  sane: { parts: true, grow: 1.4, anchor: SEAT, slots: { posypka: [38, 146, 0.24], holka: [86, 146, 0.38], kumula: [134, 146, 0.24] }, mood: 'sitting', move: 'ride' },
   kreslo: { grow: 1.35, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
-const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'zavin'];
+const FOOD = ['dort', 'susenky', 'muffin', 'pernicek'];
 const STORIES = [
   'Byl jednou jeden ježek a ten hledal čepici. Měl ji celou dobu na bodlinách!',
   'Liška a zajíc stavěli sněhuláka. V noci ožil a uvařil jim kakao.',
@@ -34,7 +33,6 @@ const SAY = {
   vana: ['kumula', 'Vrrr, to je pěny! Hop do vany!'],
   stan: ['posypka', 'Mňau! Tady nás nikdo nenajde.'],
   trampolina: ['kumula', 'Hop hop! Kdo vyskočí nejvýš?'],
-  sane: ['kumula', 'Vrrr, držte se, jedeme!'],
 };
 
 // ---- Písničky: [výška, délka v dobách], 0 = pomlka ----
@@ -77,6 +75,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   let busy = false; let dancing = false; let visit = 0; // busy = hostina, během ní se nic jiného nespouští
   const night = h('div.night'); const sky = h('div.sky', ...Array.from({ length: 26 }, (_, k) => { const i = h('i'); i.style.cssText = `left:${(k * 61.8 + 4) % 97}%;top:${(k * k * 7.3 + k * 17 + 4) % 60}%;animation-delay:${(k % 7) * 0.35}s;scale:${0.6 + (k % 4) * 0.3}`; return i; }));
   stage.append(night, sky);
+  const shift = homeId === 'srub' ? 70 : 0; // kde je střed koberce
   const inside = (id) => ALL.filter((w) => where[w] === id);
   const spots = {};
 
@@ -185,7 +184,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
 
   // ---- Všichni se sejdou uprostřed ----
   function gather(places) {
-    for (const w of ALL) { if (where[w]) leave(w); people[w].classList.add('walking'); people[w].moveTo(...places[w]); people[w].style.zIndex = 690 + (w === 'holka' ? 0 : 1); }
+    for (const w of ALL) { if (where[w]) leave(w); people[w].classList.add('walking'); people[w].moveTo(places[w][0] + shift, places[w][1]); people[w].style.zIndex = 690 + (w === 'holka' ? 0 : 1); }
   }
   function home() { for (const w of ALL) if (!where[w]) people[w].goHome(); setTimeout(() => ALL.forEach((w) => people[w].classList.remove('walking')), 500); }
 
@@ -214,12 +213,12 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   async function feast(id) {
     busy = true; endDance(); stop(); hush();
     gather({ posypka: [350, 612], holka: [500, 556], kumula: [650, 612] });
-    const food = h('div.feast', pic('item', id)); stage.append(food); things[id].classList.add('eaten');
+    const food = h('div.feast', pic('item', id)); food.style.left = `${50 + shift / 10}%`; stage.append(food); things[id].classList.add('eaten');
     await wait(650);
     for (const [k, w] of ['posypka', 'kumula', 'holka'].entries()) {
       if (!stage.isConnected) return;
       cheer(people[w]); await wait(180); food.classList.add(`bite${k + 1}`); note(180 + k * 30, 0, 0.07, 'square', 0.05); note(140, 0.09, 0.07, 'square', 0.05);
-      for (let c = 0; c < 4; c++) puff('•', 460 + Math.random() * 80, 540, '.crumb');
+      for (let c = 0; c < 4; c++) puff('•', 460 + shift + Math.random() * 80, 540, '.crumb');
       await wait(560);
     }
     if (!stage.isConnected) return;
@@ -263,7 +262,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     crackle = setInterval(() => { if (!stage.isConnected) { clearInterval(crackle); return; } if (Math.random() < 0.6) note(900 + Math.random() * 1400, 0, 0.025, 'square', 0.02); }, 170);
   }
   if (things.krb) {
-    things.krb.classList.add('spot');
+    things.krb.classList.add('spot', 'krb');
     things.krb.onTap = () => {
       if (busy) return true;
       endDance(); fire(!glowing.krb); if (!glowing.krb) { home(); return true; }
@@ -277,7 +276,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   async function cocoa() {
     busy = true; endDance(); stop(); hush(); things.kakao.classList.add('eaten');
     const spot = { posypka: [330, 600], holka: [500, 600], kumula: [670, 600] }; gather(spot);
-    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', 'kakao')); c.style.left = `${spot[w][0] / 10}%`; stage.append(c); return c; });
+    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', 'kakao')); c.style.left = `${(spot[w][0] + shift) / 10}%`; stage.append(c); return c; });
     await wait(700);
     for (let r = 0; r < 3; r++) for (const [k, w] of ALL.entries()) {
       if (!stage.isConnected) return;
@@ -307,7 +306,6 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     stage.append(box); setTimeout(() => box.remove(), 10000);
   }
   if (things.snezitko) things.snezitko.onTap = () => { snow(); [1319, 1047, 1175, 784].forEach((f, k) => note(f, k * 0.16, 0.5, 'sine', 0.08)); };
-  if (things.snehulak) things.snehulak.onTap = () => { puffs(['❄️', '❄️', '❄️', '❄️'], things.snehulak); [523, 659, 587, 784].forEach((f, k) => note(f, k * 0.13, 0.16, 'triangle', 0.1)); };
   if (things.sova) things.sova.onTap = () => { [0, 0.45, 0.62, 0.8].forEach((t, k) => note(k ? 370 : 392, t, k === 3 ? 0.5 : 0.22, 'sine', 0.16)); puffs(['🎵'], things.sova); };
   if (things.svicka) things.svicka.onTap = () => { light.lamp = !light.lamp; lights(); };
   if (things.darek) things.darek.onTap = () => { puffs([['🧸', '⭐', '🍬'], ['🚂', '🎈', '💗'], ['🪀', '🍭', '⭐'], ['🦄', '💗', '🎀']][Math.floor(Math.random() * 4)], things.darek, 180); sfx.ok(); };

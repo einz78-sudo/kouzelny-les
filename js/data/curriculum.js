@@ -218,20 +218,17 @@ export const BADGES = [
 
 // Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (scenes.js: cabinSvg).
 export const CABIN_ITEMS = [
-  { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 385, y: 480, size: 220 },
-  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 842, y: 604, size: 270 },
-  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 605, y: 372, size: 60 },
-  { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'floor', x: 265, y: 500, size: 130 },
-  { id: 'sane', e: '🛷', name: 'Sáně', kind: 'floor', x: 640, y: 630, size: 170 },
-  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 300, y: 626, size: 190 },
-  { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 90, y: 600, size: 270 },
-  { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 190, y: 620, size: 70 },
-  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 663, y: 372, size: 64 },
-  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 548, y: 372, size: 56 },
-  { id: 'zavin', e: '🥐', name: 'Závin', kind: 'small', x: 90, y: 360, size: 54 },
-  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 160, y: 360, size: 66 },
-  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 660, y: 190, size: 78 },
-  { id: 'snehulak', e: '⛄', name: 'Sněhulák', kind: 'floor', x: 575, y: 530, size: 170 },
+  { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 590, y: 482, size: 420 },
+  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 852, y: 566, size: 250 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 330, y: 616, size: 170 },
+  { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 100, y: 560, size: 300 },
+  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 250, y: 372, size: 58 },
+  { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 470, y: 160, size: 130 },
+  { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 190, y: 606, size: 62 },
+  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 900, y: 190, size: 64 },
+  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 312, y: 372, size: 54 },
+  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 376, y: 372, size: 62 },
+  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 800, y: 190, size: 78 },
 ];
 
 // Věci do domečku. Vyrábějí se v dílně (modules/workshop.js).
