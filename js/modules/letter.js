@@ -17,7 +17,7 @@ const ASK = {
 };
 const YAWN = 180; // kolik sekund po dopisu si kamarádi zívnou
 // Něco se právě děje: nerušit, počkat, až to skončí.
-const BUSY = '.piano, .painting, .stargaze, .blocktower, .car, .feast, .cup, .talks, .disco, .driving, .lifted, .mail';
+const BUSY = '.piano, .painting, .stargaze, .blocktower, .car, .camp-busy, .feast, .cup, .talks, .disco, .driving, .lifted, .mail';
 
 let rest = 0; let sent = false; let yawned = false; let choice = null; let touched = Date.now();
 const every = () => { const m = S().settings.letter; return (m === undefined ? 5 : m) * 60; };
@@ -34,6 +34,13 @@ export function invitations() {
   const mine = PETS.filter((p) => s.pets?.[p.id]); const from = (mine.length >= 2 ? mine : PETS.filter((p) => p.ch === 1)).map((p) => p.id);
   const first = pick(from); const second = pick(from.filter((p) => p !== first));
   return out.map((x, k) => ({ ...x, pet: k ? second : first }));
+}
+
+// Další úkol daného předmětu (když v košíku chybí třeba dřevo).
+export function nextOf(kind) {
+  const s = S(); const list = Object.values(AREAS).filter((a) => a.kind === kind && areaOpen(a.id)).map((a) => ({ area: a, node: a.nodes.find((n, k) => !s.nodes[n.id]?.stars && isUnlocked(a, k)) }));
+  const x = list.find((q) => q.node); if (x) return x;
+  const area = list[0].area; return { area, node: [...area.nodes].sort((p, q) => (s.nodes[p.id]?.plays || 0) - (s.nodes[q.id]?.plays || 0))[0] };
 }
 
 function envelope(screen, fly) {
