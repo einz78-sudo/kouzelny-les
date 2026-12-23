@@ -189,6 +189,7 @@ function tone(freq, start, dur, type = 'sine', vol = 0.18) {
   o.connect(g).connect(c.destination);
   o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05);
 }
+export const note = tone;
 export const sfx = {
   tap: () => tone(660, 0, 0.08, 'triangle', 0.12),
   ok: () => { tone(784, 0, 0.12, 'triangle'); tone(1046, 0.1, 0.18, 'triangle'); },

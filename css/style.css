@@ -696,3 +696,63 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
   .make-go { font-size: 24px !important; padding: 11px 26px !important; flex: none; } .gorge { height: 218px; } .gorge .hint { font-size: 15px; } .lumber { gap: 8px; } .lumber .plank { height: 44px; }
   .screen:has(.kitchen, .gorge, .tale-view) .bubble { font-size: 17px; padding: 8px 12px; } .tale-line { font-size: 22px !important; } .slot.word { font-size: 20px !important; }
 }
+
+/* ---------- Živý domeček ---------- */
+.room-stage .bounce { animation-name: roomBounce; }
+@keyframes roomBounce { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 -22px; rotate: -4deg; } 60% { translate: 0 0; rotate: 3deg; } }
+.room-char.gone { visibility: hidden; }
+.room-char.walking { transition: left .45s ease-in-out, top .45s ease-in-out; }
+.room-stage .spot { transition: font-size .3s cubic-bezier(.3,1.4,.6,1); width: 1.25em; height: 1.25em; }
+.room-stage .spot > .paint { position: absolute; inset: 0; }
+.slots3 { position: absolute; inset: 0; pointer-events: none; }
+.slot3 { position: absolute; } .slot3 .lean { width: 100%; height: 100%; }
+.slot3 svg { width: 100%; height: 100%; display: block; overflow: visible; } .slot3 svg * { pointer-events: visiblePainted; }
+.slot3.legs .lean { clip-path: inset(-20% -20% 12.5% -20%); }
+.slot3 .boots { position: absolute; left: 28%; top: 79%; width: 44%; pointer-events: none; }
+.asleep .eye { animation: none !important; transform: scaleY(.1); }
+.asleep .lean { animation: snooze 3s ease-in-out calc(var(--n) * .5s) infinite; transform-origin: 50% 90%; }
+.zz { position: absolute; left: 62%; top: 8%; font-size: .13em; font-weight: 900; color: #fff; -webkit-text-stroke: .035em var(--ink); animation: zed 2.8s ease-in-out calc(var(--n) * .6s) infinite; }
+.zz.two { animation-delay: calc(var(--n) * .6s + 1.4s); }
+.sitting .lean { animation: snooze 2.4s ease-in-out calc(var(--n) * .4s) infinite; transform-origin: 50% 90%; }
+.bathing .lean { animation: bob 1.8s ease-in-out calc(var(--n) * .35s) infinite; }
+.hiding .lean { animation: hideout 2.6s ease-in-out calc(var(--n) * .5s) infinite; }
+.jumping { animation: jumpy .8s cubic-bezier(.3,.1,.4,1) calc(var(--n) * .22s) infinite alternate; }
+@keyframes snooze { 50% { transform: scale(1.02, 1.05); } }
+@keyframes zed { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(.7em, -1.6em) scale(1.3); opacity: 0; } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7%) rotate(3deg); } }
+@keyframes hideout { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(12%) rotate(4deg); } }
+@keyframes jumpy { from { transform: translateY(0) scale(1.05, .92); } 25% { transform: translateY(-12%); } to { transform: translateY(-75%) scale(.97, 1.03); } }
+.room-char.dance svg { animation: groove .58s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+.room-char.dance:nth-of-type(odd) svg { animation-name: twist; }
+@keyframes groove { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-9%); } }
+@keyframes twist { from { transform: translate(-7%, -7%) scaleX(1); } to { transform: translate(7%, 0) scaleX(.9) rotate(4deg); } }
+.item.loud .paint { animation: loud .29s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+@keyframes loud { to { transform: scale(1.12, .94); } }
+.disco::after { content: ''; position: absolute; inset: 0; z-index: 650; pointer-events: none; background: radial-gradient(circle at 22% 30%, rgba(255, 90, 170, .42), transparent 30%), radial-gradient(circle at 78% 26%, rgba(90, 170, 255, .42), transparent 30%), radial-gradient(circle at 50% 84%, rgba(255, 220, 80, .42), transparent 34%); animation: discoLight 1.16s ease-in-out infinite alternate; }
+@keyframes discoLight { from { opacity: .35; } to { opacity: 1; } }
+.night, .sky { position: absolute; inset: 0; z-index: 800; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.night { background: linear-gradient(rgba(28, 28, 92, .62), rgba(44, 32, 96, .42)); } .night.on, .sky.on { opacity: 1; }
+.sky { z-index: 801; } .sky i { position: absolute; width: 26px; height: 26px; background: #ffe98a; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 82% 96%, 50% 75%, 18% 96%, 30% 60%, 0 38%, 38% 35%); animation: glimmer 2.4s ease-in-out infinite alternate; }
+.sky:not(.on) i { animation: none; }
+@keyframes glimmer { from { opacity: .35; } to { opacity: 1; } }
+.puff { position: absolute; z-index: 850; font-size: 34px; line-height: 1; pointer-events: none; animation: puff 1.5s ease-out forwards; }
+@keyframes puff { from { transform: translate(-50%, 0) scale(.5); opacity: 0; } 20% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), -110px) scale(1.15); opacity: 0; } }
+.puff.crumb { color: #a8693a; font-size: 26px; animation-name: crumb; animation-duration: .7s; }
+@keyframes crumb { to { transform: translate(var(--dx), 60px); opacity: 0; } }
+.feast { position: absolute; left: 50%; top: 97%; z-index: 780; font-size: 13cqw; line-height: 1; transform: translate(-50%, -100%); animation: feastIn .4s cubic-bezier(.3,1.5,.6,1); pointer-events: none; }
+.feast .paint { display: block; margin: 0; --b1: 0%; --b2: 0%; --b3: 0%; -webkit-mask: radial-gradient(circle at 28% 40%, transparent var(--b1), #000 calc(var(--b1) + 1%)), radial-gradient(circle at 74% 46%, transparent var(--b2), #000 calc(var(--b2) + 1%)), radial-gradient(circle at 50% 66%, transparent var(--b3), #000 calc(var(--b3) + 1%)); mask-composite: intersect; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.feast.bite1 .paint { --b1: 26%; } .feast.bite2 .paint { --b2: 28%; } .feast.bite3 .paint { --b3: 34%; }
+@keyframes feastIn { from { transform: translate(-50%, -100%) scale(.2); } }
+.item.eaten { opacity: 0; pointer-events: none; }
+.storybook { position: absolute; left: 50%; top: -24%; font-size: .42em; transform: translateX(-50%); animation: float 2s ease-in-out infinite; pointer-events: none; }
+.storybook .paint { width: 1.25em; height: 1.25em; }
+.bub { position: absolute; z-index: 900; padding: 0; border-radius: 50%; border: 3px solid rgba(90, 168, 224, .9); background: radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255, 255, 255, .25) 26%, rgba(150, 215, 255, .35) 70%, rgba(255, 170, 225, .5)); animation: bubble 5.5s ease-out forwards; }
+@keyframes bubble { from { transform: scale(.2); } 12% { transform: translate(calc(var(--dx) * .1), calc(var(--dy) * .15)) scale(1); } 92% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.bub.burst { animation: burst .16s forwards; } @keyframes burst { to { scale: 1.6; opacity: 0; } }
+.piano { position: absolute; left: 18px; right: 18px; bottom: 0; z-index: 30; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #8a4f3a; border: 5px solid var(--ink); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
+.piano-top { display: flex; gap: 12px; } .piano-top .btn.green { margin-left: auto; } .piano .btn { font-size: 20px; padding: 8px 18px; }
+.pkeys { display: flex; gap: 8px; height: 150px; } .pkey { flex: 1; min-width: 0; border: 4px solid var(--ink); border-radius: 8px 8px 20px 20px; box-shadow: inset 0 -12px 0 rgba(42, 34, 51, .16); touch-action: none; }
+.pkey.hit { animation: keyHit .2s; } @keyframes keyHit { 40% { transform: translateY(8px); filter: brightness(1.2); } }
+.pkey.next { animation: keyNext .55s ease-in-out infinite alternate; outline: 5px solid #fff; } @keyframes keyNext { to { transform: translateY(-12px); } }
+.shop-card.away .e { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .jumping, .hiding .lean, .bathing .lean { animation: none; } }
