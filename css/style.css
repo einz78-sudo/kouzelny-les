@@ -236,8 +236,10 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .shop-card.on { background: #d5f3d0; }
 .shop-card.missing { opacity: .3; filter: grayscale(1); }
 .swatch { width: 64px; height: 64px; border-radius: 16px; border: 8px dotted; }
-.housescr .guide { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 0; padding: 0; transition: opacity .6s; }
-.housescr .guide.hide { opacity: 0; }
+.housescr .guide { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 0; padding: 0; transition: opacity .6s, visibility .6s; }
+/* Bublina nesmí brát ťuknutí věcem pod sebou, ani když už zmizela. */
+.housescr .bubble { pointer-events: none; } .housescr .bubble .say { pointer-events: auto; }
+.housescr .guide.hide { opacity: 0; visibility: hidden; }
 .housescr .guide .avatar { display: none; }
 .housescr .bubble { margin: 0 0 0 30px; }
 .housescr .bubble::before { display: none; }
@@ -783,7 +785,21 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes trip { to { transform: translateX(-50%); } }
 .driving .land { animation-play-state: running; } .driving .room-bg, .driving .item > .paint { animation: rumble .32s ease-in-out infinite alternate; } @keyframes rumble { to { translate: 0 2px; } }
 .item.swing > .slots3, .item.swing > .slots3 + .paint { animation: swing 3.4s ease-in-out infinite; transform-origin: 50% 25%; } @keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-.scope { position: absolute; inset: 0; z-index: 840; pointer-events: none; display: grid; place-items: center; background: radial-gradient(circle, transparent 0 24cqh, rgba(30, 24, 60, .82) 24.5cqh); animation: fadeScope .3s; } @keyframes fadeScope { from { opacity: 0; } }
-.lens { width: 50cqh; height: 50cqh; border-radius: 50%; border: 8px solid var(--ink); overflow: hidden; display: grid; place-items: center; font-size: 26cqh; line-height: 1; background: linear-gradient(#9adcff 0 55%, #8fd673 55%); } .lens .paint { margin: 0; animation: peek 1.4s ease-in-out infinite alternate; } @keyframes peek { from { transform: translate(-6%, 12%); } to { transform: translate(6%, 0); } }
+.stargaze { position: absolute; inset: 0; z-index: 840; display: grid; place-items: center; background: rgba(20, 16, 52, .93); animation: dusk .9s; touch-action: none; } @keyframes dusk { from { opacity: 0; } } .stargaze.dawn { opacity: 0; transition: opacity .6s; }
+.night-sky { position: relative; width: 94cqh; height: 94cqh; border-radius: 50%; border: 12px solid #3a3350; outline: 5px solid var(--ink); overflow: hidden; background: linear-gradient(#141a52, #37358c 55%, #7a5bb8 85%, #c98ac0); }
+.night-sky > i { position: absolute; border-radius: 50%; background: #fff; animation: glimmer 1.8s ease-in-out infinite alternate; }
+.moon { position: absolute; right: 17%; top: 13%; width: 13%; height: 13%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe0, #ffe9a0); box-shadow: 0 0 40px 12px rgba(255, 240, 180, .45); }
+.meteor { position: absolute; width: 96px; height: 96px; margin: -20px; padding: 0; border: 0; background: none; display: grid; place-items: center; font-size: 44px; line-height: 1; touch-action: none; animation: meteor 3.2s linear forwards; }
+.meteor::before { content: ''; position: absolute; right: 50%; bottom: 50%; width: 120px; height: 9px; border-radius: 9px; background: linear-gradient(90deg, transparent, #ffe98a); transform-origin: 100% 50%; rotate: 38deg; } .meteor span { position: relative; }
+@keyframes meteor { from { transform: translate(-14cqh, -11cqh); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(50cqh, 39cqh); opacity: 0; } }
+.meteor.caught { animation-play-state: paused; } .meteor.caught::before { opacity: 0; } .meteor.caught span { transition: scale .4s, opacity .4s; scale: 2.2; opacity: 0; }
 .item.flying { animation: kite 4.2s ease-in-out; z-index: 830 !important; } @keyframes kite { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 20cqw 8cqh; rotate: 18deg; } 45% { translate: 48cqw -4cqh; rotate: -14deg; } 70% { translate: 30cqw 20cqh; rotate: 16deg; } 88% { translate: 6cqw 4cqh; rotate: -8deg; } }
-@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > *, .lens .paint { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > * { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+/* Telefon naležato: šuplík vpravo místo dole, aby na pokoj zbylo místo. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .housescr { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 136px; }
+  .housescr .topbar { position: absolute; left: 0; top: 0; padding: 6px; pointer-events: none; } .housescr .topbar .icon-btn { pointer-events: auto; width: 48px; height: 48px; } .housescr .topbar .chip { display: none; }
+  .housescr .room { height: 100%; margin: 0 8px 0 60px; } .housescr .guide { top: 6px; left: calc(50% - 40px); } .housescr .bubble { font-size: 16px; padding: 6px 12px; }
+  .housescr .tray { margin: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px; border-radius: 20px 0 0 20px; } .housescr .tray-tabs { gap: 4px; margin-bottom: 6px; } .housescr .tab { font-size: 12px; padding: 4px 8px; }
+  .housescr .tray-content { flex: 1; min-height: 0; flex-direction: column; overflow: hidden auto; align-items: center; } .housescr .shop-card { width: 100px; min-height: 92px; }
+}

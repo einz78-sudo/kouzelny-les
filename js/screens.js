@@ -229,7 +229,7 @@ async function studio() {
 const HOMES = {
   dum: {
     title: '🏡 Domeček', items: ITEMS, svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [505, 360], holka: [512, 615], kumula: [404, 610] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [345, 604], holka: [552, 612], kumula: [448, 616] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
@@ -249,6 +249,12 @@ export function houseScreen(tab = 'shop', id = homeId) {
   s.itemPos ||= {}; s.wall ||= 'ruzova'; s.walls ||= ['ruzova'];
   s.items = s.items.map((i) => (i === 'korunka' ? 'drahokam' : i));
   s.itemPos2 ||= {};
+  // Jednou uklidit: ozdoby do krabice a zbytek domečku na nová, volnější místa.
+  if (!s.tidy) {
+    s.tidy = 1; s.away = [...new Set([...(s.away || []), ...ITEMS.filter((i) => i.old && s.items.includes(i.id)).map((i) => i.id)])];
+    for (const k of [...ITEMS.map((i) => i.id), 'char:posypka', 'char:holka', 'char:kumula']) delete s.itemPos2[k];
+    save();
+  }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
   for (const k of Object.keys(s.itemPos2)) {
     if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
@@ -257,6 +263,13 @@ export function houseScreen(tab = 'shop', id = homeId) {
   stage.innerHTML = home.svg(s);
   const room = h('div.room', stage);
   const g = guide('posypka');
+  // Čtvercové rámečky věcí se překrývají: ťuknutí dostane ta, jejíž střed je prstu nejblíž.
+  stage.addEventListener('pointerdown', (e) => {
+    const top = e.target.closest?.('.item'); if (!e.isTrusted || !top || top.classList.contains('occupied')) return;
+    const far = (el) => { const r = el.getBoundingClientRect(); return Math.max(Math.abs(e.clientX - r.left - r.width / 2) / r.width, Math.abs(e.clientY - r.top - r.height / 2) / r.height); };
+    const best = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest('.item')).filter(Boolean).reduce((a, x) => (far(x) < far(a) - 0.02 ? x : a), top);
+    if (best !== top) { e.stopPropagation(); e.preventDefault(); best.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY })); }
+  }, true);
 
   // Pokoj má souřadnice 1000 × 640. Věci se pokládají na nábytek (SURFACES) nebo na zem,
   // obrázky a balónky visí na zdi. Postavičky mají skutečnou velikost vůči nábytku.
@@ -349,7 +362,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
   const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
   if (tab === 'shop') {
     for (const it of home.items) {
-      const owned = s.items.includes(it.id);
+      const owned = s.items.includes(it.id); if (it.old && !owned) continue;
       tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name)) },
         h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how()));
     }

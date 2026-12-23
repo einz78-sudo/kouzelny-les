@@ -4,7 +4,6 @@ import { h, cheer, confetti, wait } from '../ui.js';
 import { S, save } from '../state.js';
 import { speak, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
-import { PETS } from '../data/pets.js';
 
 const ALL = ['posypka', 'holka', 'kumula'];
 // Místa, kam se dá vlézt. Souřadnice jsou ve čtverci 200 × 200 jako obrázky věcí (js/pics.js).
@@ -413,12 +412,31 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, vol: 0.08, stage }))) return; });
     return true;
   };
-  if (things.dalekohled) things.dalekohled.onTap = () => {
-    if (stage.querySelector('.scope')) return true;
-    stop(); const pet = PETS[Math.floor(Math.random() * PETS.length)];
-    const lens = h('div.scope', h('div.lens', pic('pet', pet.id))); stage.append(lens); sfx.pop();
-    speak('Mňau! Koukej, kdo je venku!', 'posypka'); setTimeout(() => lens.remove(), 4200); return true;
-  };
+  if (things.dalekohled) things.dalekohled.onTap = () => { if (!busy) stargaze(); return true; };
+  // Setmí se a všichni koukají dalekohledem na padající hvězdy. Kdo hvězdu chytí prstem, tomu zacinká.
+  async function stargaze() {
+    busy = true; endDance(); stop(); hush(); drive(false);
+    gather({ posypka: [350, 628], holka: [500, 634], kumula: [650, 628] }); ALL.forEach((w) => { people[w].style.zIndex = 850; });
+    const stars = Array.from({ length: 46 }, (_, k) => { const i = h('i'); i.style.cssText = `left:${(k * 61.8 + 7) % 100}%;top:${(k * k * 5.3 + k * 23 + 6) % 78}%;width:${3 + (k % 4) * 2}px;height:${3 + (k % 4) * 2}px;animation-delay:${(k % 9) * 0.3}s`; return i; });
+    const sky = h('div.night-sky', h('div.moon'), ...stars); const view = h('div.stargaze', sky); stage.append(view);
+    [784, 659, 523, 392].forEach((f, k) => note(f, k * 0.2, 0.5, 'sine', 0.07));
+    let end = false; let caught = 0; view.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === view) end = true; });
+    const fall = (k) => {
+      const m = h('button.meteor', { 'aria-label': 'Padající hvězda' }, h('span', '⭐')); m.style.cssText = `left:${4 + (k * 37) % 52}%;top:${2 + (k * 23) % 26}%`;
+      m.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); if (m.classList.contains('caught')) return;
+        m.classList.add('caught'); [0, 4, 7, 12].forEach((n, q) => note(N(12 + n + (caught % 3) * 2), q * 0.07, 0.3, 'sine', 0.1)); caught++;
+        const [x, y] = at(m.firstChild); ['✨', '💗', '✨'].forEach((t) => puff(t, x, y)); cheer(people[ALL[caught % 3]]); setTimeout(() => m.remove(), 450);
+      });
+      m.addEventListener('animationend', (e) => { if (e.target === m) m.remove(); }); sky.append(m); note(1568, 0, 0.4, 'sine', 0.025); note(1175, 0.15, 0.5, 'sine', 0.025);
+    };
+    speak('Mňau, padají hvězdy! Chyť si nějakou a něco si přej.', 'posypka');
+    await wait(1200);
+    for (let k = 0; k < 14 && !end; k++) { if (!stage.isConnected) return; fall(k); await wait(1250); }
+    if (!end) await wait(1500);
+    if (!stage.isConnected) return;
+    if (caught) sfx.win(); view.classList.add('dawn'); await wait(600); view.remove(); busy = false; home();
+  }
   if (things.drak) things.drak.onTap = () => {
     if (things.drak.classList.contains('flying')) return true;
     things.drak.classList.add('flying'); [523, 659, 784, 1047, 784, 659].forEach((f, k) => note(f, k * 0.28, 0.35, 'sine', 0.07));
