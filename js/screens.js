@@ -21,6 +21,7 @@ import { talesScreen } from './modules/tale.js';
 import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
 import { workshop } from './modules/workshop.js';
+import { enliven } from './modules/home.js';
 
 // ---------------- Úvod ----------------
 export function startScreen() {
@@ -258,10 +259,12 @@ export function houseScreen(tab = 'shop') {
     el.style.setProperty('--size', size);
     let [x, y] = s.itemPos2[key] || def;
     place(el, x, y);
-    let drag = null; let moved = false;
+    let drag = null; let moved = false; let hit = null; let guest = null; // guest = kde je věc jen na návštěvě (tanec, hostina)
+    el.moveTo = (gx, gy) => { guest = [gx, gy]; place(el, gx, gy); };
+    el.goHome = () => { guest = null; place(el, x, y); };
     const toRoom = (e) => { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 1000, ((e.clientY - r.top) / r.height) * 640]; };
     el.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      e.preventDefault(); el.setPointerCapture(e.pointerId); hit = e.target; if (guest) { [x, y] = guest; guest = null; }
       const [px, py] = toRoom(e); drag = [e.clientX, e.clientY, x - px, y - py]; moved = false; el.classList.add('lifted'); el.style.zIndex = 900;
     });
     el.addEventListener('pointermove', (e) => {
@@ -274,12 +277,14 @@ export function houseScreen(tab = 'shop') {
       if (!drag) return;
       el.classList.remove('lifted');
       if (moved) {
+        if (el.onDrop?.(e)) { drag = null; el.goHome(); return; }
         const [px, py] = toRoom(e);
         [x, y] = snap(kind, px + drag[2], py + drag[3]);
         el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 300);
         s.itemPos2[key] = [Math.round(x), Math.round(y)]; save(); sfx.pop();
-      } else { cheer(el); sfx.tap(); el.onTap?.(); }
-      drag = null; place(el, x, y);
+        el.onMoved?.();
+      } else { sfx.tap(); drag = null; place(el, x, y); if (!el.onTap?.(hit)) cheer(el); return; }
+      drag = null; if (!guest) place(el, x, y);
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     return el;
@@ -290,13 +295,15 @@ export function houseScreen(tab = 'shop') {
     ['holka', [560, 615], 270, 'floor', ''],
     ['kumula', [400, 610], 150, 'small', 'Vrrr! Hop hop, to je ale útulný domeček!'],
   ];
+  const people = {}; const things = {};
   for (const [who, def, size, kind, line] of chars) {
     const el = draggable(h('div.room-char', { html: charSvg(who).innerHTML }), `char:${who}`, kind, size, def);
-    if (line) el.onTap = () => speak(line, who);
-    stage.append(el);
+    if (line) el.onTap = () => { speak(line, who); };
+    stage.append(el); people[who] = el;
   }
-  for (const it of ITEMS.filter((i) => s.items.includes(i.id))) {
-    stage.append(draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
+  s.away ||= []; // věci uklizené v krabici
+  for (const it of ITEMS.filter((i) => s.items.includes(i.id) && !s.away.includes(i.id))) {
+    stage.append(things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
   }
 
   // Šuplík dole: dílna, tapety, kamarádi, odznaky
@@ -313,12 +320,17 @@ export function houseScreen(tab = 'shop') {
     sfx.tap();
     if (s.gifts > 0) { s.gifts--; sfx.win(); done(); } else workshop(what, done, () => houseScreen(tab));
   };
+  // Hotová věc: ťuknutím dole se uklidí do krabice, dalším ťuknutím se zase vyndá.
+  const putAway = (id) => {
+    s.away = s.away.includes(id) ? s.away.filter((x) => x !== id) : [...s.away, id];
+    save(); sfx.pop(); const left = tray.scrollLeft; houseScreen('shop'); document.querySelector('.tray-content').scrollLeft = left;
+  };
   const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
   if (tab === 'shop') {
     for (const it of ITEMS) {
       const owned = s.items.includes(it.id);
-      tray.append(h('button.shop-card' + (owned ? '.owned' : '.can'), { onclick: () => !owned && make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name) },
-        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', '✔️') : how()));
+      tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name)) },
+        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how()));
     }
   } else if (tab === 'walls') {
     const TILES = { ruzova: ['🌸', '⚪', '🩷'], modra: ['⭐', '🔵', '🌙'], zelena: ['🍃', '🟢', '🌼'], zluta: ['🟡', '🟠', '⚪'] };
@@ -339,8 +351,9 @@ export function houseScreen(tab = 'shop') {
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '🏡 Domeček'), h('div.spacer')),
     room, h('div.tray', tabBar, tray), g.el);
   show(screen);
+  enliven({ screen, stage, people, things });
   setTimeout(() => g.el.classList.add('hide'), 6000);
-  if (tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : s.items.length ? 'Prrr. Věci v domečku můžeš prstem přesouvat, kam chceš!' : 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.');
+  if (tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : s.items.length ? 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.' : 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.');
 }
 
 // ---------------- Dost na dnes ----------------
