@@ -17,7 +17,7 @@ const ASK = {
 };
 const YAWN = 180; // kolik sekund po dopisu si kamarádi zívnou
 // Něco se právě děje: nerušit, počkat, až to skončí.
-const BUSY = '.piano, .painting, .stargaze, .tower, .car, .feast, .cup, .talks, .disco, .driving, .lifted, .letter';
+const BUSY = '.piano, .painting, .stargaze, .blocktower, .car, .feast, .cup, .talks, .disco, .driving, .lifted, .mail';
 
 let rest = 0; let sent = false; let yawned = false; let choice = null; let touched = Date.now();
 const every = () => { const m = S().settings.letter; return (m === undefined ? 5 : m) * 60; };
@@ -45,14 +45,14 @@ function envelope(screen, fly) {
   env.classList.add('landing'); const bird = h('div.postbird', pic('item', 'ptacek')); bird.style.left = env.style.left; bird.style.top = env.style.top;
   screen.append(bird); setTimeout(() => bird.remove(), 3600);
   [0, 0.12, 0.3, 0.42].forEach((t, k) => note(k % 2 ? 2300 : 1900, t, 0.09, 'sine', 0.06));
-  setTimeout(() => { if (env.isConnected && !document.querySelector('.letter')) speak('Píp píp! Přiletěl ti dopis z lesa.', 'posypka'); }, 900);
+  setTimeout(() => { if (env.isConnected && !document.querySelector('.mail')) speak('Píp píp! Přiletěl ti dopis z lesa.', 'posypka'); }, 900);
 }
 
 function open(screen) {
-  if (screen.querySelector('.letter')) return;
+  if (screen.querySelector('.mail')) return;
   stop(); sfx.pop(); choice ||= invitations(); if (!choice.length) return;
   const go = ({ area, node }) => { sfx.ok(); letterDone(); if (limitReached()) nav.enough(); else nav.node(area.id, node); };
-  const panel = h('div.letter', h('div.sheet',
+  const panel = h('div.mail', h('div.sheet',
     h('h2', 'Komu půjdeš pomoct?'),
     h('div.asks', ...choice.map((c) => h('div.ask',
       h('div.from', pic('pet', c.pet)), h('p', ASK[c.area.kind]),
