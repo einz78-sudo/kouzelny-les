@@ -340,7 +340,7 @@ export function cabinSvg() {
     shadow(310, 482, 124, 13, 0.45) + vol(box(208, 384, 204, 92, 8), deep, { w: 10 }) + plank(220, 396, 86, 70, wood, 6) + plank(314, 396, 86, 70, wood, 6) + plank(198, 372, 224, 16, wood, 6) + vol(el(296, 432, 6), '#ffcf3a', { w: 2, sw: 3 }) + vol(el(324, 432, 6), '#ffcf3a', { w: 2, sw: 3 }) +
     line('M776 204v24l22-24M920 204v24l-22-24', INK, 5) + plank(747, 190, 202, 14, wood, 4) +
     // trámy pod stropem
-    plank(-10, -8, 1020, 26, '#7a4a2a', 4) + [120, 460, 700].map((x) => plank(x, -10, 34, 52, '#8a5732', 4)).join(''), 'class="room-bg" preserveAspectRatio="none"');
+    plank(-10, -8, 1020, 38, '#7a4a2a', 4) + [120, 460, 700].map((x) => plank(x, -10, 34, 64, '#8a5732', 4)).join(''), 'class="room-bg" preserveAspectRatio="none"');
 }
 function cabinArt(x, y) { // Srub na mapě: stejně velký jako domeček, stěny z klád
   return shadow(x + 12, y + 8, 158, 24, 0.5) + vol(box(x + 62, y - 236, 34, 80, 5), '#a9b0c0', { w: 7 }) + [0, 1, 2, 3, 4].map((k) => vol(box(x - 126, y - 134 + k * 28, 252, 29, 13), k % 2 ? '#c4884f' : '#a8693a', { w: 6, sw: 4.5 }) + [-112, 112].map((d) => vol(el(x + d, y - 120 + k * 28, 9), '#f0cd98', { w: 2, sw: 3 })).join('')).join('') +

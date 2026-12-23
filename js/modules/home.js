@@ -266,7 +266,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     things.krb.onTap = () => {
       if (busy) return true;
       endDance(); fire(!glowing.krb); if (!glowing.krb) { home(); return true; }
-      stop(); hush(); gather({ posypka: [330, 606], holka: [500, 618], kumula: [650, 606] });
+      stop(); hush(); gather({ posypka: [385, 606], holka: [605, 606], kumula: [490, 624] }); // ať je vidět oheň
       ALL.forEach((w, k) => setTimeout(() => { if (stage.isConnected) puffs(['💗'], people[w]); }, 700 + k * 250));
       speak('Vrrr, to je teplíčko! Pojďte se ohřát.', 'kumula'); return true;
     };
