@@ -236,8 +236,10 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .shop-card.on { background: #d5f3d0; }
 .shop-card.missing { opacity: .3; filter: grayscale(1); }
 .swatch { width: 64px; height: 64px; border-radius: 16px; border: 8px dotted; }
-.housescr .guide { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 0; padding: 0; transition: opacity .6s; }
-.housescr .guide.hide { opacity: 0; }
+.housescr .guide { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 0; padding: 0; transition: opacity .6s, visibility .6s; }
+/* Bublina nesmí brát ťuknutí věcem pod sebou, ani když už zmizela. */
+.housescr .bubble { pointer-events: none; } .housescr .bubble .say { pointer-events: auto; }
+.housescr .guide.hide { opacity: 0; visibility: hidden; }
 .housescr .guide .avatar { display: none; }
 .housescr .bubble { margin: 0 0 0 30px; }
 .housescr .bubble::before { display: none; }
@@ -714,14 +716,9 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .zz { position: absolute; left: 62%; top: 8%; font-size: .13em; font-weight: 900; color: #fff; -webkit-text-stroke: .035em var(--ink); animation: zed 2.8s ease-in-out calc(var(--n) * .6s) infinite; }
 .zz.two { animation-delay: calc(var(--n) * .6s + 1.4s); }
 .sitting .lean { animation: snooze 2.4s ease-in-out calc(var(--n) * .4s) infinite; transform-origin: 50% 90%; }
-.bathing .lean { animation: bob 1.8s ease-in-out calc(var(--n) * .35s) infinite; }
-.hiding .lean { animation: hideout 2.6s ease-in-out calc(var(--n) * .5s) infinite; }
-.jumping { animation: jumpy .8s cubic-bezier(.3,.1,.4,1) calc(var(--n) * .22s) infinite alternate; }
 @keyframes snooze { 50% { transform: scale(1.02, 1.05); } }
 @keyframes zed { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(.7em, -1.6em) scale(1.3); opacity: 0; } }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7%) rotate(3deg); } }
-@keyframes hideout { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(12%) rotate(4deg); } }
-@keyframes jumpy { from { transform: translateY(0) scale(1.05, .92); } 25% { transform: translateY(-12%); } to { transform: translateY(-75%) scale(.97, 1.03); } }
 .room-char.dance svg { animation: groove .58s ease-in-out infinite alternate; transform-origin: 50% 95%; }
 .room-char.dance:nth-of-type(odd) svg { animation-name: twist; }
 @keyframes groove { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-9%); } }
@@ -766,4 +763,53 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .bulbs { position: absolute; inset: 0; pointer-events: none; } .bulbs i { position: absolute; width: 5%; height: 5%; margin: -2.5%; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 5px var(--c); opacity: 0; } .item.lit { z-index: 820 !important; } .lit .bulbs i { animation: glimmer .9s ease-in-out infinite alternate; }
 .xmas .night { opacity: .75; }
 .snowfall { position: absolute; inset: 0; z-index: 810; pointer-events: none; overflow: hidden; } .snowfall i { position: absolute; top: -4%; border-radius: 50%; background: #fff; opacity: 0; animation: snowfall 4s linear infinite; } @keyframes snowfall { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .95; } 88% { opacity: .95; } 100% { transform: translate(4cqw, 66cqw); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .jumping, .hiding .lean, .bathing .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+/* Dětský pokoj: divadlo, kostky, vláček a malování */
+.acting .lean { animation: bob 2.4s ease-in-out calc(var(--n) * .4s) infinite; } .acting.talks .lean { animation: bob .5s ease-in-out infinite; } .acting.talks { scale: 1.12; transform-origin: 50% 50%; }
+.curtain { transition: transform .8s ease-in-out; } .curtain.l { transform-origin: 13% 50%; } .curtain.r { transform-origin: 87% 50%; } .occupied .curtain { transform: scaleX(.2); }
+.tower { position: absolute; left: 53%; top: 97%; z-index: 780; font-size: 13cqw; line-height: 1; pointer-events: none; transform-origin: 50% 0; }
+.block { position: absolute; left: -.625em; bottom: calc(var(--k) * .5em - .33em); translate: calc(var(--dx) * .045em) 0; animation: drop .45s cubic-bezier(.5, 0, .8, 1); } .block .paint { display: block; margin: 0; width: 1.25em; height: 1.25em; }
+@keyframes drop { from { transform: translateY(-3em) rotate(12deg); opacity: 0; } 30% { opacity: 1; } 85% { transform: none; } 93% { transform: scale(1.06, .92); } }
+.tower.wobble { animation: wobble .43s ease-in-out 3; } @keyframes wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(4deg); } }
+.tower.fall .block { animation: tumble .9s cubic-bezier(.4, 0, .7, 1) calc((5 - var(--k)) * .05s) forwards; } @keyframes tumble { to { transform: translate(calc(var(--dx) * 1.7em), calc(var(--k) * .5em)) rotate(calc(var(--dx) * 200deg)); } }
+.rails { position: absolute; left: 23.8%; top: 76%; width: 52.4%; height: 20.6%; border-radius: 50%; border: 7px double #8a6a5a; z-index: 2; pointer-events: none; }
+.car { position: absolute; font-size: 7.4cqw; line-height: 1; translate: -50% -92%; pointer-events: none; will-change: left, top; } .car .paint { display: block; margin: 0; } .car .toy { position: absolute; left: .3em; top: -.12em; font-size: .72em; }
+.item .canvas { position: absolute; left: 20%; top: 25%; width: 60%; height: 45%; border-radius: 3%; pointer-events: none; }
+.painting { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(42, 34, 51, .55); }
+.easel { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #e2a767; border: 5px solid var(--ink); border-radius: var(--radius); }
+.easel canvas { display: block; width: min(86vw, calc((100dvh - 210px) * 1.319)); aspect-ratio: 620 / 470; border: 4px solid var(--ink); border-radius: 12px; touch-action: none; background: #fffdf8; }
+.inks { display: flex; gap: 8px; align-items: center; justify-content: center; } .ink { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 24px; padding: 0; } .ink.on { outline: 5px solid #fff; transform: scale(1.1); } .brush { background: #fffdf8; } .brush i { border-radius: 50%; background: var(--ink); } .easel .btn { font-size: 20px; padding: 8px 18px; }
+@media (max-width: 700px) { .ink { width: 7.6vw; height: 7.6vw; border-width: 3px; font-size: 16px; } .easel .btn { font-size: 15px; padding: 6px 10px; } .easel { padding: 8px; } }
+/* Karavan: krajina je za stěnou a je vidět jen okny. Při jízdě se posouvá, jinak stojí tam, kam se dojelo. */
+.outside { position: absolute; inset: 14% 0 47%; overflow: hidden; background: radial-gradient(circle at 60% 22%, #fff6c0 0 5%, rgba(255, 246, 192, .5) 7%, transparent 20%), linear-gradient(#74c8fb, #e4f7ff); }
+.land { position: absolute; inset: 0 auto 0 0; width: 400%; display: flex; will-change: transform; animation: trip 26s linear infinite paused; } .land img { width: 50%; height: 100%; display: block; pointer-events: none; }
+@keyframes trip { to { transform: translateX(-50%); } }
+.driving .land { animation-play-state: running; } .driving .room-bg, .driving .item > .paint { animation: rumble .32s ease-in-out infinite alternate; } @keyframes rumble { to { translate: 0 2px; } }
+.item.swing > .slots3, .item.swing > .slots3 + .paint { animation: swing 3.4s ease-in-out infinite; transform-origin: 50% 25%; } @keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.stargaze { position: absolute; inset: 0; z-index: 840; display: grid; place-items: center; background: rgba(20, 16, 52, .93); animation: dusk .9s; touch-action: none; } @keyframes dusk { from { opacity: 0; } } .stargaze.dawn { opacity: 0; transition: opacity .6s; }
+.night-sky { position: relative; width: 94cqh; height: 94cqh; border-radius: 50%; border: 12px solid #3a3350; outline: 5px solid var(--ink); overflow: hidden; background: linear-gradient(#141a52, #37358c 55%, #7a5bb8 85%, #c98ac0); }
+.night-sky > i { position: absolute; border-radius: 50%; background: #fff; animation: glimmer 1.8s ease-in-out infinite alternate; }
+.moon { position: absolute; right: 17%; top: 13%; width: 13%; height: 13%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe0, #ffe9a0); box-shadow: 0 0 40px 12px rgba(255, 240, 180, .45); }
+.meteor { position: absolute; width: 96px; height: 96px; margin: -20px; padding: 0; border: 0; background: none; display: grid; place-items: center; font-size: 44px; line-height: 1; touch-action: none; animation: meteor 3.2s linear forwards; }
+.meteor::before { content: ''; position: absolute; right: 50%; bottom: 50%; width: 120px; height: 9px; border-radius: 9px; background: linear-gradient(90deg, transparent, #ffe98a); transform-origin: 100% 50%; rotate: 38deg; } .meteor span { position: relative; }
+@keyframes meteor { from { transform: translate(-14cqh, -11cqh); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(50cqh, 39cqh); opacity: 0; } }
+.meteor.caught { animation-play-state: paused; } .meteor.caught::before { opacity: 0; } .meteor.caught span { transition: scale .4s, opacity .4s; scale: 2.2; opacity: 0; }
+.item.flying { animation: kite 4.2s ease-in-out; z-index: 830 !important; } @keyframes kite { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 20cqw 8cqh; rotate: 18deg; } 45% { translate: 48cqw -4cqh; rotate: -14deg; } 70% { translate: 30cqw 20cqh; rotate: 16deg; } 88% { translate: 6cqw 4cqh; rotate: -8deg; } }
+@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > * { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+/* Dopis z lesa */
+.envelope { position: absolute; z-index: 6; width: 104px; height: 104px; padding: 0; border: 0; background: none; display: grid; place-items: center; font-size: 84px; line-height: 1; animation: float 3.4s ease-in-out infinite; } .envelope .paint { margin: 0; }
+.envelope.landing { animation: letterIn 1.5s cubic-bezier(.3, .8, .5, 1) backwards, float 3.4s ease-in-out 1.5s infinite; } @keyframes letterIn { from { transform: translate(60vw, -40vh) rotate(30deg); } }
+.postbird { position: absolute; z-index: 7; font-size: 96px; line-height: 1; margin: -62px 0 0 -4px; pointer-events: none; animation: postbird 3.6s ease-in-out forwards; } @keyframes postbird { 0% { transform: translate(60vw, -40vh); } 42%, 58% { transform: none; } 100% { transform: translate(-75vw, -60vh); } }
+.calls { animation: calls 1.2s ease-in-out infinite !important; } @keyframes calls { 50% { transform: scale(1.14) rotate(-3deg); } }
+.yawn { position: absolute; left: 50%; top: -8%; font-size: 40px; line-height: 1; translate: -50% 0; pointer-events: none; animation: float 1.3s ease-in-out infinite; }
+.letter { position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; padding: 12px; background: rgba(42, 34, 51, .5); overflow-y: auto; animation: fadein .3s; }
+.sheet { width: min(100%, 780px); display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px; background: #fff9ea; border: 5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); } .sheet h2 { margin: 0; font-size: 34px; text-align: center; }
+.asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; width: 100%; } .ask { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: #fff; border: 4px solid var(--ink); border-radius: 24px; } .ask .from { font-size: 96px; line-height: 1; } .ask p { flex: 1; margin: 0; font-size: 24px; font-weight: 700; text-align: center; line-height: 1.3; } .ask .row { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 640px), (max-height: 500px) { .yawn { font-size: 24px; } .housescr .guide { width: max-content; max-width: 78vw; } .housescr .bubble { margin-left: 0; font-size: 18px; padding: 8px 12px; } .envelope { width: 72px; height: 72px; font-size: 58px; } .postbird { font-size: 66px; margin-top: -44px; } .sheet { gap: 10px; padding: 12px; } .sheet h2 { font-size: 24px; } .ask { padding: 8px; gap: 6px; } .ask .from { font-size: 58px; } .ask p { font-size: 18px; } .sheet .btn { font-size: 18px; padding: 8px 16px; } }
+/* Telefon naležato: šuplík vpravo místo dole, aby na pokoj zbylo místo. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .housescr { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 136px; }
+  .housescr .topbar { position: absolute; left: 0; top: 0; padding: 6px; pointer-events: none; } .housescr .topbar .icon-btn { pointer-events: auto; width: 48px; height: 48px; } .housescr .topbar .chip { display: none; }
+  .housescr .room { height: 100%; margin: 0 8px 0 60px; } .housescr .guide { top: 6px; left: calc(50% - 40px); } .housescr .bubble { font-size: 16px; padding: 6px 12px; }
+  .housescr .tray { margin: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px; border-radius: 20px 0 0 20px; } .housescr .tray-tabs { gap: 4px; margin-bottom: 6px; } .housescr .tab { font-size: 12px; padding: 4px 8px; }
+  .housescr .tray-content { flex: 1; min-height: 0; flex-direction: column; overflow: hidden auto; align-items: center; } .housescr .shop-card { width: 100px; min-height: 92px; }
+}

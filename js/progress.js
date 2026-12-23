@@ -15,3 +15,9 @@ export function lockText(id) {
   const need = AREAS[id].needs; const b = lastBoss(need);
   return BOSSES[b.boss].name;
 }
+export function isUnlocked(area, k) {
+  const s = S();
+  // Dítě si vybírá: vždy jsou otevřené tři další kroky za posledním hotovým.
+  const last = area.nodes.reduce((m, n, i) => (s.nodes[n.id]?.stars ? i : m), -1);
+  return s.settings.unlockAll || k <= last + 3;
+}

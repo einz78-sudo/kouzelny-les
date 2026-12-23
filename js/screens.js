@@ -1,8 +1,8 @@
 import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
-import { AREAS, BADGES, ITEMS, CABIN_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
-import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText } from './progress.js';
-import { forestHtml, roomSvg, cabinSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, FLOOR } from './scenes.js';
+import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
+import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
+import { forestHtml, roomSvg, cabinSvg, vanSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
 import { CURSIVE } from './data/cursive.js';
@@ -81,8 +81,8 @@ export function mapScreen(chapter) {
     const id = g.dataset.go; sfx.tap();
     g.classList.add('tapped');
     if (id === 'house') {
-      if (chapter === 2 && !chapterOpen(2)) { sfx.oops(); speak('Srub se otevře, až se dostaneš do Zimního lesa.', 'kumula'); return; }
-      return setTimeout(() => nav.house(chapter === 2 ? 'srub' : 'dum'), 250);
+      if (!chapterOpen(chapter)) { sfx.oops(); speak(chapter === 2 ? 'Srub se otevře, až se dostaneš do Zimního lesa.' : 'Karavan se otevře, až se dostaneš do Jarního lesa.', 'kumula'); return; }
+      return setTimeout(() => nav.house(['dum', 'srub', 'karavan'][chapter - 1]), 250);
     }
     if (id === 'meadow') return setTimeout(() => nav.meadow(), 250);
     s.lastArea = id; save();
@@ -130,13 +130,6 @@ export function festivalScreen() {
 }
 
 // ---------------- Cesta v části lesa ----------------
-export function isUnlocked(area, k) {
-  const s = S();
-  // Dítě si vybírá: vždy jsou otevřené tři další kroky za posledním hotovým.
-  const last = area.nodes.reduce((m, n, i) => (s.nodes[n.id]?.stars ? i : m), -1);
-  return s.settings.unlockAll || k <= last + 3;
-}
-
 export function areaScreen(id) {
   stop();
   if (!AREAS[id] || !areaOpen(id)) return mapScreen();
@@ -229,11 +222,15 @@ async function studio() {
 const HOMES = {
   dum: {
     title: '🏡 Domeček', items: ITEMS, svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [505, 360], holka: [560, 615], kumula: [400, 610] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [345, 604], holka: [552, 612], kumula: [448, 616] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
     spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
+  },
+  karavan: {
+    title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
+    spots: { posypka: [395, 606], holka: [600, 604], kumula: [495, 616] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
   },
 };
 let homeId = 'dum';
@@ -245,6 +242,12 @@ export function houseScreen(tab = 'shop', id = homeId) {
   s.itemPos ||= {}; s.wall ||= 'ruzova'; s.walls ||= ['ruzova'];
   s.items = s.items.map((i) => (i === 'korunka' ? 'drahokam' : i));
   s.itemPos2 ||= {};
+  // Jednou uklidit: ozdoby do krabice a zbytek domečku na nová, volnější místa.
+  if (!s.tidy) {
+    s.tidy = 1; s.away = [...new Set([...(s.away || []), ...ITEMS.filter((i) => i.old && s.items.includes(i.id)).map((i) => i.id)])];
+    for (const k of [...ITEMS.map((i) => i.id), 'char:posypka', 'char:holka', 'char:kumula']) delete s.itemPos2[k];
+    save();
+  }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
   for (const k of Object.keys(s.itemPos2)) {
     if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
@@ -253,6 +256,13 @@ export function houseScreen(tab = 'shop', id = homeId) {
   stage.innerHTML = home.svg(s);
   const room = h('div.room', stage);
   const g = guide('posypka');
+  // Čtvercové rámečky věcí se překrývají: ťuknutí dostane ta, jejíž střed je prstu nejblíž.
+  stage.addEventListener('pointerdown', (e) => {
+    const top = e.target.closest?.('.item'); if (!e.isTrusted || !top || top.classList.contains('occupied')) return;
+    const far = (el) => { const r = el.getBoundingClientRect(); return Math.max(Math.abs(e.clientX - r.left - r.width / 2) / r.width, Math.abs(e.clientY - r.top - r.height / 2) / r.height); };
+    const best = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest('.item')).filter(Boolean).reduce((a, x) => (far(x) < far(a) - 0.02 ? x : a), top);
+    if (best !== top) { e.stopPropagation(); e.preventDefault(); best.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY })); }
+  }, true);
 
   // Pokoj má souřadnice 1000 × 640. Věci se pokládají na nábytek (SURFACES) nebo na zem,
   // obrázky a balónky visí na zdi. Postavičky mají skutečnou velikost vůči nábytku.
@@ -310,7 +320,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
   const chars = [
     ['posypka', home.spots.posypka, 130, 'small', 'Mňau! Prrr, tady je nám krásně.'],
     ['holka', home.spots.holka, 270, 'floor', ''],
-    ['kumula', home.spots.kumula, 150, 'small', id === 'srub' ? 'Vrrr, tancujeme! Hop hop!' : 'Vrrr! Hop hop, to je ale útulný domeček!'],
+    ['kumula', home.spots.kumula, 150, 'small', id !== 'dum' ? 'Vrrr, tancujeme! Hop hop!' : 'Vrrr! Hop hop, to je ale útulný domeček!'],
   ];
   const people = {}; const things = {};
   for (const [who, def, size, kind, line] of chars) {
@@ -345,7 +355,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
   const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
   if (tab === 'shop') {
     for (const it of home.items) {
-      const owned = s.items.includes(it.id);
+      const owned = s.items.includes(it.id); if (it.old && !owned) continue;
       tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name)) },
         h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how()));
     }
@@ -493,6 +503,8 @@ export async function parentScreen() {
   // Nastavení
   const lim = h('select', ...[0, 10, 15, 20, 30, 45].map((m) => { const o = h('option', { value: m }, m ? `${m} minut` : 'bez limitu'); if (m === s.settings.limit) o.selected = true; return o; }));
   lim.addEventListener('change', () => { s.settings.limit = Number(lim.value); save(); });
+  const mail = h('select', ...[0, 3, 5, 10, 15].map((m) => { const o = h('option', { value: m }, m ? `po ${m} minutách` : 'neposílat'); if (m === (s.settings.letter ?? 5)) o.selected = true; return o; }));
+  mail.addEventListener('change', () => { s.settings.letter = Number(mail.value); save(); });
   const pen = h('input', { type: 'checkbox' }); pen.checked = s.settings.penOnly;
   pen.addEventListener('change', () => { s.settings.penOnly = pen.checked; save(); });
   const voices = czechVoices();
@@ -528,6 +540,7 @@ export async function parentScreen() {
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
     h('label', 'Denní limit hraní:', lim, extra, zero),
+    h('label', 'Dopis z lesa zve zpátky k úkolům:', mail),
     h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
     h('label', 'Hlas iPadu:', vsel, h('button.btn', { onclick: () => speak('Mňau! Ahoj {jmeno}, já jsem Posypka.', 'posypka') }, '▶ Posypka'), h('button.btn', { onclick: () => speak('Vrrr! A já jsem Kumula.', 'kumula') }, '▶ Kumula')),
     h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),

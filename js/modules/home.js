@@ -1,6 +1,7 @@
-// Živý domeček: do postele, na gauč, do vany, stanu i na trampolínu se vejdou všichni tři.
+// Živý domeček: do postele, na gauč i do loutkového divadla se vejdou všichni tři.
 // Rádio je roztancuje, dort sní společně a na klavír se dá opravdu hrát.
 import { h, cheer, confetti, wait } from '../ui.js';
+import { S, save } from '../state.js';
 import { speak, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
 
@@ -14,25 +15,26 @@ const SPOT = {
   postel: { parts: true, grow: 1.45, clip: 158, anchor: HEAD, slots: { posypka: [57, 112, 0.21], holka: [101, 110, 0.29], kumula: [146, 113, 0.2] }, mood: 'asleep' },
   gauc: { grow: 1.45, anchor: SEAT, slots: { posypka: [54, 150, 0.23], holka: [101, 146, 0.34], kumula: [148, 150, 0.23] }, mood: 'sitting' },
   zidlicka: { grow: 1.3, anchor: SEAT, one: 'holka', slots: { posypka: [100, 124, 0.5], holka: [100, 122, 0.8], kumula: [100, 124, 0.56] }, mood: 'sitting' },
-  vana: { parts: true, grow: 1.45, clip: 122, anchor: HEAD, slots: { posypka: [50, 82, 0.22], holka: [100, 78, 0.32], kumula: [148, 82, 0.21] }, mood: 'bathing' },
-  stan: { parts: true, grow: 1.5, clip: 180, anchor: HEAD, slots: { posypka: [76, 154, 0.16], holka: [100, 112, 0.2], kumula: [125, 154, 0.15] }, mood: 'hiding' },
-  trampolina: { grow: 1.35, anchor: SEAT, slots: { posypka: [48, 148, 0.3], holka: [100, 142, 0.52], kumula: [152, 148, 0.32] }, mood: 'jumping', full: true },
 };
 Object.assign(SPOT, {
+  divadlo: { parts: true, grow: 2.3, clip: 122, anchor: HEAD, slots: { posypka: [56, 98, 0.2], holka: [100, 92, 0.25], kumula: [145, 98, 0.18] }, mood: 'acting' },
   palanda: { parts: true, grow: 1.25, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
+  hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
   kreslo: { grow: 1.35, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
-const FOOD = ['dort', 'susenky', 'muffin', 'pernicek'];
+const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
 const STORIES = [
   'Byl jednou jeden ježek a ten hledal čepici. Měl ji celou dobu na bodlinách!',
   'Liška a zajíc stavěli sněhuláka. V noci ožil a uvařil jim kakao.',
   'Malá hvězdička spadla do lesa. Kamarádi ji vysadili na nejvyšší strom, a zase svítila.',
 ];
+// Loutkové hry: kdo mluví a co říká.
+const PLAYS = [
+  [['posypka', 'Byla jednou jedna princezna a ta se ztratila v lese.'], ['kumula', 'Vrrr, já jsem hodný drak! Dovedu tě domů.'], ['posypka', 'A na zámku čekal velký dort pro všechny. Konec!']],
+  [['posypka', 'Mňau, kdo to klepe na chaloupku?'], ['kumula', 'To jsem já, vlk! Vrrr, nesu vám koláče.'], ['posypka', 'Tak pojď dál, rozdělíme se. Konec!']],
+];
 const SAY = {
   postel: ['posypka', 'Dobrou noc, kamarádi! Prrr, to se nám to spinká.'],
-  vana: ['kumula', 'Vrrr, to je pěny! Hop do vany!'],
-  stan: ['posypka', 'Mňau! Tady nás nikdo nenajde.'],
-  trampolina: ['kumula', 'Hop hop! Kdo vyskočí nejvýš?'],
 };
 
 // ---- Písničky: [výška, délka v dobách], 0 = pomlka ----
@@ -48,6 +50,7 @@ const CAMP = [ // ke kytaře
   tune('0 0 4 7 9 7 4:2 5 5 9 7 4 2 0:2 7 9 12 9 7 4 2:2 0 4 7 4 2 -1 0:2'),
   tune('7 7 4 7 9:2 7:2 5 4 2 5 4:4 7 7 4 7 12:2 9:2 7 5 4 2 0:4'),
 ];
+const TRIP = tune('7 7 4:2 7 7 4:2 7 7 9 7 5:3 -:1 5 5 2:2 5 5 2:2 5 5 7 5 4:3 -:1'); // Skákal pes, na cestu
 const SILENT = tune('7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 14:2 14 17:1.5 14:.5 11 12:3 16:3 12:1.5 7:.5 4 7:1.5 5:.5 2 0:4'); // Tichá noc
 const LULLABY = tune('0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:3');
 
@@ -67,7 +70,7 @@ async function play(song, { beat = 300, vol = 0.09, type = 'triangle', bass = tr
 // Kdo kde leží nebo sedí. Pamatuje se jen do zavření hry, aby přepnutí záložky nikoho nevzbudilo.
 const where = {}; const light = { lamp: false, stars: false }; const glowing = { krb: false, stromecek: false };
 let lastHome = '';
-let story = 0; let song = 0;
+let story = 0; let act = 0; let song = 0;
 
 export function enliven({ home: homeId, screen, stage, people, things }) {
   hush();
@@ -88,7 +91,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   const puffs = (list, el, gap = 130) => list.forEach((t, k) => setTimeout(() => { if (!el.isConnected) return; const [x, y] = at(el); puff(t, x + (k % 3 - 1) * 26, y + 10); }, k * gap));
 
   function lights() {
-    const asleep = inside('postel').length === 3 || inside('palanda').length === 3;
+    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 3;
     night.classList.toggle('on', light.lamp || light.stars || asleep); sky.classList.toggle('on', light.stars);
   }
 
@@ -97,7 +100,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     const el = things[id]; if (!el) continue;
     const slots = h('div.slots3'); const em = (v) => `${(v / 200) * 1.25}em`;
     if (sp.clip) slots.style.clipPath = `inset(-200% -100% calc(100% - ${em(sp.clip + 8)}) -100%)`;
-    if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, pic('part', `${id}-front`)); else el.append(slots);
+    if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, ...(id === 'divadlo' ? ['l', 'r'].map((d) => { const c = pic('part', `divadlo-${d}`); c.classList.add('curtain', d); return c; }) : []), pic('part', `${id}-front`)); else el.append(slots);
     el.classList.add('spot'); el.style.setProperty('--size0', el.style.getPropertyValue('--size'));
     spots[id] = { ...sp, id, el, slots, em };
     el.onTap = (hit) => {
@@ -164,9 +167,17 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       const book = h('div.storybook', pic('item', 'kniha')); spots.gauc.el.append(book);
       const done = await speak(STORIES[story++ % STORIES.length], 'posypka');
       book.remove(); if (done && my === visit && stage.isConnected) puffs(['💗', '⭐', '💗'], spots.gauc.el);
-    } else if (SAY[id]) {
-      if (id === 'vana') bubbles(spots.vana.el, 7);
-      if (n === 3) speak(SAY[id][1], SAY[id][0]);
+    } else if (id === 'divadlo') {
+      if (n < 3) return;
+      const el = spots.divadlo.el; [523, 659, 784].forEach((f, k) => note(f, k * 0.14, 0.25, 'triangle', 0.1)); await wait(700);
+      for (const [who, line] of PLAYS[act++ % PLAYS.length]) {
+        if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
+        el.querySelectorAll('.slot3').forEach((x) => x.classList.toggle('talks', x.dataset.who === who));
+        if (!(await speak(line, who))) return;
+      }
+      if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
+      confetti(['🌸', '⭐', '💗']); sfx.win(); el.querySelectorAll('.slot3').forEach((x) => x.classList.remove('talks')); await wait(1800);
+      if (my === visit && inside(id).length === 3 && stage.isConnected) everyoneOut(id);
     }
   }
 
@@ -192,9 +203,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   let beatTimer = 0;
   function endDance() {
     if (!dancing) return; dancing = false; hush(); clearInterval(beatTimer);
-    stage.classList.remove('disco'); things.radio?.classList.remove('loud'); things.kytara?.classList.remove('loud'); ALL.forEach((w) => people[w].classList.remove('dance')); home();
+    stage.classList.remove('disco'); things.radio?.classList.remove('loud'); things.kytara?.classList.remove('loud'); things.harmonika?.classList.remove('loud'); ALL.forEach((w) => people[w].classList.remove('dance')); home();
   }
-  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP]]) if (things[id]) things[id].onTap = () => {
+  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP], ['harmonika', SONGS]]) if (things[id]) things[id].onTap = () => {
     if (busy) return true;
     if (dancing) { endDance(); return true; }
     stop(); hush(); gather({ posypka: [330, 606], holka: [500, 622], kumula: [670, 606] });
@@ -202,7 +213,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     beatTimer = setInterval(() => { if (!stage.isConnected) { clearInterval(beatTimer); return; } const [x, y] = at(things[id]); puff(['🎵', '🎶'][Math.random() < 0.5 ? 0 : 1], x, y); }, 600);
     (async () => {
       const said = await speak('Vrrr, tancujeme! Hop hop!', 'kumula');
-      for (let k = 0; said && dancing && k < 3; k++) if (!(await play(songs[song++ % songs.length], { beat: 290, stage }))) return;
+      for (let k = 0; said && dancing && k < 3; k++) if (!(await play(songs[song++ % songs.length], { beat: 290, stage, ...(id === 'harmonika' && { type: 'sawtooth', vol: 0.045 }) }))) return;
       if (dancing && stage.isConnected) endDance();
     })();
     return true;
@@ -226,6 +237,78 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     await speak('Mňam mňam, to je dobrota!', 'posypka');
     if (!stage.isConnected) return;
     things[id].classList.remove('eaten'); cheer(things[id]); busy = false; home();
+  }
+
+  // ---- Kostky: každý přidá, až věž spadne ----
+  if (things.kostky) things.kostky.onTap = () => { if (!busy) blocks(); return true; };
+  async function blocks() {
+    busy = true; endDance(); stop(); hush(); things.kostky.classList.add('eaten');
+    gather({ posypka: [350, 606], holka: [650, 612], kumula: [430, 618] });
+    const tower = h('div.tower'); stage.append(tower);
+    speak('Stavíme věž! Každý jednu kostku.', 'posypka'); await wait(600);
+    for (let k = 0; k < 6; k++) {
+      if (!stage.isConnected) return;
+      const b = h('div.block', pic('item', `kostka${k + 1}`)); b.style.setProperty('--k', k); b.style.setProperty('--dx', `${[-1, 1, -0.5, 0.8, -0.9, 0.4][k]}`);
+      tower.append(b); cheer(people[ALL[k % 3]]); note(262 * 2 ** ([0, 2, 4, 5, 7, 9][k] / 12), 0.3, 0.2, 'triangle', 0.14); await wait(620);
+    }
+    if (!stage.isConnected) return;
+    tower.classList.add('wobble'); await wait(1300);
+    if (!stage.isConnected) return;
+    tower.classList.replace('wobble', 'fall'); for (let k = 0; k < 7; k++) note(120 + Math.random() * 140, 0.1 + k * 0.08, 0.08, 'square', 0.07);
+    await speak('Bum! To byla ale rána! Vrrr, a znovu!', 'kumula');
+    if (!stage.isConnected) return;
+    tower.remove(); things.kostky.classList.remove('eaten'); busy = false; home();
+  }
+
+  // ---- Vláček: dvě kola kolem koberce, veze plyšáky ----
+  if (things.vlacek) things.vlacek.onTap = () => { if (!busy) train(); return true; };
+  async function train() {
+    busy = true; endDance(); stop(); hush(); things.vlacek.classList.add('eaten');
+    gather({ posypka: [405, 572], holka: [500, 578], kumula: [595, 572] });
+    const rails = h('div.rails');
+    const cars = [null, 'medvidek', 'kocicka'].map((toy, k) => h('div.car', h('div.turn', toy && h('div.toy', pic('item', toy)), pic('item', k ? 'vagonek' : 'vlacek'))));
+    stage.append(rails, ...cars);
+    note(660, 0, 0.35, 'square', 0.05); note(830, 0, 0.35, 'square', 0.05); note(660, 0.45, 0.5, 'square', 0.05); note(830, 0.45, 0.5, 'square', 0.05);
+    speak('Hú hú! Vláček jede!', 'kumula');
+    const start = performance.now(); let puffAt = 600;
+    await new Promise((done) => {
+      const step = (now) => {
+        const t = now - start; if (!stage.isConnected || t > 11000) { done(); return; }
+        cars.forEach((c, k) => {
+          const a = Math.PI / 2 - (t / 11000) * Math.PI * 4 + k * 0.36; const x = 500 + Math.cos(a) * 262; const y = 556 + Math.sin(a) * 66; // vpředu doprava, vzadu doleva
+          c.style.left = `${x / 10}%`; c.style.top = `${y / 6.4}%`; c.style.zIndex = Math.round(y) + (Math.sin(a) > 0 ? 120 : 0);
+          c.style.scale = 0.86 + Math.sin(a) * 0.14; c.firstChild.style.transform = Math.sin(a) > 0 ? '' : 'scaleX(-1)';
+          if (!k && t > puffAt) { puffAt = t + 420; puff('💨', x, y - 90); note(95, 0, 0.09, 'sawtooth', 0.04); }
+        });
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    if (!stage.isConnected) return;
+    rails.remove(); cars.forEach((c) => c.remove()); ALL.forEach((w) => puffs(['💗'], people[w])); things.vlacek.classList.remove('eaten'); busy = false; home();
+  }
+
+  // ---- Malířský stojan: obrázek na něm zůstane ----
+  const hang = () => { things.stojan.querySelector('.canvas')?.remove(); if (S().painting) things.stojan.append(h('img.canvas', { src: S().painting, alt: '' })); };
+  if (things.stojan) { hang(); things.stojan.onTap = () => { if (!busy) painting(); return true; }; }
+  function painting() {
+    if (screen.querySelector('.painting')) return;
+    endDance(); stop(); hush();
+    const W = 620, H = 470; const cv = h('canvas', { width: W, height: H }); const c = cv.getContext('2d');
+    const blank = () => { c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H); }; blank();
+    if (S().painting) { const old = new Image(); old.onload = () => { if (!touched) c.drawImage(old, 0, 0, W, H); }; old.src = S().painting; }
+    let color = '#ff5f8f'; let wide = 14; let last = null; let touched = false;
+    const spot = (e) => { const q = cv.getBoundingClientRect(); return [((e.clientX - q.left) / q.width) * W, ((e.clientY - q.top) / q.height) * H]; };
+    const stroke = (p) => { c.strokeStyle = color; c.lineWidth = wide; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(...(last || p)); c.lineTo(...p); c.stroke(); last = p; };
+    let finger = null; // jen jeden prst najednou, dlaň nekreslí
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (finger !== null) return; finger = e.pointerId; cv.setPointerCapture(finger); touched = true; last = null; stroke(spot(e)); });
+    cv.addEventListener('pointermove', (e) => { if (e.pointerId === finger) for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) stroke(spot(q)); });
+    for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, (e) => { if (e.pointerId === finger) finger = last = null; });
+    const inks = ['#ff5f8f', '#f0463c', '#ff9a3d', '#ffd23a', '#58b85c', '#4aa3f0', '#8a5fd8', '#8a5732', '#2a2233', '#fffdf8'].map((k) => { const b = h('button.ink' + (k === color ? '.on' : ''), { style: `background:${k}`, 'aria-label': k === '#fffdf8' ? 'Guma' : 'Barva', onclick: () => { color = k; inks.forEach((x) => x.classList.toggle('on', x === b)); sfx.tap(); } }, k === '#fffdf8' ? '🧽' : ''); return b; });
+    const sizes = [7, 14, 34].map((n) => { const b = h('button.ink.brush' + (n === wide ? '.on' : ''), { 'aria-label': `Štětec ${n}`, onclick: () => { wide = n; sizes.forEach((x) => x.classList.toggle('on', x === b)); sfx.tap(); } }, h('i', { style: `width:${n}px;height:${n}px` })); return b; });
+    const close = (keep) => { if (keep && touched) { S().painting = cv.toDataURL('image/jpeg', 0.82); save(); hang(); cheer(things.stojan); ALL.forEach((w) => { if (!where[w]) cheer(people[w]); }); sfx.win(); } else sfx.tap(); panel.remove(); };
+    const panel = h('div.painting', h('div.easel', cv, h('div.inks', ...inks), h('div.inks', ...sizes, h('div.spacer'), h('button.btn', { onclick: () => { touched = true; blank(); sfx.pop(); } }, '🧹 Čistý papír'), h('button.btn.green', { onclick: () => close(true) }, '✔️ Pověsit'))));
+    screen.append(panel); speak('Namaluj, co chceš!', 'posypka');
   }
 
   // ---- Klavír ----
@@ -272,11 +355,11 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     };
     if (glowing.krb) fire(true);
   }
-  if (things.kakao) things.kakao.onTap = () => { if (!busy) cocoa(); return true; };
-  async function cocoa() {
-    busy = true; endDance(); stop(); hush(); things.kakao.classList.add('eaten');
+  for (const [id, yum] of [['kakao', 'Mňam, kakao s bonbonky! To hřeje v bříšku.'], ['limonada', 'Mňam, limonáda! Ta šimrá v nose.']]) if (things[id]) things[id].onTap = () => { if (!busy) drink(id, yum); return true; };
+  async function drink(id, yum) {
+    busy = true; endDance(); stop(); hush(); things[id].classList.add('eaten');
     const spot = { posypka: [330, 600], holka: [500, 600], kumula: [670, 600] }; gather(spot);
-    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', 'kakao')); c.style.left = `${(spot[w][0] + shift) / 10}%`; stage.append(c); return c; });
+    const cups = ALL.map((w) => { const c = h('div.cup', pic('item', id)); c.style.left = `${(spot[w][0] + shift) / 10}%`; stage.append(c); return c; });
     await wait(700);
     for (let r = 0; r < 3; r++) for (const [k, w] of ALL.entries()) {
       if (!stage.isConnected) return;
@@ -284,9 +367,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       if (r === 2) puffs(['💗'], people[w]);
       await wait(330);
     }
-    await speak('Mňam, kakao s bonbonky! To hřeje v bříšku.', 'posypka');
+    await speak(yum, 'posypka');
     if (!stage.isConnected) return;
-    cups.forEach((c) => c.remove()); things.kakao.classList.remove('eaten'); busy = false; home();
+    cups.forEach((c) => c.remove()); things[id].classList.remove('eaten'); busy = false; home();
   }
   const tree = (on) => { glowing.stromecek = on; things.stromecek.classList.toggle('lit', on); stage.classList.toggle('xmas', on); };
   if (things.stromecek) {
@@ -309,6 +392,60 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   if (things.sova) things.sova.onTap = () => { [0, 0.45, 0.62, 0.8].forEach((t, k) => note(k ? 370 : 392, t, k === 3 ? 0.5 : 0.22, 'sine', 0.16)); puffs(['🎵'], things.sova); };
   if (things.svicka) things.svicka.onTap = () => { light.lamp = !light.lamp; lights(); };
   if (things.darek) things.darek.onTap = () => { puffs([['🧸', '⭐', '🍬'], ['🚂', '🎈', '💗'], ['🪀', '🍭', '⭐'], ['🦄', '💗', '🎀']][Math.floor(Math.random() * 4)], things.darek, 180); sfx.ok(); };
+
+  // ---- Karavan: jízda, dalekohled, drak a žabka ----
+  let engine = 0;
+  function drive(on) {
+    if (stage.classList.contains('driving') === on) return;
+    stage.classList.toggle('driving', on); clearInterval(engine); engine = 0;
+    if (on) engine = setInterval(() => { if (!stage.isConnected) { clearInterval(engine); return; } note(70 + Math.random() * 8, 0, 0.12, 'sawtooth', 0.025); }, 130);
+  }
+  if (things.volant) things.volant.onTap = () => {
+    if (busy) return true;
+    endDance(); stop(); hush();
+    if (engine) { drive(false); sfx.ok(); home(); return true; }
+    // Kdo leží v síti, jede vleže dál; ostatní si stoupnou k volantu a k oknu.
+    const at0 = { holka: [236, 600], posypka: [410, 606], kumula: [530, 612] };
+    for (const w of ALL) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
+    note(330, 0, 0.18, 'square', 0.07); note(330, 0.26, 0.3, 'square', 0.07);
+    drive(true);
+    speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, vol: 0.08, stage }))) return; });
+    return true;
+  };
+  if (things.dalekohled) things.dalekohled.onTap = () => { if (!busy) stargaze(); return true; };
+  // Setmí se a všichni koukají dalekohledem na padající hvězdy. Kdo hvězdu chytí prstem, tomu zacinká.
+  async function stargaze() {
+    busy = true; endDance(); stop(); hush(); drive(false);
+    gather({ posypka: [350, 628], holka: [500, 634], kumula: [650, 628] }); ALL.forEach((w) => { people[w].style.zIndex = 850; });
+    const stars = Array.from({ length: 46 }, (_, k) => { const i = h('i'); i.style.cssText = `left:${(k * 61.8 + 7) % 100}%;top:${(k * k * 5.3 + k * 23 + 6) % 78}%;width:${3 + (k % 4) * 2}px;height:${3 + (k % 4) * 2}px;animation-delay:${(k % 9) * 0.3}s`; return i; });
+    const sky = h('div.night-sky', h('div.moon'), ...stars); const view = h('div.stargaze', sky); stage.append(view);
+    [784, 659, 523, 392].forEach((f, k) => note(f, k * 0.2, 0.5, 'sine', 0.07));
+    let end = false; let caught = 0; view.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === view) end = true; });
+    const fall = (k) => {
+      const m = h('button.meteor', { 'aria-label': 'Padající hvězda' }, h('span', '⭐')); m.style.cssText = `left:${4 + (k * 37) % 52}%;top:${2 + (k * 23) % 26}%`;
+      m.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); if (m.classList.contains('caught')) return;
+        m.classList.add('caught'); [0, 4, 7, 12].forEach((n, q) => note(N(12 + n + (caught % 3) * 2), q * 0.07, 0.3, 'sine', 0.1)); caught++;
+        const [x, y] = at(m.firstChild); ['✨', '💗', '✨'].forEach((t) => puff(t, x, y)); cheer(people[ALL[caught % 3]]); setTimeout(() => m.remove(), 450);
+      });
+      m.addEventListener('animationend', (e) => { if (e.target === m) m.remove(); }); sky.append(m); note(1568, 0, 0.4, 'sine', 0.025); note(1175, 0.15, 0.5, 'sine', 0.025);
+    };
+    speak('Mňau, padají hvězdy! Chyť si nějakou a něco si přej.', 'posypka');
+    await wait(1200);
+    for (let k = 0; k < 14 && !end; k++) { if (!stage.isConnected) return; fall(k); await wait(1250); }
+    if (!end) await wait(1500);
+    if (!stage.isConnected) return;
+    if (caught) sfx.win(); view.classList.add('dawn'); await wait(600); view.remove(); busy = false; home();
+  }
+  if (things.drak) things.drak.onTap = () => {
+    if (things.drak.classList.contains('flying')) return true;
+    things.drak.classList.add('flying'); [523, 659, 784, 1047, 784, 659].forEach((f, k) => note(f, k * 0.28, 0.35, 'sine', 0.07));
+    ALL.forEach((w, k) => setTimeout(() => { if (!where[w]) cheer(people[w]); }, 300 + k * 700)); setTimeout(() => things.drak.classList.remove('flying'), 4200); return true;
+  };
+  if (things.zabka) things.zabka.onTap = () => { for (const t of [0, 0.34]) for (let k = 0; k < 5; k++) note(170 + k * 14, t + k * 0.035, 0.05, 'sawtooth', 0.09); };
+  if (things.tulipany) things.tulipany.onTap = () => { puffs(['🦋', '🐝', '🦋', '🌸'], things.tulipany, 220); sfx.pop(); };
+  if (things.lampion) things.lampion.onTap = () => { light.lamp = !light.lamp; lights(); things.lampion.classList.toggle('lit', light.lamp); };
+  if (things.lampion && light.lamp) things.lampion.classList.add('lit');
 
   // ---- Světla, bubliny a zvířátka ----
   if (things.lucerna) things.lucerna.onTap = () => { light.lamp = !light.lamp; if (!light.lamp) light.stars = false; lights(); };
