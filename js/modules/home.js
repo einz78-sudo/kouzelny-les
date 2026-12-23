@@ -244,7 +244,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   async function blocks() {
     busy = true; endDance(); stop(); hush(); things.kostky.classList.add('eaten');
     gather({ posypka: [350, 606], holka: [650, 612], kumula: [430, 618] });
-    const tower = h('div.tower'); stage.append(tower);
+    const tower = h('div.blocktower'); stage.append(tower);
     speak('Stavíme věž! Každý jednu kostku.', 'posypka'); await wait(600);
     for (let k = 0; k < 6; k++) {
       if (!stage.isConnected) return;
