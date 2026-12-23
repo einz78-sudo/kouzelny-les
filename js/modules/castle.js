@@ -5,6 +5,7 @@ import { h, shuffle, pick, pickNew, wait, wiggle } from '../ui.js';
 import { SENTENCES, BOARD, COMMANDS, STORIES } from '../data/stories.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { tale } from './tale.js';
 
 const say = (t) => speak(t, 'posypka');
 const readCard = (text, big = 58, audio = true) => h('div.card.readcard', { style: `font-size:${big}px` }, h('span.letter', text), audio ? h('button.icon-btn.mini', { onclick: (e) => { e.stopPropagation(); say(text); } }, '🔊') : null);
@@ -117,4 +118,4 @@ const KINDS = {
   storyq: (s, a) => { const st = pick(STORIES); return questionRound(s, a, st, pick([0, 1]), true); },
 };
 export const castleBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api);
-export const CASTLE = { sentence, command, order, story };
+export const CASTLE = { sentence, command, order, story, tale };

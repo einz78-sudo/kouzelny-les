@@ -5,6 +5,7 @@ import { h, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { NUM, beads, numberChoices, numberButtons, range, pairs } from './math.js';
+import { planks } from './planks.js';
 
 const sayK = (t) => speak(t, 'kumula');
 // Desítková tyčinka: deset zlatých korálků spojených drátkem.
@@ -171,4 +172,4 @@ export function crosssub(node) {
 
 const KINDS = { teen: teenRound, teenbuild: teenbuildRound, line: lineRound, compare20: compare20Round, add20: add20Round, sub20: sub20Round, make10: make10Round, cross: crossRound, crosssub: crosssubRound };
 export const bridgeBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api);
-export const BRIDGE = { teen, teenbuild, line, compare20, add20, sub20, make10, cross, crosssub };
+export const BRIDGE = { teen, teenbuild, line, compare20, add20, sub20, make10, cross, crosssub, planks };

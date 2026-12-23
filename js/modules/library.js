@@ -5,6 +5,7 @@ import { h, shuffle, pick, pickNew, wait, wiggle, cheer } from '../ui.js';
 import { SYL_PICS, SYL_WORDS, LONG_WORDS, PHONO, VOWELS } from '../data/syllables.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { potion } from './potion.js';
 
 const say = (t) => speak(t, 'posypka');
 const VOW = /[aeiouyáéíóúůýě]/g;
@@ -193,4 +194,4 @@ const KINDS = {
   phono: (s, a) => phonoRound(s, a, pick([1, 2, 3])),
 };
 export const libraryBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api, node);
-export const LIBRARY = { syl, sylpic, sylbuild, long, objbox, phono };
+export const LIBRARY = { syl, sylpic, sylbuild, long, objbox, phono, potion };

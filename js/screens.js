@@ -17,6 +17,7 @@ import { bossFight } from './modules/boss.js';
 import { LIBRARY } from './modules/library.js';
 import { BRIDGE } from './modules/bridge.js';
 import { CASTLE } from './modules/castle.js';
+import { talesScreen } from './modules/tale.js';
 import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
 import { workshop } from './modules/workshop.js';
@@ -160,7 +161,8 @@ export function areaScreen(id) {
   });
   const wrap = h('div.path-wrap', path);
   const g = guide(a.guide);
-  const extra = id === 'reading' ? h('button.btn', { onclick: () => studio() }, '🎤 Nahrávárna') : null;
+  const extra = id === 'reading' ? h('button.btn', { onclick: () => studio() }, '🎤 Nahrávárna')
+    : id === 'castle' && s.tales?.length ? h('button.btn', { onclick: () => { sfx.tap(); talesScreen(); } }, '📚 Moje knížky') : null;
   const screen = h('div.screen.area.' + id,
     h('div.topbar', h('button.icon-btn', { onclick: () => { sfx.tap(); nav.map(a.chapter); } }, '🗺️'),
       h('div.chip', { style: 'font-size:26px' }, a.name), extra, h('div.spacer')),
