@@ -173,6 +173,6 @@ async function showRescue({ area, pet, newBadges }) {
   show(screen);
   sfx.win(); confetti(['🌸', '✨', '💗', '⭐']);
   await wait(900);
-  await speak(pet.line, 'narrator');
-  await speak('Děkuju, že jsi mě vysvobodila! Běžím na Palouček, přijď si se mnou pohrát.', 'narrator');
+  if (!screen.isConnected) return;
+  if (await speak(pet.line, 'narrator')) speak('Děkuju, že jsi mě vysvobodila! Běžím na Palouček, přijď si se mnou pohrát.', 'narrator');
 }

@@ -105,6 +105,7 @@ export function bossFight(areaId, node) {
   (async () => {
     if (!isRescue) face.classList.add('pop');
     await speak(boss.intro, area.guide);
+    if (!screen.isConnected) return;
     g.say(boss.intro, { silent: true });
     if (!isRescue) cheer(face);
     next();

@@ -4,10 +4,11 @@
 import { S, personalize } from './state.js';
 import { listRecs } from './rec.js';
 
+const VOICES = 'kouzelny-les-hlasy-2'; // uložené nahrávky, stejné jméno jako v sw.js
 let manifest = {};
 let voices = [];
 const own = {}; // hlásky namluvené doma: písmeno -> adresa nahrávky
-let current = null;
+let hush = null; // umlčí nahrávku, která právě hraje
 
 const VOICE_STYLE = {
   posypka: { pitch: 1.1, rate: 0.95 },
@@ -39,15 +40,17 @@ export async function initSpeech() {
 async function saveVoices() {
   if (FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
   try {
-    const cache = await caches.open('kouzelny-les-hlasy-2');
+    const cache = await caches.open(VOICES); let failed = 0;
     const have = new Set((await cache.keys()).map((r) => r.url));
     for (const file of new Set(Object.values(manifest))) {
       const url = new URL(`audio/${file}`, location.href).href;
       if (have.has(url)) continue;
-      const r = await fetch(url);
-      if (r.status === 200) await cache.put(url, r);
+      try {
+        const r = await fetch(url, { priority: 'low' });
+        if (r.status === 200) await cache.put(url, r);
+      } catch (e) { if (++failed > 4) return; } // jeden výpadek nevadí, bez internetu se zkusí příště
     }
-  } catch (e) { /* bez internetu nebo málo místa: zkusí se příště */ }
+  } catch (e) { /* málo místa: zkusí se příště */ }
 }
 
 export function czechVoices() { return voices; }
@@ -61,7 +64,7 @@ function pickVoice() {
 let seq = 0;
 export function stop() {
   seq++;
-  if (current) { current.pause(); current = null; }
+  hush?.();
   window.speechSynthesis?.cancel();
 }
 
@@ -77,27 +80,77 @@ if (COLLECT) window.__phrases = new Set();
 // Zvířátka na Paloučku mluví Posypčiným hlasem.
 function fileFor(text, who) { const v = who === 'narrator' ? 'posypka' : who; const f = manifest[`${v}|${text}`]; return own[text.slice(0, -1)] || (f ? `audio/${f}` : null); }
 
+// Nahrávky v paměti: napřed z uložených v iPadu (bez zdržení přes service worker), jinak z webu.
+const KEEP = 150;
+const clips = new Map(); // soubor -> příslib adresy v paměti
+function clip(file) {
+  if (file.startsWith('blob:')) return Promise.resolve(file);
+  let p = clips.get(file);
+  if (p) { clips.delete(file); clips.set(file, p); return p; } // naposledy použité na konec
+  p = (async () => {
+    const url = new URL(file, location.href).href;
+    const saved = await (async () => (await caches.open(VOICES)).match(url))().catch(() => null);
+    const r = saved || await fetch(url);
+    if (!r.ok) throw new Error(`${r.status} ${file}`);
+    return URL.createObjectURL(await r.blob());
+  })();
+  clips.set(file, p);
+  p.catch(() => clips.delete(file));
+  if (clips.size > KEEP) { const [old, q] = clips.entries().next().value; clips.delete(old); q.then((u) => URL.revokeObjectURL(u), () => {}); }
+  return p;
+}
+
+// Jeden přehrávač pro všechno. iPad dovolí zvuk jen po ťuknutí, ale přehrávač, který už jednou při ťuknutí hrál,
+// smí hrát kdykoli. Proto si ho první ťuknutí odemkne tichem a nahrávka se pak může načítat bez spěchu.
+const player = new Audio();
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+let unlocked = false;
+addEventListener('click', () => {
+  if (unlocked) return; unlocked = true;
+  player.src = SILENCE;
+  player.play().catch((e) => { if (e.name === 'NotAllowedError') unlocked = false; });
+}, true);
+
+// Hra na konec nahrávky čeká, proto musí skončit vždycky: dohráním, chybou, umlčením, nebo když se zvuk zasekne.
+const START_MS = 3000; // déle se na začátek zvuku nečeká, hra jde dál bez něj
 function playFile(file) {
   return new Promise((res) => {
-    const a = new Audio(file);
-    current = a;
-    a.onended = a.onerror = () => res();
-    a.play().catch(() => res());
+    const a = player; let timer = 0; let over = false;
+    const end = () => {
+      if (over) return; over = true;
+      clearTimeout(timer);
+      if (hush === end) hush = null;
+      a.onended = a.onerror = a.onplaying = null; a.pause();
+      res();
+    };
+    hush = end;
+    timer = setTimeout(end, START_MS);
+    clip(file).then((url) => {
+      if (over) return;
+      a.src = url;
+      a.onended = () => { if (a.ended) end(); }; // opožděná událost předchozí nahrávky se nepočítá
+      a.onerror = end;
+      a.onplaying = () => { clearTimeout(timer); timer = setTimeout(end, ((Number.isFinite(a.duration) ? a.duration : 12) - a.currentTime) * 1000 + 1500); };
+      a.play().catch(end);
+    }).catch(end);
   });
 }
 
+// Vrátí true, když se věta dořekla, a false, když ji něco přerušilo.
 export async function speak(text, who = 'narrator') {
   stop();
   const parts = Array.isArray(text) ? text : [text];
   if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
-  if (FAST) return;
+  if (FAST) return true;
+  const my = seq;
   const files = parts.map((p) => fileFor(p, who));
   if (files.every(Boolean)) {
-    const my = seq;
+    for (const f of files) clip(f).catch(() => {}); // celou větu načíst naráz, ať mezi kousky není mezera
     for (const f of files) { if (seq !== my) break; await playFile(f); }
-    return;
+    return seq === my;
   }
-  return tts(personalize(joinParts(text)), who);
+  await tts(personalize(joinParts(text)), who);
+  return seq === my;
 }
 
 function tts(text, who) {
@@ -111,7 +164,8 @@ function tts(text, who) {
     const st = VOICE_STYLE[who] || VOICE_STYLE.narrator;
     u.pitch = st.pitch; u.rate = st.rate;
     let done = false;
-    const end = () => { if (!done) { done = true; res(); } };
+    const end = () => { if (!done) { done = true; if (hush === end) hush = null; res(); } };
+    hush = end;
     u.onend = end; u.onerror = end;
     setTimeout(end, 1500 + text.length * 120);
     synth.speak(u);
@@ -122,7 +176,7 @@ function tts(text, who) {
 let ctx = null;
 function ac() {
   if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state !== 'running') ctx.resume();
   return ctx;
 }
 function tone(freq, start, dur, type = 'sine', vol = 0.18) {
