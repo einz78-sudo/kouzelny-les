@@ -1,7 +1,7 @@
 import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
-import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText } from './progress.js';
+import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
 import { forestHtml, roomSvg, cabinSvg, vanSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
@@ -130,13 +130,6 @@ export function festivalScreen() {
 }
 
 // ---------------- Cesta v části lesa ----------------
-export function isUnlocked(area, k) {
-  const s = S();
-  // Dítě si vybírá: vždy jsou otevřené tři další kroky za posledním hotovým.
-  const last = area.nodes.reduce((m, n, i) => (s.nodes[n.id]?.stars ? i : m), -1);
-  return s.settings.unlockAll || k <= last + 3;
-}
-
 export function areaScreen(id) {
   stop();
   if (!AREAS[id] || !areaOpen(id)) return mapScreen();
@@ -510,6 +503,8 @@ export async function parentScreen() {
   // Nastavení
   const lim = h('select', ...[0, 10, 15, 20, 30, 45].map((m) => { const o = h('option', { value: m }, m ? `${m} minut` : 'bez limitu'); if (m === s.settings.limit) o.selected = true; return o; }));
   lim.addEventListener('change', () => { s.settings.limit = Number(lim.value); save(); });
+  const mail = h('select', ...[0, 3, 5, 10, 15].map((m) => { const o = h('option', { value: m }, m ? `po ${m} minutách` : 'neposílat'); if (m === (s.settings.letter ?? 5)) o.selected = true; return o; }));
+  mail.addEventListener('change', () => { s.settings.letter = Number(mail.value); save(); });
   const pen = h('input', { type: 'checkbox' }); pen.checked = s.settings.penOnly;
   pen.addEventListener('change', () => { s.settings.penOnly = pen.checked; save(); });
   const voices = czechVoices();
@@ -545,6 +540,7 @@ export async function parentScreen() {
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
     h('label', 'Denní limit hraní:', lim, extra, zero),
+    h('label', 'Dopis z lesa zve zpátky k úkolům:', mail),
     h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
     h('label', 'Hlas iPadu:', vsel, h('button.btn', { onclick: () => speak('Mňau! Ahoj {jmeno}, já jsem Posypka.', 'posypka') }, '▶ Posypka'), h('button.btn', { onclick: () => speak('Vrrr! A já jsem Kumula.', 'kumula') }, '▶ Kumula')),
     h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),

@@ -3,12 +3,13 @@ import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached } from './state.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
 import { meadowScreen } from './modules/meadow.js';
+import { initLetter, letterDone } from './modules/letter.js';
 
 let inParent = false;
 nav.start = () => { inParent = false; startScreen(); };
 nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
-nav.node = (id, n) => { inParent = false; openNode(id, n); };
+nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };
 nav.house = (id = 'dum') => { inParent = false; houseScreen('shop', id); };
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
@@ -39,6 +40,7 @@ addEventListener('focus', wakeUp);
 setInterval(wakeUp, 15000);
 
 initSpeech();
+initLetter();
 nav.start();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
