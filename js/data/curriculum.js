@@ -38,11 +38,13 @@ function libraryNodes() {
   });
   n.push({ id: 'l-long-1', type: 'long', icon: '📜', name: 'Dlouhá slova', level: 1 });
   n.push({ id: 'l-obj-1', type: 'objbox', icon: '📦', name: 'Kouzelná krabička' });
+  n.push({ id: 'l-potion-1', type: 'potion', icon: '🧪', name: 'Vaření lektvaru', level: 1 });
   n.push({ ...rescue('l-rescue-2'), kinds: ['sylbuild', 'long', 'objbox'] });
   n.push({ id: 'l-phono-1', type: 'phono', icon: 'dě', name: 'dě tě ně', set: 1 });
   n.push({ id: 'l-phono-2', type: 'phono', icon: 'bě', name: 'bě pě vě mě', set: 2 });
   n.push({ id: 'l-phono-3', type: 'phono', icon: 'ů', name: 'di ti ni, ů a ú', set: 3 });
   n.push({ id: 'l-long-2', type: 'long', icon: '📚', name: 'Ještě delší slova', level: 2 });
+  n.push({ id: 'l-potion-2', type: 'potion', icon: '🧪', name: 'Těžší lektvary', level: 2 });
   n.push({ id: 'l-boss', type: 'boss', boss: 'prehazal', icon: '🧚', name: 'Šotek Přeházal', kinds: ['sylbuild', 'phono', 'long', 'objbox'] });
   return n;
 }
@@ -71,9 +73,11 @@ function bridgeNodes() {
     { id: 'b-add', type: 'add20', icon: '+', name: 'Sčítání do 20' },
     { id: 'b-sub', type: 'sub20', icon: '−', name: 'Odčítání do 20' },
     { id: 'b-make10', type: 'make10', icon: '🔟', name: 'Doplň do desítky' },
+    { id: 'b-planks-1', type: 'planks', icon: '🪵', name: 'Postav most', level: 1 },
     { ...rescue('b-rescue-2'), kinds: ['add20', 'sub20', 'make10'] },
     { id: 'b-cross', type: 'cross', icon: '🌉', name: 'Přes desítku: plus' },
     { id: 'b-crosssub', type: 'crosssub', icon: '🌉', name: 'Přes desítku: mínus' },
+    { id: 'b-planks-2', type: 'planks', icon: '🪵', name: 'Most přes širokou řeku', level: 2 },
     { id: 'b-boss', type: 'boss', boss: 'mostnik', icon: '🧌', name: 'Trol Mostník', kinds: ['teen', 'compare20', 'add20', 'sub20', 'cross', 'crosssub'] },
   ];
 }
@@ -85,6 +89,7 @@ function castleNodes() {
     { id: 'c-sent-1', type: 'sentence', icon: '💬', name: 'Přečti větu', level: 1 },
     { id: 'c-cmd-1', type: 'command', icon: '👉', name: 'Kouzelné příkazy', level: 1 },
     { id: 'c-order-1', type: 'order', icon: '🔀', name: 'Slož větu', level: 1 },
+    { id: 'c-tale-1', type: 'tale', icon: '🪄', name: 'Vlastní pohádka', level: 1 },
     { ...rescue('c-rescue-1'), kinds: ['sentence', 'command', 'order'] },
     { id: 'c-sent-2', type: 'sentence', icon: '💬', name: 'Delší věty', level: 2 },
     { id: 'c-cmd-2', type: 'command', icon: '👉', name: 'Těžší příkazy', level: 2 },
@@ -93,6 +98,7 @@ function castleNodes() {
     { ...rescue('c-rescue-2'), kinds: ['sentence', 'order', 'storyq'] },
     { id: 'c-story-3', type: 'story', icon: '📖', name: 'Pohádka 3', story: 2 },
     { id: 'c-story-4', type: 'story', icon: '📖', name: 'Pohádka 4', story: 3 },
+    { id: 'c-tale-2', type: 'tale', icon: '🪄', name: 'Vlastní pohádka 2', level: 2 },
     { id: 'c-boss', type: 'boss', boss: 'drak', icon: '🐲', name: 'Drak Zapomněnec', kinds: ['sentence', 'order', 'storyq', 'command'] },
   ];
 }
