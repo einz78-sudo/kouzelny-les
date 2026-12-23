@@ -247,8 +247,8 @@ export function write(node) {
       const box = stage.querySelector('.write-box');
       const replay = h('button.btn', { onclick: () => box.demo() }, '▶ Ukaž mi to');
       stage.append(replay);
-      await api.guide.say(STEP_TEXT[mode](l));
-      if (mode === 'finger') await box.demo();
+      // Na dořečení pokynu se nečeká: kdo už napsal, jde dál. Ukázka jen když pokyn nic nepřerušilo.
+      api.guide.say(STEP_TEXT[mode](l)).then((told) => { if (told && mode === 'finger') box.demo(); });
       await boxPromise;
       stat(`w:${l}`, true);
       await wait(300);

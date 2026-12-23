@@ -36,8 +36,7 @@ export function startScreen() {
     nav.map();
     const s = S();
     const first = !s.nodes || Object.keys(s.nodes).length === 0;
-    await speak(first ? 'Mňau! Ahoj {jmeno}! Já jsem Posypka.' : 'Mňau! Ahoj {jmeno}! Vítej zpátky v kouzelném lese.', 'posypka');
-    await speak(first ? 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.' : 'Hop hop! Kam se dneska vydáme?', 'kumula');
+    if (await speak(first ? 'Mňau! Ahoj {jmeno}! Já jsem Posypka.' : 'Mňau! Ahoj {jmeno}! Vítej zpátky v kouzelném lese.', 'posypka')) speak(first ? 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.' : 'Hop hop! Kam se dneska vydáme?', 'kumula');
   });
   show(screen);
 }
@@ -122,8 +121,7 @@ export function festivalScreen() {
   show(screen);
   confetti(['🎉', '⭐', '🍥', '💗', '🌸', '☀️']); sfx.win();
   (async () => {
-    await speak('Mňau! Hurá, {jmeno}! Zvládla jsi celý kouzelný les. Jsi opravdová prvňačka!', 'posypka');
-    await speak('Vrrr! Hop hop! Všichni kamarádi ti přišli zatleskat!', 'kumula');
+    if (await speak('Mňau! Hurá, {jmeno}! Zvládla jsi celý kouzelný les. Jsi opravdová prvňačka!', 'posypka')) speak('Vrrr! Hop hop! Všichni kamarádi ti přišli zatleskat!', 'kumula');
   })();
 }
 
