@@ -245,6 +245,18 @@ export const VAN_ITEMS = [
   { id: 'drak', e: '🪁', name: 'Drak', kind: 'wall', x: 190, y: 110, size: 120 },
 ];
 
+// Věci do letního tábořiště (scenes.js: campSvg). Otevře se s Letní slavností.
+export const CAMP_ITEMS = [
+  { id: 'ohnik', e: '🔥', name: 'Oheň', kind: 'floor', x: 520, y: 566, size: 128 },
+  { id: 'stanek', e: '⛺', name: 'Stan', kind: 'floor', x: 176, y: 520, size: 270 },
+  { id: 'lodka', e: '🛶', name: 'Loďka', kind: 'floor', x: 500, y: 424, size: 150 },
+  { id: 'klada', e: '🪵', name: 'Kláda', kind: 'floor', x: 830, y: 612, size: 170 },
+  { id: 'burty', e: '🌭', name: 'Buřty', kind: 'small', x: 846, y: 462, size: 62 },
+  { id: 'buben', e: '🥁', name: 'Buben', kind: 'small', x: 96, y: 622, size: 84 },
+  { id: 'udice', e: '🎣', name: 'Udice', kind: 'floor', x: 706, y: 470, size: 130 },
+  { id: 'svetylka', e: '🏮', name: 'Světýlka', kind: 'wall', x: 500, y: 112, size: 200 },
+];
+
 // Věci do domečku. Vyrábějí se v dílně (modules/workshop.js).
 // kind: wall = na zeď, floor = velký kus na podlahu, small = na nábytek nebo na zem.
 // x, y = výchozí místo v pokoji 1000 × 640 (y = spodek věci, u věcí na zeď střed), size = výška.

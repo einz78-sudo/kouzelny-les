@@ -393,3 +393,26 @@ function cabinArt(x, y) { // Srub na mapě: stejně velký jako domeček, stěny
     vol(`M${x - 160} ${y - 118}L${x} ${y - 258}L${x + 160} ${y - 118}Q${x} ${y - 134} ${x - 160} ${y - 118}Z`, '#8a5732', { w: 12 }) + vol(`M${x - 166} ${y - 122}Q${x - 84} ${y - 190} ${x} ${y - 272}Q${x + 84} ${y - 190} ${x + 166} ${y - 122}q-24 16-48-2q-22 20-48-2q-24 20-48-2q-22 20-46 0q-24 22-48 2q-24 20-48 2q-22 16-46 2Z`, '#f3f8ff', { w: 10 }) + door(x, y + 6, 54, 78, '#7a4a2a') +
     [-74, 74].map((d) => glow(x + d, y - 72, 66, '#ffd25a', 0.7) + `<path d="${box(x + d - 23, y - 94, 46, 46, 5)}" fill="${lin('#fff8cf', '#ffc04a')}" stroke="${INK}" stroke-width="5"/>` + line(`M${x + d - 23} ${y - 71}h46M${x + d} ${y - 94}v46`, INK, 4)).join('');
 }
+
+// ---------------- Letní tábořiště ----------------
+export const CAMP_SURFACES = [[782, 910, 462]]; // pařez
+export function campSvg() {
+  const leafy = (x, y, k, c, n) => at(x, y, k, tree(c, n));
+  return draw('0 0 1000 640', () =>
+    `<rect width="1000" height="640" fill="${lin('#8fd0ff', '#ffe9c0', null, 'v')}"/>` + glow(720, 170, 150, '#fff0a0', 0.9) + vol(el(720, 170, 38), '#ffe066', { w: 9, sw: 4 }) +
+    cloud(120, 110, 0.75, 0) + cloud(400, 70, 0.55, 0) + cloud(850, 100, 0.6, 0) +
+    `<path d="M-10 330V250Q120 170 250 240Q380 160 520 236Q660 180 780 240Q900 190 1010 246V330Z" fill="${lin('#a6dca6', '#7cc58c', null, 'v')}"/>` +
+    [[60, 288, 0.5], [130, 296, 0.42], [330, 290, 0.44], [610, 292, 0.42], [900, 292, 0.5], [960, 298, 0.42]].map(([x, y, k], i) => at(x, y, k, pine(i % 2 ? '#3aa36c' : '#2f9462', 0))).join('') +
+    // jezero s odleskem slunce
+    `<rect y="308" width="1000" height="150" fill="${lin('#9fdcff', '#4fa9ea', null, 'v')}"/>` + line('M-10 308H1010', INK, 4) +
+    line('M690 326h60M676 344h88M700 362h44M666 384h104', '#fff3b0', 6, 0.85) + line('M90 340h70M250 366h84M420 334h56M120 398h60M560 352h50M860 346h70M350 410h70M620 416h64', '#ffffff', 4.5, 0.6) +
+    // břeh a palouk
+    vol('M-20 660V436Q120 414 270 434Q430 456 560 440Q740 416 1020 444V660Z', '#8fd46a', { w: 14 }) +
+    `<path d="M-20 446Q120 424 270 444Q430 466 560 450Q740 426 1020 454" fill="none" stroke="#f4dfa8" stroke-width="11"/>` +
+    leafy(24, 452, 1.35, '#6cc25a', 3) + leafy(978, 456, 1.35, '#7ecb5a', 6) +
+    shadow(520, 582, 250, 40, 0.16) + [[90, 610], [250, 570], [420, 500], [640, 520], [730, 624], [950, 560], [420, 626]].map(([x, y], i) => grass(x, y, 0.8 + (i % 3) * 0.15)).join('') +
+    [[60, 570, '#fff'], [606, 604, '#ff8fc4'], [962, 610, '#ffe066']].map(([x, y, c]) => flower(x, y, c, 0.7)).join('') +
+    // pařez jako stolek
+    shadow(846, 512, 76, 12) + vol('M790 464H902L912 510Q846 526 780 510Z', '#a86a3d', { w: 9, tex: line('M808 474V508M834 476V514M862 476V514M886 474V508', '#6b3f22', 4, 0.6) }) + vol(el(846, 462, 58, 14), '#f0c48c', { w: 4 }) + line('M812 462a34 7 0 1 0 34-7M830 462a16 3 0 1 0 16-3', '#a86a3d', 3),
+  'class="room-bg" preserveAspectRatio="none"');
+}
