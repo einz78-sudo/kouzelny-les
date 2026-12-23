@@ -216,6 +216,21 @@ export const BADGES = [
   { id: 'festival', e: '🎉', name: 'Prvňáček z Kouzelného lesa' },
 ];
 
+// Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (scenes.js: cabinSvg).
+export const CABIN_ITEMS = [
+  { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 590, y: 482, size: 420 },
+  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 852, y: 566, size: 250 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 330, y: 616, size: 170 },
+  { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 100, y: 560, size: 300 },
+  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 250, y: 372, size: 58 },
+  { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 470, y: 160, size: 130 },
+  { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 190, y: 606, size: 62 },
+  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 900, y: 190, size: 64 },
+  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 312, y: 372, size: 54 },
+  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 376, y: 372, size: 62 },
+  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 800, y: 190, size: 78 },
+];
+
 // Věci do domečku. Vyrábějí se v dílně (modules/workshop.js).
 // kind: wall = na zeď, floor = velký kus na podlahu, small = na nábytek nebo na zem.
 // x, y = výchozí místo v pokoji 1000 × 640 (y = spodek věci, u věcí na zeď střed), size = výška.

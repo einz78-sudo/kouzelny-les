@@ -9,7 +9,7 @@ nav.start = () => { inParent = false; startScreen(); };
 nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
 nav.node = (id, n) => { inParent = false; openNode(id, n); };
-nav.house = () => { inParent = false; houseScreen(); };
+nav.house = (id = 'dum') => { inParent = false; houseScreen('shop', id); };
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
 nav.meadow = (id) => { inParent = false; meadowScreen(id); };
