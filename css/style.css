@@ -714,14 +714,9 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .zz { position: absolute; left: 62%; top: 8%; font-size: .13em; font-weight: 900; color: #fff; -webkit-text-stroke: .035em var(--ink); animation: zed 2.8s ease-in-out calc(var(--n) * .6s) infinite; }
 .zz.two { animation-delay: calc(var(--n) * .6s + 1.4s); }
 .sitting .lean { animation: snooze 2.4s ease-in-out calc(var(--n) * .4s) infinite; transform-origin: 50% 90%; }
-.bathing .lean { animation: bob 1.8s ease-in-out calc(var(--n) * .35s) infinite; }
-.hiding .lean { animation: hideout 2.6s ease-in-out calc(var(--n) * .5s) infinite; }
-.jumping { animation: jumpy .8s cubic-bezier(.3,.1,.4,1) calc(var(--n) * .22s) infinite alternate; }
 @keyframes snooze { 50% { transform: scale(1.02, 1.05); } }
 @keyframes zed { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(.7em, -1.6em) scale(1.3); opacity: 0; } }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7%) rotate(3deg); } }
-@keyframes hideout { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(12%) rotate(4deg); } }
-@keyframes jumpy { from { transform: translateY(0) scale(1.05, .92); } 25% { transform: translateY(-12%); } to { transform: translateY(-75%) scale(.97, 1.03); } }
 .room-char.dance svg { animation: groove .58s ease-in-out infinite alternate; transform-origin: 50% 95%; }
 .room-char.dance:nth-of-type(odd) svg { animation-name: twist; }
 @keyframes groove { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-9%); } }
@@ -766,6 +761,22 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .bulbs { position: absolute; inset: 0; pointer-events: none; } .bulbs i { position: absolute; width: 5%; height: 5%; margin: -2.5%; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 5px var(--c); opacity: 0; } .item.lit { z-index: 820 !important; } .lit .bulbs i { animation: glimmer .9s ease-in-out infinite alternate; }
 .xmas .night { opacity: .75; }
 .snowfall { position: absolute; inset: 0; z-index: 810; pointer-events: none; overflow: hidden; } .snowfall i { position: absolute; top: -4%; border-radius: 50%; background: #fff; opacity: 0; animation: snowfall 4s linear infinite; } @keyframes snowfall { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .95; } 88% { opacity: .95; } 100% { transform: translate(4cqw, 66cqw); opacity: 0; } }
+/* Dětský pokoj: divadlo, kostky, vláček a malování */
+.acting .lean { animation: bob 2.4s ease-in-out calc(var(--n) * .4s) infinite; } .acting.talks .lean { animation: bob .5s ease-in-out infinite; } .acting.talks { scale: 1.12; transform-origin: 50% 50%; }
+.curtain { transition: transform .8s ease-in-out; } .curtain.l { transform-origin: 13% 50%; } .curtain.r { transform-origin: 87% 50%; } .occupied .curtain { transform: scaleX(.2); }
+.tower { position: absolute; left: 53%; top: 97%; z-index: 780; font-size: 13cqw; line-height: 1; pointer-events: none; transform-origin: 50% 0; }
+.block { position: absolute; left: -.625em; bottom: calc(var(--k) * .5em - .33em); translate: calc(var(--dx) * .045em) 0; animation: drop .45s cubic-bezier(.5, 0, .8, 1); } .block .paint { display: block; margin: 0; width: 1.25em; height: 1.25em; }
+@keyframes drop { from { transform: translateY(-3em) rotate(12deg); opacity: 0; } 30% { opacity: 1; } 85% { transform: none; } 93% { transform: scale(1.06, .92); } }
+.tower.wobble { animation: wobble .43s ease-in-out 3; } @keyframes wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(4deg); } }
+.tower.fall .block { animation: tumble .9s cubic-bezier(.4, 0, .7, 1) calc((5 - var(--k)) * .05s) forwards; } @keyframes tumble { to { transform: translate(calc(var(--dx) * 1.7em), calc(var(--k) * .5em)) rotate(calc(var(--dx) * 200deg)); } }
+.rails { position: absolute; left: 23.8%; top: 76%; width: 52.4%; height: 20.6%; border-radius: 50%; border: 7px double #8a6a5a; z-index: 2; pointer-events: none; }
+.car { position: absolute; font-size: 7.4cqw; line-height: 1; translate: -50% -92%; pointer-events: none; will-change: left, top; } .car .paint { display: block; margin: 0; } .car .toy { position: absolute; left: .3em; top: -.12em; font-size: .72em; }
+.item .canvas { position: absolute; left: 20%; top: 25%; width: 60%; height: 45%; border-radius: 3%; pointer-events: none; }
+.painting { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(42, 34, 51, .55); }
+.easel { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #e2a767; border: 5px solid var(--ink); border-radius: var(--radius); }
+.easel canvas { display: block; width: min(86vw, calc((100dvh - 210px) * 1.319)); aspect-ratio: 620 / 470; border: 4px solid var(--ink); border-radius: 12px; touch-action: none; background: #fffdf8; }
+.inks { display: flex; gap: 8px; align-items: center; justify-content: center; } .ink { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 24px; padding: 0; } .ink.on { outline: 5px solid #fff; transform: scale(1.1); } .brush { background: #fffdf8; } .brush i { border-radius: 50%; background: var(--ink); } .easel .btn { font-size: 20px; padding: 8px 18px; }
+@media (max-width: 700px) { .ink { width: 7.6vw; height: 7.6vw; border-width: 3px; font-size: 16px; } .easel .btn { font-size: 15px; padding: 6px 10px; } .easel { padding: 8px; } }
 /* Karavan: krajina je za stěnou a je vidět jen okny. Při jízdě se posouvá, jinak stojí tam, kam se dojelo. */
 .outside { position: absolute; inset: 14% 0 47%; overflow: hidden; background: radial-gradient(circle at 60% 22%, #fff6c0 0 5%, rgba(255, 246, 192, .5) 7%, transparent 20%), linear-gradient(#74c8fb, #e4f7ff); }
 .land { position: absolute; inset: 0 auto 0 0; width: 400%; display: flex; will-change: transform; animation: trip 26s linear infinite paused; } .land img { width: 50%; height: 100%; display: block; pointer-events: none; }
@@ -775,4 +786,4 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .scope { position: absolute; inset: 0; z-index: 840; pointer-events: none; display: grid; place-items: center; background: radial-gradient(circle, transparent 0 24cqh, rgba(30, 24, 60, .82) 24.5cqh); animation: fadeScope .3s; } @keyframes fadeScope { from { opacity: 0; } }
 .lens { width: 50cqh; height: 50cqh; border-radius: 50%; border: 8px solid var(--ink); overflow: hidden; display: grid; place-items: center; font-size: 26cqh; line-height: 1; background: linear-gradient(#9adcff 0 55%, #8fd673 55%); } .lens .paint { margin: 0; animation: peek 1.4s ease-in-out infinite alternate; } @keyframes peek { from { transform: translate(-6%, 12%); } to { transform: translate(6%, 0); } }
 .item.flying { animation: kite 4.2s ease-in-out; z-index: 830 !important; } @keyframes kite { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 20cqw 8cqh; rotate: 18deg; } 45% { translate: 48cqw -4cqh; rotate: -14deg; } 70% { translate: 30cqw 20cqh; rotate: 16deg; } 88% { translate: 6cqw 4cqh; rotate: -8deg; } }
-@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > *, .lens .paint { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .jumping, .hiding .lean, .bathing .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > *, .lens .paint { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }

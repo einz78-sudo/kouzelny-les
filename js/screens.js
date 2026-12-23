@@ -229,7 +229,7 @@ async function studio() {
 const HOMES = {
   dum: {
     title: '🏡 Domeček', items: ITEMS, svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [505, 360], holka: [560, 615], kumula: [400, 610] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [505, 360], holka: [512, 615], kumula: [404, 610] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',

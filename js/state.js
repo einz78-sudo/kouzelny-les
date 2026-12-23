@@ -9,6 +9,7 @@ const fresh = () => ({
   album: [],          // emoji zvířátek, která v lese ožila
   badges: [],
   items: [],          // věci v domečku
+  painting: '',       // obrázek na malířském stojanu (data URL)
   bosses: [],         // poražení strážci (stali se kamarády)
   stats: {},          // 'r:a' -> { ok, err }  (r = čtení, w = psaní, m = počítání)
   days: {},           // 'YYYY-MM-DD' -> sekundy hraní
@@ -27,6 +28,9 @@ function load() {
       const next = { ...f, ...s, settings: { ...f.settings, ...(s.settings || {}) } };
       // Dřív se platilo pusinkami a srdíčky. Kdo má něco našetřeno, vybere si za to dárky.
       if (s.gifts === undefined) next.gifts = Math.min(3, Math.ceil(((s.pusinky || 0) + (s.srdicka || 0)) / 8));
+      // Věci, které už v domečku nejsou: kdo je měl, dostane za ně dárek.
+      const gone = next.items.filter((i) => ['vana', 'stan', 'trampolina'].includes(i));
+      if (gone.length) { next.items = next.items.filter((i) => !gone.includes(i)); next.gifts += gone.length; }
       delete next.pusinky; delete next.srdicka;
       return next;
     }
