@@ -106,7 +106,7 @@ export function deal(round, old) {
 
 // Zvířecí mluva: Posypka mňouká a přede, Kumula malinko zavrní „Vrrr!“ a hopsá „Hop hop!“.
 export const PRAISE = {
-  posypka: ['Mňau, výborně, {jmeno}!', 'Prrr, super!', 'Mrrr, to je ono!', 'Mňaučko paráda!', 'Prrr, skvělé!', 'Mňau, přesně tak!', 'Šikulka, mrrr!'],
+  posypka: ['Mňau, výborně, {jmeno}!', 'Prrr, super!', 'Mrrr, to je ono!', 'Mňau, paráda!', 'Prrr, skvělé!', 'Mňau, přesně tak!', 'Šikulka, mrrr!'],
   kumula: ['Vrrr, výborně, {jmeno}!', 'Hop hop, super!', 'Vrrr, to je ono!', 'Hop, paráda!', 'Hop hop, skvělé!', 'Vrrr, přesně tak!', 'Šikulka, hop!'],
 };
 export const RETRY = {
