@@ -7,6 +7,7 @@ import { AREAS, BOSSES, BADGES } from './data/curriculum.js';
 import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { count, gather } from './basket.js';
+import { calm } from './calm.js';
 import { rescueScene } from './modules/rescue.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
@@ -66,21 +67,24 @@ export function runExercise(spec) {
       busy = false;
       next();
     },
-    miss(key, text) {
+    // more = začátek znovu a nápověda u čtení (js/calm.js), slow = slovo, které průvodce řekne pomalu
+    miss(key, text, more) {
+      if (busy) return;
       anyMiss = true; cur.missed = true;
       if (key && !cur.keys.has(key)) { cur.keys.add(key); stat(key, false); }
       sfx.oops();
-      g.say(text || pick(RETRY[who]));
+      g.say(quiet?.miss(more) || text || pick(RETRY[who]), { slow: more?.slow });
     },
   };
 
+  const quiet = area.kind === 'reading' ? calm(stage) : null;
   let shown = i;
   async function next() {
     const redo = i >= total ? again.shift() : null;
     if (i >= total && !redo) return spec.onDone ? spec.onDone() : finish(spec.area, spec.node, { clean: !anyMiss, log, bloom: hard <= total / 5 });
     cur = { i: redo ? redo.i : i, dot: shown++, tries: redo ? redo.tries : 0, tape: null, missed: false, keys: new Set() };
     [...dots.children].forEach((d, k) => d.classList.toggle('now', k === cur.dot));
-    stage.replaceChildren();
+    stage.replaceChildren(); quiet?.reset();
     if (redo) { await g.say(FORWARD[who]); if (!screen.isConnected) return; }
     const { result, tape } = deal(() => spec.round(stage, cur.i, api), redo?.tape || spec.tapes?.[cur.i]);
     cur.tape = tape;

@@ -1,9 +1,9 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v30';
+const CACHE = 'kouzelny-les-v31';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
-  'js/art.js', 'js/basket.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
+  'js/art.js', 'js/basket.js', 'js/calm.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
   'js/modules/meadow.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',

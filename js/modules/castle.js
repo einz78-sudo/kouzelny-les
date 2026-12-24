@@ -5,6 +5,7 @@ import { h, shuffle, pick, pickNew, wait, wiggle } from '../ui.js';
 import { SENTENCES, BOARD, COMMANDS, STORIES } from '../data/stories.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { shine } from '../calm.js';
 import { tale } from './tale.js';
 
 const say = (t) => speak(t, 'posypka');
@@ -18,7 +19,7 @@ export function sentenceRound(stage, api, level = 1) {
   stage.append(h('div.row', ...shuffle([pic, ...others]).map((o) => {
     const c = h('button.card.emoji.scenecard', o);
     c.addEventListener('click', () => {
-      if (o === pic) { c.classList.add('ok'); api.ok(`se:${text}`, ['Ano!', text], text); } else { wiggle(c); api.miss(null, 'Přečti větu ještě jednou, slovo po slovu.'); }
+      if (o === pic) { c.classList.add('ok'); api.ok(`se:${text}`, ['Ano!', text], text); } else { wiggle(c); api.miss(null, 'Přečti větu ještě jednou, slovo po slovu.', { help: ['Poslouchej:', text], slow: text }); }
     });
     return c;
   })));
@@ -34,17 +35,20 @@ export function commandRound(stage, api, level = 1) {
     let k = 0;
     api.say('Přečti kartičku a udělej, co se v ní píše.');
     stage.append(readCard(text, level === 1 ? 56 : 44, false));
-    stage.append(h('div.board', ...shuffle(BOARD).map((o) => {
+    const items = shuffle(BOARD); const buttons = items.map((o) => {
       const c = h('button.card.emoji', o);
       c.addEventListener('click', async () => {
         if (c.classList.contains('ok')) return;
         if (o === targets[k]) {
           c.classList.add('ok'); sfx.pop(); k++;
           if (k === targets.length) { await api.ok(`cm:${text}`, null, text); resolve(); }
-        } else { wiggle(c); api.miss(null, 'Mňau, přečti kartičku ještě jednou.'); }
+        } else { wiggle(c); api.miss(null, 'Mňau, přečti kartičku ještě jednou.', {
+          restart: () => { k = 0; buttons.forEach((b) => b.classList.remove('ok', 'shining')); }, hint: () => shine(buttons[items.indexOf(targets[k])]),
+        }); }
       });
       return c;
-    })));
+    });
+    stage.append(h('div.board', ...buttons));
   });
 }
 export function command(node) {
@@ -60,7 +64,7 @@ export function orderRound(stage, api) {
     const orders = [words, [words[0], ...words.slice(2), words[1]]]; const laid = [];
     let pos = 0;
     const slots = words.map(() => h('div.slot.word'));
-    stage.append(h('div.pic', pic), h('div.slots', ...slots), h('div.row.tiles', ...shuffle(words).map((w) => {
+    const tiles = shuffle(words); const buttons = tiles.map((w) => {
       const c = h('button.card.wordcard', h('span.letter', w));
       c.addEventListener('click', async () => {
         if (c.classList.contains('gone')) return;
@@ -68,10 +72,15 @@ export function orderRound(stage, api) {
           laid.push(w);
           sfx.pop(); slots[pos].textContent = w + (pos === words.length - 1 ? '.' : ''); slots[pos].classList.add('filled', 'pop'); c.classList.add('gone'); pos++;
           if (pos === words.length) { await wait(300); await api.ok(`so:${text}`, laid.every((x, k) => x === words[k]) ? ['Ano!', text] : null, `${laid.join(' ')}.`); resolve(); }
-        } else { wiggle(c); api.miss(null, pos === 0 ? 'Věta začíná velkým písmenem.' : 'Podívej se na obrázek. Co se děje dál?'); }
+        } else { wiggle(c); api.miss(null, pos === 0 ? 'Věta začíná velkým písmenem.' : 'Podívej se na obrázek. Co se děje dál?', {
+          restart: () => { pos = 0; laid.length = 0; slots.forEach((s) => { s.textContent = ''; s.classList.remove('filled', 'pop'); }); buttons.forEach((b) => b.classList.remove('gone', 'shining')); },
+          again: 'Věta začíná velkým písmenem.',
+          hint: () => shine(buttons.find((b, k) => !b.classList.contains('gone') && orders.some((o) => o[pos] === tiles[k] && laid.every((x, n) => x === o[n])))),
+        }); }
       });
       return c;
-    })));
+    });
+    stage.append(h('div.pic', pic), h('div.slots', ...slots), h('div.row.tiles', ...buttons));
     api.say('Šotek rozházel slova. Slož z nich větu k obrázku.');
   });
 }
@@ -84,13 +93,14 @@ function questionRound(stage, api, st, qi, showText = false) {
   const [q, answers] = st.q[qi];
   if (showText) stage.append(h('div.storytext.small', ...st.text.map((t) => h('span', t + ' '))));
   stage.append(readCard(q, 48));
-  stage.append(h('div.row', ...shuffle(answers).map((a) => {
+  const options = shuffle(answers); const buttons = options.map((a) => {
     const c = h('button.card.wordcard', h('span.letter', a));
     c.addEventListener('click', () => {
-      if (a === answers[0]) { c.classList.add('ok'); api.ok(null); } else { wiggle(c); api.miss(null, 'Najdi to v pohádce. Je to tam napsané.'); }
+      if (a === answers[0]) { c.classList.add('ok'); api.ok(null); } else { wiggle(c); api.miss(null, 'Najdi to v pohádce. Je to tam napsané.', { hint: () => shine(buttons[options.indexOf(answers[0])]) }); }
     });
     return c;
-  })));
+  });
+  stage.append(h('div.row', ...buttons));
   api.say('Přečti otázku a vyber odpověď.');
 }
 export function story(node) {
