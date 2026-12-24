@@ -1,8 +1,9 @@
 // Dopis z lesa: jemné pozvání z domečku nebo z Paloučku zpátky k úkolům.
 // Montessori: dítě dostane pozvání a samo si vybere, komu pomůže. Když nechce, dopis jen počká.
-// Nic se nezamyká, neodpočítává ani neztrácí.
+// Když je zapnuté hraní za úkoly (js/playtime.js), přiletí dopis chvilku před koncem hraní a pak jdou kamarádi spát.
 import { h, cheer, pick } from '../ui.js';
-import { S, limitReached } from '../state.js';
+import { S, save, limitReached } from '../state.js';
+import { playMinutes, playLeft, asleep, spend } from '../playtime.js';
 import { AREAS } from '../data/curriculum.js';
 import { PETS } from '../data/pets.js';
 import { areaOpen, isUnlocked } from '../progress.js';
@@ -16,12 +17,15 @@ const ASK = {
   math: 'Mám hromadu oříšků. Pomůžeš mi je spočítat?',
 };
 const YAWN = 180; // kolik sekund po dopisu si kamarádi zívnou
+const SOON = 60; // hraní za úkoly: kolik sekund před spaním přiletí dopis
+const GRACE = 90; // kolik sekund se nejdéle čeká, než dítě dohraje rozehranou věc
+const NAP = { house: 'Uááá, jsme unavení a spinkáme. Až v lese někomu pomůžeš, zase se vzbudíme.', meadow: 'Pšt, zvířátka spinkají. Až v lese někomu pomůžeš, zase se vzbudí.' };
 // Něco se právě děje: nerušit, počkat, až to skončí.
 const BUSY = '.piano, .painting, .stargaze, .blocktower, .car, .camp-busy, .feast, .cup, .talks, .disco, .driving, .lifted, .mail';
 
-let rest = 0; let sent = false; let yawned = false; let choice = null; let touched = Date.now();
+let rest = 0; let sent = false; let yawned = false; let choice = null; let over = 0; let touched = Date.now();
 const every = () => { const m = S().settings.letter; return (m === undefined ? 5 : m) * 60; };
-export function letterDone() { rest = 0; sent = yawned = false; choice = null; document.querySelector('.envelope')?.remove(); }
+export function letterDone() { rest = over = 0; sent = yawned = false; choice = null; document.querySelector('.envelope')?.remove(); }
 
 // Dva další úkoly, každý z jiného předmětu. Přednost má to, co dítě nedělalo nejdéle.
 export function invitations() {
@@ -76,12 +80,47 @@ function yawn(screen) {
   screen.querySelector('.envelope')?.classList.add('calls'); screen.querySelector('.topbar .icon-btn')?.classList.add('calls');
   speak('Uááá, to jsme si pěkně pohráli! Půjdeme teď do lesa?', 'posypka');
 }
+
+// Spící domeček nebo Palouček: tma, zavřené oči a dva úkoly na výběr. Vrátí false, když jsou kamarádi vzhůru.
+export function tuckIn(screen) {
+  if (!asleep()) return false;
+  if (limitReached()) { nav.enough(); return true; }
+  const meadow = screen.matches('.meadowscr'); const line = NAP[meadow ? 'meadow' : 'house'];
+  choice ||= invitations(); screen.classList.add('sleeptime');
+  screen.querySelector('.room-stage, .meadow-world').append(h('div.night.on'));
+  screen.querySelectorAll('.room-char, .meadow-pet').forEach((el, k) => { el.classList.add('asleep'); el.style.setProperty('--n', k); el.append(h('span.zz', 'z'), h('span.zz.two', 'z')); });
+  const go = ({ area, node }) => { stop(); sfx.ok(); letterDone(); nav.node(area.id, node); };
+  screen.querySelector('.tray').replaceWith(h('div.sleepcard',
+    h('div.sleephead', h('button.icon-btn.mini', { 'aria-label': 'Přečíst', onclick: () => speak(line, 'posypka') }, '🔊'), h('b', meadow ? 'Zvířátka spinkají. Kdo je vzbudí?' : 'Kamarádi spinkají. Kdo je vzbudí?')),
+    h('div.wakeasks', ...choice.map((c) => h('div.wakeask', h('div.from', pic('pet', c.pet)), h('p', ASK[c.area.kind]),
+      h('button.icon-btn.mini', { 'aria-label': 'Přečíst', onclick: () => speak(ASK[c.area.kind], 'posypka') }, '🔊'), h('button.btn.green', { onclick: () => go(c) }, 'Pomůžu ➜'))))));
+  screen.querySelector('.room, .meadow').addEventListener('click', () => speak(line, 'posypka'));
+  speak([line, ...choice.map((c) => ASK[c.area.kind])], 'posypka');
+  return true;
+}
+
+// Jedna vteřina hraní za úkoly.
+function playTick(screen, speed) {
+  if (screen.matches('.sleeptime') || yawned) return;
+  if (sent) envelope(screen, false);
+  if (Date.now() - touched > 60000) return; // odložený iPad se nepočítá
+  spend(speed); if (++rest % 5 === 0 || asleep()) save();
+  const busy = screen.querySelector(BUSY);
+  if (!sent && !busy && playLeft() <= SOON && !limitReached()) { sent = true; envelope(screen, true); }
+  if (!asleep()) return;
+  over += speed; if (busy && over < GRACE) return;
+  screen.querySelector('.painting .btn.green')?.click(); // rozmalovaný obrázek se uloží
+  screen.querySelectorAll('.piano, .mail').forEach((el) => el.remove());
+  yawn(screen);
+  setTimeout(() => { yawned = false; if (screen.isConnected && asleep()) { if (screen.matches('.meadowscr')) nav.meadow(); else nav.house(screen.dataset.home); } }, 5500);
+}
 const yawnMark = () => { const m = h('span.yawn', '🥱'); setTimeout(() => m.remove(), 2600); return m; };
 
 export function initLetter({ speed = 1 } = {}) {
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { touched = Date.now(); }, true);
   setInterval(() => {
     const screen = document.querySelector('.screen.housescr');
+    if (screen && playMinutes()) { if (document.visibilityState === 'visible') playTick(screen, speed); return; }
     if (!screen || !every() || document.visibilityState !== 'visible' || limitReached()) return;
     if (sent) envelope(screen, false);
     if (Date.now() - touched > 60000) return; // odložený iPad se nepočítá

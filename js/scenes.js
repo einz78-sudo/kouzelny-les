@@ -159,12 +159,12 @@ const fog = (x, y, title) => `<g class="fog">${[[-170, -20, 170], [150, -40, 180
 const hit = (x, y, w, h) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#fff" fill-opacity="0"/>`;
 
 // places: [{ id, title, sub, locked, lockText }]
-export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt }) {
+export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt, napping = false }) {
   const P = PLACES, S = SEASON[season], H = P.house, M = P.meadow;
   const mine = pets.slice(-4);
   const live = draw('0 0 1600 1000', () =>
-    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${season === 'spring' ? '' : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}</g>` +
-    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, 330, 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y - 104 - (k % 2) * 12}" width="86" height="86" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : `<text x="${M.x}" y="${M.y - 56}" font-size="48" text-anchor="middle">🐾</text>`}${sign(M.lx, M.ly, 'Palouček', '')}</g>` +
+    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${season === 'spring' ? '' : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${napping ? `<text x="${H.x + 78}" y="${H.y - 128}" font-size="64">💤</text>` : ''}</g>` +
+    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, 330, 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y - 104 - (k % 2) * 12}" width="86" height="86" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : `<text x="${M.x}" y="${M.y - 56}" font-size="48" text-anchor="middle">🐾</text>`}${sign(M.lx, M.ly, 'Palouček', '')}${napping ? `<text x="${M.x + 96}" y="${M.y - 104}" font-size="64">💤</text>` : ''}</g>` +
     places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x + (pl.id === 'writing' ? 50 : 0), y + 60, 400, 300)}${DRAW[pl.id].live(x, y)}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}</g>`; }).join('') +
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
     Array.from({ length: 14 }, (_, i) => `<text x="${(i * 211) % 1600}" y="-30" font-size="${26 + (i % 3) * 8}" class="falling" style="animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s">${S.fall[i % 2]}</text>`).join('') +

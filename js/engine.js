@@ -7,6 +7,7 @@ import { AREAS, BOSSES, BADGES } from './data/curriculum.js';
 import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { count, gather } from './basket.js';
+import { earn } from './playtime.js';
 import { rescueScene } from './modules/rescue.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
@@ -122,20 +123,24 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
   save();
   const found = gather(area.kind); // kousek materiálu do košíku
 
+  const woke = earn(); // za úkol se na pár minut otevře domeček a Palouček
+
   const newBadges = [];
   if (giveBadge('first')) newBadges.push('first');
   if (clean && giveBadge('perfect')) newBadges.push('perfect');
   if (boss && giveBadge('boss-' + boss)) newBadges.push('boss-' + boss);
   if (areaId === 'reading' && AREAS.reading.nodes.filter((n) => n.type === 'intro').every((n) => s.nodes[n.id]?.stars) && giveBadge('letters')) newBadges.push('letters');
 
-  if (newPet) return showRescue({ area, pet: newPet, newBadges, found });
-  showReward({ area, node, boss, newBadges, log, bud: rec.bud, opened: wasBud && !rec.bud, found });
+  if (newPet) return showRescue({ area, pet: newPet, newBadges, found, woke });
+  showReward({ area, node, boss, newBadges, log, bud: rec.bud, opened: wasBud && !rec.bud, found, woke });
 }
 
 // Co přibylo v košíku: kousek dřeva, látky nebo barvy na vyrábění v dílně.
 export const foundCard = (g) => h('div.bsk-found.pop', pic('item', g), h('span', '➜'), pic('item', 'kosik'), h('b', String(count(g))));
 
-async function showReward({ area, node, boss, newBadges, log, bud, opened, found }) {
+const wokeCard = () => h('div.newfriend.pop', h('span.e', '☀️'), h('span', 'Kamarádi se probudili!'));
+
+async function showReward({ area, node, boss, newBadges, log, bud, opened, found, woke }) {
   const who = area.guide;
   const g = guide(who);
   // Místo známky popis: co se povedlo a k čemu se ještě vrátíme.
@@ -150,6 +155,7 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened, found
   const extras = h('div.extras');
   if (boss) extras.append(h('div.newfriend.pop', h('span.e', pic('boss', boss)), h('span', 'Nový kamarád v lese!')));
   for (const id of newBadges) { const b = BADGES.find((x) => x.id === id); extras.append(h('div.newfriend.pop', h('span.e', badgePic(b)), h('span', `Odznak: ${b.name}`))); }
+  if (woke) extras.append(wokeCard());
   if (extras.children.length) parts.push(extras);
   parts.push(h('div.row',
     boss ? null : h('button.btn.big', { onclick: () => { stop(); if (limitReached()) nav.enough(); else nav.node(area.id, node); } }, '🔁 Ještě jednou'),
@@ -159,14 +165,16 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened, found
   sfx.win(); if (boss) confetti(['🌸', '✨', '🍄', '⭐']);
   cheer(g.el.firstChild);
   if (opened) confetti(['🌸', '✨']);
-  await g.say(boss ? BOSSES[boss].friend : bud ? 'Tady roste poupě. Rozkvete, až si to zopakuješ.' : opened ? 'Podívej, poupě rozkvetlo!' : pick(PRAISE[who]));
+  const said = await g.say(boss ? BOSSES[boss].friend : bud ? 'Tady roste poupě. Rozkvete, až si to zopakuješ.' : opened ? 'Podívej, poupě rozkvetlo!' : pick(PRAISE[who]));
+  if (said && woke && screen.isConnected) speak('Mňau, už jsme vzhůru! Přijď si s námi pohrát.', 'posypka');
 }
 
 // Vysvobození mazlíčka: trní spadne, zvířátko vyskočí, poděkuje a stěhuje se na Palouček.
-async function showRescue({ area, pet, newBadges, found }) {
+async function showRescue({ area, pet, newBadges, found, woke }) {
   const petEl = rescueScene(pet, 5, 5); petEl.classList.add('free');
   const extras = h('div.extras');
   for (const id of newBadges) { const b = BADGES.find((x) => x.id === id); extras.append(h('div.newfriend', h('span.e', badgePic(b)), h('span', `Odznak: ${b.name}`))); }
+  if (woke) extras.append(wokeCard());
   const screen = h('div.screen.area.reward.rescue.' + area.id,
     h('h2', 'Zachráněno! 🎉'),
     petEl,

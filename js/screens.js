@@ -22,7 +22,8 @@ import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
 import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
-import { nextOf } from './modules/letter.js';
+import { nextOf, tuckIn, letterDone } from './modules/letter.js';
+import { asleep, earn, atLeast } from './playtime.js';
 import { GOODS, KIND, MISSING, basket, count, missing, needs, use } from './basket.js';
 
 // ---------------- Úvod ----------------
@@ -69,7 +70,7 @@ export function mapScreen(chapter) {
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
   const at = (last && last.chapter === chapter && PLACES[s.lastArea]) || PLACES.house;
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, places, pets, friends, holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
+  const forest = forestHtml({ season: ch.season, places, pets, friends, napping: asleep(), holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
   const scene = h('div.scene', { html: forest });
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
@@ -349,7 +350,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
     if (!gift && missing(need).length) { lack(missing(need)[0]); return; }
     const done = () => {
       if (!gift) use(need); // materiál se spotřebuje, až je věc hotová; rozdělaná práce nic nestojí
-      take(); save(); if (s.items.length >= 5) giveBadge('house');
+      take(); save(); atLeast(60); if (s.items.length >= 5) giveBadge('house');
       houseScreen(tab);
       speak(['Hurá!', `${name}`, home.done], 'posypka');
     };
@@ -397,7 +398,9 @@ export function houseScreen(tab = 'shop', id = homeId) {
   const screen = h('div.screen.housescr',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, home.title), h('div.spacer')),
     room, h('div.tray', tabBar, tray), g.el);
+  screen.dataset.home = id;
   show(screen);
+  if (tuckIn(screen)) return;
   enliven({ home: id, screen, stage, people, things });
   setTimeout(() => g.el.classList.add('hide'), 6000);
   if (tab === 'shop' && !s.basketSeen) { s.basketSeen = 1; save(); g.say('Podívej, máme košík! Z lesa si do něj nosíš dřevo, látku a barvu a z nich tu vyrábíme.'); }
@@ -526,6 +529,9 @@ export async function parentScreen() {
   lim.addEventListener('change', () => { s.settings.limit = Number(lim.value); save(); });
   const mail = h('select', ...[0, 3, 5, 10, 15].map((m) => { const o = h('option', { value: m }, m ? `po ${m} minutách` : 'neposílat'); if (m === (s.settings.letter ?? 5)) o.selected = true; return o; }));
   mail.addEventListener('change', () => { s.settings.letter = Number(mail.value); save(); });
+  const play = h('select', ...[2, 3, 5, 10, 0].map((m) => { const o = h('option', { value: m }, m ? `${m} ${m < 5 ? 'minuty' : 'minut'}` : 'bez omezení'); if (m === (s.settings.play ?? 3)) o.selected = true; return o; }));
+  play.addEventListener('change', () => { s.settings.play = Number(play.value); save(); });
+  const wake = h('button.btn', { onclick: () => { earn(5); letterDone(); wake.textContent = '✔ Přidáno 5 minut'; } }, '+5 minut hraní hned teď');
   const pen = h('input', { type: 'checkbox' }); pen.checked = s.settings.penOnly;
   pen.addEventListener('change', () => { s.settings.penOnly = pen.checked; save(); });
   const voices = czechVoices();
@@ -561,7 +567,8 @@ export async function parentScreen() {
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
     h('label', 'Denní limit hraní:', lim, extra, zero),
-    h('label', 'Dopis z lesa zve zpátky k úkolům:', mail),
+    h('label', 'Domeček a Palouček se za každý hotový úkol otevřou na:', play, wake),
+    h('label', 'Dopis z lesa zve zpátky k úkolům (jen při hraní bez omezení):', mail),
     h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
     h('label', 'Hlas iPadu:', vsel, h('button.btn', { onclick: () => speak('Mňau! Ahoj {jmeno}, já jsem Posypka.', 'posypka') }, '▶ Posypka'), h('button.btn', { onclick: () => speak('Vrrr! A já jsem Kumula.', 'kumula') }, '▶ Kumula')),
     h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),
