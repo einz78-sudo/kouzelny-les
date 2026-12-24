@@ -46,9 +46,9 @@ export function guide(who) {
   avatar.addEventListener('click', () => { cheer(avatar); speak(last, who); });
   return {
     el,
-    say(t, { silent = false, show: visible = true } = {}) {
+    say(t, { silent = false, show: visible = true, slow } = {}) {
       last = t; text.textContent = personalize(joinParts(t)); bubble.style.visibility = visible ? 'visible' : 'hidden';
-      return silent ? Promise.resolve() : speak(t, who);
+      return silent ? Promise.resolve() : speak(t, who, slow);
     },
     cheer: () => cheer(avatar),
   };

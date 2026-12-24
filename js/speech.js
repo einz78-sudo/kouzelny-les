@@ -113,7 +113,7 @@ addEventListener('click', () => {
 
 // Hra na konec nahrávky čeká, proto musí skončit vždycky: dohráním, chybou, umlčením, nebo když se zvuk zasekne.
 const START_MS = 3000; // déle se na začátek zvuku nečeká, hra jde dál bez něj
-function playFile(file) {
+function playFile(file, rate = 1) {
   return new Promise((res) => {
     const a = player; let timer = 0; let over = false;
     const end = () => {
@@ -127,17 +127,17 @@ function playFile(file) {
     timer = setTimeout(end, START_MS);
     clip(file).then((url) => {
       if (over) return;
-      a.src = url;
+      a.src = url; a.playbackRate = rate;
       a.onended = () => { if (a.ended) end(); }; // opožděná událost předchozí nahrávky se nepočítá
       a.onerror = end;
-      a.onplaying = () => { clearTimeout(timer); timer = setTimeout(end, ((Number.isFinite(a.duration) ? a.duration : 12) - a.currentTime) * 1000 + 1500); };
+      a.onplaying = () => { clearTimeout(timer); timer = setTimeout(end, ((Number.isFinite(a.duration) ? a.duration : 12) - a.currentTime) * 1000 / rate + 1500); };
       a.play().catch(end);
     }).catch(end);
   });
 }
 
-// Vrátí true, když se věta dořekla, a false, když ji něco přerušilo.
-export async function speak(text, who = 'narrator') {
+// Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
+export async function speak(text, who = 'narrator', slow) {
   stop();
   const parts = Array.isArray(text) ? text : [text];
   if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
@@ -146,7 +146,7 @@ export async function speak(text, who = 'narrator') {
   const files = parts.map((p) => fileFor(p, who));
   if (files.every(Boolean)) {
     for (const f of files) clip(f).catch(() => {}); // celou větu načíst naráz, ať mezi kousky není mezera
-    for (const f of files) { if (seq !== my) break; await playFile(f); }
+    for (const [k, f] of files.entries()) { if (seq !== my) break; await playFile(f, parts[k] === slow ? 0.75 : 1); }
     return seq === my;
   }
   await tts(personalize(joinParts(text)), who);
