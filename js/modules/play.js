@@ -79,7 +79,7 @@ export function hideRound(stage, api, known) {
           await api.ok(`wd:${w}`, ['Ano!', `${w}.`]); resolve();
         } else {
           c.classList.remove('peek'); void c.offsetWidth; c.classList.add('peek');
-          api.miss(null, ['Tohle je', `${ow}.`, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.']);
+          api.miss(null, ['Tohle je', `${ow}.`, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.'], { help: ['Poslouchej:', `${w}.`], slow: `${w}.` });
         }
       });
       return c;

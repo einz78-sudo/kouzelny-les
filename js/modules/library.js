@@ -5,6 +5,7 @@ import { h, shuffle, pick, pickNew, wait, wiggle, cheer } from '../ui.js';
 import { SYL_PICS, SYL_WORDS, LONG_WORDS, PHONO, VOWELS } from '../data/syllables.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { shine } from '../calm.js';
 import { potion } from './potion.js';
 
 const say = (t) => speak(t, 'posypka');
@@ -62,7 +63,7 @@ export function sylpicRound(stage, api, known) {
   stage.append(h('div.row', ...opts.map((o) => {
     const c = h('button.card.emoji', SYL_PICS[o][1]);
     c.addEventListener('click', () => {
-      if (o === s) { c.classList.add('ok'); api.ok(`s:${s}`, ['Ano!', `${SYL_PICS[s][0]}.`], s); } else { wiggle(c); api.miss(`s:${s}`, ['Tohle je', `${SYL_PICS[o][0]}.`, 'Zkus jiný obrázek.']); }
+      if (o === s) { c.classList.add('ok'); api.ok(`s:${s}`, ['Ano!', `${SYL_PICS[s][0]}.`], s); } else { wiggle(c); api.miss(`s:${s}`, ['Tohle je', `${SYL_PICS[o][0]}.`, 'Zkus jiný obrázek.'], { help: ['Poslouchej:', `${SYL_PICS[s][0]}.`], slow: `${SYL_PICS[s][0]}.` }); }
     });
     return c;
   })));
@@ -81,21 +82,29 @@ export function sylbuildRound(stage, api, known, words) {
     let pos = 0;
     const slots = syls.map(() => h('div.slot.wide'));
     const hear = () => say(`${w}.`);
+    const restart = () => { pos = 0; slots.forEach((s) => { s.textContent = ''; s.classList.remove('filled', 'pop', 'sa', 'sb'); }); buttons.forEach((b) => b.classList.remove('gone', 'shining')); };
+    const buttons = tiles.map((t) => {
+      const c = h('button.card.wide', L(t));
+      c.addEventListener('click', async () => {
+        if (c.classList.contains('gone') || pos === syls.length) return;
+        if (t === syls[pos]) {
+          sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop', pos % 2 ? 'sb' : 'sa'); c.classList.add('gone');
+          say(`${t}.`); pos++;
+          if (pos === syls.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
+        } else {
+          wiggle(c);
+          api.miss(null, ['Poslouchej:', `${w}.`, 'Kterou slabiku slyšíš teď?'], {
+            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`,
+            hint: () => shine(buttons.find((b, k) => tiles[k] === syls[pos] && !b.classList.contains('gone'))),
+          });
+        }
+      });
+      return c;
+    });
     stage.append(
       h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: hear }, pic), h('button.icon-btn', { onclick: hear }, '🔊')),
       h('div.slots', ...slots),
-      h('div.row.tiles', ...tiles.map((t) => {
-        const c = h('button.card.wide', L(t));
-        c.addEventListener('click', async () => {
-          if (c.classList.contains('gone')) return;
-          if (t === syls[pos]) {
-            sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop', pos % 2 ? 'sb' : 'sa'); c.classList.add('gone');
-            say(`${t}.`); pos++;
-            if (pos === syls.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
-          } else { wiggle(c); api.miss(null, ['Poslouchej:', `${w}.`, 'Kterou slabiku slyšíš teď?']); }
-        });
-        return c;
-      })),
+      h('div.row.tiles', ...buttons),
     );
     api.guide.say('Poslechni si slovo a slož ho ze slabik.', { silent: true });
     say(['Slož slovo', `${w}.`]);
@@ -116,7 +125,7 @@ export function longRound(stage, api, level = 1) {
   stage.append(h('div.row', ...opts.map(([os, op]) => {
     const c = h('button.card.emoji', op);
     c.addEventListener('click', () => {
-      if (os === syls) { c.classList.add('ok'); api.ok(`wd:${join(syls)}`, ['Ano!', `${join(syls)}.`]); } else { wiggle(c); api.miss(null, ['Tohle je', `${join(os)}.`, 'Přečti to ještě jednou, slabiku po slabice.']); }
+      if (os === syls) { c.classList.add('ok'); api.ok(`wd:${join(syls)}`, ['Ano!', `${join(syls)}.`]); } else { wiggle(c); api.miss(null, ['Tohle je', `${join(os)}.`, 'Přečti to ještě jednou, slabiku po slabice.'], { help: ['Poslouchej:', `${join(syls)}.`], slow: `${join(syls)}.` }); }
     });
     return c;
   })));
@@ -148,7 +157,10 @@ export function objboxRound(stage, api) {
         if (picked[0] === join(syls)) {
           p.classList.add('ok'); picked[1].classList.add('gone'); sfx.pop(); say(`${join(syls)}.`); picked = null; done++;
           if (done === 3) { await wait(500); await api.ok(null, null, pool.map(([x]) => join(x)).join(', ')); resolve(); }
-        } else { wiggle(p); api.miss(null, 'Přečti kartičku ještě jednou a podívej se na obrázky.'); }
+        } else { wiggle(p); api.miss(null, 'Přečti kartičku ještě jednou a podívej se na obrázky.', {
+          restart: () => { picked = null; done = 0; [...cards, ...pics].forEach((x) => x.classList.remove('ok', 'gone', 'sel')); },
+          help: ['Poslouchej:', `${picked[0]}.`], slow: `${picked[0]}.`,
+        }); }
       });
       return p;
     });

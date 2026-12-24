@@ -153,6 +153,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .card.ok { background: #c6f0c0; border-color: var(--leaf-dark); }
 .card.gone { visibility: hidden; }
 .card:active { transform: translateY(4px); box-shadow: none; }
+/* Po chybě u čtení tlačítka na chvilku usnou (js/calm.js); nápověda = správné tlačítko září. */
+.stage button.card, .hideout, .firefly { transition: opacity .25s, filter .25s; }
+.napping button.card, .napping .hideout, .napping .firefly { opacity: .5; filter: grayscale(.7); cursor: default; }
+.napping button.card:active { transform: none; box-shadow: var(--shadow); }
+.card.shining { background: var(--sun); animation: shining 1s ease-in-out infinite alternate; }
+@keyframes shining { to { box-shadow: 0 0 0 10px rgba(255, 207, 58, .55); } }
 .letter { font-family: "Avenir Next", "Nunito", var(--font); font-weight: 700; }
 .huge { font-size: 200px; line-height: 1; }
 .pic { font-size: 120px; line-height: 1; }

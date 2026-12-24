@@ -4,6 +4,7 @@ import { h, shuffle, pickNew, chance, rand, wait, wiggle, cheer } from '../ui.js
 import { LETTER_INFO, UPPER, wordsFor, tokenize, base, ALL_LETTERS } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { shine } from '../calm.js';
 import { fireflyRound, hideRound } from './play.js';
 
 const L = (t) => h('span.letter', t);
@@ -102,7 +103,7 @@ export function readRound(stage, api, known) {
   stage.append(h('div.row', ...opts.map(([ow, op]) => {
     const c = h('button.card.emoji', op);
     c.addEventListener('click', () => {
-      if (ow === w) { c.classList.add('ok'); api.ok(`wd:${w}`, ['Ano!', `${w}.`]); } else { wiggle(c); api.miss(null, ['Tohle je', `${ow}.`, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.']); }
+      if (ow === w) { c.classList.add('ok'); api.ok(`wd:${w}`, ['Ano!', `${w}.`]); } else { wiggle(c); api.miss(null, ['Tohle je', `${ow}.`, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.'], { help: ['Poslouchej:', `${w}.`], slow: `${w}.` }); }
     });
     return c;
   })));
@@ -127,25 +128,31 @@ export function buildRound(stage, api, known) {
     let pos = 0;
     const slots = toks.map(() => h('div.slot'));
     const hear = () => say(api, `${w}.`);
+    const restart = () => { pos = 0; slots.forEach((s) => { s.textContent = ''; s.classList.remove('filled', 'pop'); }); buttons.forEach((b) => b.classList.remove('gone', 'shining')); };
+    const buttons = tiles.map((t) => {
+      const c = h('button.card', L(t));
+      c.addEventListener('click', async () => {
+        if (c.classList.contains('gone') || pos === toks.length) return;
+        if (t === toks[pos]) {
+          sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop'); c.classList.add('gone');
+          speak(`${soundOf(base(t))}.`, 'posypka');
+          pos++;
+          if (pos === toks.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
+        } else {
+          wiggle(c);
+          const l = base(toks[pos]);
+          api.miss(`r:${l}`, ['Poslouchej:', `${w}.`, 'Jaké písmenko tam slyšíš teď?'], {
+            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`,
+            hint: () => shine(buttons.find((b, k) => tiles[k] === toks[pos] && !b.classList.contains('gone'))), help: ['Poslouchej:', `${w}.`, 'Hledáme', `${soundOf(l)}.`],
+          });
+        }
+      });
+      return c;
+    });
     stage.append(
       h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: hear }, pic), h('button.icon-btn', { onclick: hear }, '🔊')),
       h('div.slots', ...slots),
-      h('div.row.tiles', ...tiles.map((t) => {
-        const c = h('button.card', L(t));
-        c.addEventListener('click', async () => {
-          if (c.classList.contains('gone')) return;
-          if (t === toks[pos]) {
-            sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop'); c.classList.add('gone');
-            speak(`${soundOf(base(t))}.`, 'posypka');
-            pos++;
-            if (pos === toks.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
-          } else {
-            wiggle(c);
-            api.miss(`r:${base(toks[pos])}`, ['Poslouchej:', `${w}.`, 'Jaké písmenko tam slyšíš teď?']);
-          }
-        });
-        return c;
-      })),
+      h('div.row.tiles', ...buttons),
     );
     api.guide.say('Poslechni si slovo a slož ho z písmenek.', { silent: true });
     say(api, ['Slož slovo', `${w}.`]);
