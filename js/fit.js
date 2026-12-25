@@ -1,6 +1,6 @@
 // Telefon: když se úkol nevejde mezi horní lištu a průvodce, zmenší se celý, ať nic nepřečnívá. Na iPadu se nic neděje.
 const small = () => Math.min(innerWidth, innerHeight) <= 500;
-const LEAST = 0.4; // menší už by nešlo přečíst ani trefit
+const LEAST = 0.33; // menší už by nešlo přečíst ani trefit
 
 function over(stage) { // kolikrát je obsah větší než místo
   const s = stage.getBoundingClientRect(); let l = 1e9; let t = 1e9; let r = -1e9; let b = -1e9;
@@ -20,5 +20,5 @@ function fit(stage) {
 let waiting = 0; let late = 0;
 const all = () => { for (const s of document.querySelectorAll('.stage')) fit(s); };
 const soon = () => { if (!small()) return; cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); clearTimeout(late); late = setTimeout(all, 450); }; // podruhé, až doběhnou úvodní pohyby
-new MutationObserver((l) => { if (small() && l.some((m) => m.target.closest?.('.stage') || [...m.addedNodes].some((n) => n.querySelector?.('.stage')))) soon(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver((l) => { if (small() && l.some((m) => m.target.closest?.('.stage, .guide') || [...m.addedNodes].some((n) => n.querySelector?.('.stage')))) soon(); }).observe(document.body, { childList: true, subtree: true });
 addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); });

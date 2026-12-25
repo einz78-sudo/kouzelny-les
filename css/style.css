@@ -1373,10 +1373,10 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* ---------- Telefon: užší lišta a průvodce, ať na úkol zbude místo (zbytek zmenší js/fit.js) ---------- */
 @media (max-width: 500px), (max-height: 500px) {
   .area > .guide { min-height: 0; padding: 0 10px 8px; gap: 8px; } .area > .guide .avatar { width: 72px; height: 72px; } .area > .guide .bubble { font-size: 18px; padding: 7px 12px; margin-bottom: 12px; border-width: 3px; gap: 8px; min-width: 0; } .area > .guide .say { width: 38px; height: 38px; font-size: 20px; }
-  .area > .topbar { padding: 8px 10px; } .area > .stage { padding: 4px 10px; } .stage .row, .stage .cards { flex-wrap: wrap; justify-content: center; }
+  .area > .topbar { padding: 8px 10px; gap: 8px; } .area > .topbar .btn { font-size: 16px; padding: 8px 12px; } .area > .topbar .chip { font-size: 18px; } .topbar:has(> .places) { gap: 6px; padding: 8px; } .topbar:has(> .places) .chip { display: none; } .topbar .place-tab { width: 46px; height: 46px; font-size: 22px; border-width: 3px; } .area > .stage { padding: 4px 10px; } .stage .row, .stage .cards { flex-wrap: wrap; justify-content: center; }
   .tray-tabs .practice { font-size: 15px; padding: 6px 12px; margin-left: 0; } .festival .btn { font-size: 16px; padding: 8px 12px; margin: 0; } .festival .chip { font-size: 16px; } .festival .topbar { gap: 8px; padding: 8px; } .festival .topbar .btn { padding: 6px 10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .area > .guide .avatar { width: 58px; height: 58px; } .area > .guide .bubble { margin-bottom: 6px; max-width: none; } .area > .topbar { padding: 5px 10px; } .area > .topbar .icon-btn { width: 48px; height: 48px; }
-  .housescr .tray-tabs .practice { font-size: 12px; padding: 5px 8px; border-radius: 14px; } .enough { gap: 8px; } .enough h2 { font-size: 30px; } .enough p { font-size: 18px; } .enough .btn { font-size: 18px; padding: 8px 20px; }
+  .housescr .tray-tabs .practice { font-size: 10.5px; line-height: 1.15; padding: 5px 2px; border-width: 3px; border-radius: 14px; width: 100%; min-width: 0; box-sizing: border-box; } .housescr:has(.tray.shut) { grid-template-columns: minmax(0, 1fr) 112px; } .meadowscr .guide { top: 62px; } .housescr .tray-tabs .practice .ico { display: none; } .enough { gap: 8px; } .enough h2 { font-size: 30px; } .enough p { font-size: 18px; } .enough .btn { font-size: 18px; padding: 8px 20px; }
 }
