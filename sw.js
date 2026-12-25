@@ -1,5 +1,5 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v43';
+const CACHE = 'kouzelny-les-v44';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
@@ -7,7 +7,7 @@ const FILES = [
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
   'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
-  'js/icons.js', 'js/tiles.js', 'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan-strip.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/bowl.js', 'js/academy.js', 'js/data/academy.js', 'js/modules/mixlesson.js', 'js/modules/warmlesson.js', 'js/modules/hatchlesson.js', 'js/parts.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
+  'js/words.js', 'js/words/zvirata.js', 'js/words/priroda.js', 'js/words/veci.js', 'js/icons.js', 'js/tiles.js', 'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan-strip.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/bowl.js', 'js/academy.js', 'js/data/academy.js', 'js/modules/mixlesson.js', 'js/modules/warmlesson.js', 'js/modules/hatchlesson.js', 'js/parts.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
   'js/state.js', 'js/ui.js', 'js/world.js',
   'img/svet-sirka.webp', 'img/svet-vyska.webp', 'img/galerie-sirka.webp', 'img/galerie-vyska.webp', 'img/stojan.webp', 'img/mrak.webp', 'img/rostlina-1.webp', 'img/rostlina-2.webp', 'img/kelimek.webp', 'img/stul.webp', 'img/miska.webp', 'img/stetec.webp', 'img/barva-r.webp', 'img/barva-y.webp', 'img/barva-b.webp', 'img/barva-w.webp', 'img/barva-k.webp', 'img/akademie.webp', 'img/technika/mix.webp', 'img/technika/more.webp', 'img/technika/shade.webp', 'img/technika/warm.webp', 'img/technika/vlocka.webp', 'img/technika/slunce.webp', 'img/technika/hatch.webp', 'img/technika/shapes.webp', 'img/technika/water.webp', 'img/technika/dots.webp', 'img/technika/print.webp', 'img/technika/mirror.webp', 'img/postavy/posypka.webp', 'img/postavy/kumula.webp',
   'img/omalovanky/muchomurka.webp', 'img/omalovanky/posypka.webp', 'img/omalovanky/kumula.webp', 'img/omalovanky/kamaradi.webp', 'img/omalovanky/kumula-leti.webp', 'img/omalovanky/muchomurka-odpociva.webp', 'img/omalovanky/zviratka.webp', 'img/omalovanky/galerie.webp', 'img/omalovanky/domecek.webp',

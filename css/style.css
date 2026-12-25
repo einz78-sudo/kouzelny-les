@@ -144,6 +144,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 
 /* ---------- Ikony (js/icons.js) a destičky s písmeny a čísly (js/tiles.js) ---------- */
 .ico { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; pointer-events: none; }
+.wpic { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; pointer-events: none; }
 .icon-btn > .ico, .say > .ico, .parent-gear > .ico, .rec-btn > .ico { width: 1.35em; height: 1.35em; vertical-align: middle; display: block; margin: auto; }
 .node .disc .ico { width: 1.5em; height: 1.5em; display: block; } .confetti .ico { display: block; }
 .ltile { display: inline-block; height: 1.3em; width: auto; vertical-align: middle; pointer-events: none; }
@@ -384,7 +385,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* ---------- Pohádkový hrad ---------- */
 .readcard { height: auto !important; padding: 18px 34px !important; max-width: 92vw; display: flex; align-items: center; gap: 16px; line-height: 1.25; text-align: center; }
 .icon-btn.mini { width: 54px; height: 54px; font-size: 26px; flex: none; }
-.card.scenecard { font-size: 64px; min-width: 170px; }
+.card.scenecard { font-size: 64px; min-width: 170px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .board { display: grid; grid-template-columns: repeat(5, auto); gap: 14px; }
 .board .card { min-width: 100px; height: 110px; font-size: 64px; }
 .storytext { font-size: 44px; font-weight: 700; line-height: 1.45; max-width: 860px; text-align: center; background: #fffaf0; border: 5px solid var(--ink); border-radius: 26px; padding: 18px 30px; font-family: "Avenir Next", "Nunito", var(--font); }
@@ -460,9 +461,9 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 
 /* Kreslené pozadí cvičení (nastavuje ui.js podle místa na mapě). Uprostřed je světlejší, aby se úkol dobře četl. */
 .area { --veil: radial-gradient(ellipse 56% 52% at 50% 45%, rgba(255,255,255,.62), rgba(255,255,255,.34) 60%, rgba(255,255,255,0)); }
-.area.reading, .area.writing, .area.math, .area.library, .area.mill, .area.bridge, .area.castle, .area.blocktower, .area.market { background: var(--veil), var(--bg) center / cover, #cfeec8; }
+.area.reading, .area.writing, .area.math, .area.library, .area.mill, .area.bridge, .area.castle, .area.tower, .area.market { background: var(--veil), var(--bg) center / cover, #cfeec8; }
 @media (orientation: portrait) {
-  .area.reading, .area.writing, .area.math, .area.library, .area.mill, .area.bridge, .area.castle, .area.blocktower, .area.market { background: var(--veil), var(--bg-tall) center / cover, #cfeec8; }
+  .area.reading, .area.writing, .area.math, .area.library, .area.mill, .area.bridge, .area.castle, .area.tower, .area.market { background: var(--veil), var(--bg-tall) center / cover, #cfeec8; }
 }
 
 .area .stage { text-shadow: 0 0 5px #fffdf5, 0 0 10px #fffdf5, 0 0 16px #fffdf5; }

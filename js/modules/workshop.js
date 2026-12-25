@@ -116,7 +116,7 @@ function patternStep(stage, say, tiles) {
   return new Promise((resolve) => {
     const unit = pick([[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]]).filter((k) => k < tiles.length);
     const start = unit.length * 2; const total = start + 4; let pos = start;
-    const row = h('div.pattern', ...Array.from({ length: total }, (_, k) => h('div.ptile', k < start ? tile(tiles[unit[k % unit.length]]) : '')));
+    const row = h('div.pattern', ...Array.from({ length: total }, (_, k) => h('div.ptile.emoji', k < start ? tile(tiles[unit[k % unit.length]]) : '')));
     stage.replaceChildren(row, h('div.row', ...tiles.map((t, k) => {
       const c = h('button.card.emoji', tile(t));
       c.addEventListener('click', async () => {
