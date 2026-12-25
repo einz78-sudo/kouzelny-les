@@ -44,11 +44,11 @@ const finishedArt = (k) => { const s = SHAPES[k]; const n = Math.hypot(...s.sun)
   return `<svg viewBox="0 0 360 320" width="100%" height="100%"><defs><radialGradient id="hlr${k}" gradientUnits="userSpaceOnUse" cx="${s.c[0] + x * s.r * 0.42}" cy="${s.c[1] + y * s.r * 0.42}" r="${s.r * 1.55}"><stop offset=".12" stop-color="#fffdf8"/><stop offset=".5" stop-color="#c9c4ce"/><stop offset="1" stop-color="#4b4453"/></radialGradient></defs>${s.extra && k === 'hruska' ? s.extra : ''}<path d="${s.d}" fill="url(#hlr${k})" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${s.extra && k === 'hrnek' ? s.extra : ''}${sunMark(s.sun)}</svg>`; };
 
 // Papír, na který se opravdu kreslí. Kreslí se jen dovnitř obrysů, aby šlo soustředit se na stínování.
-function pad(w, ht, areas, over, { locked, onStroke }) {
+export function pad(w, ht, areas, over, { locked, onStroke, size = 13 }) {
   const cv = h('canvas', { width: w * 2, height: ht * 2 }); const x = cv.getContext('2d', { willReadFrequently: true }); x.scale(2, 2);
   const clip = new Path2D(); areas.forEach((d) => clip.addPath(new Path2D(d))); x.fillStyle = PAPER; x.fill(clip); x.clip(clip); x.scale(0.5, 0.5);
   const box = h('div.hl-pad', { style: `aspect-ratio:${w} / ${ht}` }, cv, h('div.hl-over', { html: over })); let tool = 'tuzka'; let s = null; let id = null; let penSeen = false; let frame = null;
-  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, 'tuzka', '', 13));
+  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, 'tuzka', '', size));
   const add = (e) => s.add(((e.clientX - frame.left) / frame.width) * w * 2, ((e.clientY - frame.top) / frame.height) * ht * 2, e.timeStamp, flatness(e));
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); if (e.pointerType === 'pen') penSeen = true; else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
@@ -68,10 +68,16 @@ function pad(w, ht, areas, over, { locked, onStroke }) {
       for (let j = 0; j < small.height; j++) for (let i = 0; i < small.width; i++) { const o = (j * small.width + i) * 4; if (p[o + 3] > 250 && test(i * 4, j * 4)) { sum += 1 - (p[o] * 0.3 + p[o + 1] * 0.59 + p[o + 2] * 0.11) / 252; n++; } }
       return n ? Math.max(0, sum / n) : 0;
     },
+    // jaký díl zadaných bodů má do vzdálenosti r nějakou čáru
+    near(points, r) {
+      sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; const q = Math.ceil(r / 4);
+      const inked = ([u, v]) => { const a = Math.round(u / 4); const b = Math.round(v / 4); for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const o = ((b + j) * small.width + a + i) * 4; if (a + i >= 0 && a + i < small.width && p[o + 3] > 250 && p[o] < 225) return true; } return false; };
+      return points.filter(inked).length / points.length;
+    },
     // Muchomůrka kreslí sama: body v souřadnicích papíru
-    async auto(points, on) {
-      const a = new Stroke(x, 'tuzka', '', 13); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      for (let i = 0; i < points.length; i++) { if (!on()) return; const [q, r] = points[i]; const [q0, r0] = points[i - 1] || points[i]; for (let k = 1; k <= 4; k++) a.add((q0 + ((q - q0) * k) / 4) * 2, (r0 + ((r - r0) * k) / 4) * 2, (t += 5), 1); if (!still) await new Promise((ok) => requestAnimationFrame(ok)); }
+    async auto(points, on, flat = 1) {
+      const a = new Stroke(x, 'tuzka', '', size); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (let i = 0; i < points.length; i++) { if (!on()) return; const [q, r] = points[i]; const [q0, r0] = points[i - 1] || points[i]; for (let k = 1; k <= 4; k++) a.add((q0 + ((q - q0) * k) / 4) * 2, (r0 + ((r - r0) * k) / 4) * 2, (t += 5), flat); if (!still) await new Promise((ok) => requestAnimationFrame(ok)); }
       a.end();
     },
   };
