@@ -4,7 +4,10 @@ import { h, show } from '../ui.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { puppet } from '../puppet.js';
+import { academy } from '../academy.js';
+import { save } from '../state.js';
 import { SIDE, convert } from '../photo/convert.js';
+import { mugDemo } from '../photo/demo.js';
 import { INK, drawFace } from '../photo/face.js';
 import { loadPicker, pickAt, pickInside } from '../photo/pick.js';
 
@@ -26,22 +29,30 @@ export function photoScreen() {
   let photo = null; let small = null; // fotka (delší strana do 1600) a její zmenšenina pro výběr
   let picks = []; let face = []; let order = []; let busy = false; let round = 0; let conv = null;
   const doll = puppet('napad', 'Muchomůrka'); const text = h('span'); let last = '';
-  const say = (pose, t) => { last = t; doll.pose(pose); text.textContent = t; doll.talk(true); speak(t, 'muchomurka').then(() => { if (last === t) doll.talk(false); }); };
+  const say = (pose, t) => { last = t; doll.pose(pose); text.textContent = t; doll.talk(true); return speak(t, 'muchomurka').then(() => { if (last === t) doll.talk(false); }); };
   const guide = h('div.ph-guide', h('button.ph-girl', { 'aria-label': 'Muchomůrka', onclick: () => { sfx.tap(); doll.react(); say('postoj', last); } }, doll.el), h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); say('postoj', last); } }, '🔊'), text));
   const stage = h('div.ph-stage'); const tools = h('div.ph-tools');
   const back = h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); goBack(); } }, '⬅️'); let goBack = leave;
-  const screen = h('div.screen.ptscr.phscr', h('div.ph-top', back, h('h2', 'Omalovánka z fotky')), stage, h('div.ph-side', guide, tools));
+  const again = h('button.icon-btn.ph-again', { 'aria-label': 'Ukázat znovu', hidden: true, onclick: () => { sfx.tap(); demo(); } }, '🔁');
+  const screen = h('div.screen.ptscr.phscr', h('div.ph-top', back, h('h2', 'Omalovánka z fotky'), again), stage, h('div.ph-side', guide, tools));
   function free() { for (const c of [photo, small]) if (c) c.width = c.height = 0; photo = small = null; picks = []; face = []; order = []; }
   function leave(go = nav.gallery) { round++; stop(); conv?.stop(); conv = null; free(); go(); }
   const alive = (r) => r === round && screen.isConnected;
 
   // ---- 1. Fotka ----
+  // Poprvé to Muchomůrka předvede na svém hrnečku; přeskočit jde kdykoli a tlačítkem nahoře se pustí znovu.
+  async function demo() {
+    const r = ++round; stop(); again.hidden = true; goBack = leave;
+    const done = () => { stop(); academy().photo = 1; save(); first(); };
+    tools.replaceChildren(h('button.btn', { onclick: () => { sfx.tap(); done(); } }, 'Přeskočit ukázku ➜'));
+    await mugDemo({ stage, say, alive: () => alive(r), names: STYLES }); if (alive(r)) done();
+  }
   function first() {
-    round++; busy = false; free(); goBack = leave;
+    round++; again.hidden = false; busy = false; free(); goBack = leave;
     const input = (camera) => h('input', { type: 'file', accept: 'image/*', ...(camera ? { capture: 'environment' } : {}), hidden: '', onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); } });
     const big = (icon, label, camera) => { const i = input(camera); return h('div.ph-way', i, h('button.ph-big', { onclick: () => { sfx.tap(); i.click(); } }, h('i', icon), h('b', label))); };
     stage.replaceChildren(h('div.ph-ways', big('📷', 'Vyfotit', true), big('🖼️', 'Vybrat fotku', false))); tools.replaceChildren();
-    say('napad', 'Vyfoť jednu věc, třeba hračku. Polož ji na něco, co má jinou barvu než ona.');
+    say('napad', 'Teď ty! Vyfoť jednu věc, třeba hračku. Polož ji na něco, co má jinou barvu než ona.');
   }
   async function open(file) {
     const r = ++round; const u = URL.createObjectURL(file); const img = new Image();
@@ -56,7 +67,7 @@ export function photoScreen() {
 
   // ---- 2. Co se má malovat: ťuknutí přidá celou věc, obtažení to, co je uvnitř ----
   function choose() {
-    const r = ++round; busy = false; goBack = first; loadPicker().catch(() => {}); (conv ||= converter()).warm();
+    const r = ++round; busy = false; again.hidden = true; goBack = first; loadPicker().catch(() => {}); (conv ||= converter()).warm();
     const w = small.width; const ht = small.height; const view = canvas(w, ht); const c = view.getContext('2d'); view.className = 'ph-photo'; let loop = null; let id = null; let kind = null; let fresh = null;
     const undo = h('button.btn.ph-undo', { 'aria-label': 'O krok zpět', onclick: () => { if (busy) return; sfx.pop(); (order.pop() === 'face' ? face : picks).pop(); if (!picks.length) set(null); paint(); } }, '↩️');
     const next = h('button.btn.green', { onclick: () => { if (busy || !picks.length) return; sfx.tap(); lines(); } }, '✏️ Udělat obrysy');
@@ -144,5 +155,5 @@ export function photoScreen() {
     say('napad', 'Hotovo! Který se ti líbí? Ťukni na něj.');
   }
 
-  show(screen); first();
+  show(screen); if (academy().photo) first(); else demo();
 }
