@@ -1,6 +1,8 @@
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
-import { S, addTime, giveBadge, limitReached } from './state.js';
+import { S, addTime, giveBadge, limitReached, today } from './state.js';
+import { planOn, plan, playState, allDone } from './plan.js';
+import { planScreen } from './planner.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
 import { meadowScreen } from './modules/meadow.js';
 import { worldScreen } from './world.js';
@@ -14,22 +16,39 @@ nav.start = () => { inParent = false; startScreen(); };
 nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
-nav.paint = (id, page) => { inParent = false; paintScreen(typeof id === 'string' ? id : null, page); };
+nav.paint = (id, page) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page); };
 nav.photo = () => { inParent = false; photoScreen(); };
-nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
+// Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
+let away = false;
+nav.map = (ch, hint) => {
+  inParent = false;
+  if (limitReached()) {
+    if (planOn() && allDone()) return planScreen(); // poslední kartičky jde odložit i po denním limitu
+    // Zvolené hraní se do limitu nepočítá, takže se k němu dá dojít i po limitu.
+    if (!planOn() || !['house', 'meadow'].some((k) => plan().started && ['time', 'open'].includes(playState(k)))) return enoughScreen();
+  }
+  mapScreen(typeof ch === 'number' ? ch : undefined, hint || (away ? { why: 'back' } : undefined)); away = false;
+};
+// Domeček a Palouček se otevírají podle plánu dne. Když na ně není řada, řekne to mapa; bez plánu se nejdřív plánuje.
+function gate(k, id, open) {
+  inParent = false; const st = playState(k);
+  if (st === 'open') { away = true; open(); } else if (plan().started) nav.map(undefined, { why: st, k, id }); else planScreen();
+}
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
-nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };
-nav.house = (id = 'dum') => { inParent = false; houseScreen('shop', id); };
+nav.node = (id, n) => { away = true; inParent = false; letterDone(); openNode(id, n); };
+nav.plan = () => { inParent = false; planScreen(); };
+nav.house = (id = 'dum') => gate('house', id, () => houseScreen('shop', id));
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
-nav.meadow = (id) => { inParent = false; meadowScreen(id); };
+nav.meadow = (id) => gate('meadow', id, () => meadowScreen(id));
 
 // Počítání času hraní (jen když je hra vidět a nejsme v rodičovském koutku)
 // a jen když si dítě v poslední minutě hrálo, takže otevřená a opuštěná hra se nepočítá.
 let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
-  const resting = document.querySelector('.screen.enough, .screen.worldscr, .screen.gal, .screen.ptscr');
+  // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;
@@ -42,6 +61,7 @@ setInterval(() => {
 // Jakmile je zase čas na hraní, vrátíme se na začátek.
 const wakeUp = () => {
   if (document.visibilityState === 'visible' && document.querySelector('.screen.enough') && !limitReached()) nav.start();
+  const board = document.querySelector('.screen.planscr'); if (board && board.dataset.day !== today()) nav.start(); // nový den, nová tabulka
 };
 document.addEventListener('visibilitychange', wakeUp);
 addEventListener('pageshow', wakeUp);
