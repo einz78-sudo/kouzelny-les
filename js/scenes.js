@@ -2,6 +2,7 @@
 // Krajina je nehybný obrázek (still), nad ní leží jen to, co se hýbe nebo na co se ťuká.
 import { draw, still, vol, lin, rad, line, at, el, box, shadow, glow, tree, scallop, pine, grass, flower, mushroom, cloud, stone, hillPath, rng, lite, dark, CHAR } from './art.js';
 import { picUrl } from './pics.js';
+import { iconAt } from './icons.js';
 
 const INK = '#2a2233', f = (n) => Math.round(n * 10) / 10;
 const FONT = 'font-family="ui-rounded, system-ui, sans-serif"';
@@ -118,9 +119,9 @@ const DRAW = {
 
 // Barvy ročních období.
 const SEASON = {
-  autumn: { sky: ['#7cc6f7', '#c9ebff', '#fff0cf'], mount: ['#b9cdf0', '#d9e6f2'], far: ['#a9cfc6', '#86bfa4'], hill: ['#cdeb9a', '#8ecb6c', '#93d163', '#74c053'], light: '#f4ffb8', tuft: ['#5fae4a', '#3f9745', '#2f8a3f'], pine: ['#3a9b66', '#2f8a5c'], trees: ['#f7a53b', '#ec6a45', '#f2bd3a'], fruit: '#e8362f', water: ['#a5e4ff', '#4db4f0', '#2f86dc'], bank: '#e0c78e', path: ['#b98d55', '#f1d9a6', '#d6b179'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff'], leaf: '#f2913d', fall: ['🍂', '🍁'] },
-  winter: { sky: ['#7fb0ee', '#cfe3fb', '#ffeef0'], mount: ['#a9bfe8', '#dbe6f7'], far: ['#a9c4d8', '#84abc0'], hill: ['#ffffff', '#d3e2f6', '#e9f2ff', '#dce9fb'], light: '#ffffff', tuft: [], pine: ['#2f8a72', '#287a68'], trees: [], fruit: '', water: ['#e2f5ff', '#b4dcf6', '#8fc3ec'], bank: '#ffffff', path: ['#a9bedd', '#f8fbff', '#cddbef'], flowers: [], leaf: '', fall: ['❄️', '❅'] },
-  spring: { sky: ['#74c8fb', '#cdeffe', '#f6ffe0'], mount: ['#b4d0f0', '#dcecf2'], far: ['#a8d9c0', '#83c79e'], hill: ['#d2f39c', '#8fd673', '#98dc6c', '#72cb58'], light: '#fbffc4', tuft: ['#58b850', '#3aa348', '#2f9442'], pine: ['#3aa36c', '#2f9462'], trees: ['#ffb2d6', '#ffd9ea', '#ff9cc8'], fruit: '', water: ['#a5e8ff', '#4dbcf4', '#2f90e0'], bank: '#e8d49c', path: ['#b99560', '#f6e2b4', '#d9ba84'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff', '#ffffff'], leaf: '#7cc858', fall: ['🌸', '🦋'] },
+  autumn: { sky: ['#7cc6f7', '#c9ebff', '#fff0cf'], mount: ['#b9cdf0', '#d9e6f2'], far: ['#a9cfc6', '#86bfa4'], hill: ['#cdeb9a', '#8ecb6c', '#93d163', '#74c053'], light: '#f4ffb8', tuft: ['#5fae4a', '#3f9745', '#2f8a3f'], pine: ['#3a9b66', '#2f8a5c'], trees: ['#f7a53b', '#ec6a45', '#f2bd3a'], fruit: '#e8362f', water: ['#a5e4ff', '#4db4f0', '#2f86dc'], bank: '#e0c78e', path: ['#b98d55', '#f1d9a6', '#d6b179'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff'], leaf: '#f2913d', fall: ['podzim', 'zvadlylist'] },
+  winter: { sky: ['#7fb0ee', '#cfe3fb', '#ffeef0'], mount: ['#a9bfe8', '#dbe6f7'], far: ['#a9c4d8', '#84abc0'], hill: ['#ffffff', '#d3e2f6', '#e9f2ff', '#dce9fb'], light: '#ffffff', tuft: [], pine: ['#2f8a72', '#287a68'], trees: [], fruit: '', water: ['#e2f5ff', '#b4dcf6', '#8fc3ec'], bank: '#ffffff', path: ['#a9bedd', '#f8fbff', '#cddbef'], flowers: [], leaf: '', fall: ['zima', 'zima'] },
+  spring: { sky: ['#74c8fb', '#cdeffe', '#f6ffe0'], mount: ['#b4d0f0', '#dcecf2'], far: ['#a8d9c0', '#83c79e'], hill: ['#d2f39c', '#8fd673', '#98dc6c', '#72cb58'], light: '#fbffc4', tuft: ['#58b850', '#3aa348', '#2f9442'], pine: ['#3aa36c', '#2f9462'], trees: ['#ffb2d6', '#ffd9ea', '#ff9cc8'], fruit: '', water: ['#a5e8ff', '#4dbcf4', '#2f90e0'], bank: '#e8d49c', path: ['#b99560', '#f6e2b4', '#d9ba84'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff', '#ffffff'], leaf: '#7cc858', fall: ['jaro', 'motyl'] },
 };
 
 const RIVER = 'M1046 474Q960 494 912 540Q862 590 826 650Q770 730 700 830Q640 920 600 1040H790Q806 920 862 810Q912 710 940 640Q966 580 1010 538Q1050 502 1092 480Q1070 470 1046 474Z';
@@ -153,7 +154,7 @@ function landscape(season, ids) {
 function sign(x, y, t, s) { const w = Math.max(t.length * 17, s.length * 12) + 56; return vol(box(x - w / 2, y - 32, w, s ? 72 : 52, 22), '#f3cf94', { w: 7, tex: line(`M${x - w / 2} ${y - 14}q${w / 2} 10 ${w} 0M${x - w / 2} ${y + 14}q${w / 2} -8 ${w} 2M${x - w / 2} ${y + 30}h${w}`, '#c08a4c', 2.6, 0.45) }) + `<text x="${x}" y="${y + 2}" text-anchor="middle" font-size="28" font-weight="800" fill="#3a2214">${t}</text>` + (s ? `<text x="${x}" y="${y + 28}" text-anchor="middle" font-size="19" font-weight="700" fill="#6b4422">${s}</text>` : ''); }
 // Mlha nad budoucí částí lesa
 const fog = (x, y, title) => `<g class="fog">${[[-170, -20, 170], [150, -40, 180], [0, -120, 190], [-60, 10, 180], [80, 20, 170], [0, -50, 210]].map(([dx, dy, r]) => glow(x + dx, y + dy - 40, r, '#f4f6ff', 0.9)).join('')}
-  ${vol(el(x, y - 112, 42), '#fff6e0', { w: 7 })}<text x="${x}" y="${y - 96}" text-anchor="middle" font-size="44">🔒</text>
+  ${vol(el(x, y - 112, 42), '#fff6e0', { w: 7 })}${iconAt('zamek', x, y - 112, 56)}
   <text x="${x}" y="${y - 32}" text-anchor="middle" font-size="22" font-weight="800" fill="#4a4358">Otevře se po strážci</text>
   <text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="#2a2233">${title}</text></g>`;
 const hit = (x, y, w, h) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#fff" fill-opacity="0"/>`;
@@ -171,11 +172,11 @@ export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt, 
   const mine = pets.slice(-4);
   const flag = (id) => (flags[id] ? planFlag(P[id].lx, P[id].ly, flags[id]) : '');
   const live = draw('0 0 1600 1000', () =>
-    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${season === 'spring' ? '' : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${flag('house')}${napping.house ? `<text x="${H.x + 78}" y="${H.y - 128}" font-size="64">💤</text>` : ''}</g>` +
-    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, 330, 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y - 104 - (k % 2) * 12}" width="86" height="86" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : `<text x="${M.x}" y="${M.y - 56}" font-size="48" text-anchor="middle">🐾</text>`}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? `<text x="${M.x + 96}" y="${M.y - 104}" font-size="64">💤</text>` : ''}</g>` +
+    `<g class="place" data-go="house">${hit(H.x, H.y + 20, 310, 290)}${season === 'spring' ? '' : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${flag('house')}${napping.house ? iconAt('spi', H.x + 110, H.y - 150, 84) : ''}</g>` +
+    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, 330, 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y - 104 - (k % 2) * 12}" width="86" height="86" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : iconAt('tlapka', M.x, M.y - 72, 58)}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? iconAt('spi', M.x + 128, M.y - 126, 84) : ''}</g>` +
     places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x + (pl.id === 'writing' ? 50 : 0), y + 60, 400, 300)}${DRAW[pl.id].live(x, y)}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}${flag(pl.id)}</g>`; }).join('') +
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
-    Array.from({ length: 14 }, (_, i) => `<text x="${(i * 211) % 1600}" y="-30" font-size="${26 + (i % 3) * 8}" class="falling" style="animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s">${S.fall[i % 2]}</text>`).join('') +
+    Array.from({ length: 14 }, (_, i) => iconAt(S.fall[i % 2], (i * 211) % 1600, -44, 34 + (i % 3) * 9, `class="falling" style="animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s"`)).join('') +
     `<g class="walker">${charAt('holka', holkaAt[0], holkaAt[1], 164)}</g>`, 'class="forest-live"');
   return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}</div>`;
 }

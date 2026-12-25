@@ -1,5 +1,5 @@
 // Plán přímo v lese: praporky s čísly na mapě a dole proužek s kartičkami. Proužek ukazuje, kam jít, ale nepřenáší tam.
-import { h, cheer, wiggle } from './ui.js';
+import { h, cheer, wiggle, setRich } from './ui.js';
 import { S } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
@@ -53,7 +53,7 @@ export function planStrip(screen, chapter) {
       'aria-label': CARDS[c.k].name,
       onclick: () => { if (c.aside) { sfx.tap(); cheer(el); } else if (c.did) aside(c.k); else { sfx.tap(); point(c); speak(`${CARDS[c.k].name}.`, 'posypka'); } },
     }, h('img', { src: cardUrl(c.k), alt: '', draggable: 'false' }), h('b', CARDS[c.k].name), c.did || c.aside ? h('i.pln-tick', '✓') : c.min ? h('i.pln-mini', { html: glassSvg(sand(c.k)) }) : null);
-    return h('div.pls-spot', el, c.min && !c.did && !c.aside ? h('button.pls-enough', { onclick: () => aside(c.k) }, 'Dohráno ✓') : null);
+    return h('div.pls-spot', el, c.min && !c.did && !c.aside ? h('button.pls-enough', { onclick: () => aside(c.k) }, 'Dohráno ✔') : null);
   });
   const el = h('div.pls', bubble, h('div.pls-row', ...cards));
   const hint = ({ why, k, id } = {}) => {
@@ -71,8 +71,8 @@ export function planStrip(screen, chapter) {
 export function chooseTime(screen, key, id, say) {
   sfx.tap(); let gift = false; const bonus = S().bonus || 0;
   const start = (m) => { stop(); sfx.ok(); startPlay(key, m, gift); nav[key](key === 'house' ? id : undefined); };
-  const label = () => `${gift ? '✓' : '🎁'} ${bonus} min navíc z dřívějška`;
-  const extra = bonus ? h('button.btn.pln-gift', { onclick: () => { gift = !gift; sfx.tap(); extra.classList.toggle('on', gift); extra.textContent = label(); } }, label()) : null;
+  const label = () => `${gift ? '✔' : '🎁'} ${bonus} min navíc z dřívějška`;
+  const extra = bonus ? h('button.btn.pln-gift', { onclick: () => { gift = !gift; sfx.tap(); extra.classList.toggle('on', gift); setRich(extra, label()); } }, label()) : null;
   const panel = h('div.mail', h('div.sheet', h('h2', `${CARDS[key].name}: jak dlouho?`),
     h('div.pln-times', ...TIMES.map((m, i) => h('button.pln-time', { style: `--g:${[0.62, 0.8, 1][i]}`, onclick: () => start(m) }, h('span', { html: glassSvg(1) }), h('b', `${m} minut`)))), extra, h('button.btn', { onclick: () => { stop(); sfx.tap(); panel.remove(); } }, 'Ještě ne')));
   screen.append(panel); say(MAP_SAY.time);

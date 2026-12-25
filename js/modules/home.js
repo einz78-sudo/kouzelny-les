@@ -1,6 +1,6 @@
 // Živý domeček: do postele, na gauč i do loutkového divadla se vejdou všichni tři.
 // Rádio je roztancuje, dort sní společně a na klavír se dá opravdu hrát.
-import { h, cheer, confetti, wait } from '../ui.js';
+import { h, cheer, confetti, wait, setRich } from '../ui.js';
 import { S, save } from '../state.js';
 import { speak, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
@@ -352,7 +352,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       });
       return b;
     });
-    const mark = () => { keys.forEach((b, i) => b.classList.toggle('next', pos >= 0 && plan[pos] === i)); guide.textContent = pos >= 0 ? '⏹ Hrát volně' : '🎼 Ovčáci čtveráci'; };
+    const mark = () => { keys.forEach((b, i) => b.classList.toggle('next', pos >= 0 && plan[pos] === i)); setRich(guide, pos >= 0 ? '⏹ Hrát volně' : '🎼 Ovčáci čtveráci'); };
     const guide = h('button.btn', { onclick: () => { pos = pos >= 0 ? -1 : 0; mark(); if (pos === 0) speak('Ťukej na klávesu, která poskakuje.', 'posypka'); } });
     const panel = h('div.piano', h('div.piano-top', guide, h('div.spacer'), h('button.btn.green', { onclick: () => { sfx.tap(); panel.remove(); } }, '✔️ Hotovo')), h('div.pkeys', ...keys));
     mark(); screen.append(panel);

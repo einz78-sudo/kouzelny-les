@@ -10,6 +10,7 @@ import { count, gather } from './basket.js';
 import { workDone, playState, CARDS } from './plan.js';
 import { calm } from './calm.js';
 import { rescueScene } from './modules/rescue.js';
+import { icon } from './icons.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
 // tapes = hotová zadání k procvičení, onDone = co dál místo závěrečné obrazovky (procvičení před strážcem)
@@ -154,7 +155,7 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened, found
   const list = (title, items, cls) => (items.length ? h('div.did', h('div.did-title', title), h('div.did-row', ...items.slice(0, 8).map((x) => h('span.did-chip' + cls, x.text)))) : null);
   const parts = [
     h('h2', boss ? `${BOSSES[boss].name} je kamarád!` : 'Hotovo!'),
-    boss ? null : h('div.bloom.pop', bud ? '🌷' : '🌸'),
+    boss ? null : h('div.bloom.pop', bud ? '🌷' : icon('kvitek')),
     list('Tohle ti šlo', good, ''), list('Tohle si ještě zopakujeme', later, '.later'),
   ].filter(Boolean);
   if (found) parts.push(foundCard(found));

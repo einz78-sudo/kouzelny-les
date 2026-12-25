@@ -7,12 +7,14 @@ import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
 import { potion } from './potion.js';
+import { plates } from '../tiles.js';
 
 const say = (t) => speak(t, 'posypka');
 const VOW = /[aeiouyáéíóúůýě]/g;
 const consOf = (syl) => syl.replace(VOW, '');
 const okSyl = (syl, known) => [...consOf(syl)].every((c) => known.includes(c));
-const L = (t) => h('span.letter', t);
+const L = (t) => h('span.letter', t); // slovo
+const P = (t) => h('span.letter', ...plates(t)); // písmeno nebo slabika na destičkách
 // Slovo barevně po slabikách (červená, modrá…), jak se to dělá v montessori třídě.
 const colored = (syls) => h('span.letter.syls', ...syls.map((s, k) => h('span', { class: k % 2 ? 'sb' : 'sa' }, s)));
 const join = (syls) => syls.join('');
@@ -28,7 +30,7 @@ export function syl(node) {
     intro: 'Mňau! Vítej v kouzelné knihovně! Když dáš dvě písmenka k sobě, vznikne slabika.',
     round: (stage, i, api) => new Promise((resolve) => {
       const s = syls[i]; const c = consOf(s); const v = s.slice(c.length);
-      const a = h('div.card.slide-l', L(c)); const b = h('div.card.slide-r', L(v));
+      const a = h('div.card.slide-l', P(c)); const b = h('div.card.slide-r', P(v));
       const pair = h('div.row.joinrow', a, b);
       const go = h('button.btn.big.pink', 'Dál ➜');
       stage.append(pair, go);
@@ -41,7 +43,7 @@ export function syl(node) {
         const opts = shuffle([s, ...shuffle(sylPool(node.known).filter((x) => x !== s && (consOf(x) === c || x.slice(-1) === v))).slice(0, 2)]);
         say(['Ukaž mi', `${s}.`]);
         stage.append(h('div.row', ...opts.map((o) => {
-          const k = h('button.card', L(o));
+          const k = h('button.card', P(o));
           k.addEventListener('click', () => {
             if (o === s) { k.classList.add('ok'); api.ok(`s:${s}`, ['Ano!', `${s}.`]); resolve(); } else { wiggle(k); api.miss(`s:${s}`, ['Tohle je', `${o}.`, 'Najdi', `${s}.`]); }
           });
@@ -59,7 +61,7 @@ export function sylpicRound(stage, api, known) {
   const others = shuffle(pool.filter((x) => x !== s && SYL_PICS[x][1] !== SYL_PICS[s][1])).slice(0, 2);
   const opts = shuffle([s, ...others]);
   api.say('Přečti slabiku a najdi obrázek, který tak začíná.');
-  stage.append(h('div.card', { style: 'height:auto;padding:12px 44px' }, h('div.huge.letter', s)));
+  stage.append(h('div.card', { style: 'height:auto;padding:12px 44px' }, h('div.huge.letter', ...plates(s))));
   stage.append(h('div.row', ...opts.map((o) => {
     const c = h('button.card.emoji', SYL_PICS[o][1]);
     c.addEventListener('click', () => {
