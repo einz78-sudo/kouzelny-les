@@ -45,7 +45,7 @@ function libraryNodes() {
   n.push({ id: 'l-phono-3', type: 'phono', icon: 'ů', name: 'di ti ni, ů a ú', set: 3 });
   n.push({ id: 'l-long-2', type: 'long', icon: '📚', name: 'Ještě delší slova', level: 2 });
   n.push({ id: 'l-potion-2', type: 'potion', icon: '🧪', name: 'Těžší lektvary', level: 2 });
-  n.push({ id: 'l-boss', type: 'boss', boss: 'prehazal', icon: '🧚', name: 'Šotek Přeházal', kinds: ['sylbuild', 'phono', 'long', 'objbox'] });
+  n.push({ id: 'l-boss', type: 'boss', boss: 'prehazal', icon: '🧙', name: 'Trpaslík Přeházal', kinds: ['sylbuild', 'phono', 'long', 'objbox'] });
   return n;
 }
 
@@ -148,7 +148,7 @@ export const AREAS = {
       { id: 'w-3', type: 'write', icon: 't', name: 'Psací t o', letters: ['t', 'o'] },
       { id: 'w-4', type: 'write', icon: 'a', name: 'Psací a m n', letters: ['a', 'm', 'n'] },
       { ...rescue('w-rescue-2'), letters: ['t', 'o', 'a', 'm', 'n'] },
-      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🐙', name: 'Inkoustová chobotnička', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n'] },
+      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🦦', name: 'Vydra Kaňka', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n'] },
     ] },
   math: { id: 'math', chapter: 1, kind: 'math', name: 'Houbový kopec čísel', subject: 'Počítání', guide: 'kumula',
     nodes: [
@@ -186,9 +186,9 @@ export const lastBoss = (areaId) => [...AREAS[areaId].nodes].reverse().find((n) 
 export const BOSSES = {
   skritek: { name: 'Popletený skřítek', face: '🧝', hp: 6, intro: 'Hihi! Já jsem Popletený skřítek a zamíchal jsem všechna písmenka. Rozmotáš je?', friend: 'Popletený skřítek se směje a chce být tvůj kamarád!' },
   zmatlik: { name: 'Kouzelník Zmatlík', face: '🧙', hp: 8, intro: 'Abraka dabra! Kouzelník Zmatlík začaroval slova. Odčaruješ je?', friend: 'Kouzelník Zmatlík ti děkuje a přidává se do lesa!' },
-  chobotnicka: { name: 'Inkoustová chobotnička', face: '🐙', hp: 5, intro: 'Blub blub! Inkoustová chobotnička rozmazala písmenka v potůčku. Napíšeš je znovu?', friend: 'Chobotnička si od tebe nechala napsat dopis a je tvoje kamarádka!' },
+  chobotnicka: { name: 'Vydra Kaňka', face: '🦦', hp: 5, intro: 'Šplouch! Já jsem vydra Kaňka a packou jsem rozmazala písmenka v potůčku. Napíšeš je znovu?', friend: 'Vydra Kaňka si od tebe nechala napsat dopis a je tvoje kamarádka!' },
   brucoun: { name: 'Medvěd Bručoun', face: '🐻', hp: 7, intro: 'Brum brum! Medvěd Bručoun snědl med a poplete se mu každé číslo. Pomůžeš mu?', friend: 'Medvěd Bručoun tě objímá a je tvůj kamarád!' },
-  prehazal: { name: 'Šotek Přeházal', face: '🧚', hp: 8, intro: 'Cink cink! Já jsem Šotek Přeházal a přeházel jsem slabiky ve všech knížkách. Dáš je do pořádku?', friend: 'Šotek Přeházal slíbil, že už bude knížky jen číst. Je tvůj kamarád!' },
+  prehazal: { name: 'Trpaslík Přeházal', face: '🧙', hp: 8, intro: 'Brr, to je zima! Já jsem trpaslík Přeházal a přeházel jsem slabiky ve všech knížkách. Dáš je do pořádku?', friend: 'Trpaslík Přeházal slíbil, že už bude knížky jen číst. Je tvůj kamarád!' },
   mlsalek: { name: 'Myšák Mlsálek', face: '🐭', hp: 7, intro: 'Pí pí! Myšák Mlsálek ve mlýně snědl písmenka z pytlů s moukou. Napíšeš je znovu?', friend: 'Myšák Mlsálek ti upekl rohlíček a je tvůj kamarád!' },
   mostnik: { name: 'Trol Mostník', face: '🧌', hp: 8, intro: 'Hrrr! Přes můj most pustím jen toho, kdo umí počítat přes desítku!', friend: 'Trol Mostník se usmál a pustí tě přes most kdykoliv. Je tvůj kamarád!' },
   drak: { name: 'Drak Zapomněnec', face: '🐲', hp: 8, intro: 'Uáá! Já jsem drak Zapomněnec a zapomněl jsem, jak končí všechny pohádky. Přečteš mi je?', friend: 'Drak Zapomněnec si teď pohádky pamatuje a je tvůj kamarád!' },
@@ -201,9 +201,9 @@ export const BADGES = [
   { id: 'perfect', e: '⭐', name: 'Bez chybičky' },
   { id: 'boss-skritek', e: '🧝', name: 'Kamarádka skřítka' },
   { id: 'boss-zmatlik', e: '🧙', name: 'Odčarovala slova' },
-  { id: 'boss-chobotnicka', e: '🐙', name: 'Písařka z potůčku' },
+  { id: 'boss-chobotnicka', e: '🦦', name: 'Písařka z potůčku' },
   { id: 'boss-brucoun', e: '🐻', name: 'Medvědí počtářka' },
-  { id: 'boss-prehazal', e: '🧚', name: 'Pořádek v knížkách' },
+  { id: 'boss-prehazal', e: '🧙', name: 'Pořádek v knížkách' },
   { id: 'boss-mlsalek', e: '🐭', name: 'Mlynářka písmen' },
   { id: 'boss-mostnik', e: '🧌', name: 'Přes desítku' },
   { id: 'boss-drak', e: '🐲', name: 'Čtenářka pohádek' },
