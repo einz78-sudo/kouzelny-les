@@ -99,9 +99,21 @@ export async function galleryScreen(fresh = null) {
   const big = new Set((hers.length ? [...slots].sort((a, b) => (b.ht >= 0.5) - (a.ht >= 0.5)) : slots).slice(0, own.length)); const mine = [...own]; const rest = [...hers];
   const hung = slots.map((q) => [q, big.has(q) ? mine.shift() : rest.shift()]).filter(([, f]) => f);
   const strip = h('div.gal-strip', ...hung.map(([, f]) => f)); const wall = h('div.gal-wall', strip);
+  // Posouvání: prstem samo, myší tažením nebo kolečkem, a pro všechny šipky, které ukazují, že obrázků je víc.
+  const arrow = (dir, label) => h(`button.gal-arrow.${dir < 0 ? 'l' : 'r'}`, { 'aria-label': label, hidden: true, html: '<svg viewBox="0 0 40 40"><path d="M14 7L28 20L14 33" fill="none" stroke="#5b3a52" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>', onclick: () => { sfx.tap(); wall.scrollBy({ left: dir * wall.clientWidth * 0.75, behavior: calmMotion() ? 'auto' : 'smooth' }); } });
+  const arrows = [arrow(-1, 'Předchozí obrázky'), arrow(1, 'Další obrázky')];
+  const aim = () => { const end = wall.scrollWidth - wall.clientWidth; arrows[0].hidden = wall.scrollLeft < 8; arrows[1].hidden = wall.scrollLeft > end - 8; const y = wall.offsetTop + wall.clientHeight / 2; arrows[0].style.top = arrows[1].style.top = `${y}px`; arrows[0].style.left = `${wall.offsetLeft + 4}px`; };
+  wall.addEventListener('scroll', aim, { passive: true });
+  wall.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); wall.scrollLeft += e.deltaY; } }, { passive: false });
+  let grab = null; let dragged = false;
+  wall.addEventListener('pointerdown', (e) => { dragged = false; if (e.pointerType === 'mouse' && !e.button) grab = { x: e.clientX, from: wall.scrollLeft }; });
+  const pull = (e) => { if (!screen.isConnected) return removeEventListener('pointermove', pull); if (!grab) return; if (!e.buttons) { grab = null; return; } const d = e.clientX - grab.x; if (Math.abs(d) > 6) dragged = true; if (dragged) wall.scrollLeft = grab.from - d; };
+  addEventListener('pointermove', pull); wall.addEventListener('pointerup', () => { grab = null; });
+  wall.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true); // tažení není ťuknutí na obrázek
   function hang() {
     const room = wall.clientHeight - 14; const H = Math.min(room, wall.clientWidth * 1.1); if (H < 40) return; strip.style.width = `${Math.max(...hung.map(([q]) => q.end)) * H}px`; strip.style.height = `${H}px`;
     for (const [q, f] of hung) { const ht = q.ht * H; const pad = Math.max(5, ht * 0.065); const wd = (ht - 2 * pad) * (4 / 3) + 2 * pad; Object.assign(f.style, { height: `${ht}px`, width: `${wd}px`, left: `${q.x * H - wd / 2}px`, top: `${q.top * H}px`, padding: `${pad}px` }); f.style.setProperty('--p', `${pad}px`); }
+    aim();
   }
   const sway = setInterval(() => { if (!screen.isConnected) return clearInterval(sway); const seen = hung.map(([, f]) => f).filter((f) => { const r = f.getBoundingClientRect(); return r.left > 0 && r.right < innerWidth; }); if (seen.length && !screen.querySelector('.gal-view, .gal-pick')) swing(seen[Math.floor(Math.random() * seen.length)]); }, 5200);
 
@@ -111,7 +123,7 @@ export async function galleryScreen(fresh = null) {
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
-    wall, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
+    wall, ...arrows, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 
   // Na co se bude malovat: čistý papír je vždy první, omalovánky jsou nabídka.
