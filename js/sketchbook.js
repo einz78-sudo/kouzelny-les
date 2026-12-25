@@ -21,6 +21,7 @@ const KIT = {
   bok: { name: 'Položená pastelka', art: tool('pastelka', '#f2a03c', 42), open: { tool: 'pastelka' } }, vrstvy: { name: 'Barvy přes sebe', art: `<span class="sk-two">${ICON.pastelka('#ffd428')}${ICON.pastelka('#ff7eb0')}</span>`.replaceAll('#2a2233', '#5b3a52'), open: { tool: 'pastelka' } },
   tuzka: { name: 'Měkká tužka', art: tool('tuzka'), need: 'hatch', open: { tool: 'tuzka' } }, tvary: { name: 'Pomocné tvary', art: pic('shapes'), need: 'shapes', open: { guide: true } }, paleta: { name: 'Míchací paleta', art: pic('mix'), need: 'mix', open: { mixer: true } },
   voda: { name: 'Vodovky', art: tool('voda', '#e8584a'), need: 'water', open: { tool: 'voda' } }, cista: { name: 'Čistá voda', art: pic('water'), need: 'water', open: { tool: 'voda' } }, sucho: { name: 'Sušení sluníčkem', art: pic('slunce'), need: 'water', open: { tool: 'voda' } },
+  tecky: { name: 'Tečkovací štětec', art: tool('tecky', '#3fae8f'), need: 'tecky', open: { tool: 'tecky' } },
   warm: { name: 'Teplé barvy', art: pic('slunce'), need: 'warm', open: { set: 'warm' } }, cold: { name: 'Studené barvy', art: pic('vlocka'), need: 'warm', open: { set: 'cold' } },
 };
 const THICK = { stetec: ['tenký', 'střední', 'silný'], voda: ['tenký štětec', 'střední štětec', 'silný štětec'], other: ['tenká', 'střední', 'silná'] };
