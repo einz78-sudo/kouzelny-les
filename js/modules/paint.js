@@ -17,6 +17,13 @@ export const COLORS = [
   ['#e8392f', 'červená'], ['#ff8a2b', 'oranžová'], ['#ffd428', 'žlutá'], ['#8ccf3f', 'světle zelená'], ['#2f9a4b', 'zelená'], ['#6fcdf2', 'světle modrá'],
   ['#3180e4', 'modrá'], ['#8a55cf', 'fialová'], ['#ff7eb0', 'růžová'], ['#f3bf94', 'tělová'], ['#8a5632', 'hnědá'], ['#2a2233', 'černá'],
 ];
+// Teplá a studená sada: otevře ji lekce Teplé a studené barvy.
+const SETS = {
+  all: COLORS,
+  warm: [['#8c2323', 'tmavě červená'], ['#e8392f', 'červená'], ['#ff6b4a', 'korálová'], ['#ff9a8a', 'lososová'], ['#ff8a2b', 'oranžová'], ['#ffb74d', 'meruňková'], ['#ffd428', 'žlutá'], ['#fff0a0', 'světle žlutá'], ['#d9a02e', 'okrová'], ['#b4532a', 'cihlová'], ['#7a4526', 'hnědá'], ['#f3bf94', 'tělová']],
+  cold: [['#1f2f66', 'půlnoční modrá'], ['#2b4a9b', 'tmavě modrá'], ['#3180e4', 'modrá'], ['#6fcdf2', 'světle modrá'], ['#c8ecfb', 'ledová'], ['#3fc1c0', 'tyrkysová'], ['#1f7f86', 'petrolejová'], ['#4fae8f', 'modrozelená'], ['#b9e6d6', 'mátová'], ['#6d6fd0', 'modrofialová'], ['#b3aee8', 'levandulová'], ['#7f8ea8', 'šedomodrá']],
+};
+const SET_NEXT = { all: ['warm', 'Všechny barvy', 'warm'], warm: ['cold', 'Teplé barvy', 'slunce'], cold: ['all', 'Studené barvy', 'vlocka'] }; // co je po ťuknutí, jméno a obrázek
 // Velikosti = poloměr stopy na papíře (W = 2048).
 const TOOLS = {
   pastelka: { name: 'Pastelka', sizes: [6, 11, 19] },
@@ -132,13 +139,14 @@ const ICON = {
 };
 const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="translate(100 0) scale(-1 1)"' : ''}>${line('M26 42H60Q82 42 82 62T60 82H40', '#5b3a52', 13)}<path d="M36 16L8 42L36 68Z" fill="#5b3a52" stroke="#5b3a52" stroke-width="6" stroke-linejoin="round"/></g>`);
 
-let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1 }; // co měla Bibi naposledy v ruce
+let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1, set: 'all' }; // co měla Bibi naposledy v ruce
 
 // id = rozdělaný obrázek, page = omalovánka pro nový: jméno z js/gallery.js (PAGES), nebo obrysy z fotky { lines, photo }
-// palette = rovnou otevřít míchací paletu (přichází se z lekce)
-export async function paintScreen(id = null, page = null, palette = false) {
+// open = s čím se přichází z lekce: true otevře míchací paletu, 'warm' nebo 'cold' vybere sadu barev
+export async function paintScreen(id = null, page = null, open = false) {
   stop();
   const old = id ? await getPic(id).catch(() => null) : null;
+  if (SETS[open]) { mine.set = open; mine.color = SETS[open][open === 'warm' ? 1 : 2][0]; if (mine.tool === 'guma') mine.tool = 'pastelka'; }
   const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), ...(page?.lines ? page : { page }) };
 
   const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
@@ -162,11 +170,12 @@ export async function paintScreen(id = null, page = null, palette = false) {
   const btn = (label, html, onclick, cls = '') => h(`button.pt-btn${cls}`, { 'aria-label': label, title: label, html, onclick });
   const tools = Object.keys(TOOLS).map((t) => btn(TOOLS[t].name, '', () => { mine.tool = t; sfx.tap(); paintUi(); }, '.pt-tool'));
   const sizes = [0, 1, 2].map((n) => btn(['Tenká', 'Střední', 'Silná'][n], '<i></i>', () => { mine.size = n; sfx.tap(); paintUi(); }, '.pt-size'));
-  const inks = COLORS.map(([c, name]) => h('button.pt-ink', { 'aria-label': name, title: name, style: `--c:${c}`, onclick: () => { mine.color = c; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
+  const inks = COLORS.map((_, k) => h('button.pt-ink', { onclick: () => { mine.color = SETS[mine.set][k][0]; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
   // ---- Míchací paleta: otevře se, až Muchomůrka míchání předvede; bílá a černá přibudou s lekcí Světlejší a tmavší ----
-  const known = S().academy?.seen.mix; const own = () => !COLORS.some(([c]) => c === mine.color);
+  const known = S().academy?.seen.mix; const own = () => !Object.values(SETS).flat().some(([c]) => c === mine.color);
+  const setB = S().academy?.seen.warm ? h('button.pt-ink.pt-set', { onclick: () => { mine.set = SET_NEXT[mine.set][0]; sfx.tap(); paintUi(); } }, h('img', { alt: '', draggable: 'false' })) : null; if (!setB) mine.set = 'all';
   const palB = known ? h('button.pt-ink.pt-palb', { 'aria-label': 'Míchací paleta', title: 'Míchací paleta', onclick: () => { sfx.tap(); mixer(); } }) : null;
   function mixer() {
     if (screen.querySelector('.pt-pal')) return; const s = S(); s.mixes ||= [];
@@ -184,7 +193,8 @@ export async function paintScreen(id = null, page = null, palette = false) {
     if (mine.tool !== 'guma') lastInk = mine.tool;
     Object.keys(TOOLS).forEach((t, k) => { tools[k].innerHTML = ICON[t](mine.color).replaceAll('#2a2233', '#5b3a52'); tools[k].classList.toggle('on', t === mine.tool); });
     sizes.forEach((b, n) => { b.classList.toggle('on', n === mine.size); b.style.setProperty('--d', `${[22, 42, 68][n]}%`); b.style.setProperty('--c', mine.tool === 'guma' ? '#fff' : mine.color); });
-    inks.forEach((b, k) => b.classList.toggle('on', COLORS[k][0] === mine.color && mine.tool !== 'guma'));
+    inks.forEach((b, k) => { const [c, name] = SETS[mine.set][k]; b.style.setProperty('--c', c); b.title = name; b.setAttribute('aria-label', name); b.classList.toggle('on', c === mine.color && mine.tool !== 'guma'); });
+    if (setB) { const [, name, img] = SET_NEXT[mine.set]; setB.firstChild.src = `img/technika/${img}.webp`; setB.title = name; setB.setAttribute('aria-label', name); }
     if (palB) { palB.classList.toggle('on', own() && mine.tool !== 'guma'); palB.style.setProperty('--c', own() ? mine.color : '#fffdf8'); }
     setTimeout(prepare, 60); undoB.disabled = !undos.length; redoB.disabled = !redos.length;
   }
@@ -275,12 +285,12 @@ export async function paintScreen(id = null, page = null, palette = false) {
 
   const screen = h('div.screen.ptscr',
     h('div.pt-bar.pt-left', done, h('div.pt-gap'), ...tools, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
-    desk, h(`div.pt-bar.pt-right${known ? '.more' : ''}`, palB, ...inks), note);
+    desk, h(`div.pt-bar.pt-right${known ? '.more' : ''}${setB ? '.sets' : ''}`, palB, setB, ...inks), note);
   // Dlaň při malování nesmí omylem zmáčknout tlačítko na kraji.
   screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);
   const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
   const ro = new ResizeObserver(fit); ro.observe(desk);
-  paintUi(); show(screen); fit(); if (palette && known) mixer();
+  paintUi(); show(screen); fit(); if (open === true && known) mixer();
   if (!old && ownLines) outline.decode().then(() => { if (!closing) changed(); }, () => {}); // omalovánka z fotky se uloží hned, ať o ni Bibi nepřijde
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }

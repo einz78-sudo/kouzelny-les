@@ -11,17 +11,18 @@ import { paintScreen } from './modules/paint.js';
 import { photoScreen } from './modules/photo.js';
 import { academyScreen } from './academy.js';
 import { mixLesson } from './modules/mixlesson.js';
+import { warmLesson } from './modules/warmlesson.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
 let inParent = false;
 nav.start = () => { inParent = false; startScreen(); };
 nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
-nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
-nav.paint = (id, page, palette) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, palette === true); };
-nav.academy = () => { inParent = false; academyScreen(); };
-nav.lesson = (id) => { inParent = false; mixLesson(id); };
 nav.photo = () => { inParent = false; photoScreen(); };
+nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
+nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
+nav.academy = () => { inParent = false; academyScreen(); };
+nav.lesson = (id) => { inParent = false; if (id === 'warm') warmLesson(); else mixLesson(id); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
