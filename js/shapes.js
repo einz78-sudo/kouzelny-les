@@ -33,8 +33,8 @@ const SIGN = {
   turn: ['Otočit', line('M30 -8A32 32 0 1 0 26 20', INK, 11) + `<path d="M12 -8H46L32 -38Z" fill="${INK}" transform="rotate(12 30 -20)"/>`], less: ['Menší', line('M-28 0H28', INK, 13)],
   more: ['Větší', line('M-28 0H28M0 -28V28', INK, 13)], away: ['Pryč', line('M-22 -22L22 22M22 -22L-22 22', INK, 13)],
 };
-// Plocha, na které se tvary posouvají, otáčejí a zvětšují. art(s) = kresba tvaru, size = velikost nového, colors = nabídka barev (nemusí být).
-export function shapeBoard({ w, h: ht, size, items, art, colors, max = 30, locked = () => false, onChange }) {
+// Plocha, na které se tvary posouvají, otáčejí a zvětšují. art(s) = kresba tvaru, size = velikost nového, colors = nabídka barev (nemusí být), kinds a tile = jiné díly než tvary (js/faces.js).
+export function shapeBoard({ w, h: ht, size, items, art, colors, kinds = KINDS, tile = tileArt, max = 30, locked = () => false, onChange }) {
   const svg = h('div.shb-view'); const host = h('div.shb', svg); let sel = null; let held = null; let penSeen = false; const grip = w * 0.026;
   const knob = (s) => { const a = ((s.r || 0) * Math.PI) / 180; const x = s.w / 2 + grip; const y = -s.h / 2 - grip; return [s.x + x * Math.cos(a) - y * Math.sin(a), s.y + x * Math.sin(a) + y * Math.cos(a)]; };
   function paint() {
@@ -46,8 +46,8 @@ export function shapeBoard({ w, h: ht, size, items, art, colors, max = 30, locke
   const keepIn = (s) => { s.x = Math.min(w, Math.max(0, s.x)); s.y = Math.min(ht, Math.max(0, s.y)); };
   const scale = (s, f) => { const now = Math.max(s.w, s.h); const q = Math.min(w * 0.9, Math.max(w * 0.035, now * f)) / now; s.w *= q; s.h *= q; };
   const done = () => { paint(); onChange?.(items); };
-  function add(k, x = w / 2 + ((items.length % 5) - 2) * size * 0.25, y = ht / 2 + ((items.length % 3) - 1) * size * 0.25) {
-    if (items.length >= max) return null; sel = { k, x, y, w: KINDS[k].w * size, h: KINDS[k].h * size, r: 0, c: KINDS[k].c }; items.push(sel); return sel;
+  function add(k, x = w / 2 + (kinds[k].dy ? 0 : ((items.length % 5) - 2) * size * 0.25), y = ht / 2 + (kinds[k].dy ?? ((items.length % 3) - 1) * 0.25) * size) {
+    if (items.length >= max) return null; sel = { k, x, y, w: kinds[k].w * size, h: kinds[k].h * size, r: 0, c: kinds[k].c }; items.push(sel); return sel;
   }
   // Kopie má stejnou velikost, barvu i natočení a položí se hned vedle, takže nožičky stojí v řadě
   function copy() {
@@ -74,9 +74,9 @@ export function shapeBoard({ w, h: ht, size, items, art, colors, max = 30, locke
   for (const t of ['pointerup', 'pointercancel']) host.addEventListener(t, (e) => { if (held && e.pointerId === held.id) { held = null; done(); } });
   for (const t of ['touchstart', 'touchmove']) host.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   // Dlaždice: ťuknutí položí tvar doprostřed, tažením se dá položit rovnou na místo
-  const tiles = h('div.shb-tiles', ...Object.keys(KINDS).map((k) => {
+  const tiles = h('div.shb-tiles', ...Object.keys(kinds).map((k) => {
     let from = null; let moved = null; let skip = false;
-    const b = h('button.shb-tile', { 'aria-label': KINDS[k].name, title: KINDS[k].name, html: tileArt(k), onclick: () => { if (skip) { skip = false; return; } if (locked()) return; if (add(k)) { sfx.pop(); done(); } } });
+    const b = h('button.shb-tile', { 'aria-label': kinds[k].name, title: kinds[k].name, 'data-k': k, html: tile(k), onclick: () => { if (skip) { skip = false; return; } if (locked()) return; if (add(k)) { sfx.pop(); done(); } } });
     b.addEventListener('pointerdown', (e) => { if (locked()) return; from = [e.clientX, e.clientY]; moved = null; skip = false; try { b.setPointerCapture(e.pointerId); } catch (err) { /* už je pryč */ } });
     b.addEventListener('pointermove', (e) => { if (!from) return; if (!moved) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 14) return; skip = true; moved = add(k); if (!moved) { from = null; return; } } [moved.x, moved.y] = point(e); keepIn(moved); paint(); });
     b.addEventListener('pointerup', () => { if (moved) { sfx.pop(); done(); } from = moved = null; }); b.addEventListener('pointercancel', () => { from = moved = null; });

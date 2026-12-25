@@ -8,6 +8,7 @@ export const STEPS = [
   { id: 'hatch', name: 'Stínování', lesson: 1, need: 'mix', fact: 'Leonardo da Vinci stínoval tak jemně, že přechody skoro nejsou vidět.' },
   { id: 'shapes', name: 'Kreslení z tvarů', lesson: 1, need: 'mix', fact: 'Malíř Vasilij Kandinskij skládal obrazy z kruhů, čar a trojúhelníků.' },
   { id: 'water', name: 'Vodovky', lesson: 1, need: 'mix', fact: 'Albrecht Dürer namaloval vodovými barvami zajíce, na kterém je vidět skoro každý chlup.' },
+  { id: 'faces', name: 'Obličeje a nálady', lesson: 1, need: 'mix', fact: 'Malíř Rembrandt zkoušel různé výrazy před zrcadlem a kreslil podle nich sám sebe.' },
   { id: 'print', name: 'Otisky' },
   { id: 'mirror', name: 'Souměrnost' },
 ];
