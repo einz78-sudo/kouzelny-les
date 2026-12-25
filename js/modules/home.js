@@ -26,9 +26,9 @@ Object.assign(SPOT, {
 });
 // Tábořiště
 Object.assign(SPOT, {
-  stanek: { parts: true, grow: 1.06, clip: 156, anchor: HEAD, slots: { posypka: [66, 132, 0.17], holka: [101, 124, 0.25], kumula: [137, 133, 0.16] }, mood: 'asleep' },
-  klada: { grow: 1.1, anchor: SEAT, slots: { posypka: [56, 140, 0.24], holka: [100, 138, 0.38], kumula: [144, 140, 0.24] }, mood: 'sitting' },
-  lodka: { parts: true, grow: 1.5, clip: 138, water: 432, anchor: HEAD, slots: { posypka: [50, 100, 0.23], holka: [100, 90, 0.33], kumula: [150, 101, 0.22] }, mood: 'sitting', move: 'camp-sail' },
+  stanek: { parts: true, grow: 1.03, anchor: LIE, one: 'holka', near: { posypka: [322, 616], kumula: [418, 626] }, nap: true, slots: { posypka: [98, 164, 0.2], holka: [88, 166, 0.27], kumula: [98, 164, 0.2] }, mood: 'asleep', lie: true },
+  klada: { grow: 1.1, anchor: SEAT, slots: { posypka: [54, 116, 0.28], holka: [104, 109, 0.5], kumula: [164, 98, 0.28] }, mood: 'sitting' },
+  lodka: { parts: true, grow: 1.35, water: 446, anchor: SEAT, slots: { posypka: [154, 112, 0.19], holka: [101, 124, 0.3], kumula: [48, 128, 0.2] }, mood: 'sitting', move: 'camp-sail' },
 });
 const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
 const STORIES = [
@@ -104,7 +104,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   const puffs = (list, el, gap = 130) => list.forEach((t, k) => setTimeout(() => { if (!el.isConnected) return; const [x, y] = at(el); puff(t, x + (k % 3 - 1) * 26, y + 10); }, k * gap));
 
   function lights() {
-    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 1 || inside('stanek').length === 3;
+    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 1 || inside('stanek').length === 1;
     night.classList.toggle('on', light.lamp || light.stars || asleep); sky.classList.toggle('on', light.stars);
   }
 
@@ -491,10 +491,10 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   function campfire(on) {
     glowing.ohnik = on; clearInterval(logs); things.ohnik.querySelector('.flame')?.remove(); stage.classList.toggle('camp-lit', on);
     if (!on) return;
-    const f = pic('part', 'plamen'); f.classList.add('flame', 'camp-flame'); things.ohnik.append(f);
+    const f = pic('part', 'ohen'); f.classList.add('flame', 'camp-flame'); things.ohnik.append(f);
     logs = setInterval(() => { if (!stage.isConnected) { clearInterval(logs); return; } if (Math.random() < 0.5) note(700 + Math.random() * 1300, 0, 0.025, 'square', 0.02); }, 190);
   }
-  const AROUND = { posypka: [366, 614], holka: [250, 606], kumula: [676, 614] };
+  const AROUND = { posypka: [400, 618], holka: [310, 612], kumula: [640, 620] };
   if (things.ohnik) {
     things.ohnik.classList.add('spot');
     things.ohnik.onTap = () => {
@@ -527,7 +527,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   // Splávek poskočí a dítě rychle ťukne. Kdo to nestihne, počká na další rybu.
   async function fishing() {
     busy = true; endDance(); stop(); hush(); if (spots.lodka) inside('lodka').forEach((w) => leave(w)); things.lodka?.classList.add('eaten'); // ať je splávek vidět
-    gather({ posypka: [300, 616], holka: [700, 606], kumula: [420, 620] });
+    gather({ posypka: [300, 616], holka: [620, 610], kumula: [410, 620] });
     const CATCH = ['🐟', '🐠', '👢', '🦀', '🐟', '🐡']; let got = 0; let end = false; let bite = null;
     const bob = h('button.camp-bob', { 'aria-label': 'Splávek' }, pic('item', 'splavek')); const row = h('div.camp-row');
     const water = h('div.camp-water.camp-busy', bob, row); stage.append(water);
@@ -546,7 +546,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     water.remove(); things.lodka?.classList.remove('eaten'); busy = false; home();
   }
   if (things.svetylka) {
-    things.svetylka.append(h('div.bulbs', ...[[23, 34], [62, 63], [100, 72], [138, 63], [177, 34]].map(([x, y], k) => { const i = h('i'); i.style.cssText = `left:${x / 2}%;top:${(y + 8) / 2}%;--c:${['#ff7eb6', '#ffe066', '#7ee0ff', '#b6f09c', '#ffb35a'][k]};animation-delay:${k * 0.24}s`; return i; })));
+    things.svetylka.append(h('div.bulbs', ...[[16, 118], [42, 133], [71, 143], [100, 145], [131, 143], [159, 133], [185, 118]].map(([x, y], k) => { const i = h('i'); i.style.cssText = `left:${x / 2}%;top:${y / 2}%;--c:${['#ffe066', '#ff7eb6', '#7ec8ff', '#ffb35a', '#b6f09c', '#ff7eb6', '#ffe066'][k]};animation-delay:${k * 0.24}s`; return i; })));
     const show = () => things.svetylka.classList.toggle('lit', light.lamp); things.svetylka.onTap = () => { light.lamp = !light.lamp; lights(); show(); }; show();
   }
 

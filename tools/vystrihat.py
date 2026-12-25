@@ -32,6 +32,8 @@ SHEETS = {
     'strazci-jaro': (f'{G}/strazci-2.jpg', None, 440),
     'karavan-velke': (f'{G}/veci-karavan-1.jpg', None, 440),
     'karavan-male': (f'{G}/veci-karavan-2.jpg', None, 440),
+    'tabor-stan': (f'{G}/veci-1.jpg', None, 440),
+    'tabor-veci': (f'{G}/veci-tabor.jpg', None, 440),
 }
 # postavy stojí v archu volně: rámeček [x0, y0, x1, y1] v podílech archu
 BOXES = {
@@ -49,9 +51,11 @@ BOXES = {
     'strazci-les': {'skritek-podzim': [.08, .08, .3, .53], 'zmatlik-listi': [.39, .05, .65, .53], 'vydra': [.672, .12, .955, .52], 'trpaslik': [.08, .53, .335, .97], 'mlsalek-sala': [.38, .54, .61, .97], 'mostnik-cepice': [.69, .52, .94, .97]},
     'strazci-jaro': {'drak': [.69, .06, .96, .52], 'ficak': [.05, .56, .36, .91], 'straka': [.4, .55, .67, .96]},
     'karavan-velke': {'volant': [.08, .1, .29, .49], 'hamaka': [.34, .13, .655, .48], 'harmonika': [.675, .16, .96, .46], 'lampion': [.25, .51, .45, .945], 'drak': [.54, .515, .76, .95]},
+    'tabor-stan': {'stanek': [.62, .57, .975, .97]},
+    'tabor-veci': {'ohnik': [.03, .2, .265, .46], 'lodka': [.51, .2, .745, .44], 'klada': [.745, .19, .965, .45], 'burty': [.03, .62, .27, .86], 'buben': [.285, .57, .495, .87], 'udice': [.51, .55, .725, .885], 'svetylka': [.725, .6, .975, .79]},
     'karavan-male': {'palacinky': [.04, .12, .34, .49], 'limonada': [.38, .08, .62, .49], 'tulipany': [.7, .07, .92, .505], 'dalekohled': [.225, .54, .46, .945], 'zabka': [.54, .55, .78, .94]},
 }
-FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'strazci-jaro': 'straznici', 'karavan-velke': 'veci', 'karavan-male': 'veci', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
+FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'strazci-jaro': 'straznici', 'karavan-velke': 'veci', 'karavan-male': 'veci', 'tabor-stan': 'veci', 'tabor-veci': 'veci', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
 MANY = {'bublifuk', 'chobotnicka', 'vydra', 'ohen', 'ficak'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
 GLOW = {'zmatlik': [.68, .04, 1, .46], 'zmatlik-listi': [.68, .04, 1, .4], 'trpaslik': [0, .4, .28, .9], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
 THIN = {'radio', 'lucerna'} # tenká anténa a drátěné ucho
@@ -62,6 +66,7 @@ TALL = {'krb': [.055, .26, 2]} # rovný kus komína [od, do] v podílech výšky
 HOLES = {
     'palanda': [[.843, .322], [.143, .317], [.227, .32], [.42, .372], [.259, .391], [.423, .642], [.843, .598], [.146, .593], [.245, .604], [.245, .68]], 'kakao': [[.795, .626]], 'svicka': [[.82, .611]],
     'kreslo': [[.409, .16], [.485, .16], [.332, .171], [.252, .18], [.179, .186], [.624, .406], [.719, .414], [.255, .437], [.328, .434], [.719, .62], [.325, .634], [.518, .674], [.599, .674], [.398, .694], [.752, .72], [.387, .78]],
+    'stanek': [[.124, .7], [.881, .7]], 'udice': [[.375, .513], [.545, .335], [.725, .174]],
     'volant': [[.36, .24], [.64, .24], [.414, .574], [.636, .574], [.5, .13], [.3, .33], [.7, .33]], 'dalekohled': [[.413, .612], [.532, .612]], 'lampion': [[.5, .06]],
     'kolo': [[.409, .281], [.591, .281], [.279, .41], [.72, .41], [.499, .501], [.278, .592], [.721, .593], [.409, .721], [.591, .722]],
     'lucerna': [[.639, .202], [.669, .436], [.266, .436], [.249, .753], [.657, .753], [.467, .196]], 'radio': [[.471, .277], [.759, .298]], 'bublifuk': [[.489, .345]], 'vlacek': [[.804, .301], [.568, .258]], 'chobotnicka': [[.655, .839], [.311, .803]],
@@ -70,14 +75,15 @@ HOLES = {
     'kumula/premysli': [[.45, .86], [.47, .85]], 'bibi/stoji': [[.085, .34], [.07, .33]], 'bibi/premysli-stoji': [], 'bibi/sedi': [[.04, .42], [.035, .45], [.855, .38], [.03, .46]], 'bibi/premysli': [[.045, .49], [.05, .5], [.04, .52], [.915, .4]], 'verka': [[.52, .55]], 'gabinka-spi': [[.32, .5], [.3, .49]],
 }
 # bílá zvířátka na bílém papíře: přísnější hranice a pozadí neproteče škvírou užší než 2 × gap bodů
-STRICT = {'misa': (9, 5), 'paja-spi': (12, 5), 'misa-spi': (12, 4), 'olinka': (16, 3), 'olinka-spi': (16, 3), 'ohen': (22, 5), 'ficak': (7, 7)}
+STRICT = {'misa': (9, 5), 'paja-spi': (12, 5), 'misa-spi': (12, 4), 'olinka': (16, 3), 'olinka-spi': (16, 3), 'ohen': (22, 5), 'ficak': (7, 7), 'svetylka': (9, 0)}
 # kam ve čtverci 200 × 200 stála dřívější kresba věci: nová se vejde na stejné místo, takže sedí i ve starém domečku
 OLD = {'kyticka': [31, 18, 170, 193], 'kvetinac': [22, 23, 167, 193], 'obrazek': [12, 26, 187, 179], 'medvidek': [36, 34, 163, 196], 'susenky': [12, 82, 187, 193], 'balonky': [22, 10, 177, 199], 'kniha': [20, 39, 179, 193],
        'zidlicka': [34, 20, 165, 193], 'gauc': [2, 76, 197, 193], 'dort': [14, 17, 185, 195], 'muffin': [33, 18, 166, 191], 'masle': [10, 32, 189, 192], 'drahokam': [14, 37, 185, 189], 'stojan': [26, 14, 173, 196], 'klavir': [8, 20, 191, 193],
        'postel': [12, 6, 187, 193], 'divadlo': [2, 6, 197, 193], 'kostky': [18, 30, 181, 193], 'jednorozec': [30, 14, 185, 196], 'kocicka': [30, 24, 184, 196], 'duha': [1, 60, 198, 172],
        'radio': [15, 22, 185, 197], 'akvarium': [9, 39, 191, 197], 'lampicka': [30, 22, 170, 197], 'bublifuk': [24, 12, 176, 197], 'lucerna': [25, 8, 175, 199], 'vlacek': [6, 33, 194, 197], 'krb': [40, 0, 160, 193], 'palanda': [4, 0, 196, 194], 'stromecek': [10, 2, 190, 196], 'kreslo': [10, 6, 190, 196], 'kakao': [16, 6, 190, 195], 'darek': [22, 18, 178, 195], 'snezitko': [22, 14, 178, 195], 'pernicek': [20, 20, 180, 195],
        'svicka': [22, 0, 178, 195], 'kytara': [8, 8, 192, 192], 'sova': [22, 14, 178, 195], 'ohen': [10, 6, 190, 194], 'kolo': [0, 0, 200, 200],
-       'volant': [20, 8, 180, 194], 'hamaka': [2, 20, 198, 192], 'harmonika': [8, 30, 192, 194], 'lampion': [30, 4, 170, 198], 'drak': [10, 6, 190, 196], 'palacinky': [8, 30, 192, 194], 'limonada': [24, 8, 176, 195], 'tulipany': [24, 6, 176, 195], 'dalekohled': [14, 8, 186, 195], 'zabka': [18, 14, 182, 195], **dict.fromkeys(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik', 'skritek-podzim', 'zmatlik-listi', 'vydra', 'trpaslik', 'mlsalek-sala', 'mostnik-cepice', 'ficak', 'straka'], [6, 6, 194, 198])}
+       'volant': [20, 8, 180, 194], 'hamaka': [2, 20, 198, 192], 'harmonika': [8, 30, 192, 194], 'lampion': [30, 4, 170, 198], 'drak': [10, 6, 190, 196], 'palacinky': [8, 30, 192, 194], 'limonada': [24, 8, 176, 195], 'tulipany': [24, 6, 176, 195], 'dalekohled': [14, 8, 186, 195], 'zabka': [18, 14, 182, 195],
+       'stanek': [2, 10, 198, 194], 'ohnik': [4, 60, 196, 196], 'lodka': [2, 50, 198, 192], 'klada': [4, 40, 196, 195], 'burty': [6, 60, 194, 195], 'buben': [14, 14, 186, 195], 'udice': [8, 8, 192, 195], 'svetylka': [2, 40, 198, 160], **dict.fromkeys(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik', 'skritek-podzim', 'zmatlik-listi', 'vydra', 'trpaslik', 'mlsalek-sala', 'mostnik-cepice', 'ficak', 'straka'], [6, 6, 194, 198])}
 
 
 def cut(img, box, name):

@@ -40,6 +40,7 @@ m = nd.binary_dilation(nd.binary_fill_holes(np.isin(lab, [i + 1 for i, s in enum
 im.putalpha(Image.fromarray(((~m) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))); save(im, 'pokoj-karavan', 80)
 im = load('karavan-krajina').crop((0, 0, 1493, 600)); over = 200; w = im.width - over; t = np.linspace(0, 1, over)[None, :, None]; t = t * t * (3 - 2 * t)
 a = np.asarray(im).astype(np.float32); a[:, :over] = a[:, w:] * (1 - t) + a[:, :over] * t; save(Image.fromarray(a[:, :w].round().astype(np.uint8)), 'karavan-krajina', 76)
+save(crisp(fit(load('pokoj-tabor'), 1600, 1024)), 'pokoj-tabor', 78)
 for n in ('reading', 'writing', 'math'):  # pozadí úkolů na šířku a na výšku (na výšku je vidět domek vpravo)
     im = load(f'misto-{n}'); save(fit(im, 1600, 1067), n, 74); save(fit(im, 900, 1295, 1), f'{n}-vyska', 74)
 # Palouček: šířky míst jsou v MEADOW (js/scenes.js), každé kromě prvního přesahuje o 130 doleva a prolne se

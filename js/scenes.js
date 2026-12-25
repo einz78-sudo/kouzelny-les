@@ -1,19 +1,14 @@
 // Ilustrované scény: kouzelný les (mapa), pozadí cvičení, palouček a pokoj v domečku.
 // Krajina je nehybný obrázek (still), nad ní leží jen to, co se hýbe nebo na co se ťuká.
-import { draw, still, vol, lin, rad, line, at, el, box, shadow, glow, tree, scallop, pine, grass, flower, mushroom, cloud, stone, hillPath, rng, lite, dark } from './art.js';
+import { draw, still, vol, lin, line, at, el, box, shadow, glow } from './art.js';
 import { picUrl } from './pics.js';
 import { iconAt, iconUrl } from './icons.js';
 
-const INK = '#2a2233', f = (n) => Math.round(n * 10) / 10;
+const INK = '#2a2233';
 const FONT = 'font-family="ui-rounded, system-ui, sans-serif"';
 
-// ---------- stavební kameny ----------
-const mound = (x, y, rx, ry, c = '#a9dc74') => shadow(x + 8, y + ry * 0.75, rx * 1.08, ry * 0.75, 0.4) + vol(el(x, y, rx, ry), c, { w: 12, sw: 4.5, hi: 0.6 });
 const door = (x, y, w, h, c = '#8a5732') => vol(`M${x - w / 2} ${y}V${y - h * 0.6}Q${x} ${y - h * 1.35} ${x + w / 2} ${y - h * 0.6}V${y}Z`, c, { w: 6, tex: line([-0.2, 0.2].map((k) => `M${x + w * k} ${y}V${y - h}`).join(''), '#54301b', 3, 0.7) }) + `<circle cx="${x + w * 0.3}" cy="${y - h * 0.4}" r="4.5" fill="#ffd84d" stroke="${INK}" stroke-width="2.5"/>`;
-const win = (x, y, r) => glow(x, y, r * 2.4, '#ffe48a', 0.6) + `<circle cx="${x}" cy="${y}" r="${r}" fill="${lin('#fff8cf', '#ffcf5a')}" stroke="${INK}" stroke-width="5"/>` + line(`M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`, INK, 3.5) + line(`M${x - r * 0.5} ${y - r * 0.45}l${r * 0.3} ${-r * 0.2}`, '#fff', 4);
-const tufts = (n, x0, x1, y0, y1, seed, c) => { const R = rng(seed), a = Array.from({ length: n }, () => [x0 + R() * (x1 - x0), y0 + R() * (y1 - y0)]).sort((p, q) => p[1] - q[1]); return a.map(([x, y]) => grass(x, y, 0.55 + ((y - y0) / (y1 - y0 || 1)) * 0.6, c)).join(''); };
 
-const feather = (x, y) => vol(`M${x} ${y}Q${x - 26} ${y - 50} ${x + 14} ${y - 112}Q${x + 40} ${y - 50} ${x} ${y}Z`, '#fdf8ff', { w: 6, sw: 4, tex: line(`M${x} ${y - 24}l-12-8M${x + 3} ${y - 44}l-14-9M${x + 6} ${y - 64}l-11-8M${x + 2} ${y - 24}l14-14M${x + 5} ${y - 46}l15-14M${x + 8} ${y - 66}l11-12`, '#b9a6dc', 2.6, 0.7) }) + line(`M${x} ${y + 8}Q${x} ${y - 50} ${x + 13} ${y - 104}`, INK, 3);
 export function cottageArt(x, y) { // Domeček
   return shadow(x + 12, y + 8, 158, 24, 0.5) + vol(box(x + 62, y - 236, 34, 80, 5), '#c97b62', { w: 7, tex: line(`M${x + 62} ${y - 212}h34M${x + 62} ${y - 190}h34M${x + 78} ${y - 212}v22`, '#7d3c33', 3, 0.6) }) + '' +
     vol(`M${x - 118} ${y - 134}H${x + 118}V${y - 6}Q${x + 118} ${y + 6} ${x + 104} ${y + 6}H${x - 104}Q${x - 118} ${y + 6} ${x - 118} ${y - 6}Z`, '#fff0d8', { w: 17, tex: line(`M${x - 118} ${y - 14}h236`, '#c98a55', 16, 0.55) }) + vol(`M${x - 156} ${y - 122}Q${x - 70} ${y - 186} ${x} ${y - 258}Q${x + 70} ${y - 186} ${x + 156} ${y - 122}Q${x + 60} ${y - 134} ${x} ${y - 128}Q${x - 60} ${y - 134} ${x - 156} ${y - 122}Z`, '#ff74ac', { w: 17, tex: line([0, 1, 2, 3, 4].map((k) => Array.from({ length: 11 }, (_, i) => `M${x - 154 + i * 30 + (k % 2) * 15} ${y - 236 + k * 23}q14 14 28 0`).join('')).join(''), '#c22f74', 4, 0.55) }) +
@@ -25,51 +20,8 @@ export function cottageArt(x, y) { // Domeček
 const sprite = (src, x, y, w, cls, style = '') => `<img class="${cls}" alt="" draggable="false" src="${src}" style="left:${x / 16}%;top:${y / 10}%;width:${w / 16}%;${style}">`;
 let puffUrl = '';
 const smoke = (x, y) => sprite(puffUrl ||= still(draw('0 0 70 120', () => [[27, 98, 13], [39, 70, 17], [25, 36, 21]].map(([a, b, r], i) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" opacity="${0.75 - i * 0.2}"/>`).join(''), 'width="140" height="240"')), x - 27, y - 98, 70, 'smoke');
-function meadowArt(x, y, c = '#b9e582') { const rail = (yy) => line(`M${x - 150} ${yy}h300`, INK, 17) + line(`M${x - 150} ${yy}h300`, '#c98a55', 8) + line(`M${x - 148} ${yy - 3}h296`, '#f2c590', 2.4); return mound(x, y, 164, 42, c) + rail(y - 12) + rail(y - 38) + Array.from({ length: 7 }, (_, i) => vol(`M${x - 158 + i * 50} ${y + 6}V${y - 52}Q${x - 150 + i * 50} ${y - 66} ${x - 142 + i * 50} ${y - 52}V${y + 6}Z`, '#d2935a', { w: 4, sw: 4 })).join(''); }
 
-const mistRow = (y, a) => `<ellipse cx="800" cy="${y + 60}" rx="1300" ry="90" fill="${rad('#fff6dc', a, 0.6)}"/>`;
-const farTrees = (y, n, c, s, seed) => { const R = rng(seed); return Array.from({ length: n }, (_, i) => { const x = -60 + (i * 1740) / (n - 1) + R() * 30, h = (90 + R() * 70) * s, w = h * 0.3; return `<path d="M${f(x)} ${f(y - h)}Q${f(x + w * 0.4)} ${f(y - h * 0.4)} ${f(x + w)} ${y + 20}H${f(x - w)}Q${f(x - w * 0.4)} ${f(y - h * 0.4)} ${f(x)} ${f(y - h)}Z" fill="${c}"/>`; }).join(''); };
-
-const leafSpray = (n, c, R) => Array.from({ length: n }, (_, i) => { const a = i / n; return `<g transform="translate(${f(a * 250)} ${f(Math.sin(a * 2.4) * 46)}) rotate(${i % 2 ? 58 : -48})">${vol('M0 0Q16-24 58-12Q34 18 0 0Z', c, { w: 6, sw: 4, tex: line('M4 0Q28-8 50-10', dark(c, 0.4), 2.6, 0.6) })}</g>`; }).join('');
-const branch = (c) => line('M-30-10Q90 60 250 34', INK, 15) + line('M-30-10Q90 60 250 34', '#7a4e2e', 7) + leafSpray(12, c);
-
-const sun = (x, y) => Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30} ${x} ${y})" d="M${x - 9} ${y - 88}Q${x} ${y - 124} ${x + 9} ${y - 88}Q${x} ${y - 78} ${x - 9} ${y - 88}Z" fill="#ffc93c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`).join('') + vol(el(x, y, 66), '#ffd84d', { w: 13, hi: 0.9 }) + [-21, 21].map((d) => `<circle cx="${x + d}" cy="${y - 8}" r="7" fill="${INK}"/><circle cx="${x + d + 2}" cy="${y - 11}" r="2.4" fill="#fff"/><ellipse cx="${x + d * 1.86}" cy="${y + 10}" rx="13" ry="9" fill="${rad('#ff7f9f', 0.8, 0.6)}"/>`).join('') + line(`M${x - 19} ${y + 13}q19 20 38 0`, INK, 5);
-const book = (x, y, s = 1) => at(x, y, s, vol('M-42 0Q-20-16 0 0Q20-16 42 0V28Q20 12 0 28Q-20 12-42 28Z', '#fffaf0', { w: 5, sw: 4, tex: line('M-32 6q14-8 26 0M-32 14q14-8 26 0M6 6q14-8 26 0M6 14q14-8 26 0', '#b9a6dc', 2.6, 0.8) }) + line('M0 0V28', INK, 3));
-// střecha se sněhovou peřinou; hw = půlka šířky, h = výška
-const roof = (x, y, hw, h, c, snow) => vol(`M${x - hw} ${y}Q${x - hw * 0.45} ${y - h * 0.45} ${x} ${y - h}Q${x + hw * 0.45} ${y - h * 0.45} ${x + hw} ${y}Q${x} ${y + 12} ${x - hw} ${y}Z`, c, { w: 14, tex: line([0, 1, 2, 3].map((k) => Array.from({ length: Math.ceil(hw / 13) }, (_, i) => `M${f(x - hw + i * 28 + (k % 2) * 14)} ${f(y - h * 0.86 + (k * h) / 4)}q13 12 26 0`).join('')).join(''), dark(c, 0.45), 3.6, 0.5) }) +
-  (snow ? vol(`M${x - hw * 0.86} ${y - h * 0.16}Q${x - hw * 0.42} ${y - h * 0.5} ${x} ${y - h - 8}Q${x + hw * 0.42} ${y - h * 0.5} ${x + hw * 0.86} ${y - h * 0.16}q${-hw * 0.14} 20 ${-hw * 0.3} 0q${-hw * 0.12} 26 ${-hw * 0.28} 2q${-hw * 0.14} 24 ${-hw * 0.28} 0q${-hw * 0.16} 26 ${-hw * 0.3} -2q${-hw * 0.14} 22 ${-hw * 0.28} 2q${-hw * 0.16} 18 ${-hw * 0.28} -2Z`, '#f3f8ff', { w: 9, sw: 4.5 }) : '');
-const wall = (x, y, w, h, c) => shadow(x + 12, y + 8, w * 0.62, 20, 0.45) + vol(`M${x - w / 2} ${y - h}H${x + w / 2}V${y - 6}Q${x + w / 2} ${y + 6} ${x + w / 2 - 12} ${y + 6}H${x - w / 2 + 12}Q${x - w / 2} ${y + 6} ${x - w / 2} ${y - 6}Z`, c, { w: 15 });
-const post = (x, y, t) => at(x, y, 1, shadow(4, 40, 34, 9) + vol(box(-7, 0, 14, 42, 5), '#9a6440', { w: 4, sw: 4 }) + vol(box(-48, -36, 96, 46, 12), '#f3cf94', { w: 5, tex: line('M-48-18q40 8 96 0M-48 0q50-6 96 2', '#c08a4c', 2.4, 0.5) }) + `<text y="-3" text-anchor="middle" font-size="30" font-weight="900" fill="#3a2214" ${FONT}>${t}</text>`);
-
-// ---------- místa v zimě ----------
-// ---------- místa na jaře ----------
-function castleArt(x, y) { // Pohádkový hrad
-  const tower = (tx, c) => vol(box(tx - 36, y - 222, 72, 232, 8), '#ffe3ef', { w: 12, tex: line(`M${tx - 20} ${y - 150}h20M${tx + 2} ${y - 60}h22M${tx - 24} ${y - 30}h18`, '#dca4be', 4, 0.6) }) + line(`M${tx} ${y - 306}v-44`, INK, 5) + vol(`M${tx} ${y - 350}q18 10 38 6q-10 12 0 24q-20 4-38-4Z`, '#ffcf3a', { w: 4, sw: 4 }) + roof(tx, y - 216, 52, 92, c) + win(tx, y - 168, 14);
-  return mound(x, y + 22, 214, 54) + shadow(x + 10, y + 14, 190, 20, 0.4) + vol(box(x - 114, y - 152, 228, 164, 8), '#fff2f8', { w: 14, tex: line(`M${x - 84} ${y - 112}h26M${x + 56} ${y - 90}h28M${x - 92} ${y - 36}h24M${x + 66} ${y - 24}h24`, '#dca4be', 4, 0.6) }) +
-    [-92, -46, 0, 46, 92].map((d) => vol(box(x + d - 17, y - 180, 34, 36, 5), '#fff2f8', { w: 5, sw: 4.5 })).join('') + tower(x - 142, '#ff74b0') + tower(x + 142, '#a07be8') + door(x, y + 14, 82, 86) + book(x, y - 132, 0.8);
-}
-function towerArt(x, y) { // Poštovní věž
-  const tx = x + 40;
-  return mound(tx, y + 8, 156, 36) + shadow(tx + 10, y + 6, 92, 18, 0.45) + vol(`M${tx - 52} ${y - 256}H${tx + 52}L${tx + 72} ${y + 2}Q${tx} ${y + 16} ${tx - 72} ${y + 2}Z`, '#fff0c4', { w: 16, tex: line(`M${tx - 40} ${y - 90}h26M${tx + 20} ${y - 60}h30M${tx - 48} ${y - 26}h22`, '#d6b26a', 4, 0.6) }) + roof(tx, y - 246, 92, 104, '#4a78e8') +
-    vol(box(tx - 32, y - 222, 64, 44, 6), '#fffaf0', { w: 5, sw: 4.5 }) + line(`M${tx - 30} ${y - 218}l30 24l30-24`, INK, 4) + `<circle cx="${tx}" cy="${y - 205}" r="0"/>` + win(tx, y - 132, 22) + door(tx, y + 8, 48, 66, '#d2605c') +
-    at(tx + 116, y - 20, 1, shadow(4, 38, 40, 9) + vol(box(-7, -4, 14, 42, 4), '#9a6440', { w: 4, sw: 4 }) + vol('M-38 0V-36Q-38-58-14-58H16Q40-58 40-36V0Z', '#ffcf3a', { w: 7 }) + line('M-20-32h42', INK, 6)) + at(tx - 98, y - 196, 1, vol('M-30 6Q-22-22 4-16Q14-34 28-20L42-16L28-10Q24 18-4 16Q-20 18-30 6Z', '#fdf8ff', { w: 6, sw: 4 }) + vol('M-12-4Q-24-34-46-32Q-38-6-8 8Z', '#dfe5ff', { w: 4, sw: 4 }) + `<circle cx="24" cy="-18" r="2.8" fill="${INK}"/>`);
-}
-function marketArt(x, y) { // Tržiště
-  const fruit = (gx, gy, c) => vol(el(gx, gy, 12), c, { w: 4, sw: 3.5 }) + `<circle cx="${gx - 4}" cy="${gy - 4}" r="2.6" fill="#fff" opacity=".8"/>`;
-  const stall = (sx, c, goods) => at(sx, y, 1, shadow(8, 6, 92, 16, 0.45) + vol(box(-72, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + vol(box(59, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + goods.map((g, k) => fruit(-46 + k * 23, -64 - (k % 2) * 9, g)).join('') + vol(box(-80, -56, 160, 62, 8), '#d99a5c', { w: 9, tex: line('M-80-36h160M-80-14h160M-24-56v20M30-36v22M-40-14v20', '#8a5432', 3.5, 0.5) }) +
-    vol(`M-72-168H72L92-104${[0, 1, 2, 3, 4, 5].map(() => 'q-15.3 22-30.7 0').join('')}Z`, '#fffaf0', { w: 10, tex: [0, 1, 2].map((k) => `<path d="M${-72 + k * 48}-168h24L${-61.4 + k * 61.4}-80h-30.7Z" fill="${lin(lite(c, 0.25), c, null, 'v')}"/>`).join('') }));
-  return mound(x, y + 22, 244, 54) + stall(x - 112, '#ff74b0', ['#f0463c', '#ff9a3d', '#f0463c', '#ffcf3a', '#8fd062']) + stall(x + 92, '#5fae5a', ['#ffcf3a', '#e2a767', '#ffcf3a', '#e2a767', '#ff9a3d']) + at(x + 196, y + 26, 0.9, shadow(4, 28, 30, 8) + vol(el(0, 0, 28), '#ffcf3a', { w: 7 }) + `<text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="${INK}" ${FONT}>Kč</text>`);
-}
-
-// Místa v lese (souřadnice ve scéně 1600 × 1000). Každá kapitola má svoje tři místa na stejných pozicích.
-const SLOT = { r: { x: 330, y: 610, lx: 330, ly: 716 }, w: { x: 860, y: 520, lx: 830, ly: 568 }, m: { x: 1290, y: 620, lx: 1290, ly: 730 } };
-export const PLACES = {
-  reading: SLOT.r, writing: SLOT.w, math: SLOT.m,
-  library: SLOT.r, mill: SLOT.w, bridge: SLOT.m,
-  castle: SLOT.r, tower: SLOT.w, market: SLOT.m,
-  house: { x: 800, y: 872, lx: 800, ly: 912 },
-  meadow: { x: 1160, y: 878, lx: 1160, ly: 944 },
-};
+// ---------- místa v lese (souřadnice ve scéně 1600 × 1000) ----------
 // Podzimní mapa je malovaný obrázek (img/les/mapa-podzim.webp) a domky na ní stojí jinde.
 // x, y = střed místa u země, lx, ly = cedule, w, h = kam se dá ťuknout, me = kde stojí hráčka, who = [kdo, x, y, velikost].
 const AUTUMN = {
@@ -96,47 +48,10 @@ const SPRING = {
   meadow: { x: 1270, y: 930, lx: 1270, ly: 956, w: 440, h: 250, me: [1010, 965], py: -132 },
 };
 const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro' };
-export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER, spring: SPRING }[season] || PLACES);
-// art = nehybná kresba, who = kdo tam stojí [kdo, posun, posun, velikost]
-const DRAW = {
-  castle: { art: castleArt, who: ['posypka', 214, 54, 134] },
-  tower: { art: towerArt },
-  market: { art: marketArt, who: ['kumula', -10, 74, 150] },
-};
+export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER, spring: SPRING }[season] || AUTUMN);
 
-// Barvy ročních období.
-const SEASON = {
-  autumn: { sky: ['#7cc6f7', '#c9ebff', '#fff0cf'], mount: ['#b9cdf0', '#d9e6f2'], far: ['#a9cfc6', '#86bfa4'], hill: ['#cdeb9a', '#8ecb6c', '#93d163', '#74c053'], light: '#f4ffb8', tuft: ['#5fae4a', '#3f9745', '#2f8a3f'], pine: ['#3a9b66', '#2f8a5c'], trees: ['#f7a53b', '#ec6a45', '#f2bd3a'], fruit: '#e8362f', water: ['#a5e4ff', '#4db4f0', '#2f86dc'], bank: '#e0c78e', path: ['#b98d55', '#f1d9a6', '#d6b179'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff'], leaf: '#f2913d', fall: ['podzim', 'zvadlylist'] },
-  winter: { sky: ['#7fb0ee', '#cfe3fb', '#ffeef0'], mount: ['#a9bfe8', '#dbe6f7'], far: ['#a9c4d8', '#84abc0'], hill: ['#ffffff', '#d3e2f6', '#e9f2ff', '#dce9fb'], light: '#ffffff', tuft: [], pine: ['#2f8a72', '#287a68'], trees: [], fruit: '', water: ['#e2f5ff', '#b4dcf6', '#8fc3ec'], bank: '#ffffff', path: ['#a9bedd', '#f8fbff', '#cddbef'], flowers: [], leaf: '', fall: ['zima', 'zima'] },
-  spring: { sky: ['#74c8fb', '#cdeffe', '#f6ffe0'], mount: ['#b4d0f0', '#dcecf2'], far: ['#a8d9c0', '#83c79e'], hill: ['#d2f39c', '#8fd673', '#98dc6c', '#72cb58'], light: '#fbffc4', tuft: ['#58b850', '#3aa348', '#2f9442'], pine: ['#3aa36c', '#2f9462'], trees: ['#ffb2d6', '#ffd9ea', '#ff9cc8'], fruit: '', water: ['#a5e8ff', '#4dbcf4', '#2f90e0'], bank: '#e8d49c', path: ['#b99560', '#f6e2b4', '#d9ba84'], flowers: ['#ff8fc4', '#ffd84d', '#c7a6ff', '#ffffff'], leaf: '#7cc858', fall: ['jaro', 'motyl'] },
-};
-
-const RIVER = 'M1046 474Q960 494 912 540Q862 590 826 650Q770 730 700 830Q640 920 600 1040H790Q806 920 862 810Q912 710 940 640Q966 580 1010 538Q1050 502 1092 480Q1070 470 1046 474Z';
-const cache = {};
-// Celá krajina jednoho ročního období jako obrázek.
-function landscape(season, ids) {
-  const key = `${season}:${ids}`; if (cache[key]) return cache[key];
-  if (PAINTED_MAP[season]) return `img/les/${PAINTED_MAP[season]}.webp`;
-  const S = SEASON[season], P = PLACES;
-  const big = (x, y, s, k) => at(x, y, s, tree(S.trees[k % 3], k + 2, k % 3 === 0 ? S.fruit : ''));
-  const grassy = (n, x0, x1, y0, y1, seed, k) => tufts(n, x0, x1, y0, y1, seed, S.tuft[k]);
-  const svg = draw('0 0 1600 1000', () =>
-    `<rect width="1600" height="1000" fill="${lin(...S.sky, 'v')}"/>` + glow(1405, 130, 330, '#fff0a8', 0.9) + sun(1405, 130) +
-    cloud(180, 170, 1.1, 0) + cloud(660, 150, 0.85, 0) + cloud(1080, 190, 0.7, 0) +
-    `<path d="M-60 420L160 230Q200 205 240 240L420 380L620 214Q650 190 690 224L900 390L1130 236Q1170 214 1204 246L1460 400L1700 280V520H-60Z" fill="${lin(...S.mount, null, 'v')}"/><path d="M160 230Q200 205 240 240L276 268Q230 262 210 288Q180 258 124 262ZM620 214Q650 190 690 224L728 254Q680 250 664 274Q630 244 582 246Z" fill="#fff" opacity=".85"/>` +
-    farTrees(400, 34, S.far[0], 0.85, 5) + mistRow(340, 0.8) + farTrees(430, 27, S.far[1], 1, 9) + `<path d="${hillPath(410, 60, 5)}" fill="${lin(S.hill[0], S.hill[1], null, 'v')}"/>` + mistRow(385, 0.55) +
-    [[70, 470, 0.85], [470, 455, 0.8], [600, 440, 0.62], [1190, 440, 0.7], [1530, 470, 0.9]].map(([x, y, s], i) => at(x, y, s, pine(S.pine[i % 2], 0))).join('') + [[190, 480, 0.72], [360, 478, 0.6], [1420, 480, 0.75]].map(([x, y, s], i) => big(x, y, s, i + 1)).join('') +
-    vol(hillPath(500, 70, 12), S.hill[2], { w: 14, sw: 4, sh: 0, hi: 0.8 }) + `<ellipse cx="420" cy="620" rx="520" ry="90" fill="${rad(S.light, 0.55, 0.5)}"/>` + grassy(26, 0, 760, 530, 620, 4, 0) + grassy(20, 960, 1600, 530, 620, 6, 0) +
-    vol(hillPath(690, 60, 31), S.hill[3], { w: 16, sw: 4, sh: 0, hi: 0.7 }) + `<ellipse cx="1180" cy="800" rx="560" ry="120" fill="${rad(S.light, 0.5, 0.5)}"/>` + grassy(60, 0, 1600, 730, 980, 14, 1) +
-    `<path d="${RIVER}" fill="none" stroke="${S.bank}" stroke-width="26" stroke-linejoin="round"/><path d="${RIVER}" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${RIVER}" fill="${lin(...S.water, 'v')}"/>` + line('M958 560q-34 36-50 76M842 660q-20 60-56 116M730 860q-26 50-44 110M880 610q-6 40-26 80M800 830q-26 60-40 130', '#fff', 6, 0.7) + line('M790 770q24 0 40-30M690 930q30 6 50-20', S.water[2], 5, 0.5) +
-    [['M330 700Q470 700 530 770Q590 850 660 850', 46], ['M940 850Q1080 830 1130 770Q1170 720 1250 690', 44], ['M340 730Q250 850 60 980', 58]].map(([d, w]) => line(d, S.path[0], w + 9, 0.8) + line(d, S.path[1], w) + `<path d="${d}" fill="none" stroke="${S.path[2]}" stroke-width="7" stroke-dasharray="1 34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf0" stroke-width="5" stroke-dasharray="1 51" stroke-linecap="round" transform="translate(9 -9)"/>`).join('') +
-    ids.map((id) => DRAW[id].art(P[id].x, P[id].y)).join('') +
-    big(1500, 900, 0.95, 4) + big(132, 900, 0.95, 3) + vanArt(P.house.x, P.house.y) + meadowArt(P.meadow.x, P.meadow.y, '#b9e582') +
-    S.flowers.slice(0, 3).map((c, i) => [[250, 890], [330, 850], [410, 920], [980, 910], [1390, 930], [1390, 830], [500, 960]].filter((_, k) => k % 3 === i).map(([x, y]) => flower(x, y, c, 1.1)).join('')).join('') +
-    (at(232, 968, 0.8, mushroom('#ff8bbd')) + at(1440, 968, 0.7, mushroom('#ffb52e'))) + grassy(26, 0, 1600, 985, 1010, 40, 2) +
-    (S.leaf ? at(-20, 40, 1.2, branch(S.leaf)) : ''), 'width="1600" height="1000"');
-  return (cache[key] = still(svg));
-}
+// Co v kterém ročním období padá a poletuje.
+const FALL = { autumn: ['podzim', 'zvadlylist'], winter: ['zima', 'zima'], spring: ['jaro', 'motyl'] };
 
 function sign(x, y, t, s) { const w = Math.max(t.length * 17, s.length * 12) + 56; return vol(box(x - w / 2, y - 32, w, s ? 72 : 52, 22), '#f3cf94', { w: 7, tex: line(`M${x - w / 2} ${y - 14}q${w / 2} 10 ${w} 0M${x - w / 2} ${y + 14}q${w / 2} -8 ${w} 2M${x - w / 2} ${y + 30}h${w}`, '#c08a4c', 2.6, 0.45) }) + `<text x="${x}" y="${y + 2}" text-anchor="middle" font-size="28" font-weight="800" fill="#3a2214">${t}</text>` + (s ? `<text x="${x}" y="${y + 28}" text-anchor="middle" font-size="19" font-weight="700" fill="#6b4422">${s}</text>` : ''); }
 // Mlha nad budoucí částí lesa
@@ -155,60 +70,32 @@ const planFlag = (x, y, { n, did, now }) => at(x - (now ? 140 : 128), y - (now ?
 
 // places: [{ id, title, sub, locked, lockText }]
 export function forestHtml({ season = 'autumn', places, pets, friends, napping = {}, flags = {} }) {
-  const P = placesOf(season), S = SEASON[season], painted = !!PAINTED_MAP[season], H = P.house, M = P.meadow;
+  const P = placesOf(season), H = P.house, M = P.meadow;
   const mine = pets.slice(-4);
   const flag = (id) => (flags[id] ? planFlag(P[id].lx, P[id].ly, flags[id]) : '');
   const live = draw('0 0 1600 1000', () =>
     `<g class="place" data-go="house">${hit(H.x, H.y + 20, H.w || 310, H.h || 290)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${flag('house')}${napping.house ? iconAt('spi', H.x + 110, H.y - 150, 84) : ''}</g>` +
-    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, M.w || 330, M.h || 150)}${mine.length ? '' : iconAt('tlapka', M.x, M.y - (painted ? 110 : 72), 58)}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? iconAt('spi', M.x + 128, M.y - 126, 84) : ''}</g>` +
+    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, M.w || 330, M.h || 150)}${mine.length ? '' : iconAt('tlapka', M.x, M.y - 110, 58)}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? iconAt('spi', M.x + 128, M.y - 126, 84) : ''}</g>` +
     places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x, y + 60, P[pl.id].w || 400, P[pl.id].h || 300)}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}${flag(pl.id)}</g>`; }).join('') +
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
     '', 'class="forest-live" preserveAspectRatio="xMidYMid slice"');
   const air = (H.smoke ? smoke(...H.smoke) : season === 'autumn' ? smoke(H.x + 82, H.y - 310) : '') +
     places.filter((pl) => P[pl.id].wheel && !pl.locked).map((pl) => { const [x, y, d] = P[pl.id].wheel; return sprite('img/veci/kolo.webp', x - d / 2, y - d / 2, d, 'wheel'); }).join('') +
-    mine.map((e, k) => sprite(picUrl('pet', e), M.x - 142 + k * 66, M.y + (M.py ?? (painted ? -196 : -104)) + (k % 2) * (M.py ? 14 : painted ? 44 : -12), 86, 'critter', `animation-delay:${k * 0.5}s`)).join('') +
-    Array.from({ length: 14 }, (_, i) => sprite(iconUrl(S.fall[i % 2]), (i * 211) % 1600, -60, 34 + (i % 3) * 9, 'falling', `animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s`)).join('');
-  return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}<div class="forest-air">${air}</div><div class="forest-folk"></div></div>`;
+    mine.map((e, k) => sprite(picUrl('pet', e), M.x - 142 + k * 66, M.y + (M.py ?? -196) + (k % 2) * (M.py ? 14 : 44), 86, 'critter', `animation-delay:${k * 0.5}s`)).join('') +
+    Array.from({ length: 14 }, (_, i) => sprite(iconUrl(FALL[season][i % 2]), (i * 211) % 1600, -60, 34 + (i % 3) * 9, 'falling', `animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s`)).join('');
+  return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="img/les/${PAINTED_MAP[season]}.webp">${live}<div class="forest-air">${air}</div><div class="forest-folk"></div></div>`;
 }
 // Kdo stojí na mapě: [kdo, x, y nohou, velikost]. Kreslí se nad mapou jako pohyblivé postavičky (js/screens.js).
 export function forestFolk(season, places, lastArea) {
   const P = placesOf(season); const here = P[lastArea] || P.house;
-  const guides = places.filter((p) => !p.locked).map(({ id }) => P[id].who || (DRAW[id]?.who && [DRAW[id].who[0], P[id].x + DRAW[id].who[1], P[id].y + DRAW[id].who[2], DRAW[id].who[3]])).filter(Boolean);
-  return [...guides, ['holka', ...(here.me || (here === P.house ? [here.x - 208, here.y + 12] : [here.x - 230, here.y + 78])), PAINTED_MAP[season] ? 158 : 164]];
+  const guides = places.filter((p) => !p.locked).map(({ id }) => P[id].who).filter(Boolean);
+  return [...guides, ['holka', ...here.me, 158]];
 }
 
 // ---------------- Pozadí cvičení: každé místo na mapě má vlastní krajinu ----------------
-// Uprostřed je klid pro úkol, místo se pozná podle krajů. W × H = na šířku i na výšku, g = kde začíná zem.
-const letter = (x, y, s, rot) => at(x, y, s, vol(box(-34, -23, 68, 46, 6), '#fffaf0', { w: 6, sw: 4.5 }) + line('M-32-20L0 6L32-20', INK, 4) + `<path d="M0 14c-9-6-9-14-3-14q3 0 3 3q0-3 3-3c6 0 6 8-3 14Z" fill="#ff5f8a"/>`, rot);
-const flags = (x0, x1, y0, y1, dip) => { const n = Math.round((x1 - x0) / 74), Y = (t) => y0 + (y1 - y0) * t + dip * 4 * t * (1 - t); return line(`M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + dip * 2} ${x1} ${y1}`, INK, 5) + Array.from({ length: n }, (_, k) => { const t = (k + 0.5) / n, x = f(x0 + (x1 - x0) * t), y = f(Y(t)); return vol(`M${x - 21} ${y}H${x + 21}L${x} ${y + 44}Z`, ['#ff74b0', '#ffcf3a', '#6cc25a', '#7ab8f5', '#b18cf0'][k % 5], { w: 5, sw: 4 }); }).join(''); };
-const bunting = (W) => flags(-10, W / 2 - 40, 60, -46, 26) + flags(W / 2 + 40, W + 10, -46, 60, 26); // uprostřed nahoře zůstává místo pro postup
-const balloon = (x, y, c) => line(`M${x} ${y + 36}q-10 40 4 84`, INK, 3) + vol(el(x, y, 28, 35), c, { w: 8, sw: 4 });
-
-// img = malovaný obrázek (na výšku -vyska), jinak se kreslí: back = za zemí (kopce, stavby), front = na zemi a po krajích. Stavby stojí na zadním kopci u y = g - 20.
-export const VIEW = {
-  reading: { img: 'img/les/reading' },
-  writing: { img: 'img/les/writing' },
-  math: { img: 'img/les/math' },
-  library: { img: 'img/les/library' },
-  mill: { img: 'img/les/mill' },
-  bridge: { img: 'img/les/bridge' },
-  castle: { img: 'img/les/castle' },
-  tower: { img: 'img/les/tower' },
-  market: { img: 'img/les/market' },
-};
-
-export function backdrop(area, tall = false) {
-  const key = `bg:${area}:${tall}`; if (cache[key]) return cache[key];
-  if (VIEW[area].img) return `${VIEW[area].img}${tall ? '-vyska' : ''}.webp`;
-  const V = VIEW[area], S = SEASON[V.season], [W, H, g] = tall ? [820, 1180, 560] : [1180, 820, 580];
-  const sky = V.sky || S.sky, hill = V.hill || S.hill, k = tall ? 0.86 : 1, y = V.low ? g - 60 : g - 140;
-  return (cache[key] = still(draw(`0 0 ${W} ${H}`, () => `<rect width="${W}" height="${H}" fill="${lin(...sky, 'v')}"/>` + glow(W / 2, 200, 520, '#fffbd0', 0.8) +
-    (V.low ? '' : farTrees(g - 170, 22, S.far[0], 1.5, 3) + `<ellipse cx="${W / 2}" cy="${g - 230}" rx="900" ry="120" fill="${rad('#fffbe0', 0.8, 0.6)}"/>` + farTrees(g - 118, 15, S.far[1], 1.6, 8)) +
-    (V.round ? vol(`M-40 ${H}V${g - 60}C${W * 0.2} ${g - 70} ${W * 0.28} ${g - 262} ${W / 2} ${g - 262}S${W * 0.8} ${g - 70} ${W + 40} ${g - 60}V${H}Z`, hill[0], { w: 20, sw: 4, sh: 0.12 }) + tufts(18, W * 0.36, W * 0.64, g - 190, g - 40, 7, S.tuft[0])
-      : `<path d="${hillPath(y, 40, 9, H, W)}" fill="${lin(hill[0], hill[1], null, 'v')}"/>`) +
-    V.back(W, g, k) + vol(hillPath(g + 10, 18, 17, H, W), hill[2], { w: 14, sw: 4, sh: 0, hi: 0.8 }) + `<ellipse cx="${W / 2}" cy="${g + 80}" rx="${W * 0.44}" ry="110" fill="${rad(S.light, 0.6, 0.5)}"/>` +
-    tufts(tall ? 60 : 40, 0, W, g + 34, H - 10, 5, S.tuft[1]) + V.front(W, H, g), `width="${W}" height="${H}"`)));
-}
+// Místa s vlastním malovaným pozadím img/les/<místo>.webp, na výšku <místo>-vyska.webp.
+export const VIEW = { reading: 1, writing: 1, math: 1, library: 1, mill: 1, bridge: 1, castle: 1, tower: 1, market: 1 };
+export const backdrop = (area, tall = false) => `img/les/${area}${tall ? '-vyska' : ''}.webp`;
 
 // ---------------- Palouček: pět míst vedle sebe, posouvá se prstem ----------------
 // Šířky míst ve scéně vysoké 640, obrázky img/les/paloucek-*.webp (tools/krajiny.py). Zvířátko bydlí tam, kam patří, a má kolem sebe volno (spots: x v místě, y nohou).
@@ -250,7 +137,6 @@ export function fromOldRoom([x, y], kind) {
 }
 export const FLOOR = [470, 630];
 
-
 export function roomSvg(wallId = 'ruzova') {
   const w = WALLS[wallId] || WALLS.ruzova;
   const shape = {
@@ -275,31 +161,7 @@ export const VAN_SURFACES = [
 ];
 // Stěna karavanu má místo oken díry, za nimi jede krajina: stejné díly vedle sebe na sebe navazují (css .land).
 export const vanSvg = () => `<div class="outside"><div class="land">${'<img src="img/les/karavan-krajina.webp" alt="" draggable="false">'.repeat(4)}</div></div><img class="room-bg" alt="" draggable="false" src="img/les/pokoj-karavan.webp">`;
-function vanArt(x, y) { // Karavan na mapě
-  return shadow(x + 6, y + 10, 172, 22, 0.5) + vol(`M${x - 150} ${y - 26}V${y - 150}Q${x - 148} ${y - 196} ${x - 98} ${y - 196}H${x + 86}Q${x + 124} ${y - 194} ${x + 138} ${y - 140}L${x + 156} ${y - 84}V${y - 26}Q${x + 154} ${y - 14} ${x + 142} ${y - 14}H${x - 138}Q${x - 150} ${y - 14} ${x - 150} ${y - 26}Z`, '#fff6e6', { w: 13, tex: `<path d="M${x - 160} ${y - 84}H${x + 170}V${y}H${x - 160}Z" fill="#7fd3c0"/>` + line(`M${x - 160} ${y - 84}H${x + 170}`, INK, 5) }) +
-    vol(`M${x + 78} ${y - 166}H${x + 100}Q${x + 112} ${y - 160} ${x + 128} ${y - 98}H${x + 78}Z`, '#bfeaff', { w: 5 }) + [-118, -44].map((d) => vol(box(x + d, y - 160, 56, 48, 9), '#ffe9a0', { w: 5 }) + vol(`M${x + d} ${y - 160}h56v12q-7 9-14 0q-7 9-14 0q-7 9-14 0q-7 9-14 0Z`, '#ff8fc4', { w: 2, sw: 3.5 })).join('') + vol(box(x + 26, y - 152, 42, 134, 8), '#ff9ccb', { w: 6 }) + `<circle cx="${x + 58}" cy="${y - 82}" r="4.5" fill="${INK}"/>` +
-    vol(`M${x - 80} ${y - 40}c-20-13-18-27-7-27c4 0 6 3 7 6c1-3 4-6 8-6c10 0 12 15-8 27Z`, '#ff7eb6', { w: 3, sw: 4 }) + [-96, 108].map((d) => vol(el(x + d, y - 12, 27), '#4a4060', { w: 6 }) + vol(el(x + d, y - 12, 12), '#e6ecf8', { w: 3, sw: 4 })).join('') + vol(el(x + 150, y - 44, 8), '#ffe066', { w: 2, sw: 4 });
-}
 
 // ---------------- Letní tábořiště ----------------
-export const CAMP_SURFACES = [[782, 910, 462]]; // pařez
-export function campSvg() {
-  const leafy = (x, y, k, c, n) => at(x, y, k, tree(c, n));
-  return draw('0 0 1000 640', () =>
-    `<rect width="1000" height="640" fill="${lin('#8fd0ff', '#ffe9c0', null, 'v')}"/>` + glow(720, 170, 150, '#fff0a0', 0.9) + vol(el(720, 170, 38), '#ffe066', { w: 9, sw: 4 }) +
-    cloud(120, 110, 0.75, 0) + cloud(400, 70, 0.55, 0) + cloud(850, 100, 0.6, 0) +
-    `<path d="M-10 330V250Q120 170 250 240Q380 160 520 236Q660 180 780 240Q900 190 1010 246V330Z" fill="${lin('#a6dca6', '#7cc58c', null, 'v')}"/>` +
-    [[60, 288, 0.5], [130, 296, 0.42], [330, 290, 0.44], [610, 292, 0.42], [900, 292, 0.5], [960, 298, 0.42]].map(([x, y, k], i) => at(x, y, k, pine(i % 2 ? '#3aa36c' : '#2f9462', 0))).join('') +
-    // jezero s odleskem slunce
-    `<rect y="308" width="1000" height="150" fill="${lin('#9fdcff', '#4fa9ea', null, 'v')}"/>` + line('M-10 308H1010', INK, 4) +
-    line('M690 326h60M676 344h88M700 362h44M666 384h104', '#fff3b0', 6, 0.85) + line('M90 340h70M250 366h84M420 334h56M120 398h60M560 352h50M860 346h70M350 410h70M620 416h64', '#ffffff', 4.5, 0.6) +
-    // břeh a palouk
-    vol('M-20 660V436Q120 414 270 434Q430 456 560 440Q740 416 1020 444V660Z', '#8fd46a', { w: 14 }) +
-    `<path d="M-20 446Q120 424 270 444Q430 466 560 450Q740 426 1020 454" fill="none" stroke="#f4dfa8" stroke-width="11"/>` +
-    leafy(24, 452, 1.35, '#6cc25a', 3) + leafy(978, 456, 1.35, '#7ecb5a', 6) +
-    shadow(520, 582, 250, 40, 0.16) + [[90, 610], [250, 570], [420, 500], [640, 520], [730, 624], [950, 560], [420, 626]].map(([x, y], i) => grass(x, y, 0.8 + (i % 3) * 0.15)).join('') +
-    [[60, 570, '#fff'], [606, 604, '#ff8fc4'], [962, 610, '#ffe066']].map(([x, y, c]) => flower(x, y, c, 0.7)).join('') +
-    // pařez jako stolek
-    shadow(846, 512, 76, 12) + vol('M790 464H902L912 510Q846 526 780 510Z', '#a86a3d', { w: 9, tex: line('M808 474V508M834 476V514M862 476V514M886 474V508', '#6b3f22', 4, 0.6) }) + vol(el(846, 462, 58, 14), '#f0c48c', { w: 4 }) + line('M812 462a34 7 0 1 0 34-7M830 462a16 3 0 1 0 16-3', '#a86a3d', 3),
-  'class="room-bg" preserveAspectRatio="none"');
-}
+export const CAMP_SURFACES = [[790, 878, 480]]; // pařez
+export const campSvg = () => '<img class="room-bg" alt="" draggable="false" src="img/les/pokoj-tabor.webp">';

@@ -224,7 +224,7 @@ export const ROOM = {
   dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
   srub: { max: 9, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'svicka', 'sova', 'snezitko', 'kytara', 'darek', 'pernicek'] },
   karavan: { max: 9, first: ['volant', 'hamaka', 'limonada', 'tulipany', 'dalekohled', 'zabka', 'harmonika', 'drak', 'lampion', 'palacinky'] },
-  tabor: { max: 7, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
+  tabor: { max: 8, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
 };
 
 // Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (img/les/pokoj-srub.webp).
@@ -258,14 +258,14 @@ export const VAN_ITEMS = [
 
 // Věci do letního tábořiště (scenes.js: campSvg). Otevře se s Letní slavností.
 export const CAMP_ITEMS = [
-  { id: 'ohnik', e: '🔥', name: 'Oheň', kind: 'floor', x: 520, y: 566, size: 128 },
-  { id: 'stanek', e: '⛺', name: 'Stan', kind: 'floor', x: 196, y: 540, size: 320 },
-  { id: 'lodka', e: '🛶', name: 'Loďka', kind: 'floor', x: 500, y: 424, size: 150 },
-  { id: 'klada', e: '🪵', name: 'Kláda', kind: 'floor', x: 830, y: 616, size: 200 },
-  { id: 'burty', e: '🌭', name: 'Buřty', kind: 'small', x: 846, y: 462, size: 62 },
-  { id: 'buben', e: '🥁', name: 'Buben', kind: 'small', x: 96, y: 622, size: 84 },
-  { id: 'udice', e: '🎣', name: 'Udice', kind: 'floor', x: 706, y: 470, size: 130 },
-  { id: 'svetylka', e: '🏮', name: 'Světýlka', kind: 'wall', x: 500, y: 112, size: 200 },
+  { id: 'ohnik', e: '🔥', name: 'Oheň', kind: 'floor', x: 520, y: 590, size: 132 },
+  { id: 'stanek', e: '⛺', name: 'Stan', kind: 'floor', x: 186, y: 566, size: 316 },
+  { id: 'lodka', e: '🛶', name: 'Loďka', kind: 'floor', x: 490, y: 440, size: 190 },
+  { id: 'klada', e: '🪵', name: 'Kláda', kind: 'floor', x: 796, y: 626, size: 186 },
+  { id: 'burty', e: '🌭', name: 'Buřty', kind: 'small', x: 834, y: 480, size: 56 },
+  { id: 'buben', e: '🥁', name: 'Buben', kind: 'small', x: 930, y: 584, size: 80 },
+  { id: 'udice', e: '🎣', name: 'Udice', kind: 'floor', x: 690, y: 508, size: 140 },
+  { id: 'svetylka', e: '🏮', name: 'Světýlka', kind: 'wall', x: 480, y: 20, size: 300 },
 ];
 
 // Věci do domečku. Vyrábějí se v dílně (modules/workshop.js).

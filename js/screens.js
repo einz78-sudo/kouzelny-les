@@ -248,7 +248,7 @@ const HOMES = {
   },
   tabor: {
     title: '⛺ Tábořiště', items: CAMP_ITEMS, svg: () => campSvg(), surfaces: CAMP_SURFACES, key: 'tabor:', done: 'je v táboře!',
-    spots: { posypka: [412, 612], holka: [262, 600], kumula: [636, 612] }, empty: 'Mňau! To je naše tábořiště! Vyrobíme si stan a rozděláme oheň?', full: 'Mňau! Léto u vody je nejlepší! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [424, 616], holka: [340, 612], kumula: [628, 620] }, empty: 'Mňau! To je naše tábořiště! Vyrobíme si stan a rozděláme oheň?', full: 'Mňau! Léto u vody je nejlepší! Ťukni na věci a uvidíš, co umí.',
   },
 };
 let homeId = 'dum';
@@ -286,7 +286,7 @@ export function houseScreen(tab = null, id = homeId) {
   s.airy ||= {};
   if (!s.airy[id]) { s.airy[id] = 1; for (const i of home.items) delete s.itemPos2[i.id]; tidyUp(); save(); }
   // Malovaná obydlí: nábytek i postavičky začnou jednou na nových místech a na skříňku i poličku přijdou dvě věci.
-  const moved = { srub: 'cabin3', karavan: 'van3' }[id];
+  const moved = { srub: 'cabin3', karavan: 'van3', tabor: 'camp3' }[id];
   if (moved && !s[moved]) {
     s[moved] = 1; for (const k of [...home.items.map((i) => i.id), ...['posypka', 'holka', 'kumula'].map((w) => home.key + w)]) delete s.itemPos2[k];
     s.away = s.away.filter((i) => !home.items.some((x) => x.id === i)); tidyUp(); save();
