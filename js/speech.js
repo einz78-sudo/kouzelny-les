@@ -139,7 +139,7 @@ function playFile(file, rate = 1) {
 
 // Cizí jména čte český hlas po písmenkách, proto dostane jejich výslovnost. Na displeji zůstává správný pravopis.
 // Každé nové cizí jméno v textech patří i sem, v tom pádu, ve kterém ve větě je. Totéž platí při generování nahrávek.
-const SAID = { 'Claude Monet': 'Klód Mone' };
+const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso' };
 export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.replaceAll(name, how), t);
 
 // Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
