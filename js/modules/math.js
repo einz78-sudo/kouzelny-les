@@ -4,6 +4,7 @@ import { h, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { hopRound } from './play.js';
+import { numbers } from '../tiles.js';
 
 export const NUM = ['nula', 'jedna', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct', 'dvacet'];
 export const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
@@ -51,9 +52,9 @@ export function showCount(stage, correct) {
 
 export function numberButtons(stage, api, correct, opts, key, wrongText, label) {
   stage.append(h('div.row.numrow', ...opts.map((o) => {
-    const c = h('button.card', String(o));
+    const c = h('button.card', ...numbers(o));
     c.addEventListener('click', () => {
-      if (o === correct) { c.classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.textContent = o; api.ok(key, ['Ano!', `${NUM[o] ?? o}.`], label); } else { wiggle(c); showCount(stage, correct); api.miss(key, wrongText(o)); }
+      if (o === correct) { c.classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.replaceChildren(...numbers(o)); api.ok(key, ['Ano!', `${NUM[o] ?? o}.`], label); } else { wiggle(c); showCount(stage, correct); api.miss(key, wrongText(o)); }
     });
     return c;
   })));
@@ -67,11 +68,11 @@ export function hopCountRound(stage, api, max) {
 }
 export function hopAddRound(stage, api, max) {
   const [a, b] = pickNew(pairs(range(1, max - 1), (x) => range(1, max - x)), ([x, y]) => `ex:${x}+${y}`);
-  return hop(stage, api, { max, from: a, goal: a + b, hops: b, key: `ex:${a}+${b}`, label: `${a} + ${b} = ${a + b}`, top: [h('div.eq', `${a} + ${b} = `, h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'a', `${NUM[b]}?`, 'Skákej se mnou po kamenech dopředu.'], wrong: HOP_AGAIN });
+  return hop(stage, api, { max, from: a, goal: a + b, hops: b, key: `ex:${a}+${b}`, label: `${a} + ${b} = ${a + b}`, top: [h('div.eq', ...numbers(`${a} + ${b} = `), h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'a', `${NUM[b]}?`, 'Skákej se mnou po kamenech dopředu.'], wrong: HOP_AGAIN });
 }
 export function hopSubRound(stage, api, max) {
   const [a, b] = pickNew(pairs(range(2, max), (x) => range(1, x - 1)), ([x, y]) => `ex:${x}-${y}`);
-  return hop(stage, api, { max, from: a, goal: a - b, hops: b, key: `ex:${a}-${b}`, label: `${a} − ${b} = ${a - b}`, top: [h('div.eq', `${a} − ${b} = `, h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'bez', `${NUM[b]}?`, 'Skákej se mnou po kamenech zpátky.'], wrong: HOP_AGAIN });
+  return hop(stage, api, { max, from: a, goal: a - b, hops: b, key: `ex:${a}-${b}`, label: `${a} − ${b} = ${a - b}`, top: [h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'bez', `${NUM[b]}?`, 'Skákej se mnou po kamenech zpátky.'], wrong: HOP_AGAIN });
 }
 const HOP_AGAIN = 'Každý korálek je jeden skok. Zkus to ještě jednou.';
 
@@ -104,7 +105,7 @@ export function collectRound(stage, api, max) {
     let got = 0;
     const basketNum = h('b', '0');
     const basket = h('div.basket', '🧺', basketNum);
-    const big = h('div', { style: 'font-size:110px;font-weight:900' }, String(n));
+    const big = h('div', { style: 'font-size:110px;font-weight:900' }, ...numbers(n));
     const field = h('div.row', { style: 'max-width:760px' });
     for (let i = 0; i < total; i++) {
       const m = h('button.mush', '🍄');
@@ -152,9 +153,9 @@ export function compareRound(stage, api, max) {
   api.say('Které znaménko patří doprostřed? Zobáček se otvírá k většímu číslu.');
   stage.append(
     h('div', { style: 'display:flex;align-items:center;gap:30px' },
-      h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, beads(a, '', true), h('div', { style: 'font-size:80px;font-weight:900' }, a)),
+      h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, beads(a, '', true), h('div', { style: 'font-size:80px;font-weight:900' }, ...numbers(a))),
       q,
-      h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, beads(b, 'blue', true), h('div', { style: 'font-size:80px;font-weight:900' }, b))),
+      h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, beads(b, 'blue', true), h('div', { style: 'font-size:80px;font-weight:900' }, ...numbers(b)))),
     h('div.row', ...['<', '=', '>'].map((s) => {
       const c = h('button.card.sign', s);
       c.addEventListener('click', () => {
@@ -174,7 +175,7 @@ export function splitRound(stage, api, total) {
   const row = h('div.bead-row');
   for (let i = 0; i < total; i++) row.append(h('div.bead' + (i < a ? '.pink' : '.blue')));
   api.say([NUM[total], 'je', NUM[a], 'a kolik?']);
-  stage.append(row, h('div.eq', `${total} = ${a} + `, h('div.q', '?')));
+  stage.append(row, h('div.eq', ...numbers(`${total} = ${a} + `), h('div.q', '?')));
   numberButtons(stage, api, b, numberChoices(b, 0, total), `m:${total}`, () => 'Spočítej modré korálky.', `${total} = ${a} + ${b}`);
 }
 export function split(node) {
@@ -186,7 +187,7 @@ export function addRound(stage, api, max) {
   const [a, b] = pickNew(pairs(range(1, max - 1), (x) => range(1, max - x)), ([x, y]) => `ex:${x}+${y}`);
   api.say(['Kolik je', NUM[a], 'a', `${NUM[b]}?`]);
   stage.append(h('div.row', { style: 'align-items:center;gap:20px' }, beads(a, 'pink'), h('div', { style: 'font-size:60px;font-weight:900' }, '+'), beads(b, 'blue')));
-  stage.append(h('div.eq', `${a} + ${b} = `, h('div.q', '?')));
+  stage.append(h('div.eq', ...numbers(`${a} + ${b} = `), h('div.q', '?')));
   numberButtons(stage, api, a + b, numberChoices(a + b, 2, max), `ex:${a}+${b}`, () => 'Spočítej všechny korálky dohromady.', `${a} + ${b} = ${a + b}`);
 }
 export function add(node) {
@@ -199,7 +200,7 @@ export function subRound(stage, api, max) {
   const row = h('div.bead-row');
   for (let i = 0; i < a; i++) row.append(h('div.bead' + (i >= a - b ? '.gone' : '')));
   api.say([`${form(a, 'Byl', 'Byly', 'Bylo')} ${koralky(a)}.`, `${koralky(b)}`, `se ${form(b, 'odkutálel', 'odkutálely', 'odkutálelo')}.`, 'Kolik zůstalo?']);
-  stage.append(row, h('div.eq', `${a} − ${b} = `, h('div.q', '?')));
+  stage.append(row, h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?')));
   numberButtons(stage, api, a - b, numberChoices(a - b, 0, max), `ex:${a}-${b}`, () => 'Spočítej jen ty korálky, které zůstaly svítit.', `${a} − ${b} = ${a - b}`);
 }
 export function sub(node) {

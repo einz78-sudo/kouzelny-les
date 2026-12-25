@@ -1,9 +1,13 @@
 import { CHAR } from './art.js';
 import { VIEW, backdrop } from './scenes.js';
 import { S, personalize } from './state.js';
+import { rich, iconName } from './icons.js';
 import { speak, sfx, joinParts } from './speech.js';
 
 export const app = () => document.getElementById('app');
+
+// Vymění obsah prvku za text, ve kterém mohou být ikony.
+export const setRich = (el, text) => el.replaceChildren(...rich(text));
 
 // Malý pomocník na tvorbu prvků: h('div.card.big', { onclick }, 'text', child)
 export function h(sel, attrs, ...kids) {
@@ -17,7 +21,10 @@ export function h(sel, attrs, ...kids) {
     else if (k === 'style') el.style.cssText = v;
     else el.setAttribute(k, v);
   }
-  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(personalize(String(k))));
+  const words = cls.some((c) => c === 'emoji' || c === 'pic'); // obrázky ke slovům zatím zůstávají znaky
+  for (const k of kids.flat()) if (k != null && k !== false) { if (k instanceof Node) el.append(k); else { const t = personalize(String(k)); el.append(...(words ? [t] : rich(t))); } }
+  const only = el.childNodes.length === 1 && el.firstChild.dataset?.icon;
+  if (tag === 'button' && only && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', iconName(only));
   return el;
 }
 

@@ -8,6 +8,7 @@ import { CURSIVE } from '../data/cursive.js';
 import { speak, sfx, stop } from '../speech.js';
 import { form, showCount, numberChoices, NUM } from './math.js';
 import { writeLetter } from './writing.js';
+import { numbers, plates } from '../tiles.js';
 
 const COLORS = [
   { id: 'zluta', css: '', f: ['žlutý', 'žluté', 'žlutých'] },
@@ -67,12 +68,12 @@ function sumStep(stage, say, [[c1, a], [c2, b]]) {
   return new Promise((resolve) => {
     const row = (c, n) => h('div.bead-row', ...Array.from({ length: n }, () => h('div.bead' + (c.css ? '.' + c.css : ''))));
     const key = `ex:${a}+${b}`; let missed = false; let over = false; const q = h('div.q', '?');
-    stage.replaceChildren(h('div.row', { style: 'align-items:center' }, row(c1, a), row(c2, b)), h('div.eq', `${a} + ${b} = `, q),
+    stage.replaceChildren(h('div.row', { style: 'align-items:center' }, row(c1, a), row(c2, b)), h('div.eq', ...numbers(`${a} + ${b} = `), q),
       h('div.row.numrow', ...numberChoices(a + b, a + b > 10 ? 11 : 2, a + b > 10 ? 18 : 10).map((n) => {
-        const k = h('button.card', String(n));
+        const k = h('button.card', ...numbers(n));
         k.addEventListener('click', async () => {
           if (over) return;
-          if (n === a + b) { over = true; k.classList.add('ok'); q.textContent = n; stat(key, !missed); sfx.ok(); await wait(700); resolve(); return; }
+          if (n === a + b) { over = true; k.classList.add('ok'); q.replaceChildren(...numbers(n)); stat(key, !missed); sfx.ok(); await wait(700); resolve(); return; }
           missed = true; sfx.oops(); wiggle(k); showCount(stage, a + b); say('Spočítej všechny korálky.');
         });
         return k;
@@ -95,11 +96,11 @@ async function nameStep(stage, say, word) {
     const slots = toks.map(() => h('div.slot'));
     const hear = () => speak(`${word}.`, 'posypka');
     stage.replaceChildren(h('button.icon-btn', { onclick: hear }, '🔊'), h('div.slots', ...slots), h('div.row.tiles', ...shuffle(toks).map((t) => {
-      const k = h('button.card', h('span.letter', t));
+      const k = h('button.card', h('span.letter', ...plates(t)));
       k.addEventListener('click', async () => {
         if (k.classList.contains('gone')) return;
         if (t !== toks[pos]) { missed = true; sfx.oops(); wiggle(k); say('Které písmenko slyšíš teď?'); return; }
-        sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop'); k.classList.add('gone'); pos++;
+        sfx.pop(); slots[pos].replaceChildren(...plates(t)); slots[pos].classList.add('filled', 'pop'); k.classList.add('gone'); pos++;
         speak(`${LETTER_INFO[base(t)]?.sound || t}.`, 'posypka');
         if (pos === toks.length) { stat(`wb:${word}`, !missed); await wait(700); resolve(); }
       });

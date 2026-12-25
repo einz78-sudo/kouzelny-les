@@ -4,6 +4,7 @@ import { h, shuffle, pickNew, wait, wiggle, cheer } from '../ui.js';
 import { LETTER_INFO, UPPER, wordsFor } from '../data/letters.js';
 import { speak, sfx } from '../speech.js';
 import { CHAR, draw, still, vol, line, el, box, shadow, glow, scallop, mushroom, stone, flower, grass, at } from '../art.js';
+import { numbers } from '../tiles.js';
 
 const INK = '#2a2233';
 const soundOf = (l) => LETTER_INFO[l]?.sound || l;
@@ -116,7 +117,7 @@ export function hopRound(stage, api, { max, from, goal, hops = 0, key, ask, top,
     here.addEventListener('click', async () => {
       if (busy) return;
       if (pos === goal) {
-        busy = true; stones[pos].classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.textContent = goal;
+        busy = true; stones[pos].classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.replaceChildren(...numbers(goal));
         await api.ok(key, ['Ano!', `${api.num[goal]}.`], label); resolve();
       } else { wiggle(kumula); api.miss(key, wrong); }
     });

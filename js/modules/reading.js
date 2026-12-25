@@ -6,8 +6,10 @@ import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
 import { fireflyRound, hideRound } from './play.js';
+import { plates } from '../tiles.js';
 
-const L = (t) => h('span.letter', t);
+const L = (t) => h('span.letter', t); // slovo
+const P = (t) => h('span.letter', ...plates(t)); // jedno písmeno na destičce
 const say = (api, t) => speak(t, 'posypka');
 const soundOf = (l) => LETTER_INFO[l]?.sound || l;
 
@@ -28,7 +30,7 @@ export function intro(node) {
       if (i % 2 === 0) {
         // 1. stupeň: „Tohle je…“
         return new Promise((resolve) => {
-          const big = h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', l));
+          const big = h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', ...plates(l)));
           const pic = h('div.pic', info.pic);
           const go = h('button.btn.big.pink', 'Dál ➜');
           stage.append(h('div.row', { style: 'align-items:center' }, big, pic), h('div', { style: 'font-size:30px;font-weight:800' }, `Velké ${UPPER(l)} už znáš, tohle je malé ${l}.`), go);
@@ -42,7 +44,7 @@ export function intro(node) {
             const opts = choices(l, letters, Math.min(3, letters.length));
             api.say(['Ukaž mi', `${soundOf(l)}.`]);
             stage.append(h('div.row', ...opts.map((o) => {
-              const c = h('button.card', L(o));
+              const c = h('button.card', P(o));
               c.addEventListener('click', () => {
                 if (o === l) { c.classList.add('ok'); api.ok(`r:${l}`, null, l); resolve(); } else { wiggle(c); api.miss(`r:${l}`, ['Tohle je', `${soundOf(o)}.`, 'Najdi', `${soundOf(l)}.`]); }
               });
@@ -54,7 +56,7 @@ export function intro(node) {
       // 3. stupeň: „Co je tohle?“ – vyber obrázek, který začíná touto hláskou
       const opts = choices(l, letters, Math.min(3, letters.length));
       api.say('Co je tohle? Ukaž obrázek, který k tomu písmenku patří.');
-      stage.append(h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', l)));
+      stage.append(h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', ...plates(l))));
       stage.append(h('div.row', ...opts.map((o) => {
         const c = h('button.card.emoji', LETTER_INFO[o].pic);
         c.addEventListener('click', () => {
@@ -74,9 +76,9 @@ export function pairsRound(stage, api, letters, known) {
   const opts = choices(l, pool, 4);
   const shown = upToLow ? UPPER(l) : l;
   api.say(upToLow ? 'Najdi malé písmenko k velkému.' : 'Najdi velké písmenko k malému.');
-  stage.append(h('div.card', { style: 'height:auto;padding:10px 40px;background:#fff3a8' }, h('div.huge.letter', shown)));
+  stage.append(h('div.card', { style: 'height:auto;padding:10px 40px;background:#fff3a8' }, h('div.huge.letter', ...plates(shown))));
   stage.append(h('div.row', ...opts.map((o) => {
-    const c = h('button.card', L(upToLow ? o : UPPER(o)));
+    const c = h('button.card', P(upToLow ? o : UPPER(o)));
     c.addEventListener('click', () => {
       if (o === l) { c.classList.add('ok'); say(api, `${soundOf(l)}.`); api.ok(`r:${l}`, null, `${UPPER(l)} ${l}`); } else { wiggle(c); api.miss(`r:${l}`, ['Tohle je', `${soundOf(o)}.`, 'Hledáme', `${soundOf(l)}.`]); }
     });
@@ -130,11 +132,11 @@ export function buildRound(stage, api, known) {
     const hear = () => say(api, `${w}.`);
     const restart = () => { pos = 0; slots.forEach((s) => { s.textContent = ''; s.classList.remove('filled', 'pop'); }); buttons.forEach((b) => b.classList.remove('gone', 'shining')); };
     const buttons = tiles.map((t) => {
-      const c = h('button.card', L(t));
+      const c = h('button.card', P(t));
       c.addEventListener('click', async () => {
         if (c.classList.contains('gone') || pos === toks.length) return;
         if (t === toks[pos]) {
-          sfx.pop(); slots[pos].textContent = t; slots[pos].classList.add('filled', 'pop'); c.classList.add('gone');
+          sfx.pop(); slots[pos].replaceChildren(...plates(t)); slots[pos].classList.add('filled', 'pop'); c.classList.add('gone');
           speak(`${soundOf(base(t))}.`, 'posypka');
           pos++;
           if (pos === toks.length) { await wait(400); await api.ok(`wb:${w}`, ['Ano!', `${w}.`]); resolve(); }
