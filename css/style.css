@@ -245,6 +245,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .tray-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .tab { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; }
 .tab.on { background: var(--sun); }
+.tray.shut .tray-tabs { margin-bottom: 0; } .tray.shut .tray-content { display: none; }
 .tray-content { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
 .shop-card { flex: none; width: 118px; min-height: 118px; border-radius: 22px; border: 4px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; }
 .shop-card .e { font-size: 48px; line-height: 1.1; }
@@ -816,16 +817,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
   .housescr .topbar { position: absolute; left: 0; top: 0; padding: 6px; pointer-events: none; } .housescr .topbar .icon-btn { pointer-events: auto; width: 48px; height: 48px; } .housescr .topbar .chip { display: none; }
   .housescr .room { height: 100%; margin: 0 8px 0 60px; } .housescr .guide { top: 6px; left: calc(50% - 40px); } .housescr .bubble { font-size: 16px; padding: 6px 12px; }
   .housescr .tray { margin: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px; border-radius: 20px 0 0 20px; } .housescr .tray-tabs { gap: 4px; margin-bottom: 6px; } .housescr .tab { font-size: 12px; padding: 4px 8px; }
+  .housescr:has(.tray.shut) { grid-template-columns: minmax(0, 1fr) 100px; }
   .housescr .tray-content { flex: 1; min-height: 0; flex-direction: column; overflow: hidden auto; align-items: center; } .housescr .shop-card { width: 100px; min-height: 92px; }
 }
 
-/* Košík z lesa */
-.bsk { display: flex; align-items: center; gap: 12px; margin-left: auto; padding: 2px 14px; font-size: 22px; font-weight: 900; background: #fff; border: 3px solid var(--ink); border-radius: 999px; }
-.bsk > .paint { font-size: 34px; } .bsk span { display: flex; align-items: center; gap: 4px; } .bsk span .paint { font-size: 26px; }
-.bsk-need .paint { font-size: 25px; margin: 0; } .bsk-none { opacity: .28; filter: grayscale(1); }
-.bsk-found { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; } .bsk-found .paint { font-size: 62px; }
-.bsk-lack { font-size: 110px; line-height: 1; } .sheet > p { margin: 0; font-size: 26px; font-weight: 700; text-align: center; }
-@media (max-width: 640px), (max-height: 500px) { .bsk { gap: 7px; padding: 0 8px; font-size: 16px; } .bsk > .paint { font-size: 24px; } .bsk span .paint { font-size: 19px; } .bsk-lack { font-size: 64px; } .sheet > p { font-size: 18px; } }
+.sheet > p { margin: 0; font-size: 26px; font-weight: 700; text-align: center; }
+@media (max-width: 640px), (max-height: 500px) { .sheet > p { font-size: 18px; } }
 
 /* Tábořiště */
 .camp-flame { position: absolute; left: 0; bottom: 18%; pointer-events: none; }

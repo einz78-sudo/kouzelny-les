@@ -245,7 +245,6 @@ export const WALLS = {
 export const SURFACES = [
   [50, 200, 212], [104, 200, 307], [104, 200, 382], [104, 200, 452], // knihovna: vršek a 3 police
   [396, 606, 402],                                                   // komoda pod oknem
-  [668, 840, 432],                                                   // stůl
   [684, 830, 292],                                                   // police na zdi
   [872, 990, 200],                                                   // skříň nahoře
 ];
@@ -255,7 +254,8 @@ export function fromOldRoom([x, y], kind) {
   if (kind === 'wall') return [x, y];
   const k = OLD_SURFACES.findIndex(([a, b, t]) => Math.abs(y - t) < 2 && x > a - 2 && x < b + 2);
   if (k < 0) return [x, Math.max(y, 530)];
-  const [a, b] = OLD_SURFACES[k]; const [c, d, t] = SURFACES[k]; return [Math.round(c + ((x - a) / (b - a)) * (d - c)), t];
+  const [a, b] = OLD_SURFACES[k]; const [c, d, t] = SURFACES[k < 5 ? k : k - 1]; // stůl (k = 5) už v pokoji není, věci z něj jdou na komodu
+  return [Math.round(c + ((x - a) / (b - a)) * (d - c)), t];
 }
 export const FLOOR = [470, 630];
 

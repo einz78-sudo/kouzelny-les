@@ -19,14 +19,14 @@ const SPOT = {
 };
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
-  palanda: { parts: true, grow: 1.25, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
+  palanda: { parts: true, grow: 1, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
   hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
-  kreslo: { grow: 1.35, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
+  kreslo: { grow: 1.07, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště
 Object.assign(SPOT, {
-  stanek: { parts: true, grow: 1.25, clip: 156, anchor: HEAD, slots: { posypka: [66, 132, 0.17], holka: [101, 124, 0.25], kumula: [137, 133, 0.16] }, mood: 'asleep' },
-  klada: { grow: 1.3, anchor: SEAT, slots: { posypka: [56, 140, 0.24], holka: [100, 138, 0.38], kumula: [144, 140, 0.24] }, mood: 'sitting' },
+  stanek: { parts: true, grow: 1.06, clip: 156, anchor: HEAD, slots: { posypka: [66, 132, 0.17], holka: [101, 124, 0.25], kumula: [137, 133, 0.16] }, mood: 'asleep' },
+  klada: { grow: 1.1, anchor: SEAT, slots: { posypka: [56, 140, 0.24], holka: [100, 138, 0.38], kumula: [144, 140, 0.24] }, mood: 'sitting' },
   lodka: { parts: true, grow: 1.5, clip: 138, water: 432, anchor: HEAD, slots: { posypka: [50, 100, 0.23], holka: [100, 90, 0.33], kumula: [150, 101, 0.22] }, mood: 'sitting', move: 'camp-sail' },
 });
 const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];

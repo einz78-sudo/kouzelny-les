@@ -216,11 +216,20 @@ export const BADGES = [
   { id: 'festival', e: '🎉', name: 'Prvňáček z Kouzelného lesa' },
 ];
 
+// Kolik věcí se do pokoje vejde, aby v něm zůstalo místo na hraní; ostatní čekají v krabici a dají se vyměnit.
+// first = co zůstane venku, když je věcí moc (v tomhle pořadí).
+export const ROOM = {
+  dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
+  srub: { max: 7, first: ['krb', 'palanda', 'kreslo', 'stromecek', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
+  karavan: { max: 7, first: ['volant', 'hamaka', 'limonada', 'harmonika', 'dalekohled', 'drak', 'tulipany', 'lampion', 'zabka', 'palacinky'] },
+  tabor: { max: 7, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
+};
+
 // Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (scenes.js: cabinSvg).
 export const CABIN_ITEMS = [
   { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 590, y: 482, size: 420 },
-  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 852, y: 566, size: 250 },
-  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 330, y: 616, size: 170 },
+  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 822, y: 592, size: 320 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 345, y: 618, size: 215 },
   { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 100, y: 560, size: 300 },
   { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 250, y: 372, size: 58 },
   { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 470, y: 160, size: 130 },
@@ -248,9 +257,9 @@ export const VAN_ITEMS = [
 // Věci do letního tábořiště (scenes.js: campSvg). Otevře se s Letní slavností.
 export const CAMP_ITEMS = [
   { id: 'ohnik', e: '🔥', name: 'Oheň', kind: 'floor', x: 520, y: 566, size: 128 },
-  { id: 'stanek', e: '⛺', name: 'Stan', kind: 'floor', x: 176, y: 520, size: 270 },
+  { id: 'stanek', e: '⛺', name: 'Stan', kind: 'floor', x: 196, y: 540, size: 320 },
   { id: 'lodka', e: '🛶', name: 'Loďka', kind: 'floor', x: 500, y: 424, size: 150 },
-  { id: 'klada', e: '🪵', name: 'Kláda', kind: 'floor', x: 830, y: 612, size: 170 },
+  { id: 'klada', e: '🪵', name: 'Kláda', kind: 'floor', x: 830, y: 616, size: 200 },
   { id: 'burty', e: '🌭', name: 'Buřty', kind: 'small', x: 846, y: 462, size: 62 },
   { id: 'buben', e: '🥁', name: 'Buben', kind: 'small', x: 96, y: 622, size: 84 },
   { id: 'udice', e: '🎣', name: 'Udice', kind: 'floor', x: 706, y: 470, size: 130 },
@@ -261,23 +270,23 @@ export const CAMP_ITEMS = [
 // kind: wall = na zeď, floor = velký kus na podlahu, small = na nábytek nebo na zem.
 // x, y = výchozí místo v pokoji 1000 × 640 (y = spodek věci, u věcí na zeď střed), size = výška.
 export const ITEMS = [
-  { id: 'medvidek', e: '🧸', name: 'Medvídek', kind: 'small', x: 88, y: 212, size: 70 },
+  { id: 'medvidek', e: '🧸', name: 'Medvídek', kind: 'small', x: 152, y: 382, size: 66 },
   { id: 'susenky', e: '🍪', name: 'Sušenky', kind: 'small', x: 178, y: 382, size: 56 },
   { id: 'lucerna', e: '🏮', name: 'Lucernička', kind: 'wall', x: 760, y: 170, size: 60 },
   { id: 'zidlicka', e: '🪑', name: 'Židlička', kind: 'floor', x: 432, y: 560, size: 146 },
-  { id: 'gauc', e: '🛋️', name: 'Gauč', kind: 'floor', x: 150, y: 632, size: 250 },
+  { id: 'gauc', e: '🛋️', name: 'Gauč', kind: 'floor', x: 168, y: 632, size: 250 },
   { id: 'dort', e: '🎂', name: 'Dort', kind: 'small', x: 930, y: 200, size: 64 },
   { id: 'muffin', e: '🧁', name: 'Muffin pro Posypku', kind: 'small', x: 126, y: 382, size: 46 },
-  { id: 'akvarium', e: '🐠', name: 'Akvárium', kind: 'small', x: 566, y: 402, size: 78 },
-  { id: 'stojan', e: '🎨', name: 'Malířský stojan', kind: 'floor', x: 654, y: 562, size: 196 },
-  { id: 'klavir', e: '🎹', name: 'Klavír', kind: 'floor', x: 300, y: 532, size: 188 },
-  { id: 'postel', e: '🛏️', name: 'Postel s nebesy', kind: 'floor', x: 852, y: 634, size: 300 },
-  { id: 'radio', e: '📻', name: 'Rádio', kind: 'small', x: 162, y: 212, size: 76 },
+  { id: 'akvarium', e: '🐠', name: 'Akvárium', kind: 'small', x: 560, y: 402, size: 78 },
+  { id: 'stojan', e: '🎨', name: 'Malířský stojan', kind: 'floor', x: 300, y: 548, size: 196 },
+  { id: 'klavir', e: '🎹', name: 'Klavír', kind: 'floor', x: 690, y: 536, size: 188 },
+  { id: 'postel', e: '🛏️', name: 'Postel s nebesy', kind: 'floor', x: 850, y: 634, size: 300 },
+  { id: 'radio', e: '📻', name: 'Rádio', kind: 'small', x: 126, y: 212, size: 80 },
   { id: 'bublifuk', e: '🫧', name: 'Bublifuk', kind: 'small', x: 794, y: 292, size: 60 },
-  { id: 'lampicka', e: '🔮', name: 'Lampička', kind: 'small', x: 716, y: 292, size: 62 },
+  { id: 'lampicka', e: '🔮', name: 'Lampička', kind: 'small', x: 756, y: 292, size: 64 },
   { id: 'divadlo', e: '🎭', name: 'Divadlo', kind: 'small', x: 458, y: 402, size: 118 },
   { id: 'kostky', e: '🧱', name: 'Kostky', kind: 'small', x: 150, y: 307, size: 66 },
-  { id: 'vlacek', e: '🚂', name: 'Vláček', kind: 'small', x: 664, y: 630, size: 76 },
+  { id: 'vlacek', e: '🚂', name: 'Vláček', kind: 'small', x: 548, y: 633, size: 76 },
   { id: 'kocicka', e: '🐱', name: 'Kočička', kind: 'small', x: 322, y: 631, size: 64 },
   // Starší věci jen na ozdobu. Nově se nevyrábějí; kdo je má, najde je v krabici a může si je vyndat.
   { id: 'kyticka', e: '🌸', name: 'Kytička', kind: 'small', x: 502, y: 402, size: 60, old: true },

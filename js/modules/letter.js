@@ -40,7 +40,7 @@ export function invitations() {
   return out.map((x, k) => ({ ...x, pet: k ? second : first }));
 }
 
-// Další úkol daného předmětu (když v košíku chybí třeba dřevo).
+// Další úkol daného předmětu.
 export function nextOf(kind) {
   const s = S(); const list = Object.values(AREAS).filter((a) => a.kind === kind && areaOpen(a.id)).map((a) => ({ area: a, node: a.nodes.find((n, k) => !s.nodes[n.id]?.stars && isUnlocked(a, k)) }));
   const x = list.find((q) => q.node); if (x) return x;

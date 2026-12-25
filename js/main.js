@@ -41,7 +41,7 @@ function gate(k, id, open) {
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
 nav.node = (id, n) => { away = true; inParent = false; letterDone(); openNode(id, n); };
 nav.plan = () => { inParent = false; planScreen(); };
-nav.house = (id = 'dum') => gate('house', id, () => houseScreen('shop', id));
+nav.house = (id = 'dum') => gate('house', id, () => houseScreen(null, id));
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
 nav.meadow = (id) => gate('meadow', id, () => meadowScreen(id));

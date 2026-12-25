@@ -1,7 +1,7 @@
 import { puppet, doll } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, limitReached, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
-import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
+import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
@@ -23,10 +23,9 @@ import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
 import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
-import { nextOf, planGlass } from './modules/letter.js';
+import { planGlass } from './modules/letter.js';
 import { planOn, playState, plan, atLeast, CARDS } from './plan.js';
 import { planStrip, planFlags, nextChapter, chapterFlag } from './plan-strip.js';
-import { GOODS, KIND, MISSING, basket, count, missing, needs, use } from './basket.js';
 import { icon } from './icons.js';
 import { plates, numbers } from './tiles.js';
 
@@ -235,7 +234,7 @@ async function studio() {
 const HOMES = {
   dum: {
     title: '🏡 Domeček', items: ITEMS, floor: [530, 630], svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [350, 612], holka: [575, 616], kumula: [482, 624] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [346, 612], holka: [644, 612], kumula: [446, 620] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
@@ -251,7 +250,8 @@ const HOMES = {
   },
 };
 let homeId = 'dum';
-export function houseScreen(tab = 'shop', id = homeId) {
+// tab = otevřený šuplík; null = zavřený, takže má pokoj celou obrazovku
+export function houseScreen(tab = null, id = homeId) {
   homeId = id; const home = HOMES[id]; const floor = home.floor || FLOOR;
   if (tab === 'walls' && id !== 'dum') tab = 'shop';
   stop();
@@ -265,14 +265,22 @@ export function houseScreen(tab = 'shop', id = homeId) {
     for (const k of [...ITEMS.map((i) => i.id), 'char:posypka', 'char:holka', 'char:kumula']) delete s.itemPos2[k];
     save();
   }
-  // Malovaný pokoj má nábytek jinde než dřívější kreslený: rozestavené věci se jednou přestěhují s ním.
-  // Nábytek má nově skutečnou velikost, proto začíná na svém místě, aby nezakryl zbytek.
+  // Malovaný pokoj má nábytek jinde než dřívější kreslený: postavičky se jednou přestěhují s ním.
   if (!s.room2) {
-    s.room2 = 1; for (const k of ['postel', 'gauc', 'klavir', 'stojan', 'zidlicka', 'divadlo']) delete s.itemPos2[k];
-    for (const i of ITEMS) if (s.itemPos2[i.id]) s.itemPos2[i.id] = fromOldRoom(s.itemPos2[i.id], i.kind);
+    s.room2 = 1;
     for (const w of ['posypka', 'holka', 'kumula']) if (s.itemPos2[`char:${w}`]) s.itemPos2[`char:${w}`] = fromOldRoom(s.itemPos2[`char:${w}`], 'small');
     save();
   }
+  s.away ||= []; // věci uklizené v krabici
+  // V pokoji zůstane jen tolik věcí, aby bylo kde si hrát. fresh = právě vyrobená věc, ta zůstane vždycky.
+  const { max, first } = ROOM[id]; const inRoom = () => home.items.map((i) => i.id).filter((i) => s.items.includes(i) && !s.away.includes(i));
+  const tidyUp = (fresh) => {
+    const rank = (i) => (i === fresh ? -1 : first.includes(i) ? first.indexOf(i) : 99);
+    s.away.push(...inRoom().sort((a, b) => rank(a) - rank(b)).slice(max));
+  };
+  // Jednou: přebytečné věci do krabice a velký nábytek na nová místa.
+  s.airy ||= {};
+  if (!s.airy[id]) { s.airy[id] = 1; tidyUp(); for (const i of home.items) delete s.itemPos2[i.id]; save(); }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
   for (const k of Object.keys(s.itemPos2)) {
     if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
@@ -353,7 +361,6 @@ export function houseScreen(tab = 'shop', id = homeId) {
     if (line) el.onTap = () => { speak(line, who); };
     stage.append(el); people[who] = el;
   }
-  s.away ||= []; // věci uklizené v krabici
   for (const it of home.items.filter((i) => s.items.includes(i.id) && !s.away.includes(i.id))) {
     stage.append(things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
   }
@@ -361,42 +368,29 @@ export function houseScreen(tab = 'shop', id = homeId) {
   // Šuplík dole: dílna, tapety, kamarádi, odznaky
   const tabs = { shop: '🔨 Dílna', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
-  const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => houseScreen(k) }, v)));
+  const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
-  const make = (what, take, name, need) => {
-    const gift = s.gifts > 0;
-    if (!gift && missing(need).length) { lack(missing(need)[0]); return; }
+  const make = (what, take, name) => {
     const done = () => {
-      if (!gift) use(need); // materiál se spotřebuje, až je věc hotová; rozdělaná práce nic nestojí
       take(); save(); atLeast('house', 60); if (s.items.length >= 5) giveBadge('house');
-      houseScreen(tab);
+      houseScreen(tab === 'walls' ? tab : null);
       speak(['Hurá!', `${name}`, home.done], 'posypka');
     };
     sfx.tap();
     if (s.gifts > 0) { s.gifts--; sfx.win(); done(); } else workshop(what, done, () => houseScreen(tab));
   };
-  // Chybí materiál: řekni jaký a nabídni cestu rovnou k úkolu, za který se přinese.
-  const lack = (g) => {
-    sfx.pop(); const { area, node } = nextOf(KIND[g]);
-    const panel = h('div.mail', h('div.sheet', h('div.bsk-lack', pic('item', g)), h('p', MISSING[g]),
-      h('div.row', h('button.btn', { onclick: () => { stop(); sfx.tap(); panel.remove(); } }, 'Teď ne'), h('button.btn.green', { onclick: () => { stop(); sfx.ok(); if (limitReached()) nav.enough(); else nav.node(area.id, node); } }, 'Jdu do lesa ➜'))));
-    screen.append(panel); speak(MISSING[g], 'posypka');
-  };
   // Hotová věc: ťuknutím dole se uklidí do krabice, dalším ťuknutím se zase vyndá.
   const putAway = (id) => {
+    if (s.away.includes(id) && inRoom().length >= max) { sfx.pop(); g.say('V pokoji už je plno. Nejdřív něco ukliď do krabice, ať máme kde si hrát.'); return; }
     s.away = s.away.includes(id) ? s.away.filter((x) => x !== id) : [...s.away, id];
     save(); sfx.pop(); const left = tray.scrollLeft; houseScreen('shop'); document.querySelector('.tray-content').scrollLeft = left;
   };
-  const how = (need) => { // z čeho se věc vyrábí; co v košíku chybí, je bledé
-    if (s.gifts > 0) return h('div.price', '🎁 Vzít si');
-    const left = { ...basket() }; return h('div.price.bsk-need', ...needs(need).map((g) => { const has = left[g]-- > 0; const i = pic('item', g); if (!has) i.classList.add('bsk-none'); return i; }));
-  };
-  basket(); tabBar.append(h('div.bsk', pic('item', 'kosik'), ...Object.values(GOODS).map((g) => h('span', pic('item', g), String(count(g))))));
+  const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
   if (tab === 'shop') {
     for (const it of home.items) {
       const owned = s.items.includes(it.id); if (it.old && !owned) continue;
-      tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => s.items.push(it.id), it.name, it.id)) },
-        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how(it.id)));
+      tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => { s.items.push(it.id); tidyUp(it.id); }, it.name)) },
+        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how()));
     }
   } else if (tab === 'walls') {
     const TILES = { ruzova: ['🌸', '⚪', '🩷'], modra: ['⭐', '🔵', '🌙'], zelena: ['🍃', '🟢', '🌼'], zluta: ['🟡', '🟠', '⚪'] };
@@ -406,22 +400,21 @@ export function houseScreen(tab = 'shop', id = homeId) {
       tray.append(h('button.shop-card' + (s.wall === id ? '.on' : ''), {
         onclick: () => {
           if (owned) { s.wall = id; save(); sfx.tap(); houseScreen('walls'); return; }
-          make({ name: w.name, swatch: look, tiles: TILES[id] }, () => { s.walls.push(id); s.wall = id; }, `Tapeta ${w.name.toLowerCase()}`, `tapeta-${id}`);
+          make({ name: w.name, swatch: look, tiles: TILES[id] }, () => { s.walls.push(id); s.wall = id; }, `Tapeta ${w.name.toLowerCase()}`);
         },
-      }, h('span.swatch', { style: look }), h('span.n', w.name), owned ? h('div.price', s.wall === id ? '✔️' : 'Použít') : how(`tapeta-${id}`)));
+      }, h('span.swatch', { style: look }), h('span.n', w.name), owned ? h('div.price', s.wall === id ? '✔️' : 'Použít') : how()));
     }
   } else {
     for (const b of BADGES) tray.append(h('div.shop-card' + (s.badges.includes(b.id) ? '.on' : '.missing'), h('span.e', badgePic(b)), h('span.n', b.name)));
   }
   const screen = h('div.screen.housescr',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, home.title), h('div.spacer'), planGlass('house')),
-    room, h('div.tray', tabBar, tray), g.el);
+    room, h('div.tray' + (tab ? '' : '.shut'), tabBar, tray), g.el);
   screen.dataset.home = id;
   show(screen);
   enliven({ home: id, screen, stage, people, things });
   setTimeout(() => g.el.classList.add('hide'), 6000);
-  if (tab === 'shop' && !s.basketSeen) { s.basketSeen = 1; save(); g.say('Podívej, máme košík! Z lesa si do něj nosíš dřevo, látku a barvu a z nich tu vyrábíme.'); }
-  else if (tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : home.items.some((i) => s.items.includes(i.id)) ? home.full : home.empty);
+  if (!tab || tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : home.items.some((i) => s.items.includes(i.id)) ? home.full : home.empty);
 }
 
 // ---------------- Dost na dnes ----------------
