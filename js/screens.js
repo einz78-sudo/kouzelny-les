@@ -60,7 +60,7 @@ function areaProgress(id) {
 const FRIEND_AT = {
   skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [985, 742, 1], brucoun: [1130, 850, 1],
   prehazal: [250, 846, 2], mlsalek: [640, 566, 2], mostnik: [1050, 704, 2],
-  drak: [350, 822, 3], ficak: [930, 440, 3], straka: [1552, 742, 3],
+  drak: [320, 905, 3], ficak: [990, 400, 3], straka: [1140, 512, 3],
 };
 
 export function mapScreen(chapter, hint) {
@@ -244,7 +244,7 @@ const HOMES = {
   },
   karavan: {
     title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
-    spots: { posypka: [390, 604], holka: [582, 606], kumula: [488, 618] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
+    spots: { posypka: [384, 604], holka: [564, 606], kumula: [472, 618] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
   },
   tabor: {
     title: '⛺ Tábořiště', items: CAMP_ITEMS, svg: () => campSvg(), surfaces: CAMP_SURFACES, key: 'tabor:', done: 'je v táboře!',

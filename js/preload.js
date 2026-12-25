@@ -7,7 +7,7 @@ const poses = (re) => Object.keys(POSES).filter((k) => re.test(POSES[k].src)).ma
 // Pořadí, v jakém je dítě nejspíš uvidí.
 const next = () => [...new Set([
   'img/ostrov.webp', ...les('mapa-podzim'), ...poses(/postavy|bibi/), ...les(...['reading', 'writing', 'math'].map((a) => a + wide()), 'pokoj-domecek', 'pokoj-domecek-steny'),
-  ...['postel', 'gauc', 'stojan', 'divadlo', 'medvidek', 'klavir', 'zidlicka', 'radio', 'akvarium', 'lampicka', 'vlacek'].map((v) => `img/veci/${v}.webp`), ...les('paloucek-louka', 'paloucek-stran', 'paloucek-rybnik', 'paloucek-lesik', 'paloucek-zima', 'mapa-zima', ...['library', 'mill', 'bridge'].map((a) => a + wide()), 'pokoj-srub'), ...['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'kytara', 'sova', 'kolo'].map((v) => `img/veci/${v}.webp`), ...poses(/zviratka|straznici/),
+  ...['postel', 'gauc', 'stojan', 'divadlo', 'medvidek', 'klavir', 'zidlicka', 'radio', 'akvarium', 'lampicka', 'vlacek'].map((v) => `img/veci/${v}.webp`), ...les('paloucek-louka', 'paloucek-stran', 'paloucek-rybnik', 'paloucek-lesik', 'paloucek-zima', 'mapa-zima', ...['library', 'mill', 'bridge'].map((a) => a + wide()), 'pokoj-srub'), ...['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'kytara', 'sova', 'kolo'].map((v) => `img/veci/${v}.webp`), ...les('mapa-jaro', ...['castle', 'tower', 'market'].map((a) => a + wide()), 'pokoj-karavan', 'karavan-krajina'), ...['volant', 'hamaka', 'harmonika', 'dalekohled', 'zabka', 'tulipany', 'limonada'].map((v) => `img/veci/${v}.webp`), ...poses(/zviratka|straznici/),
 ])];
 const kept = []; // ať je prohlížeč hned nezahodí
 const load = (src) => new Promise((ok) => { const i = new Image(); i.fetchPriority = 'low'; i.onload = i.onerror = ok; i.src = src; kept.push(i); });

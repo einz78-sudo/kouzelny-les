@@ -21,7 +21,7 @@ const SPOT = {
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
   palanda: { parts: true, grow: 1, anchor: LIE, slots: { posypka: [137, 41, 0.2], holka: [120, 97, 0.27], kumula: [122, 157, 0.17] }, mood: 'asleep', lie: true },
-  hamaka: { parts: true, grow: 1.08, anchor: LIE, slots: { posypka: [72, 104, 0.15], holka: [101, 126, 0.29], kumula: [128, 108, 0.14] }, mood: 'asleep', lie: true, move: 'swing' },
+  hamaka: { parts: true, grow: 1.08, anchor: LIE, one: 'holka', near: { posypka: [440, 618], kumula: [572, 624] }, nap: true, slots: { posypka: [101, 124, 0.24], holka: [101, 128, 0.31], kumula: [101, 126, 0.24] }, mood: 'asleep', lie: true, move: 'swing' },
   kreslo: { parts: true, grow: 1, anchor: SEAT, one: 'holka', near: { posypka: [470, 604], kumula: [360, 620] }, slots: { posypka: [104, 128, 0.4], holka: [104, 130, 0.48], kumula: [104, 128, 0.36] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště
@@ -104,7 +104,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   const puffs = (list, el, gap = 130) => list.forEach((t, k) => setTimeout(() => { if (!el.isConnected) return; const [x, y] = at(el); puff(t, x + (k % 3 - 1) * 26, y + 10); }, k * gap));
 
   function lights() {
-    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 3 || inside('stanek').length === 3;
+    const asleep = inside('postel').length === 3 || inside('palanda').length === 3 || inside('hamaka').length === 1 || inside('stanek').length === 3;
     night.classList.toggle('on', light.lamp || light.stars || asleep); sky.classList.toggle('on', light.stars);
   }
 
@@ -121,7 +121,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       const who = hit?.closest?.('.slot3')?.dataset.who;
       endDance();
       if (who) { leave(who); greet(id); return true; }
-      if (sp.one) { if (inside(id).length) inside(id).forEach((w) => leave(w)); else sit(sp.one, id); return true; }
+      if (sp.one) { if (inside(id).length) { if (sp.nap) everyoneOut(id); else inside(id).forEach((w) => leave(w)); } else sit(sp.one, id); return true; }
       if (inside(id).length === 3) { everyoneOut(id); return true; }
       ALL.filter((w) => where[w] !== id).forEach((w, k) => setTimeout(() => { if (stage.isConnected && !busy) { sit(w, id, k < 2); } }, k * 260));
       return true;
@@ -160,16 +160,19 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     arrange(id);
     if (silent) return;
     slot.style.transformOrigin = '50% 100%'; glide(slot, from);
-    if (sp.near) for (const [w, [nx, ny]] of Object.entries(sp.near)) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(nx, ny); people[w].style.zIndex = 690; }
+    if (sp.near) for (const [w, [nx, ny]] of Object.entries(sp.near)) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(nx, ny); people[w].style.zIndex = 690; if (sp.nap) { people[w].classList.add('naps'); setTimeout(() => { if (people[w].classList.contains('naps')) nap(w); }, 560); } }
     sfx.pop();
     if (!quiet) greet(id);
   }
 
+  // Na jednom místě se houpe jeden, ostatní si zdřímnou vedle na koberečku.
+  function nap(w) { people[w].querySelector('.doll')?.mood('spi'); people[w].append(h('span.zz', 'z'), h('span.zz.two', 'z')); }
+  function wake(w) { if (!people[w].classList.contains('naps')) return; people[w].classList.remove('naps'); people[w].querySelector('.doll')?.mood('stoji'); people[w].querySelectorAll('.zz').forEach((z) => z.remove()); }
   function leave(who) {
     const id = where[who]; const slot = spots[id]?.slots.querySelector(`[data-who="${who}"]`); delete where[who];
     if (!slot) return;
     const from = slot.getBoundingClientRect(); const d = slot.querySelector('.doll'); d.mood('stoji'); people[who].append(d); people[who].classList.remove('gone'); slot.remove(); people[who].classList.remove('walking'); people[who].goHome(); glide(people[who], from);
-    if (spots[id].near) { ALL.forEach((w) => { if (!where[w] && w !== who) people[w].goHome(); }); }
+    if (spots[id].near) { ALL.forEach((w) => { wake(w); if (!where[w] && w !== who) people[w].goHome(); }); }
     if (SPOT[id].mood === 'asleep') hush();
     arrange(id);
   }
@@ -182,9 +185,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   async function greet(id) {
     const n = inside(id).length; const my = ++visit; if (!n) return;
     if (SPOT[id].mood === 'asleep') {
-      if (n < 3) return; // každý může spát i sám, ukolébavka je až pro všechny
+      if (n < 3 && !SPOT[id].nap) return; // každý může spát i sám, ukolébavka je až pro všechny
       await speak(SAY.postel[1], 'posypka');
-      if (my === visit && inside(id).length === 3 && stage.isConnected) play(LULLABY, { beat: 520, vol: 0.07, type: 'sine', bass: false, stage });
+      if (my === visit && inside(id).length === (SPOT[id].nap ? 1 : 3) && stage.isConnected) play(LULLABY, { beat: 520, vol: 0.07, type: 'sine', bass: false, stage });
     } else if (id === 'lodka') {
       if (n < 3) return;
       splash(); if (!(await speak('Ahoj, námořníci! Vyplouváme!', 'kumula'))) return;
@@ -229,7 +232,8 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
 
   // ---- Všichni se sejdou uprostřed ----
   function gather(places) {
-    for (const w of ALL) { if (where[w]) leave(w); people[w].classList.add('walking'); people[w].moveTo(places[w][0] + shift, places[w][1]); people[w].style.zIndex = 690 + (w === 'holka' ? 0 : 1); }
+    for (const w of ALL) if (where[w]) leave(w);
+    for (const w of ALL) { people[w].classList.add('walking'); people[w].moveTo(places[w][0] + shift, places[w][1]); people[w].style.zIndex = 690 + (w === 'holka' ? 0 : 1); }
   }
   function home() { for (const w of ALL) if (!where[w]) people[w].goHome(); setTimeout(() => ALL.forEach((w) => people[w].classList.remove('walking')), 500); }
 
@@ -440,7 +444,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     if (engine) { drive(false); sfx.ok(); home(); return true; }
     // Kdo leží v síti, jede vleže dál; ostatní si stoupnou k volantu a k oknu.
     const at0 = { holka: [236, 600], posypka: [410, 606], kumula: [530, 612] };
-    for (const w of ALL) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
+    for (const w of ALL) if (!where[w] && !people[w].classList.contains('naps')) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
     note(330, 0, 0.18, 'square', 0.07); note(330, 0.26, 0.3, 'square', 0.07);
     drive(true);
     speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, vol: 0.08, stage }))) return; });
