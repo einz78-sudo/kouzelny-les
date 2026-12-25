@@ -38,7 +38,7 @@ export function startScreen() {
   const go = h('button.btn.big.pink', 'Hrát ▶');
   const ask = S().name ? null : h('input', { placeholder: 'Jak se jmenuješ?', style: 'font-size:28px;padding:12px 20px;border-radius:999px;border:4px solid #2a2233;text-align:center;font-family:inherit;width:340px' });
   const friends = [['posypka', ''], ['postoj', '.mid'], ['kumula', '']].map(([p, c]) => { const d = puppet(p); return h(`button.st-friend${c}`, { 'aria-label': 'Kamarád', onclick: () => { sfx.pop(); d.react(); } }, d.el); });
-  const screen = h('div.screen.start', h('h1', 'Kouzelný svět'), h('div.st-trio', ...friends), ask, go);
+  const screen = h('div.screen.start', h('h1', 'Kouzelný ostrov'), h('div.st-trio', ...friends), ask, go);
   go.addEventListener('click', () => {
     if (ask && ask.value.trim()) { S().name = ask.value.trim(); save(); }
     sfx.unlock(); sfx.tap();
@@ -108,7 +108,7 @@ export function mapScreen(chapter, hint) {
 
   const gear = parentGear();
   const screen = h('div.screen.map', scene,
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => { sfx.tap(); nav.world(); } }, '🌍'), planOn() && h('button.icon-btn', { 'aria-label': 'Můj plán', onclick: () => { sfx.tap(); nav.plan(); } }, '🗓️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), planOn() && h('button.icon-btn', { 'aria-label': 'Můj plán', onclick: () => { sfx.tap(); nav.plan(); } }, '🗓️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
     gear);
   const strip = planStrip(screen, chapter); if (strip) screen.append(strip.el);
   show(screen);
@@ -433,7 +433,7 @@ export function enoughScreen() {
     h('div.trio', ...['posypka', 'kumula'].map((w) => { const el = h('div', { html: charSvg(w).innerHTML }); el.addEventListener('click', () => { sfx.tap(); cheer(el); }); return el; })),
     h('h2', 'Pro dnešek stačí 🌙'),
     h('p', 'Posypka a Kumula jdou spinkat. Les bude zítra zase čekat. Moc ti to dnes šlo, {jmeno}!'),
-    h('button.btn', { onclick: () => { sfx.tap(); nav.world(); } }, '🌍 Mapa světa'),
+    h('button.btn', { onclick: () => { sfx.tap(); nav.world(); } }, '🏝️ Kouzelný ostrov'),
     parentGear());
   show(screen);
   speak('Mňau, prrr… Pro dnešek stačí, {jmeno}. Moc ti to dnes šlo! Les bude zítra zase čekat.', 'posypka');

@@ -86,7 +86,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 10px 20px; position: relative; min-height: 0; }
 
 /* ---------- Úvod ---------- */
-.start { align-items: center; justify-content: center; gap: 22px; background: linear-gradient(rgba(233, 250, 252, .74), rgba(233, 250, 252, .5)), #7fcfdd url(../img/svet-sirka.webp) center / cover; }
+.start { align-items: center; justify-content: center; gap: 22px; background: linear-gradient(rgba(233, 250, 252, .74), rgba(233, 250, 252, .5)), #7fcfdd url(../img/ostrov.webp) center / cover; }
 .start h1 { font-size: 64px; margin: 0; letter-spacing: 1px; color: #5b3a52; text-shadow: 0 4px 0 #fff; text-align: center; }
 .st-trio { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; height: min(44vh, 48vw); } .st-friend { height: 66%; } .st-friend.mid { height: 100%; } .st-friend .pup { height: 100%; } .st-friend img { height: 100%; width: auto; }
 .trio { display: flex; align-items: flex-end; gap: 10px; }
@@ -854,11 +854,31 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .camp-bob { position: absolute; left: 50%; top: 58%; padding: 2cqw; margin: -5cqw; background: none; border: 0; font-size: 5cqw; line-height: 1; animation: float 2.6s ease-in-out infinite; } .camp-bob .paint { display: block; margin: 0; } .camp-bob.camp-dip { animation: campDip .28s ease-in-out infinite alternate; } @keyframes campDip { from { transform: translateY(1.6cqw) rotate(-14deg) scale(1.15); } to { transform: translateY(-1cqw) rotate(14deg) scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .item.camp-sail, .camp-lit::before, .camp-stick { animation: none; } }
 
-/* ---------- Mapa světa (js/world.js) ---------- */
+/* ---------- Kouzelný ostrov (js/world.js, js/island.js) ---------- */
 .worldscr, .gal, .ptscr { --ink: #5b3a52; color: var(--ink); } /* styl malovaných předloh: švestková linka místo černé */
-.worldscr { background: #86d2de; overflow: hidden; }
-.wm-sea { position: absolute; inset: 62px 0 0; }
-.wm-sea .wm { width: 100%; height: 100%; overflow: visible; display: block; }
+.worldscr { background: var(--sea, #86d2de); overflow: hidden; }
+.wm-sea { position: absolute; inset: 0; }
+.wm-sea { overflow: hidden; scrollbar-width: none; } .wm-sea::-webkit-scrollbar { display: none; } .wm-sea.roam { overflow: auto; -webkit-overflow-scrolling: touch; }
+.wm-land { position: absolute; } .wm-land .wm { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .wm-land > i, .wm-fog, .wm-fog > i { pointer-events: none; }
+.wm-art { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; transition: filter 1.5s; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) intersect, linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+.wm-land > i, .wm-fog > i { position: absolute; translate: -50% -50%; }
+.wm-waves { position: absolute; inset: 0; opacity: .6; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='110'%3E%3Cpath d='M20 24q14-10 28 0t28 0M130 79q14-10 28 0t28 0' fill='none' stroke='%23e9fdff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.wm-wave { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 20'%3E%3Cpath d='M4 12q19-14 38 0t38 0' fill='none' stroke='%23f2feff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: wm-wave 5.2s ease-in-out infinite; }
+@keyframes wm-wave { 0%, 100% { transform: translateX(-22%); opacity: 0; } 50% { transform: translateX(22%); opacity: .95; } }
+.wm-smoke { border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff 30%, #e9e2ee 72%); border: 2px solid rgba(91, 58, 82, .28); box-sizing: border-box; animation: wm-smoke 6s linear infinite; }
+@keyframes wm-smoke { 0% { transform: translate(0, 10%) scale(.35); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(95%, -330%) scale(1.5); opacity: 0; } }
+.wm-fog { position: absolute; inset: 0; } .wm-haze { border-radius: 50%; background: radial-gradient(closest-side, rgba(246, 248, 255, .97), rgba(246, 248, 255, .86) 45%, rgba(246, 248, 255, 0)); animation: wm-fog 13s ease-in-out infinite alternate; }
+.wm-puff { background: url(../img/mrak.webp) center / contain no-repeat; opacity: .8; animation: wm-fog 17s ease-in-out infinite alternate-reverse; }
+@keyframes wm-fog { from { transform: translateX(-7%) scale(.97); } to { transform: translateX(7%) scale(1.05); } }
+.wm-fog.stir { animation: wm-stir 2.6s ease-in-out; } @keyframes wm-stir { 35%, 55% { opacity: .62; } }
+.wm-window, .wm-lamp, .wm-beam { opacity: 0; transition: opacity 1.5s; } .wm-night .wm-window { opacity: 1; } .wm-night .wm-lamp { opacity: .95; }
+.wm-window { border-radius: 22%; background: rgba(255, 214, 96, .5); box-shadow: 0 0 14px 7px rgba(255, 206, 92, .6), 0 0 44px 20px rgba(255, 190, 80, .34); }
+.wm-lamp { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 170, .95), rgba(255, 205, 100, .45) 30%, rgba(255, 190, 80, 0)); }
+.wm-beam { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 178, .95), rgba(255, 232, 150, .4) 32%, rgba(255, 226, 140, 0)); } .wm-night .wm-beam { animation: wm-beam 4.5s ease-in-out infinite; } @keyframes wm-beam { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
+.wm-birds { position: absolute; left: 0; top: 24%; width: 80px; height: 60px; pointer-events: none; animation: wm-birds 46s linear infinite; } .wm-birds i { position: absolute; width: 34px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 16'%3E%3Cpath d='M2 6Q10-1 17 11Q24-1 32 6Q23 5 17 14Q11 5 2 6Z' fill='%23fffdf6' stroke='%235b3a52' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: wm-flap .7s ease-in-out infinite alternate; }
+@keyframes wm-flap { to { transform: scaleY(.35) translateY(4px); } } @keyframes wm-birds { 0% { transform: translate(-90px, 90px); } 45%, 100% { transform: translate(calc(100vw + 90px), -120px); } }
+.worldscr { transition: background 1.5s; } .worldscr.wm-night { background: #3f6690; } .wm-night .wm-art { filter: brightness(.62) saturate(.85) hue-rotate(12deg); } .wm-night .wm-waves { opacity: .22; } .wm-night .wm-wave { filter: brightness(.8); } .wm-night .wm-sea .pup { filter: brightness(.88); } .wm-night .wm-haze { filter: brightness(.72) saturate(1.6); } .wm-night .wm-puff, .wm-night .wm-smoke, .wm-night .wm-cloud { filter: brightness(.74); } .wm-night .wm-title { color: #fff6dc; } .wm-night .wm-birds { display: none; }
+@media (prefers-reduced-motion: reduce) { .wm-wave, .wm-haze, .wm-puff, .wm-fog.stir, .wm-birds i, .wm-night .wm-beam { animation: none; } .wm-wave { opacity: .8; } .wm-night .wm-beam { opacity: .7; } .wm-smoke, .wm-birds { display: none; } }
 .wm-title { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 34px; font-weight: 900; color: #2f5f6b; white-space: nowrap; pointer-events: none; }
 .wm-place { cursor: pointer; } .wm-place text { font-family: var(--font); }
 .wm-sign { transform-box: fill-box; transform-origin: center; }
@@ -867,7 +887,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes wm-drift { from { transform: translateX(-180px); } to { transform: translateX(calc(100vw + 40px)); } }
 .wm-place.picked .wm-sign > :first-child { fill: #ffe08a; }
 .wm-card { position: absolute; z-index: 6; left: 50%; top: 10px; transform: translate(-50%, -120%); opacity: 0; transition: transform .3s ease-out, opacity .2s; width: min(94%, 800px); box-sizing: border-box; display: flex; align-items: center; gap: 16px; background: var(--cream); border: 4px solid #5b3a52; border-radius: 28px; padding: 10px 20px; pointer-events: none; box-shadow: 0 8px 20px rgba(40, 60, 80, .25); }
-.wm-card.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; } .wm-who { display: flex; flex: none; align-items: flex-end; } .wm-who .pup { height: 116px; } .wm-who img { height: 100%; width: auto; } .wm-text { flex: 1; min-width: 0; } .wm-text b { font-size: 26px; } .wm-text p { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.3; } .wm-card .btn { flex: none; font-size: 24px; }
+.wm-card.low { top: auto; bottom: 14px; transform: translate(-50%, 120%); } .wm-card.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; } .wm-who { display: flex; flex: none; align-items: flex-end; } .wm-who .pup { height: 116px; } .wm-who img { height: 100%; width: auto; } .wm-text { flex: 1; min-width: 0; } .wm-text b { font-size: 26px; } .wm-text p { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.3; } .wm-card .btn { flex: none; font-size: 24px; }
 @media (max-width: 700px) { .wm-card { flex-wrap: wrap; gap: 6px 12px; padding: 8px 14px; } .wm-who .pup { height: 78px; } .wm-text b { font-size: 20px; } .wm-text p { font-size: 16px; } .wm-card .btn { width: 100%; font-size: 20px; padding: 8px; } }
 @media (max-height: 500px) { .wm-who .pup { height: 70px; } }
 .wm-place.tapped .wm-sign { animation: placeTap .35s; }
@@ -1024,7 +1044,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 }
 @media (max-width: 640px), (max-height: 500px) {
   .pt-btn { border-width: 3px; } .pt-ink { border-width: 3px; } .pt-bar { padding: 4px 6px; } .pt-desk { margin: 4px; }
-  .wm-title { font-size: 22px; } .wm-sea { inset: 40px 0 0; } .gal-frame { padding: 8px; } .gal-frame.none { font-size: 17px; } .gal .chip { font-size: 18px; }
+  .wm-title { font-size: 22px; } .gal-frame { padding: 8px; } .gal-frame.none { font-size: 17px; } .gal .chip { font-size: 18px; }
   .gal-floor { gap: 10px; padding: 0 10px 8px; } .gal-floor .bubble { font-size: 17px; padding: 8px 12px; } .gal-sheet { font-size: 14px; } .gal-sheet b { font-size: 44px; } .gal-view .btn { font-size: 17px; padding: 10px 14px; } .gal-view .row { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .gal-frame.fresh, .gal-flag, .gal-wing, .wm-cloud { animation: none; } .wm-cloud { left: 40%; } }
