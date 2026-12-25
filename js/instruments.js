@@ -58,6 +58,19 @@ const backing = {
 };
 export const VOICES = Object.keys(lead);
 
+// Nástroje Hudební akademie. Flétna je skoro čistý tón se šumem dechu, housle mají plný zvuk a chvějí se, trubka se otevírá s náběhem.
+function shiver(c, os, t, dur, depth, rate = 5.4) { const v = c.createOscillator(); const g = c.createGain(); v.frequency.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(depth, t + 0.28); v.connect(g); os.forEach((o) => g.connect(o.detune)); v.start(t); v.stop(t + dur + 0.3); }
+Object.assign(lead, {
+  fletna: (c, k, t, d, v = 1) => { const g = shape(c, t, d * 0.92, 0.2 * v, 0.05, 0.09); g.connect(bus); const hz = HZ(k + 12); const os = [[1, 1], [2, 0.16], [3, 0.05]].map(([m, a]) => { const q = c.createGain(); q.gain.value = a; q.connect(g); return wave(c, 'sine', hz * m, t, t + d + 0.3, q); }); shiver(c, os, t, d, 14); hiss(c, t, 0.09, hz * 1.5, 0.07 * v); hiss(c, t, Math.min(0.48, d), 2600, 0.014 * v); },
+  housle: (c, k, t, d, v = 1) => { const g = shape(c, t, d * 0.95, 0.085 * v, 0.09, 0.12); g.connect(bus); const body = filter(c, 'peaking', 1100, 1.2, g); body.gain.value = 6; const low = filter(c, 'lowpass', 4200, 0.6, body); shiver(c, [wave(c, 'sawtooth', HZ(k), t, t + d + 0.3, low), wave(c, 'sawtooth', HZ(k), t, t + d + 0.3, low, 4)], t, d, 22, 5.9); hiss(c, t, 0.1, 3300, 0.02 * v); },
+  trubka: (c, k, t, d, v = 1) => { const g = shape(c, t, d * 0.86, 0.11 * v, 0.035, 0.08); g.connect(bus); const f = filter(c, 'lowpass', 600, 1.4, g); f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(3000, t + 0.07); f.frequency.linearRampToValueAtTime(1900, t + Math.max(0.1, d)); wave(c, 'sawtooth', HZ(k), t, t + d + 0.2, f); wave(c, 'sawtooth', HZ(k), t, t + d + 0.2, f, 5); },
+});
+// Jeden tón v přesný čas t (hodiny zvuku), d v sekundách, v = síla. Drnkací nástroje a klavír dozní samy.
+export function play(voice, k, t, d = 0.5, v = 1) { const c = out(); if (!c) return; const at = t ?? c.currentTime; if (voice === 'kytara') pluck(c, k, at, 0.34 * v); else if (voice === 'klavir') hammer(c, k, at, 0.2 * v); else lead[voice](c, k, at, d, v); }
+export function chordAt(list, t, v = 1) { const c = out(); if (c) list.forEach((k, i) => pluck(c, k, (t ?? c.currentTime) + i * 0.028, 0.2 * v)); }
+// Doprovod do taktu: na první dobu hluboký tón, na ostatní akord. m = kolik dob má takt, n = kolikátá doba to je, k = tón melodie, podle kterého se vybere akord.
+export function pulse(m, n, k, t, v = 1) { const c = out(); if (!c) return; const ch = chord(k); if (n % m === 0) { pluck(c, ch[0] - 12, t, 0.34 * v); skin(c, t, 82, 0.3 * v, 0.24); } else ch.forEach((q) => pluck(c, q, t, 0.1 * v)); }
+
 // Zahraje jeden tón písničky i s doprovodem na dobách, které pod ním proběhnou. pos = kolikátá doba písničky to je, beat v sekundách.
 export function sound(voice, k, beats, pos, beat) {
   const c = out(); if (!c) return; const t = c.currentTime + 0.02;

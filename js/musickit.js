@@ -2,6 +2,7 @@
 import { h, wait } from './ui.js';
 import { MUSIC } from './music.js';
 import { nav } from './nav.js';
+import { sfx } from './speech.js';
 
 export const lesson = (o) => ({ school: MUSIC, exits: [[() => nav.music(), 'img/hudba/kamen-3.webp', 'Hrát si v altánu']], ...o });
 // Hraník každou větu řekne v jedné části jen poprvé, podruhé ji jen napíše do bubliny (Zdendacz: opakované pokyny jsou otravné). Reproduktor v bublině ji přečte znovu. Předvedení mluví vždycky (L.say).
@@ -50,3 +51,20 @@ export function carrier(L, { tap, drop, keep = false }) {
   };
 }
 export const quiet = (ms = 900) => wait(ms); // chvilka ticha před zvukem
+
+// Úlohy jedné části: kolikátá je na řadě, tečky a uložení. won() zapíše hotovou úlohu a vrátí, jestli je ještě další.
+export function rounds(L, part, key, n) {
+  const old = L.st.part > part; const count = tally(n); const r = { k: old ? 0 : Math.min(n - 1, L.st[key] || 0), count, won() {
+    if (r.k + 1 > (L.st[key] || 0) && !old) L.st[key] = r.k + 1; count.set(r.k + 1); if (r.k + 1 < n) L.keep(old ? 0 : (r.k + 1) / n); else L.passed(part + 1); return ++r.k < n;
+  } }; count.set(r.k); return r;
+}
+// Věci na místa: spots = místa (data-spot 0, 1, …), bank = kde věci čekají (data-spot bank). Co na místě leželo, vymění se.
+// settled(on, místo) se volá po každém položení, on = { místo: prvek }
+export function slots(L, { spots, bank, settled, tap }) {
+  const on = {}; const carry = carrier(L, { tap, drop(el, s) {
+    const old = Object.keys(on).find((k) => on[k] === el); const to = s.dataset.spot; if (to === 'bank') { if (old != null) delete on[old]; bank.append(el); sfx.pop(); return settled(on, null); }
+    const there = on[to]; if (there === el) return; if (old != null) delete on[old]; if (there) { if (old != null) { on[old] = there; spots[old].append(there); } else bank.append(there); }
+    on[to] = el; spots[to].append(el); settled(on, to);
+  } });
+  return { on, add: carry.add, clear: carry.clear, full: () => Object.keys(on).length === spots.length };
+}

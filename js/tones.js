@@ -23,7 +23,9 @@ function noise(at, dur, vol, type, freq, q = 1, rise, to) { const c = bus(); if 
 
 // Osm kamenů xylofonu: C dur od c1 do c2
 export const NOTES = [['C', 261.63], ['D', 293.66], ['E', 329.63], ['F', 349.23], ['G', 392], ['A', 440], ['H', 493.88], ['C', 523.25]].map(([name, freq], i) => ({ i, name, freq }));
-export function bar(i, at = now(), vol = 0.5) { const f = NOTES[i].freq; wave(f, at, 1.3, vol); wave(f * 2, at, 0.7, vol * 0.16 * (1 - i / 9)); wave(f * 3.98, at, 0.32, vol * 0.24); wave(f * 9.2, at, 0.07, vol * 0.12); noise(at, 0.03, vol * 0.16, 'bandpass', 2400); return 1; }
+export const bar = (i, at = now(), vol = 0.5) => pitch([0, 2, 4, 5, 7, 9, 11, 12][i], at, vol);
+// Kámen o výšce k půltónů od c1, i s těmi mezi kameny
+export function pitch(k, at = now(), vol = 0.5) { const f = 261.63 * 2 ** (k / 12); wave(f, at, 1.3, vol); wave(f * 2, at, 0.7, vol * 0.16 * (1 - k / 16)); wave(f * 3.98, at, 0.32, vol * 0.24); wave(f * 9.2, at, 0.07, vol * 0.12); noise(at, 0.03, vol * 0.16, 'bandpass', 2400); return 1; }
 export function drum(at = now(), vol = 0.8) { wave(190, at, 0.32, vol, 'sine', 0.003, 92); wave(420, at, 0.12, vol * 0.55, 'triangle', 0.002, 260); noise(at, 0.08, vol * 1.1, 'bandpass', 1000, 0.8); return 0.3; }
 export function triangle(at = now(), vol = 0.3) { for (const [m, d, v] of [[1, 2.4, 0.5], [2.41, 2.9, 0.8], [3.9, 2.1, 0.55], [5.36, 1.4, 0.35], [7.1, 0.8, 0.2]]) wave(1180 * m, at, d, vol * v, 'sine', 0.002); return 2; }
 

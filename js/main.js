@@ -19,9 +19,7 @@ import { sketchbook, sketchScreen } from './sketchbook.js';
 import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
 import { musicScreen, musicAcademy } from './music.js';
-import { silenceLesson } from './modules/silencelesson.js';
-import { rhythmLesson } from './modules/rhythmlesson.js';
-import { pitchLesson } from './modules/pitchlesson.js';
+import { LESSONS } from './modules/musiclessons.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -38,7 +36,7 @@ nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson
 // Hudební altán je jako galerie: volné hraní bez limitu a vedle něj akademie.
 nav.music = () => { away = true; inParent = false; musicScreen(); };
 nav.musicAcademy = () => { inParent = false; musicAcademy(); };
-nav.musicLesson = (id) => { inParent = false; ({ ticho: silenceLesson, rytmus: rhythmLesson, vyska: pitchLesson })[id](); };
+nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
