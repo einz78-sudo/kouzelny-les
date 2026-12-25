@@ -1,4 +1,5 @@
 import './pan.js';
+import './fit.js';
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached, today } from './state.js';
