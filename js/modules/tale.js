@@ -5,9 +5,10 @@ import { runExercise } from '../engine.js';
 import { speak, sfx, stop } from '../speech.js';
 import { S, save } from '../state.js';
 import { nav } from '../nav.js';
-import { picUrl } from '../pics.js';
+import { picUrl, petUrl } from '../pics.js';
 import { WHO, DOES, WHERE, WHEN, ORDER, ASK } from '../data/tales.js';
-import { CHAR, draw, still, vol, line, el, box, lin, at, tree, pine, grass, flower, mushroom, stone } from '../art.js';
+import { charUrl } from '../puppet.js';
+import { draw, still, vol, line, el, box, lin, at, tree, pine, grass, flower, mushroom, stone } from '../art.js';
 
 // ---------- Obrázek ----------
 const sky = (a, b, c) => `<rect width="640" height="360" fill="${lin(a, b, c, 'v')}"/>`;
@@ -26,11 +27,14 @@ const PLACE = {
 const cache = {};
 const placeUrl = (k) => (cache[k] ||= still(draw('0 0 640 360', PLACE[k], 'width="1280" height="720"')));
 const EMPTY = () => sky('#fffaf0', '#fff6e4', '#fdeed6');
-const actorUrl = (k) => (WHO[k].char ? (cache['c' + k] ||= still(CHAR[WHO[k].char])) : picUrl(...WHO[k].pic));
+// Kdo má malované pózy, ten opravdu spí a skáče; ostatní se při spaní jen položí (.lies).
+const MOODS = { spi: 'spi', skace: 'raduje', tanci: 'raduje', leta: 'raduje' };
+const lies = (k, does) => does === 'spi' && WHO[k].pic?.[0] === 'boss';
+const actorUrl = (k, does) => (WHO[k].char ? charUrl(WHO[k].char, MOODS[does] || 'stoji') : WHO[k].pic[0] === 'pet' ? petUrl(WHO[k].pic[1], does === 'spi' ? 'sleep' : '') : picUrl(...WHO[k].pic));
 const PROP = { spi: '💤', tanci: '🎵', kouzli: '✨', ji: '🎂', skace: '', leta: '' };
 
 export function scenePic(p) {
-  const actor = (k, side) => (k ? h(`div.actor${side}${p.does ? '.' + p.does : ''}`, h('img', { src: actorUrl(k), alt: '', draggable: 'false' }), PROP[p.does] ? h('span.prop.emoji', PROP[p.does]) : null) : null);
+  const actor = (k, side) => (k ? h(`div.actor${side}${p.does ? '.' + p.does : ''}${lies(k, p.does) ? '.lies' : ''}`, h('img', { src: actorUrl(k, p.does), alt: '', draggable: 'false' }), PROP[p.does] ? h('span.prop.emoji', PROP[p.does]) : null) : null);
   return h(`div.tale-pic${p.where ? '.' + p.where : ''}${p.when ? '.' + p.when : ''}`,
     h('img.bg', { src: p.where ? placeUrl(p.where) : (cache.none ||= still(draw('0 0 640 360', EMPTY, 'width="1280" height="720"'))), alt: '', draggable: 'false' }),
     h('div.mood'), actor(p.who, '.one'), actor(p.with, '.two'),

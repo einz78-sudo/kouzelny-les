@@ -3,7 +3,8 @@
 import { h, shuffle, pickNew, wait, wiggle, cheer } from '../ui.js';
 import { LETTER_INFO, UPPER, wordsFor } from '../data/letters.js';
 import { speak, sfx } from '../speech.js';
-import { CHAR, draw, still, vol, line, el, box, shadow, glow, scallop, mushroom, stone, flower, grass, at } from '../art.js';
+import { doll } from '../puppet.js';
+import { draw, still, vol, line, el, box, shadow, glow, scallop, mushroom, stone, flower, grass, at } from '../art.js';
 import { numbers } from '../tiles.js';
 
 const INK = '#2a2233';
@@ -97,7 +98,7 @@ export function hopRound(stage, api, { max, from, goal, hops = 0, key, ask, top,
   return new Promise((resolve) => {
     const n = max + 1; let pos = from, busy = false;
     const beads = Array.from({ length: hops }, () => h('i.bead.blue'));
-    const kumula = h('div.jumper', { html: CHAR.kumula });
+    const kumula = h('div.jumper', doll('kumula'));
     const place = () => {
       kumula.style.left = `${((pos + 0.5) / n) * 100}%`;
       stones.forEach((s, k) => s.classList.toggle('here', k === pos));
