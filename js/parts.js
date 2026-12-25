@@ -26,9 +26,10 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   L.present = async (steps, then) => {
     const run = ++L.run; stop(); L.locked = true; L.screen.classList.add('demo'); cleanUp = then;
     for (const f of steps) { await f(() => L.alive(run)); if (!L.alive(run)) return; }
+    if (school.pause) return void L.screen.classList.add('shown'); // počká, jestli Bibi chce ukázku ještě jednou
     release();
   };
-  function release() { L.run++; L.locked = false; L.screen.classList.remove('demo'); const then = cleanUp; cleanUp = () => {}; then(); }
+  function release() { L.run++; L.locked = false; L.screen.classList.remove('demo', 'shown'); const then = cleanUp; cleanUp = () => {}; then(); }
 
   const next = h('button.btn.green.wc-next', { hidden: true, onclick: () => { sfx.tap(); next.act(); } });
   // Tlačítko dál: bez act vede na další část, v poslední části lekci dokončí
@@ -41,10 +42,10 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
 
   const tabs = names.map((n, i) => h('button.wc-dot', { 'aria-label': n, title: n, onclick: () => { sfx.tap(); open(i); } }, `${i + 1}`));
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
-  function open(i, again) { L.run++; stop(); L.locked = false; cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin'); dots(); parts[i](again); }
+  function open(i, again) { L.run++; L.tidy?.(); stop(); L.locked = false; cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin', 'shown'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
   L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)),
-    h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'));
+    h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'), ...(school.pause ? [h('button.btn.wc-replay', { onclick: () => { sfx.tap(); open(now, true); } }, '🔁 Ukázat znovu'), h('button.btn.green.wc-mine', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Teď já ➜')] : []));
   L.screen = h(`div.screen.mx.wc${school.cls || ''}`,
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do akademie', onclick: leave(() => school.open()) }, '⬅️'), h('div.chip', step.name), h('div.wc-dots', ...tabs), h('div.spacer'), h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); open(now, true); } }, '🔁')),
     h('div.wc-room', h('div.mx-side', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (!L.screen.classList.contains('demo')) L.say(last); } }, '🔊'), text), h('div.mx-girl', doll.el)), room));

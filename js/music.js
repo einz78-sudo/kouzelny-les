@@ -16,7 +16,7 @@ const POSE = { postoj: 'hranik', maluje: 'hranik-hraje', napad: 'hranik-troubi',
 export function music() { const s = S(); return (s.music ||= { seen: {}, prog: {}, done: {}, facts: {}, song: null }); }
 export const MUSIC = {
   steps: STEPS, me: music, finished: (id) => { const m = music(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Hraník', who: 'hranik', pose: (p) => POSE[p] || p, icon: musicPic, open: () => nav.musicAcademy(), lesson: (id) => nav.musicLesson(id),
-  title: '🎓 Hudební akademie', back: ['Zpět do altánu', () => nav.music()], cls: '.mu-hall',
+  title: '🎓 Hudební akademie', back: ['Zpět do altánu', () => nav.music()], pause: true, cls: '.mu-hall',
   hello: 'Vítej v Hudební akademii! Tady spolu zjistíme, jak hudba funguje. Začneme tichem.', soon: 'Tuhle lekci teprve chystám.',
 };
 export const musicAcademy = () => academyScreen(MUSIC);

@@ -4,7 +4,7 @@ import { h, wait, shuffle } from '../ui.js';
 import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
-import { SOUNDS, shake, horn, now } from '../tones.js';
+import { SOUNDS, hush, shake, horn, now } from '../tones.js';
 import { musicPic, loudness } from '../music-art.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
@@ -12,8 +12,8 @@ import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 const NAME = { kukacka: 'Kukačka', sova: 'Sova', vcela: 'Včela', hodiny: 'Hodiny', kapky: 'Kapky', zvonek: 'Zvonek', dvere: 'Klepání na dveře', zaba: 'Žába', vitr: 'Vítr' };
 const EMOJI = { kukacka: '🐦', sova: '🦉', vcela: '🐝', kapky: '💧', dvere: '🚪', zaba: '🐸', vitr: '🍃' };
 const HEAR = [[['sova'], ['vcela', 'zvonek']], [['hodiny'], ['zaba', 'vitr']], [['zvonek', 'kapky'], ['sova', 'dvere']], [['zaba', 'vcela'], ['hodiny', 'kapky']], [['vitr', 'dvere', 'sova'], ['zvonek', 'vcela']]]; // [co se ozve, co na kartičkách přebývá]
-// ---- 2. část: hlasitost krabiček; dvě předvede Hraník ----
-const SHOWN = [0.02, 0.95]; const BOXES = [0.06, 0.7, 0.13, 1, 0.03, 0.55]; const loud = (v) => v > 0.35; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
+// ---- 2. část: v každé krabičce je něco jiného [co, nahlas?]; Hraník předvede písek, ten pak Bibi netřídí ----
+const BOXES = [['ryze', 0], ['mince', 1], ['voda', 0], ['kulicky', 1], ['knofliky', 1], ['rolnicky', 0]]; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
 // ---- 3. část: délky tónů v sekundách ----
 const HOLD = [[2], [0.35], [0.35, 1.7], [1.7, 0.35, 0.35], [0.35, 0.35, 1.7, 0.35]]; const long = (s) => s > 0.8;
 
@@ -29,11 +29,11 @@ export const silenceLesson = () => partsLesson(lesson({
   // ---- 1. Kdo se ozval? ----
   function who(again) {
     let k = done(0) ? 0 : st.heard; const count = tally(HEAR.length); const bank = h('div.mu-cards'); const ear = h('button.mu-ear', { 'aria-label': 'Poslechnout znovu', onclick: () => { if (!L.locked) ask(true); } }, pic(musicPic('ticho')));
-    let picked = new Set(); count.set(k); room.replaceChildren(ear, bank, count, L.foot);
+    let picked = new Set(); count.set(k); room.replaceChildren(ear, h('button.btn.mu-more', { onclick: () => { if (!L.locked) { sfx.tap(); ask(true); } } }, '👂 Ještě jednou'), bank, count, L.foot);
     async function ask(more) {
       const run = ++L.run; L.locked = true; room.classList.add('hush'); picked = new Set(); bank.querySelectorAll('.on').forEach((c) => c.classList.remove('on'));
-      if (!await say(more ? 'Pšt. Poslouchej.' : k ? 'Pšt. Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return;
-      await quiet(1100); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
+      if (more) { L.write('Poslouchej.', 'premysli'); hush(); await quiet(500); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; hush(); }
+      await quiet(1300); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
       room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? `Ozvaly se ${n} zvuky. Najdi je na kartičkách. Každá ti zahraje, jak zní.` : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
     }
     function deal() {
@@ -43,7 +43,7 @@ export const silenceLesson = () => partsLesson(lesson({
       const run = ++L.run; const on = !picked.has(s); on ? picked.add(s) : picked.delete(s); c.classList.toggle('on', on); if (!on) return sfx.tap();
       if (!await alone(s, run)) return;
       const want = HEAR[k][0]; if (picked.size < want.length) return; if (want.every((w) => picked.has(w))) return right(run);
-      if (picked.size >= want.length) { say(want.length > 1 ? 'Některá kartička zní jinak. Ťukni na ucho a poslechni si je znovu.' : 'Zní to stejně? Ťukni na ucho a porovnej.', 'premysli'); bank.querySelectorAll('.on').forEach((q) => q.classList.remove('on')); picked = new Set(); }
+      if (picked.size >= want.length) { say(want.length > 1 ? 'Některá kartička zní jinak. Poslechni si zvuky ještě jednou.' : 'Zní to stejně? Poslechni si zvuk ještě jednou a porovnej.', 'premysli'); bank.querySelectorAll('.on').forEach((q) => q.classList.remove('on')); picked = new Set(); }
     }
     async function right(run) {
       L.locked = true; bank.querySelectorAll('.mu-card').forEach((c) => c.classList.toggle('dim', !c.classList.contains('on'))); if (k + 1 > st.heard && !done(0)) st.heard = k + 1; count.set(k + 1); if (k + 1 < HEAR.length) keep(done(0) ? 0 : (k + 1) / HEAR.length); else passed(1);
@@ -52,28 +52,32 @@ export const silenceLesson = () => partsLesson(lesson({
     }
     if (st.met1 && !again) return deal();
     const demo = card('kukacka'); bank.replaceChildren(card('zaba'), demo); const run = () => L.run;
-    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => L.say('Pšt.', 'premysli'), () => quiet(1300), () => { ear.classList.add('on'); return alone('kukacka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kukačka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
+    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => { L.write('Pšt.', 'premysli'); hush(); return quiet(1900); }, () => { ear.classList.add('on'); return alone('kukacka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kukačka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
   }
 
-  // ---- 2. Krabičky potichu a nahlas ----
+  // ---- 2. Krabičky potichu a nahlas: vždycky jen jedna v ruce, v košících leží na porovnání písek od Hraníka ----
   function boxes(again) {
-    const place = {}; let shown = false; const make = (v, i) => { const b = h('button.mu-box', { 'aria-label': 'Krabička', 'data-v': v, style: `--c:${LIDS[i]}` }, h('span', pic(loudness(0)))); return b; };
+    const place = {}; let k = 0; let shown = false; const count = tally(BOXES.length);
+    const make = (what, isLoud, color) => { const b = h('button.mu-box', { 'aria-label': 'Krabička', style: `--c:${color}` }, h('span', pic(loudness(isLoud ? 3 : 0.3)))); b.play = () => { shake(what, isLoud); b.classList.remove('shaken'); void b.offsetWidth; b.classList.add('shaken'); }; return b; };
     const basket = (side, label, art) => h('div.mu-basket', { 'data-spot': side, 'aria-label': label }, pic(musicPic(art)), h('b', label), h('div.mu-in'));
-    const quietly = basket('ticho', 'Potichu', 'pst'); const loudly = basket('nahlas', 'Nahlas', 'roh'); const spots = { ticho: quietly, nahlas: loudly }; const bank = h('div.mu-bank', { 'data-spot': 'bank' });
-    const rattle = (b) => { shake(+b.dataset.v); b.classList.remove('shaken'); void b.offsetWidth; b.classList.add('shaken'); };
-    const carry = carrier(L, { tap: rattle, drop: (b, s) => { const to = s.dataset.spot; (to === 'bank' ? bank : spots[to].querySelector('.mu-in')).append(b); if (to === 'bank') delete place[b.dataset.v]; else place[b.dataset.v] = to; sfx.pop(); check(); } });
-    const lids = (list) => list.forEach((b) => { b.querySelector('img').src = loudness(1 + Math.round(+b.dataset.v * 2.2)); b.classList.add('open'); });
+    const spots = { ticho: basket('ticho', 'Potichu', 'pst'), nahlas: basket('nahlas', 'Nahlas', 'roh') }; const put = (b, side) => spots[side].querySelector('.mu-in').append(b);
+    const table = h('div.mu-one'); room.replaceChildren(h('div.mu-baskets.sort', spots.ticho, spots.nahlas), table, count, L.foot);
+    const all = BOXES.map(([what, isLoud], i) => Object.assign(make(what, isLoud, LIDS[i]), { i })); const sand = [make('pisek', 0, '#fffdf8'), make('pisek', 1, '#fffdf8')];
+    const next = () => { if (k >= all.length) return; table.replaceChildren(all[k]); carry.hold(all[k]); };
+    const carry = carrier(L, { keep: true, tap: (b) => b.play(), drop: (b, s) => {
+      const fresh = place[b.i] === undefined; place[b.i] = s.dataset.spot; put(b, s.dataset.spot); sfx.pop(); if (fresh) { k++; count.set(k); if (!done(1)) keep((k / BOXES.length) * 0.9); }
+      if (k < all.length) return next(); table.replaceChildren(); check();
+    } });
     function check() {
-      const n = Object.keys(place).length; L.hideNext(); if (n < BOXES.length) { if (!done(1)) keep((n / BOXES.length) * 0.9); return; }
-      if (!shown) { shown = true; lids(all); }
-      if (!BOXES.every((v) => (place[v] === 'nahlas') === loud(v))) return void say('Podívej se na víčka. Velké vlnky znamenají hlasitý zvuk. Nepatří některá krabička jinam?', 'premysli');
+      if (!shown) { shown = true; all.forEach((b) => b.classList.add('open')); }
+      if (!BOXES.every(([, isLoud], i) => (place[i] === 'nahlas') === !!isLoud)) return void say('Krabičky se otevřely. Velké vlnky znamenají hlasitý zvuk. Nepatří některá jinam?', 'premysli');
       L.locked = true; passed(2); offer('Další část ➜'); say('Čím větší vlnky, tím hlasitější zvuk.', 'napad');
     }
-    const all = BOXES.map(make); const lay = (list) => bank.replaceChildren(...list); room.replaceChildren(h('div.mu-baskets', quietly, loudly), bank, L.foot);
-    const mine = () => { quietly.querySelector('.mu-in').replaceChildren(); loudly.querySelector('.mu-in').replaceChildren(); lay(all); all.forEach(carry.add); st.met2 = 1; save(); say('Teď ty. Zatřes každou krabičkou a dej ji tam, kam patří.', 'postoj'); };
+    function samples() { sand.forEach((b, i) => { b.classList.add('open', 'sample'); put(b, i ? 'nahlas' : 'ticho'); b.onclick = () => { if (!L.locked) b.play(); }; }); }
+    const mine = () => { samples(); all.forEach(carry.add); count.set(0); next(); st.met2 = 1; save(); say('Teď ty. Ťukni na krabičku a poslouchej. Pak ťukni na koš, kam patří.', 'postoj'); };
     if (st.met2 && !again) return mine();
-    const two = SHOWN.map((v, i) => make(v, i + 4)); lay(two);
-    present([() => L.say('V krabičkách jsou zrníčka. Zvenku vypadají stejně, ale každá zní jinak.', 'postoj'), () => { rattle(two[0]); return wait(1200); }, () => L.say('Tahle je potichu.', 'premysli'), () => { quietly.querySelector('.mu-in').append(two[0]); sfx.pop(); return wait(600); }, () => { rattle(two[1]); return wait(1200); }, () => L.say('A tahle je nahlas.', 'napad'), () => { loudly.querySelector('.mu-in').append(two[1]); sfx.pop(); return wait(900); }], mine);
+    const show = (b) => () => { table.replaceChildren(b); b.play(); return wait(1500); };
+    present([() => { table.replaceChildren(sand[0]); return L.say('V každé krabičce se něco skrývá. Tady je písek.', 'postoj'); }, show(sand[0]), () => L.say('Tahle krabička je potichu.', 'premysli'), () => { put(sand[0], 'ticho'); sfx.pop(); return wait(700); }, show(sand[1]), () => L.say('A tahle je nahlas.', 'napad'), () => { put(sand[1], 'nahlas'); sfx.pop(); return wait(500); }], mine);
   }
 
   // ---- 3. Dlouhé a krátké tóny: Bibi drží trubku tak dlouho, jak zněl Hraníkův tón ----

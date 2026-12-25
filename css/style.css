@@ -1256,6 +1256,11 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .mu-hall { background: linear-gradient(rgba(255, 250, 244, .55), rgba(255, 250, 244, .55)), url(../img/hudba/sal.webp) 50% 0 / cover; }
 .mu-hall .ac-girl img, .mu-hall .mx-girl img { aspect-ratio: 1; }
 /* lekce */
+.wc-replay, .wc-mine { display: none !important; font-size: 21px; } .shown .wc-replay, .shown .wc-mine { display: flex !important; } .shown .mx-skip { display: none !important; }
+.sort .mu-basket { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: start; align-items: center; column-gap: 12px; min-height: 0; height: min(270px, 34vh); } .sort .mu-basket > img { width: min(64px, 8vh); } .sort .mu-in { grid-column: 1 / 3; min-height: 0; align-content: start; gap: 10px; } .sort .mu-box { width: min(88px, 11vh, 25%); }
+.mu-hall { overflow: clip; }
+@media (max-width: 500px) { .sort .mu-in { gap: 5px; width: 100%; } .sort .mu-box { width: 30%; border-radius: 10px; border-width: 3px; } } @media (orientation: landscape) and (max-height: 500px) { .sort .mu-in { gap: 5px; } .sort .mu-box { width: 9.5vh; border-width: 3px; border-radius: 9px; } }
+.mu-one { height: min(150px, 18vh); display: grid; place-items: center; } .mu-one .mu-box { width: min(136px, 16.5vh); border-radius: 28px; } .mu-box.sample { box-shadow: inset 0 0 0 4px #e6dcc8; }
 .mu-hall .wc-main { touch-action: none; border-radius: 26px; transition: background .5s; } .wc-main.hush { background: rgba(52, 44, 96, .5); }
 .mu-ear { width: min(210px, 25vh); aspect-ratio: 1; border-radius: 50%; background: #fffdf8; border: 6px solid var(--ink); display: grid; place-items: center; font-size: min(90px, 11vh); } .mu-ear img { width: 82%; } .mu-ear .ico { width: 1em; height: 1em; } .mu-ear.small { width: min(170px, 21vh); }
 .mu-ear.on { animation: mu-listen .9s ease-in-out infinite; } @keyframes mu-listen { 50% { box-shadow: 0 0 0 16px rgba(255, 253, 248, .55); } }
