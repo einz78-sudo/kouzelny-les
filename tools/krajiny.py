@@ -30,6 +30,17 @@ for n, fx in (('library', 1), ('mill', 1), ('bridge', .5)):
         k = Image.open(f'{OUT}/../veci/kolo.webp').resize((150, 150), Image.LANCZOS); im.paste(k, (735, 420), k)
     save(crisp(fit(im, 1600, 1067)), n, 74); save(crisp(fit(im, 900, 1295, fx)), f'{n}-vyska', 74)
 save(crisp(fit(load('pokoj-srub'), 1600, 1024)), 'pokoj-srub', 78)
+save(crisp(fit(load('mapa-jaro'), 2000, 1250)), 'mapa-jaro')
+for n in ('castle', 'tower', 'market'):
+    im = load(f'misto-{n}'); save(crisp(fit(im, 1600, 1067)), n, 74); save(crisp(fit(im, 900, 1295, 1)), f'{n}-vyska', 74)
+# Karavan: modrá okna jsou díry, za nimi jede krajina. Krajina je pás, jehož konec plynule přechází v začátek.
+im = crisp(fit(load('pokoj-karavan'), 1600, 1024)); a = np.asarray(im).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+m = (b > 205) & (b - r > 25) & (g > r + 8); lab, n = nd.label(nd.binary_opening(m, iterations=2)); size = nd.sum(m, lab, range(1, n + 1))
+m = nd.binary_dilation(nd.binary_fill_holes(np.isin(lab, [i + 1 for i, s in enumerate(size) if s > 20000])), iterations=3)
+im.putalpha(Image.fromarray(((~m) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))); save(im, 'pokoj-karavan', 80)
+im = load('karavan-krajina').crop((0, 0, 1493, 600)); over = 200; w = im.width - over; t = np.linspace(0, 1, over)[None, :, None]; t = t * t * (3 - 2 * t)
+a = np.asarray(im).astype(np.float32); a[:, :over] = a[:, w:] * (1 - t) + a[:, :over] * t; save(Image.fromarray(a[:, :w].round().astype(np.uint8)), 'karavan-krajina', 76)
+save(crisp(fit(load('pokoj-tabor'), 1600, 1024)), 'pokoj-tabor', 78)
 for n in ('reading', 'writing', 'math'):  # pozadí úkolů na šířku a na výšku (na výšku je vidět domek vpravo)
     im = load(f'misto-{n}'); save(fit(im, 1600, 1067), n, 74); save(fit(im, 900, 1295, 1), f'{n}-vyska', 74)
 # Palouček: šířky míst jsou v MEADOW (js/scenes.js), každé kromě prvního přesahuje o 130 doleva a prolne se

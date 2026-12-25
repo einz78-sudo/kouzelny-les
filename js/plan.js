@@ -4,7 +4,7 @@
 import { S, save, today } from './state.js';
 
 export const CARDS = {
-  reading: { name: 'Čtení', work: true }, writing: { name: 'Psaní', work: true }, math: { name: 'Počítání', work: true },
+  reading: { name: 'Čtení', work: true }, writing: { name: 'Psaní', work: true }, math: { name: 'Počítání', work: true }, practice: { name: 'Opakování', work: true },
   house: { name: 'Domeček' }, meadow: { name: 'Palouček' },
 };
 export const TIMES = [5, 10, 15]; // minuty hraní na výběr

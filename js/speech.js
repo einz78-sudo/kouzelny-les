@@ -140,7 +140,7 @@ function playFile(file, rate = 1) {
 
 // Cizí jména čte český hlas po písmenkách, proto dostane jejich výslovnost. Na displeji zůstává správný pravopis.
 // Každé nové cizí jméno v textech patří i sem, v tom pádu, ve kterém ve větě je. Totéž platí při generování nahrávek.
-const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel' };
+const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', Rembrandt: 'Rembrant', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel' };
 export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.replaceAll(name, how), t);
 
 // Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
@@ -186,7 +186,7 @@ function ac() {
   if (ctx && ctx.state !== 'running') ctx.resume();
   return ctx;
 }
-export const audio = ac; // společný zvukový výstup, používá ho i js/tones.js
+export const audio = ac; // společný zvukový výstup pro js/tones.js a js/instruments.js
 function tone(freq, start, dur, type = 'sine', vol = 0.18) {
   const c = ac(); if (!c) return;
   const o = c.createOscillator(); const g = c.createGain();

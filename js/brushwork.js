@@ -3,6 +3,7 @@
 import { Stroke, COLORS, W, H } from './modules/paint.js';
 import { overpaint } from './mixing.js';
 import { Wash } from './watercolor.js';
+import { FACE_KINDS, stamp } from './faces.js';
 
 const NAMES = ['cervena', 'oranzova', 'zluta', 'svetlezelena', 'zelena', 'svetlemodra', 'modra', 'fialova', 'ruzova', 'telova', 'hneda', 'cerna'];
 const hex = (c) => (c[0] === '#' ? c : COLORS[NAMES.indexOf(c)][0]);
@@ -28,7 +29,8 @@ export function plan(draw, seed) {
   // Vodovky: color null = čistá voda, dip = kolikrát se štětec namočil. dry = kolik kroků se nechá rozpíjet a pak uschne.
   const water = (color, dip, size, pts) => { stroke('voda', color || 'modra', size, pts, { shake: 3 }); Object.assign(list[list.length - 1], { dip, clean: !color }); };
   const dry = (n = 60) => list.push({ tool: 'schne', pts: Array(n + 60).fill(0), wait: n });
-  draw({ stroke, fill, rnd, j, water, dry }); return list;
+  const part = (k, x, y, w, r = 0) => list.push({ tool: 'oblicej', item: { k, x, y, w, h: (w * FACE_KINDS[k].h) / FACE_KINDS[k].w, r }, pts: Array(30).fill(0) }); // oči, obočí nebo pusa
+  draw({ stroke, fill, rnd, j, water, dry, part }); return list;
 }
 
 export class Hand {
@@ -41,11 +43,13 @@ export class Hand {
   back(c) { this.stop(); this.p.drawImage(c, 0, 0); this.wash?.load(c.wash); this.look(); } // i s vodou, která ještě neuschla
   stop() { this.now = null; this.w.clearRect(0, 0, W, H); }
   start(q) {
+    if (q.tool === 'oblicej') { this.stop(); this.p.save(); this.p.scale(SCALE, SCALE); stamp(this.p, q.item); this.p.restore(); this.now = { q, i: 0 }; return; }
     if (q.tool === 'voda' || q.tool === 'schne') { this.wash ||= new Wash(W, H); if (q.tool === 'voda') this.wash.begin(q.clean ? null : q.color, q.size, q.dip); this.now = { q, i: 0 }; return; }
     this.stop(); if (q.tool === 'pastelka') overpaint(this.paper, this.m, q.color); this.now = { q, s: new Stroke(this.w, q.tool, q.color, q.size), i: 0 }; }
   // Přidá nejvýš n bodů, vrátí, kolik jich použila; dokončený tah otiskne na papír
   move(n) {
     const { q, s } = this.now; const to = Math.min(q.pts.length, this.now.i + n); const used = to - this.now.i;
+    if (q.tool === 'oblicej') { this.now.i = to; if (to === q.pts.length) this.now = null; return used; }
     if (!s) { for (; this.now.i < to; this.now.i++) { if (q.tool === 'voda') this.wash.add(...q.pts[this.now.i]); this.wash.step(q.tool === 'voda' ? 0 : this.now.i < q.wait ? 0.2 : 15); } if (to === q.pts.length) { this.now = null; if (q.tool === 'schne') { this.wash.bake(this.p, this.paper.width, this.paper.height); this.wash.clear(); } } return used; } for (; this.now.i < to; this.now.i++) s.add(...q.pts[this.now.i], this.now.i * 9, q.flat);
     if (to === q.pts.length) { s.end(); this.p.drawImage(this.top(), 0, 0); this.stop(); } return used;
   }

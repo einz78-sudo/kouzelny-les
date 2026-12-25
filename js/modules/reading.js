@@ -1,7 +1,7 @@
 // Světlinka písmen – čtení (průvodkyně Posypka).
 // Montessori: třístupňová lekce, hlásky, pohyblivá abeceda, sebekontrola s nápovědou.
-import { h, shuffle, pickNew, chance, rand, wait, wiggle, cheer } from '../ui.js';
-import { LETTER_INFO, UPPER, wordsFor, tokenize, base, ALL_LETTERS } from '../data/letters.js';
+import { h, shuffle, pickNew, pick, chance, wait, wiggle, cheer } from '../ui.js';
+import { LETTER_INFO, UPPER, wordsFor, withLetters, tokenize, base, ALL_LETTERS } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
@@ -53,8 +53,8 @@ export function intro(node) {
           });
         });
       }
-      // 3. stupeň: „Co je tohle?“ – vyber obrázek, který začíná touto hláskou
-      const opts = choices(l, letters, Math.min(3, letters.length));
+      // 3. stupeň: „Co je tohle?“ – vyber obrázek, ve kterém je tahle hláska. V jiném slově z nabídky být nesmí (autobus má taky o).
+      const opts = choices(l, letters.filter((x) => x === l || !tokenize(LETTER_INFO[x].try[0]).map(base).includes(l)), 3);
       // Obrázky jsou jiné než ty, které předtím ukázala Posypka, takže si dítě hlásku musí najít samo.
       const [word] = info.try;
       api.say('Co je tohle? Ukaž obrázek, který k tomu písmenku patří.');
@@ -96,10 +96,17 @@ export function pairs(node) {
   });
 }
 
+// Slova pro jedno kolo: každé druhé (první, třetí…) má v sobě některé z nových písmen.
+function asked(node, i, fits = () => true) {
+  const all = wordsFor(node.known).filter(([w]) => fits(w)); const fresh = withLetters(all, node.letters || []);
+  return i % 2 === 0 && fresh.length >= 2 ? fresh : all;
+}
+const short = (w) => tokenize(w).length <= 5; // na skládání z písmenek
+
 // --- Přečti a ukaž ---
-export function readRound(stage, api, known) {
+export function readRound(stage, api, known, ask = wordsFor(known)) {
   const words = wordsFor(known);
-  const [w, pic] = pickNew(words, ([x]) => `wd:${x}`);
+  const [w, pic] = pickNew(ask, ([x]) => `wd:${x}`);
   const others = shuffle(words.filter(([x]) => x !== w)).slice(0, 2);
   const opts = shuffle([[w, pic], ...others]);
   api.say('Přečti slovo a ukaž správný obrázek.');
@@ -117,15 +124,14 @@ export function read(node) {
   runExercise({
     area: 'reading', node, rounds: 5,
     intro: 'Prrr. Teď budeš číst ty, {jmeno}! Já jen poslouchám a předu.',
-    round: (stage, i, api) => (i % 2 ? readRound : hideRound)(stage, api, node.known),
+    round: (stage, i, api) => (i % 2 ? readRound : hideRound)(stage, api, node.known, asked(node, i)),
   });
 }
 
 // --- Pohyblivá abeceda: slyšíš slovo a skládáš ho z písmenek ---
-export function buildRound(stage, api, known) {
+export function buildRound(stage, api, known, ask = wordsFor(known).filter(([w]) => short(w))) {
   return new Promise((resolve) => {
-    const words = wordsFor(known).filter(([w]) => tokenize(w).length <= 5);
-    const [w, pic] = pickNew(words, ([x]) => `wb:${x}`);
+    const [w, pic] = pickNew(ask, ([x]) => `wb:${x}`);
     const toks = tokenize(w);
     const distract = shuffle(known.filter((k) => !toks.map(base).includes(k))).slice(0, 2);
     const tiles = shuffle([...toks, ...distract]);
@@ -146,7 +152,7 @@ export function buildRound(stage, api, known) {
           wiggle(c);
           const l = base(toks[pos]);
           api.miss(`r:${l}`, ['Poslouchej:', `${w}.`, 'Jaké písmenko tam slyšíš teď?'], {
-            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`,
+            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`, hide: `${w}.`,
             hint: () => shine(buttons.find((b, k) => tiles[k] === toks[pos] && !b.classList.contains('gone'))), help: ['Poslouchej:', `${w}.`, 'Hledáme', `${soundOf(l)}.`],
           });
         }
@@ -167,13 +173,15 @@ export function build(node) {
   runExercise({
     area: 'reading', node, rounds: 4,
     intro: 'Mňau! Tady je pohyblivá abeceda. Poslechni si slovo a poskládej ho.',
-    round: (stage, i, api) => buildRound(stage, api, node.known),
+    round: (stage, i, api) => buildRound(stage, api, node.known, asked(node, i, short)),
   });
 }
 
+// Strážce a záchrana: písmenka, čtení a skládání. Které je na řadě, řekne node.kinds (js/modules/boss.js).
+export const READING_KINDS = (node) => (node.type === 'rescue' && node.known.length < 8 ? ['pairs'] : ['pairs', 'read', 'build']);
 export const readingBossRound = (stage, api, node) => {
-  const r = rand(0, 99) / 100;
-  if (r < 0.34 || (node.type === 'rescue' && node.known.length < 8)) return (chance(0.5) ? pairsRound : fireflyRound)(stage, api, node.letters || node.known, node.known);
-  if (r < 0.67) return (chance(0.5) ? readRound : hideRound)(stage, api, node.known);
-  return buildRound(stage, api, node.known);
+  const kind = pick(node.kinds || READING_KINDS(node)); const i = chance(0.5) ? 0 : 1;
+  if (kind === 'pairs') return (chance(0.5) ? pairsRound : fireflyRound)(stage, api, node.letters || node.known, node.known);
+  if (kind === 'read') return (chance(0.5) ? readRound : hideRound)(stage, api, node.known, asked(node, i));
+  return buildRound(stage, api, node.known, asked(node, i, short));
 };

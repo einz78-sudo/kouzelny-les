@@ -86,7 +86,7 @@ export function present(shows, { screen, stage, guide, who, round }) {
       async tap(el) { await go(el); paw.classList.add('press'); el.click(); await pause(260); paw.classList.remove('press'); },
       async count(els, from = 0) { for (const [k, el] of els.entries()) { await go(el); el.classList.add('told'); await guide.say(`${NUM[from + k + 1]}.`); live(); } },
     };
-    const api = { guide, stage: own, who, say: (t) => (d.asked = guide.say(t)), miss() {}, async ok(key, text) { guide.cheer(); await (last = guide.say(text || 'Ano!')); } };
+    const api = { guide, stage: own, who, say: (t, o) => (d.asked = guide.say(t, o)), miss() {}, async ok(key, text) { guide.cheer(); await (last = guide.say(text || 'Ano!')); } };
     screen.classList.add('showing'); stage.after(own); screen.append(paw, skip);
     (async () => {
       for (const s of shows) { own.replaceChildren(); paw.style.opacity = 0; deal(() => round(own, 0, api), s.tape); await s.play(d); await last; await pause(900); }

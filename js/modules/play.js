@@ -64,10 +64,11 @@ const HIDE = {
   kamen: () => at(104, 96, 1.6, stone('#b3bccd')),
   kos: () => shadow(104, 142, 70, 11) + vol('M34 66H166Q160 124 142 140Q100 148 58 140Q40 124 34 66Z', '#d2935a', { w: 12, tex: line('M36 86H164M40 104H160M46 122H154M62 68v72M88 68v76M114 68v76M140 68v72', '#8a5530', 4, 0.5) }) + vol(box(26, 54, 148, 20, 10), '#e2ab6e', { w: 5, sw: 4.5 }),
 };
-export function hideRound(stage, api, known) {
+// ask = z čeho se losuje hledané slovo, ostatní věci jsou ze všech známých slov
+export function hideRound(stage, api, known, ask = wordsFor(known)) {
   return new Promise((resolve) => {
     const words = wordsFor(known);
-    const [w, pic] = pickNew(words, ([x]) => `wd:${x}`);
+    const [w, pic] = pickNew(ask, ([x]) => `wd:${x}`);
     const opts = shuffle([[w, pic], ...shuffle(words.filter(([x]) => x !== w)).slice(0, 4)]);
     const spots = shuffle(Object.keys(HIDE));
     let busy = false;
