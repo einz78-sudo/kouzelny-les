@@ -1,10 +1,10 @@
 // Most přes desítku – 2. kapitola počítání (průvodce Kumula).
 // Montessori: zlatá desítková tyčinka + jednotlivé korálky (desítkové tabulky), desítkový rámeček
 // a doplnění do desítky. Od konkrétního (korálky) k abstraktnímu (číslice).
-import { h, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
+import { h, rand, wiggle, wait, pick, pickNew } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
-import { NUM, beads, numberChoices, numberButtons, range, pairs } from './math.js';
+import { NUM, beads, numberChoices, numberButtons, range, pairs, drawPair } from './math.js';
 import { planks } from './planks.js';
 import { numbers } from '../tiles.js';
 
@@ -66,7 +66,7 @@ export function line(node) {
 
 // --- Porovnej do 20 ---
 export function compare20Round(stage, api) {
-  const a = rand(5, 20); const b = chance(0.2) ? a : rand(5, 20);
+  const [a, b] = drawPair(range(5, 20));
   const sign = a > b ? '>' : a < b ? '<' : '=';
   const q = h('div.q', '?');
   api.say('Které znaménko patří doprostřed?');
