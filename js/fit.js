@@ -8,10 +8,13 @@ function over(stage) { // kolikrát je obsah větší než místo
     if (e.closest('.wpic, svg, .emoji, .pup') && !e.matches('.wpic, .emoji, .pup')) continue;
     const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
   }
-  return r < l ? 0 : Math.max((r - l) / (s.width - 8), (b - t) / (s.height - 4), (s.left - l) / s.width + 1, (r - s.right) / s.width + 1, (s.top - t) / s.height + 1, (b - s.bottom) / s.height + 1);
+  if (r < l) return 0;
+  const say = stage.parentElement?.querySelector(':scope > .guide .bubble')?.getBoundingClientRect(); const floor = Math.min(s.bottom, say?.height ? say.top : 1e9) + 2; // bublina průvodce může být vyšší než on
+  const wide = s.width + 8; const high = floor - s.top; // pár bodů do stran nevadí
+  return Math.max((r - l) / wide, (b - t) / high, (s.left - 8 - l) / wide + 1, (r - s.right - 8) / wide + 1, (s.top - t) / high + 1, (b - floor) / high + 1);
 }
 function fit(stage) {
-  stage.style.zoom = ''; if (!small() || stage.querySelector('canvas:not(.pup canvas), .firefly')) return; // psaní a světlušky počítají s polohou prstu
+  stage.style.zoom = ''; if (!small() || stage.querySelector('canvas:not(.pup canvas)')) return; // psaní počítá s polohou prstu
   for (let z = 1; z >= LEAST && over(stage) > 1.005; z -= 0.06) stage.style.zoom = z;
 }
 let waiting = 0; let late = 0;

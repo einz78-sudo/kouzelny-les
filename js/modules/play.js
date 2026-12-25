@@ -40,8 +40,8 @@ export function fireflyRound(stage, api, letters, known) {
         if (lowOf(t) !== l) { wiggle(f); api.miss(`r:${l}`, ['Tohle je', `${soundOf(lowOf(t))}.`, 'Hledáme', `${soundOf(l)}.`]); return; }
         got++; f.classList.add('gone'); sfx.pop();
         if (got === mine.length) busy = true; else speak(`${soundOf(l)}.`, 'posypka');
-        const a = f.getBoundingClientRect(), b = lantern.getBoundingClientRect(), n = got;
-        const move = `translate(${b.x + b.width / 2 - a.x - a.width / 2}px, ${b.y + b.height / 2 - a.y - a.height / 2}px) scale(.3)`;
+        const a = f.getBoundingClientRect(), b = lantern.getBoundingClientRect(), n = got, z = +f.closest('.stage')?.style.zoom || 1; // zmenšený úkol na telefonu (js/fit.js)
+        const move = `translate(${(b.x + b.width / 2 - a.x - a.width / 2) / z}px, ${(b.y + b.height / 2 - a.y - a.height / 2) / z}px) scale(.3)`;
         f.firstChild.animate?.([{ transform: 'none', opacity: 1 }, { transform: move, opacity: 0.6 }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
         await wait(520);
         f.style.visibility = 'hidden'; count.children[n - 1].classList.add('on'); lantern.style.setProperty('--lit', n / mine.length); cheer(lantern);
