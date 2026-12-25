@@ -113,7 +113,7 @@ export const faceLesson = () => partsLesson({
     const p = stage(STORIES.mrkev, { locked: () => true }); room.replaceChildren(h('div.hl-round', h('div.hl-card', p.el)), L.foot);
     const arc = (x, y, rx, ry, a, b) => Array.from({ length: 13 }, (_, i) => { const t = a + ((b - a) * i) / 12; return [x + Math.cos(t) * rx, y + Math.sin(t) * ry]; }); const lines = (...ps) => async (on) => { for (const q of ps) await p.auto(q, on, 0); };
     const blob = (x, y) => [...arc(x, y, 5, 7, 0, 6.3), ...arc(x, y, 2, 3, 0, 6.3)];
-    present([() => say('Zajíček našel obří mrkev.', 'postoj'), () => say('Myslím, že má radost. Nakreslím mu velké oči.', 'maluje'), lines(blob(104, 186), blob(156, 186)), () => say('Zvednuté obočí.'), lines(arc(104, 172, 15, 11, 3.5, 5.9), arc(156, 172, 15, 11, 3.5, 5.9)), () => say('A pusu od ucha k uchu.'), lines(arc(130, 212, 32, 26, 0.1, 3.04), [[98, 214], [162, 214]]), () => say('Tak to vidím já.', 'napad')], () => { st.sawTale = 1; keep(st.part > 1 ? 0 : st.tale / TALES.length); deal(); });
+    present([() => say('Zajíček našel obří mrkev.', 'postoj'), () => say('Myslím, že má radost. Nakreslím mu velké oči.', 'maluje'), lines(blob(104, 186), blob(156, 186)), () => say('Zvednuté obočí.'), lines(arc(104, 172, 15, 11, 3.5, 5.9), arc(156, 172, 15, 11, 3.5, 5.9)), () => say('A pusu od ucha k uchu.'), lines(arc(130, 232, 32, 22, 0.1, 3.04), [[98, 234], [162, 234]]), () => say('Tak to vidím já.', 'napad')], () => { st.sawTale = 1; keep(st.part > 1 ? 0 : st.tale / TALES.length); deal(); });
   }
 
   // ---- 3. Moje postavička ----
