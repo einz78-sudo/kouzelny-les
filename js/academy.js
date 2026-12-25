@@ -4,6 +4,7 @@ import { S, save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
+import { diploma } from './diploma.js';
 import { STEPS } from './data/academy.js';
 
 const PAINT = ['#e8584a', '#f29a3c', '#f2c84e', '#8cc152', '#4bb58f', '#64aee6', '#6a7fe0', '#a070e0', '#e07ac0', '#e8584a'];
@@ -15,7 +16,9 @@ export function academy() {
 }
 export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] = 1; save(); }
 
-export function academyScreen() {
+export const wholeWay = () => { const a = academy(); return STEPS.every((t) => a.done[t.id]); };
+
+export function academyScreen(paper = false) {
   stop(); const me = academy(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
   const next = STEPS.find((t) => open(t) && !known(t.id));
   const doll = puppet('postoj', 'Muchomůrka'); const text = h('span'); let last = '';
@@ -25,7 +28,7 @@ export function academyScreen() {
   const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${open(t) && begun(t.id) ? '.part' : ''}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i]};--p:${Math.max(0.08, me.prog[t.id] || 0)}`, onclick: () => {
     if (open(t)) return leave(() => nav.lesson(t.id)); sfx.pop();
     say(t.lesson ? `Nejdřív dokonči lekci ${STEPS.find((q) => q.id === t.need).name}.` : `${t.name}. Tuhle lekci teprve chystám.`, 'premysli');
-  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'hotovo' }, '✓') : !t.lesson ? h('small', 'chystá se') : open(t) && begun(t.id) ? h('small', 'rozdělané') : null));
+  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.img || t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'hotovo' }, '✓') : !t.lesson ? h('small', 'chystá se') : open(t) && begun(t.id) ? h('small', 'rozdělané') : null));
   const line = h('div.ac-line'); const path = h('div.ac-path', line, ...steps);
   // Cesta se vine tam a zpátky; kolik je zastávek v řadě, záleží na tvaru displeje.
   function lay() {
@@ -41,12 +44,21 @@ export function academyScreen() {
   function facts() {
     sfx.tap(); if (screen.querySelector('.ac-facts')) return; const mine = STEPS.filter((t) => t.fact);
     const panel = h('div.ac-facts', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Zajímavosti')),
-      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, 'muchomurka'); } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
+      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, 'muchomurka'); } }, h('span.ac-tray', h('img', { src: `img/technika/${t.img || t.id}.webp`, alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
     screen.append(panel);
   }
 
-  const screen = h('div.screen.ac', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do galerie', onclick: () => leave(() => nav.gallery()) }, '⬅️'), h('div.chip', '🎓 Akademie umění'), h('div.spacer'), h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
+  const hello = () => say(known('mix') ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.');
+  // Diplom za celou cestu: poprvé se ukáže sám, pak čeká pod tlačítkem
+  function award() {
+    if (screen.querySelector('.ac-award')) return; stop(); const text = 'umí míchat barvy, stínovat, malovat vodovkami, tisknout i kreslit v zrcadle.';
+    const panel = h('div.ac-facts.ac-award', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); if (!last) hello(); } }, '⬅️'), h('h2', 'Diplom')), h('div.ac-paper', diploma({ id: 'umeni', title: 'Diplom z Akademie umění', text, sign: 'Muchomůrka', who: [puppet('napad', 'Muchomůrka').el, h('img', { src: 'img/muchomurka/maluje.webp', alt: '' })] })));
+    screen.append(panel); speak('Prošla jsi celou akademii. Tenhle diplom je tvůj. Všechny nástroje na tebe čekají v editoru.', 'muchomurka');
+  }
+
+  const screen = h(wholeWay() ? 'div.screen.ac.whole' : 'div.screen.ac', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do galerie', onclick: () => leave(() => nav.gallery()) }, '⬅️'), h('div.chip', '🎓 Akademie umění'), h('div.spacer'), wholeWay() ? h('button.gal-lesson.ac-book.ac-dip', { onclick: () => { sfx.tap(); award(); } }, '🎓 Diplom') : null, h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
     path, h('div.ac-foot', h('div.ac-girl', doll.el), h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say(last); } }, '🔊'), text)));
   show(screen); lay(); const ro = new ResizeObserver(() => { if (screen.isConnected) lay(); else ro.disconnect(); }); ro.observe(path);
-  say(known('mix') ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.');
+  if (wholeWay() && (paper || !S().diplomas?.umeni)) return award();
+  hello();
 }

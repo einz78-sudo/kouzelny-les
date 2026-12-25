@@ -7,6 +7,7 @@ import { partsLesson } from '../parts.js';
 import { Stroke, flatness, ICON } from './paint.js';
 import { draw, vol, line, el, box } from '../art.js';
 import { copies, together } from '../mirror.js';
+import { printOn } from '../prints.js';
 
 const INK = '#5b3a52'; const PAPER = '#fffdf8'; const GROUND = 320; const X = 320;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -65,6 +66,7 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink, fold
   const use = (t) => { tool = t; tools.childNodes.forEach((b) => b.classList.toggle('on', b.dataset.t === t)); if (ink) tools.firstChild.innerHTML = ICON.pastelka(ink()).replaceAll('#2a2233', INK); }; use(main);
   return {
     el: box, tools, use,
+    stamp(o) { printOn(x, { ...o, x: o.x * 2, y: o.y * 2, w: o.w * 2 }); }, // otisk (js/prints.js)
     // průměrná tmavost bodů, pro které test(x, y) platí: 0 = čistý papír, 1 = černá
     dark(test) {
       sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; let sum = 0; let n = 0;

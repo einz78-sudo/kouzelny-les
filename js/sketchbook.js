@@ -25,10 +25,11 @@ const KIT = {
   voda: { name: 'Vodovky', art: tool('voda', '#e8584a'), need: 'water', open: { tool: 'voda' } }, cista: { name: 'Čistá voda', art: pic('water'), need: 'water', open: { tool: 'voda' } }, sucho: { name: 'Sušení sluníčkem', art: pic('slunce'), need: 'water', open: { tool: 'voda' } },
   obliceje: { name: 'Oči, obočí a pusy', art: `<span>${partTile('oci-kulate')}</span>`, need: 'faces', open: { faces: true } },
   zrcadlo: { name: 'Kouzelné zrcadlo', art: `<span>${mirrorIcon(6)}</span>`, need: 'mirror', open: { mirror: 6 } },
+  tiskatko: { name: 'Tiskátka', art: tool('tiskatko', '#e8584a'), need: 'print', open: { tool: 'tiskatko' } },
   warm: { name: 'Teplé barvy', art: pic('slunce'), need: 'warm', open: { set: 'warm' } }, cold: { name: 'Studené barvy', art: pic('vlocka'), need: 'warm', open: { set: 'cold' } },
 };
 const THICK = { stetec: ['tenký', 'střední', 'silný'], voda: ['tenký štětec', 'střední štětec', 'silný štětec'], other: ['tenká', 'střední', 'silná'] };
-const label = (q) => KIT[q.kit].name + (q.size == null || /tvary|obliceje|zrcadlo|paleta|warm|cold|cista|sucho/.test(q.kit) ? '' : `, ${(THICK[q.kit] || THICK.other)[q.size]}`);
+const label = (q) => KIT[q.kit].name + (q.size == null || /tvary|obliceje|zrcadlo|tiskatko|paleta|warm|cold|cista|sucho/.test(q.kit) ? '' : `, ${(THICK[q.kit] || THICK.other)[q.size]}`);
 const brushes = (n) => h('span.sk-level', { 'aria-label': LEVEL[n], html: [1, 2, 3].map((i) => `<i${i > n ? ' class="off"' : ''}>${ICON.stetec('#e8584a').replaceAll('#2a2233', '#5b3a52')}</i>`).join('') });
 
 export function sketchbook() {

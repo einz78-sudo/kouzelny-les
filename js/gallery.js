@@ -8,7 +8,9 @@ import { puppet } from './puppet.js';
 
 // Omalovánky: soubor img/omalovanky/<id>.webp (2048 × 1536, černé obrysy na bílé). Dělají je tools/omalovanky.py a tools/bake.js.
 export const PAGES = [
-  ['muchomurka', 'Muchomůrka'], ['posypka', 'Posypka'], ['kumula', 'Kumula'], ['kamaradi', 'Kamarádi'], ['kumula-leti', 'Kumula letí'], ['muchomurka-odpociva', 'Odpočinek'], ['zviratka', 'Zvířátka z lesa'], ['galerie', 'Kouzelná galerie'], ['domecek', 'Domeček'],
+  ['Kamarádi', [['muchomurka', 'Muchomůrka'], ['posypka', 'Posypka'], ['kumula', 'Kumula'], ['kamaradi', 'Všichni spolu'], ['kumula-leti', 'Kumula letí'], ['muchomurka-odpociva', 'Odpočinek'], ['hranik', 'Slůně Hraník']]],
+  ['Strážci lesa', [['skritek-podzim', 'Popletený skřítek'], ['vydra', 'Vydra Kaňka'], ['brucoun', 'Medvěd Bručoun'], ['trpaslik', 'Trpaslík Přeházal'], ['mlsalek-sala', 'Myšák Mlsálek'], ['mostnik-cepice', 'Trol Mostník'], ['drak', 'Drak Zapomněnec'], ['straka', 'Straka Blyštivka']]],
+  ['Zvířátka a místa', [['zviratka', 'Zvířátka z lesa'], ['galerie', 'Kouzelná galerie'], ['domecek', 'Domeček']]],
 ];
 const FRAMES = ['#e8a13a', '#d9607f', '#5c8fe6', '#5fae5a', '#9a6fd0', '#b8763f'];
 const TALK = [
@@ -124,7 +126,7 @@ export async function galleryScreen(fresh = null) {
     const card = (label, inside, page) => h('button.gal-page', { onclick: () => leave(() => (page === 'photo' ? nav.photo() : nav.paint(null, page))) }, inside, h('b', label));
     const own = pics.filter((p, i) => p.lines && pics.findIndex((q) => q.photo === p.photo) === i); // každá omalovánka z fotky jednou
     const panel = h('div.gal-pick', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Co si vybereš?')),
-      h('div.gal-pages', card('Čistý papír', h('span.gal-blank', '✏️'), null), card('Z fotky', h('span.gal-blank', '📷'), 'photo'), ...own.map((p) => card('Moje omalovánka', h('img', { src: url(p.lines), alt: '', draggable: 'false' }), { lines: p.lines, photo: p.photo })), ...PAGES.map(([id, name]) => card(name, h('img', { src: `img/omalovanky/${id}.webp`, alt: '', loading: 'lazy', draggable: 'false' }), id))));
+      h('div.gal-pages', card('Čistý papír', h('span.gal-blank', '✏️'), null), card('Z fotky', h('span.gal-blank', '📷'), 'photo'), ...own.map((p) => card('Moje omalovánka', h('img', { src: url(p.lines), alt: '', draggable: 'false' }), { lines: p.lines, photo: p.photo })), ...PAGES.flatMap(([group, list]) => [h('h3', group), ...list.map(([id, name]) => card(name, h('img', { src: `img/omalovanky/${id}.webp`, alt: '', loading: 'lazy', draggable: 'false' }), id))])));
     screen.append(panel); speak('Vyber si čistý papír, nebo omalovánku. Můžeš do ní i něco přikreslit.', 'muchomurka');
   }
 

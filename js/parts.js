@@ -5,7 +5,7 @@ import { save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
-import { academy, finished } from './academy.js';
+import { academy, finished, wholeWay } from './academy.js';
 import { STEPS } from './data/academy.js';
 
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
@@ -20,7 +20,7 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
   // Rada po tahu: text se v bublině ukáže vždy, nahlas zazní jen jednou za čas a nikdy neskočí do rozmluvené věty
   const heard = new Map(); let talking = 0;
   const speakUp = L.say; L.say = async (t, pose) => { talking++; try { return await speakUp(t, pose); } finally { talking--; } };
-  L.hint = (t, pose) => { if (t === last) return; const now = Date.now(); if (talking || now - (heard.get(t) || 0) < 45000) { last = t; text.textContent = t; doll.pose(pose); return; } heard.set(t, now); L.say(t, pose); };
+  L.hint = (t, pose) => { if (t === last) return; const now = Date.now(); if (talking || now - (heard.get(t) || 0) < 45000) { last = t; text.textContent = t; if (pose) doll.pose(pose); return; } heard.set(t, now); L.say(t, pose); };
   // Nápověda přidává po troškách: nejdřív otázka, pak kde hledat, nakonec co přesně udělat. Přijde sama, když se nedaří nebo se nic neděje, nebo si o ni Bibi řekne.
   // helping(f) = f(stupeň 1 až 3) teď radí, helping(null) = není s čím; waitMore() znovu odpočítá nečinnost
   L.level = 0; L.assist = null; let idle = 0;
@@ -44,7 +44,7 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
   L.offer = (label, act) => { next.replaceChildren(label); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
   L.hideNext = () => { next.hidden = true; };
   async function finish() {
-    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; finished(id); dots(); L.screen.classList.add('fin');
+    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; finished(id); dots(); L.screen.classList.add('fin'); if (wholeWay()) L.foot.querySelector('.wc-diploma') || L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => nav.academy(true)) }, '🎓 Diplom'));
     if (await L.say(first ? learned : again, 'napad') && L.alive(run)) L.say(`A víš, co je zajímavé? ${step.fact}`, 'premysli');
   }
 
