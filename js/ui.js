@@ -1,4 +1,4 @@
-import { CHAR } from './art.js';
+import { doll } from './puppet.js';
 import { VIEW, backdrop } from './scenes.js';
 import { S, personalize } from './state.js';
 import { rich, iconName } from './icons.js';
@@ -28,12 +28,11 @@ export function h(sel, attrs, ...kids) {
   return el;
 }
 
-export const charSvg = (who) => h('div', { html: CHAR[who] });
-
 // Pozadí podle místa na mapě, na šířku i na výšku (kreslí se, až když je potřeba).
 function dress(screen) {
   const id = [...screen.classList].find((c) => VIEW[c]); if (!id) return;
-  screen.style.setProperty('--bg', `url("${backdrop(id)}")`); screen.style.setProperty('--bg-tall', `url("${backdrop(id, true)}")`);
+  const url = (tall) => `url("${new URL(backdrop(id, tall), document.baseURI)}")`; // úplná adresa: jinak by se hledala vedle style.css
+  screen.style.setProperty('--bg', url(false)); screen.style.setProperty('--bg-tall', url(true));
 }
 export function show(screen) {
   const a = app();
@@ -43,7 +42,7 @@ export function show(screen) {
 
 // Průvodce (Posypka/Kumula) s bublinou. Vrací objekt s metodou say().
 export function guide(who) {
-  const avatar = h('div.avatar', { html: CHAR[who] });
+  const avatar = h('div.avatar', doll(who, who === 'posypka' ? 'sedi' : 'stoji'));
   const text = h('span');
   let last = '';
   const again = h('button.say', { onclick: () => { sfx.tap(); speak(last, who); } }, '🔊');
@@ -63,6 +62,7 @@ export function guide(who) {
 
 export function cheer(el) {
   el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+  (el.react ? el : el.querySelector?.('.doll, .pup'))?.react?.();
 }
 export function wiggle(el) {
   el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');

@@ -10,12 +10,14 @@ import { nav } from '../nav.js';
 import { atLeast } from '../plan.js';
 import { planGlass } from './letter.js';
 import { pic } from '../pics.js';
-import { MEADOW, MEADOW_W, meadowPicture } from '../scenes.js';
+import { petDoll } from '../puppet.js';
+import { MEADOW, MEADOW_W, MEADOW_OVER } from '../scenes.js';
 import { workshop } from './workshop.js';
 
 // Kde které zvířátko bydlí, v procentech celé krajiny.
 const HOME = Object.fromEntries(MEADOW.flatMap((pl) => Object.entries(pl.spots).map(([id, [x, y]]) => [id, { place: pl, x: ((pl.x + x) / MEADOW_W) * 100, y: y / 6.4 }])));
-const HAT_AT = { zofka: 'left:82%;top:-.38em' }; // želvička má hlavu na straně
+// Kde mají temeno, v procentech čtverce s obrázkem: tam se posadí ozdoba.
+const HEAD = { leo: [56, 8], pepik: [47, 4], fanynka: [44, 15], zofka: [20, 25], aja: [54, 5], risa: [72, 33], verka: [37, 16], paja: [58, 5], sofie: [52, 5], kuba: [50, 26], dobik: [44, 9], tonda: [50, 5], jenik: [60, 23], misa: [47, 5], zuzka: [43, 11], emil: [37, 32], bara: [53, 16], cipik: [50, 9], olinka: [50, 4], gabinka: [48, 14] };
 const HAPPY = ['Jupí!', 'Mám tě rád!', 'To je príma!', 'Hihi, to lechtá!', 'Jsi nejlepší!'];
 const YUM = ['Mňam mňam!', 'To je dobrota!', 'Děkuju!', 'Mňam, ještě!'];
 
@@ -31,7 +33,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
   if (!mine.length && tab === 'food') tab = 'waiting';
   const g = guide('posypka');
   const world = h('div.meadow-world', { style: `aspect-ratio:${MEADOW_W} / 640` },
-    ...MEADOW.map((pl) => h('img.meadow-bg', { alt: '', draggable: 'false', src: meadowPicture(pl), style: `left:${(pl.x / MEADOW_W) * 100}%;width:calc(${(pl.w / MEADOW_W) * 100}% + 2px)` })));
+    ...MEADOW.map((pl) => { const over = pl.x ? MEADOW_OVER : 0; return h('img.meadow-bg', { alt: '', draggable: 'false', src: `img/les/paloucek-${pl.id}.webp`, style: `left:${((pl.x - over) / MEADOW_W) * 100}%;width:calc(${((pl.w + over) / MEADOW_W) * 100}% + 2px)` }); }));
   const field = h('div.meadow', world);
   let selected = focusId && s.pets[focusId] ? focusId : (mine[0]?.id || null);
   const els = {};
@@ -46,7 +48,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
     const { x, y } = HOME[p.id];
     const hat = HATS.find((x) => x.id === rec.hat);
     const el = h('button.meadow-pet', { style: `left:${x}%;top:${y}%` },
-      h('div.pe' + (grown(p) ? '' : '.baby'), pic('pet', p.id, p.name), hat ? h('div.hat', { style: HAT_AT[p.id] || '' }, pic('hat', hat.id)) : null),
+      h('div.pe' + (grown(p) ? '' : '.baby'), petDoll(p.id, p.name), hat ? h('div.hat', { style: `left:${HEAD[p.id][0]}%;top:${HEAD[p.id][1]}%` }, pic('hat', hat.id)) : null),
       h('div.about', h('div.tag', p.name.split(' ')[1]), h('div.love', hearts(Math.ceil((rec.love || 0) / 3)))));
     el.addEventListener('click', () => {
       selected = p.id; [...field.querySelectorAll('.meadow-pet')].forEach((e) => e.classList.toggle('sel', e === el));

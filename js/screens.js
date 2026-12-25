@@ -1,9 +1,9 @@
-import { puppet } from './puppet.js';
-import { h, show, guide, charSvg, confetti, cheer, wait, setRich } from './ui.js';
+import { puppet, doll } from './puppet.js';
+import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, limitReached, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
-import { forestHtml, roomSvg, cabinSvg, vanSvg, campSvg, PLACES, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
+import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
 import { CURSIVE } from './data/cursive.js';
@@ -59,7 +59,7 @@ function areaProgress(id) {
 }
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
-  skritek: [125, 655, 1], zmatlik: [470, 900, 1], chobotnicka: [1010, 760, 1], brucoun: [1400, 850, 1],
+  skritek: [96, 800, 1], zmatlik: [320, 930, 1], chobotnicka: [905, 700, 1], brucoun: [1130, 850, 1],
   prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
@@ -76,10 +76,11 @@ export function mapScreen(chapter, hint) {
   const ch = CHAPTERS[chapter - 1];
   const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => p.id);
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
-  const at = (last && last.chapter === chapter && PLACES[s.lastArea]) || PLACES.house;
+  const here = last && last.chapter === chapter ? s.lastArea : 'house';
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends, napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) }, holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
+  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends, napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
   const scene = h('div.scene', { html: forest });
+  scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
     if (lk) {
@@ -113,7 +114,7 @@ export function mapScreen(chapter, hint) {
   const strip = planStrip(screen, chapter); if (strip) screen.append(strip.el);
   show(screen);
   // Na výšku se les posouvá prstem do stran; začneme u hráčka
-  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (at.x / 1600) * w - scene.clientWidth / 2); if (hint) strip?.hint(hint); });
+  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (placesOf(ch.season)[here].x / 1600) * w - scene.clientWidth / 2); if (hint) strip?.hint(hint); });
 }
 
 // ---------------- Letní slavnost ----------------
@@ -131,7 +132,7 @@ export function festivalScreen() {
     h('div', { style: 'font-size:22px;opacity:.7' }, `Posypka a Kumula · ${date}`));
   const screen = h('div.screen.festival',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map(3) }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '☀️ Letní slavnost'), h('div.spacer'), h('button.btn.green', { onclick: () => { sfx.tap(); nav.house('tabor'); } }, '⛺ Do tábořiště ➜')),
-    h('div.party-row', h('div', { html: charSvg('posypka').innerHTML }), h('div.holka', { html: charSvg('holka').innerHTML }), h('div', { html: charSvg('kumula').innerHTML })),
+    h('div.party-row', h('div', doll('posypka', 'raduje')), h('div.holka', doll('holka', 'raduje')), h('div', doll('kumula', 'raduje'))),
     h('div.party-friends', ...[...friends, ...pets].map((e, k) => h('span.critter', { style: `animation-delay:${(k % 6) * 0.3}s` }, pic(...e)))),
     diploma);
   show(screen);
@@ -233,8 +234,8 @@ async function studio() {
 // Každá část lesa má vlastní místo k zabydlení: jiný pokoj, jiné věci. Kamarádi jsou všude stejní.
 const HOMES = {
   dum: {
-    title: '🏡 Domeček', items: ITEMS, svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [345, 604], holka: [552, 612], kumula: [448, 616] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    title: '🏡 Domeček', items: ITEMS, floor: [530, 630], svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
+    spots: { posypka: [345, 610], holka: [552, 616], kumula: [448, 624] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
@@ -251,7 +252,7 @@ const HOMES = {
 };
 let homeId = 'dum';
 export function houseScreen(tab = 'shop', id = homeId) {
-  homeId = id; const home = HOMES[id];
+  homeId = id; const home = HOMES[id]; const floor = home.floor || FLOOR;
   if (tab === 'walls' && id !== 'dum') tab = 'shop';
   stop();
   const s = S();
@@ -262,6 +263,12 @@ export function houseScreen(tab = 'shop', id = homeId) {
   if (!s.tidy) {
     s.tidy = 1; s.away = [...new Set([...(s.away || []), ...ITEMS.filter((i) => i.old && s.items.includes(i.id)).map((i) => i.id)])];
     for (const k of [...ITEMS.map((i) => i.id), 'char:posypka', 'char:holka', 'char:kumula']) delete s.itemPos2[k];
+    save();
+  }
+  // Malovaný pokoj má nábytek jinde než dřívější kreslený: rozestavené věci se jednou přestěhují s ním.
+  if (!s.room2) {
+    s.room2 = 1; for (const i of ITEMS) if (s.itemPos2[i.id]) s.itemPos2[i.id] = fromOldRoom(s.itemPos2[i.id], i.kind);
+    for (const w of ['posypka', 'holka', 'kumula']) if (s.itemPos2[`char:${w}`]) s.itemPos2[`char:${w}`] = fromOldRoom(s.itemPos2[`char:${w}`], 'small');
     save();
   }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
@@ -295,7 +302,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
       }
       if (best) return [x, best[0]];
     }
-    return [x, Math.min(FLOOR[1], Math.max(FLOOR[0], y))]; // jinak spadne na zem
+    return [x, Math.min(floor[1], Math.max(floor[0], y))]; // jinak spadne na zem
   }
   function draggable(el, key, kind, size, def) {
     el.dataset.kind = kind;
@@ -340,7 +347,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
   ];
   const people = {}; const things = {};
   for (const [who, def, size, kind, line] of chars) {
-    const el = draggable(h('div.room-char', { html: charSvg(who).innerHTML }), home.key + who, kind, size, def);
+    const el = draggable(h('div.room-char', doll(who)), home.key + who, kind, size, def);
     if (line) el.onTap = () => { speak(line, who); };
     stage.append(el); people[who] = el;
   }
@@ -430,7 +437,7 @@ export function parentGear() {
 export function enoughScreen() {
   stop();
   const screen = h('div.screen.enough',
-    h('div.trio', ...['posypka', 'kumula'].map((w) => { const el = h('div', { html: charSvg(w).innerHTML }); el.addEventListener('click', () => { sfx.tap(); cheer(el); }); return el; })),
+    h('div.trio', ...['posypka', 'kumula'].map((w) => { const el = h('div', doll(w, 'spi')); el.addEventListener('click', () => { sfx.tap(); cheer(el); }); return el; })),
     h('h2', 'Pro dnešek stačí 🌙'),
     h('p', 'Posypka a Kumula jdou spinkat. Les bude zítra zase čekat. Moc ti to dnes šlo, {jmeno}!'),
     h('button.btn', { onclick: () => { sfx.tap(); nav.world(); } }, '🌍 Mapa světa'),

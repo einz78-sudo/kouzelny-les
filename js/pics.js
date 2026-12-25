@@ -185,17 +185,16 @@ const PART = {
 export const PETS_ART = PET; // pro omalovánky (tools/bake.js)
 const SETS = { pet: PET, boss: BOSS, item: ITEM, hat: HAT, food: FOOD, part: PART };
 const cache = {};
+// Malované obrázky z archů (tools/vystrihat.py): zvířátka a věci do domečku. Ostatní se kreslí kódem.
+const PAINTED = new Set(['kyticka', 'kvetinac', 'obrazek', 'medvidek', 'susenky', 'balonky', 'kniha', 'zidlicka', 'gauc', 'dort', 'muffin', 'masle', 'drahokam', 'stojan', 'klavir', 'postel', 'divadlo', 'kostky', 'jednorozec', 'kocicka', 'duha']);
+const file = (set, id) => (set === 'pet' ? `img/zviratka/${id}.webp` : set === 'item' && PAINTED.has(id) ? `img/veci/${id}.webp` : set === 'part' && /^(postel|divadlo)-/.test(id) ? `img/veci/${id.split('-')[0]}.webp` : '');
 // Obrázek jako adresa: picUrl('pet', 'leo'). Kreslí se až ve chvíli, kdy je potřeba.
-export const picUrl = (set, id) => (cache[`${set}-${id}`] ||= still(draw('0 -8 200 200', SETS[set][id], 'width="400" height="400"')));
-// Zvířátko v náladě 'sleep' | 'drowsy' | 'joy'.
-const LID = { leo: '#ffc45a', pepik: '#f8e6cb', fanynka: '#f58a3c', verka: '#c8713a', paja: '#3d3548', kuba: '#d9cfdf', dobik: '#fbe0bd', tonda: '#fffaf4', jenik: '#c98852', misa: '#f2f6ff', zuzka: '#fdfaf6', olinka: '#f8d3b8', gabinka: '#ffd36a', sofie: '#fff0d6', cipik: '#ffdc50', aja: '#3fa06a', risa: '#ff9a48', zofka: '#a2dc70', emil: '#9a78c8', bara: '#ffdb57' };
-export function petUrl(id, m = '') {
-  if (!m) return picUrl('pet', id);
-  return (cache[`pet-${id}:${m}`] ||= (() => { mood = m; lidColor = LID[id] || '#fff'; try { return still(draw('0 -8 200 200', PET[id], 'width="400" height="400"')); } finally { mood = ''; } })());
-}
+export const picUrl = (set, id) => file(set, id) || (cache[`${set}-${id}`] ||= still(draw('0 -8 200 200', SETS[set][id], 'width="400" height="400"')));
+// Zvířátko, m = 'sleep' spí.
+export const petUrl = (id, m = '') => `img/zviratka/${id}${m === 'sleep' ? '-spi' : ''}.webp`;
 // Obrázek do stránky. Velikost se řídí písmem (1em), takže sedí všude tam, kde by byl znak.
 export function pic(set, id, alt = '') {
-  const img = new Image(); img.className = 'paint'; img.alt = alt; img.draggable = false; img.src = picUrl(set, id);
+  const img = new Image(); img.className = 'paint'; img.alt = alt; img.draggable = false; img.src = picUrl(set, id); if (set === 'part' && file(set, id)) img.classList.add(`cut-${id}`); // jen přední část (peřina, rám divadla)
   return img;
 }
 export const PIC_IDS = Object.fromEntries(Object.entries(SETS).map(([k, v]) => [k, Object.keys(v)]));

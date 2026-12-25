@@ -3,7 +3,8 @@
 import { h, pickNew, rand, wait, wiggle, cheer } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
-import { CHAR, rng } from '../art.js';
+import { rng } from '../art.js';
+import { doll } from '../puppet.js';
 import { NUM, range } from './math.js';
 
 // Barvy podle montessori korálků: jednička červená, dvojka zelená, trojka růžová…
@@ -26,7 +27,7 @@ function lumber(n, seed) {
 export function planksRound(stage, api, { n, seed, before = '' }) {
   return new Promise((resolve) => {
     const laid = []; let busy = false;
-    const kumula = h('div.jumper.builder', { html: CHAR.kumula });
+    const kumula = h('div.jumper.builder', doll('kumula'));
     const gorge = h('div.gorge', { style: `--n:${n}` }, h('div.bank.left'), h('div.water'), h('div.bank.right', h('b', String(n))),
       ...range(0, n).map((k) => h('i.tick' + (k % 5 ? '' : '.five'), { style: `--k:${k}` }, k === 0 || (k === 10 && n > 10) ? String(k) : '')), kumula);
     const sum = () => laid.reduce((a, p) => a + p.len, 0);

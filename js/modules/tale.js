@@ -7,7 +7,8 @@ import { S, save } from '../state.js';
 import { nav } from '../nav.js';
 import { picUrl } from '../pics.js';
 import { WHO, DOES, WHERE, WHEN, ORDER, ASK } from '../data/tales.js';
-import { CHAR, draw, still, vol, line, el, box, lin, at, tree, pine, grass, flower, mushroom, stone } from '../art.js';
+import { charUrl } from '../puppet.js';
+import { draw, still, vol, line, el, box, lin, at, tree, pine, grass, flower, mushroom, stone } from '../art.js';
 
 // ---------- Obrázek ----------
 const sky = (a, b, c) => `<rect width="640" height="360" fill="${lin(a, b, c, 'v')}"/>`;
@@ -26,7 +27,7 @@ const PLACE = {
 const cache = {};
 const placeUrl = (k) => (cache[k] ||= still(draw('0 0 640 360', PLACE[k], 'width="1280" height="720"')));
 const EMPTY = () => sky('#fffaf0', '#fff6e4', '#fdeed6');
-const actorUrl = (k) => (WHO[k].char ? (cache['c' + k] ||= still(CHAR[WHO[k].char])) : picUrl(...WHO[k].pic));
+const actorUrl = (k) => (WHO[k].char ? charUrl(WHO[k].char) : picUrl(...WHO[k].pic));
 const PROP = { spi: '💤', tanci: '🎵', kouzli: '✨', ji: '🎂', skace: '', leta: '' };
 
 export function scenePic(p) {
