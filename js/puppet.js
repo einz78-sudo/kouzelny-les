@@ -39,8 +39,8 @@ export const POSES = {
     [0.46, 0.26, 0.46, 0.3, 0.46, 0.5, 2.8, 1, 0, 'head']] },
   'bibi-skace': { src: 'img/bibi/skace.webp', hop: 1, parts: [
     [0.5, 0.18, 0.3, 0.24, 0.5, 0.38, 3.4, 2.2, 0, 'head'], [0.07, 0.17, 0.14, 0.18, 0.26, 0.4, 8, 4, 0, 'arm'], [0.92, 0.24, 0.15, 0.14, 0.7, 0.42, -8, 4, 0, 'arm'], [0.8, 0.75, 0.16, 0.1, 0.62, 0.7, 6, 3, 1]] },
-  'bibi-premysli': { src: 'img/bibi/premysli.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.452, 0.298, 0.064, 0.044], [0.7, 0.25, 0.055, 0.042]], parts: [
-    [0.48, 0.24, 0.46, 0.3, 0.52, 0.5, 2.4, 0.9, 0, 'head']] },
+  'bibi-premysli': { src: 'img/bibi/premysli-stoji.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.476, 0.226, 0.058, 0.03], [0.732, 0.198, 0.05, 0.03]], parts: [
+    [0.52, 0.2, 0.52, 0.24, 0.52, 0.38, 2.4, 0.9, 0, 'head']] },
   'bibi-spi': { src: 'img/bibi/spi.webp', slow: 1, deep: 1, parts: [] },
   rostlina1: { src: 'img/rostlina-1.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.9, 0, 'arm']] },
   rostlina2: { src: 'img/rostlina-2.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.8, 2, 'arm']] },
@@ -70,6 +70,19 @@ const PET = {
   olinka: [[0.357, 0.373, 0.631, 0.379], [0.046, 0.046], [[0.5, 0.28, 0.52, 0.3, 0.5, 0.56, 3, 1, 0, 'head'], [0.09, 0.33, 0.12, 0.09, 0.22, 0.27, 7, 1.7, 0], [0.91, 0.33, 0.12, 0.09, 0.78, 0.27, -7, 1.7, 0]]],
   gabinka: [[0.279, 0.308, 0.595, 0.328], [0.064, 0.05], [[0.42, 0.26, 0.52, 0.32, 0.42, 0.74, 3, 0.9, 0, 'head'], [0.94, 0.72, 0.09, 0.15, 0.86, 0.84, 10, 2.1, 0]]],
 };
+// Strážci: stejný zápis, obrázek je čtverec.
+const GUARD = {
+  skritek: [[0.447, 0.355, 0.595, 0.333], [0.03, 0.036], [[0.5, 0.3, 0.34, 0.34, 0.53, 0.6, 3, 1, 0, 'head'], [0.2, 0.56, 0.16, 0.11, 0.35, 0.64, 7, 1.7, 0, 'arm'], [0.83, 0.5, 0.14, 0.13, 0.69, 0.6, -7, 1.7, 0, 'arm'], [0.17, 0.22, 0.09, 0.09, 0.27, 0.19, 9, 2.1, 1]]],
+  zmatlik: [[0.378, 0.43, 0.5, 0.427], [0.02, 0.026], [[0.43, 0.27, 0.32, 0.32, 0.45, 0.6, 2.8, 0.9, 0, 'head'], [0.76, 0.5, 0.1, 0.5, 0.66, 0.66, 3, 1.4, 0, 'arm']]],
+  chobotnicka: [[0.4, 0.458, 0.612, 0.478], [0.04, 0.046], [[0.56, 0.36, 0.3, 0.32, 0.55, 0.7, 3, 1.1, 0, 'head'], [0.14, 0.5, 0.14, 0.36, 0.32, 0.72, 5, 1.6, 0, 'arm'], [0.93, 0.6, 0.12, 0.28, 0.76, 0.74, -6, 1.6, 1, 'arm'], [0.38, 0.88, 0.12, 0.1, 0.46, 0.78, 5, 1.9, 2]]],
+  brucoun: [[0.387, 0.265, 0.56, 0.25], [0.026, 0.032], [[0.43, 0.2, 0.32, 0.26, 0.45, 0.47, 3, 0.9, 0, 'head'], [0.86, 0.86, 0.12, 0.14, 0.68, 0.9, 5, 1.3, 0]]],
+  mlsalek: [[0.483, 0.4, 0.638, 0.392], [0.03, 0.036], [[0.53, 0.28, 0.32, 0.34, 0.52, 0.56, 3.2, 1.2, 0, 'head'], [0.17, 0.66, 0.12, 0.2, 0.34, 0.83, 8, 1.8, 0], [0.7, 0.66, 0.16, 0.13, 0.5, 0.66, 3, 1.5, 0, 'arm']]],
+  mostnik: [[0.35, 0.3, 0.51, 0.3], [0.03, 0.036], [[0.42, 0.24, 0.36, 0.28, 0.44, 0.48, 3, 0.9, 0, 'head'], [0.82, 0.55, 0.16, 0.3, 0.63, 0.56, 6, 1.4, 0, 'arm'], [0.16, 0.66, 0.1, 0.16, 0.26, 0.54, -6, 1.4, 0, 'arm']]],
+  prehazal: [[0.342, 0.362, 0.468, 0.365], [0.032, 0.04], [[0.45, 0.24, 0.32, 0.3, 0.46, 0.5, 3.2, 1.2, 0, 'head'], [0.17, 0.42, 0.08, 0.16, 0.3, 0.52, 7, 6, 0, 'arm'], [0.8, 0.46, 0.16, 0.24, 0.6, 0.54, -7, 6, 0, 'arm']]],
+};
+export const guardMoves = (id) => id in GUARD;
+const LID = { skritek: '#eaa88a', zmatlik: '#f0b898', prehazal: '#f7c3a2' }; // u ostatních z kůže nad okem
+for (const [id, [[x1, y1, x2, y2], [rx, ry], parts]] of Object.entries(GUARD)) POSES[id] = { lid: LID[id], src: `img/straznici/${id}.webp`, lash: '#4a3226', eyes: [[x1, y1, rx, ry], [x2, y2, rx, ry]], parts };
 for (const [id, [[x1, y1, x2, y2], [rx, ry], parts, hop]] of Object.entries(PET)) {
   POSES[id] = { src: `img/zviratka/${id}.webp`, lash: '#4a3226', eyes: [[x1, y1, rx, ry], [x2, y2, rx, ry]], parts, hop };
   POSES[`${id}-spi`] = { src: `img/zviratka/${id}-spi.webp`, slow: 1, deep: 1, parts: [] };
@@ -140,7 +153,28 @@ function prepare(pose) {
   line = s.wait.then(() => { if (s.tex?.eyes) return step(1); });
   return s.wait;
 }
-let crowd = 0; // kolik postaviček se právě hýbe; ve velké partě stačí méně snímků
+// Všechny postavičky kreslí jedna smyčka. Střídají se po skupinách, ať žádný snímek není o moc delší než ostatní,
+// a jedna skupina se vykreslí najednou do společného plátna: vyzvednout z něj obraz je to nejdražší.
+const live = new Set(); let turn = 0; let slow = 0; let before = 0; let gap = 17; const SHEET = 2048;
+function tick(ms) {
+  if (!live.size) { before = 0; return; }
+  requestAnimationFrame(tick);
+  if (before) gap += (Math.min(ms - before, 80) - gap) * 0.04; before = ms;
+  if (gap > 26 && slow < 3) { slow++; gap = 17; } else if (gap < 17.6 && slow && Math.random() < 0.002) slow--; // zařízení nestíhá: každá postavička se kreslí méně často
+  const groups = (live.size > 8 ? 3 : 2) + slow; const all = [...live]; turn = (turn + 1) % groups; const jobs = [];
+  all.forEach((d, i) => { if (i % groups === turn || ms - d.last > 90 + slow * 30) { const j = d.plan(ms); if (j) jobs.push(j); } });
+  if (!jobs.length) return;
+  const S = gl(); if (!S) { all.forEach((d) => d.lost()); return; }
+  for (let from = 0; from < jobs.length;) { // rozložit vedle sebe; co se nevejde, jde v dalším kole
+    let x = 0; let y = 0; let row = 0; let n = from;
+    for (; n < jobs.length; n++) { const j = jobs[n]; if (x && x + j.W > SHEET) { x = 0; y += row; row = 0; } if (n > from && y + j.H > SHEET) break; j.x = x; j.y = y; x += j.W; row = Math.max(row, j.H); }
+    const part = jobs.slice(from, n); from = n; const { c, g } = S;
+    const W = Math.max(...part.map((j) => j.x + j.W)); const H = Math.max(...part.map((j) => j.y + j.H)); if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
+    g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    for (const j of part) { g.viewport(j.x, c.height - j.y - j.H, j.W, j.H); j.draw(S); }
+    for (const j of part) j.copy(c);
+  }
+}
 
 let finger = null; // kam se naposledy sáhlo: postavičky se tam podívají
 addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performance.now() }; }, true);
@@ -148,7 +182,7 @@ addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performanc
 // Vrátí { el, pose(jméno), react(), talk(ano/ne) }. Velikost určuje CSS obrázku uvnitř el.
 export function puppet(first, alt = '') {
   const img = h('img', { alt, draggable: 'false' }); const cv = h('canvas'); const el = h('span.pup', img, cv); const x = cv.getContext('2d');
-  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; let last = 0; const seed = Math.random() * 9; let running = false; let t = 0; let cur = null; let pace = 24;
+  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; const me = { last: 0, plan, lost: () => el.classList.remove('alive') }; const seed = Math.random() * 9; let running = false; let t = 0; let cur = null;
   async function pose(p) {
     now = p; const s = skin(p); await s.ready; if (now !== p) return;
     const moves = !still() && s.ok && gl();
@@ -156,23 +190,21 @@ export function puppet(first, alt = '') {
     cur = p; img.src = POSES[p].src; if (s.img.naturalWidth) el.style.setProperty('--ar', s.img.naturalWidth / s.img.naturalHeight);
     if (!moves || running) return;
     await prepare(p); if (now !== p || running) return;
-    running = true; crowd++; last = performance.now() - Math.random() * 40; requestAnimationFrame(frame);
+    running = true; me.last = performance.now(); if (!live.size) requestAnimationFrame(tick); live.add(me);
   }
-  function frame(ms) {
-    if (!el.isConnected) { if (ms - last < 1500) { requestAnimationFrame(frame); return; } running = false; crowd--; return; }
-    requestAnimationFrame(frame);
-    const dt = ms - last; if (dt < pace) return; last = ms; pace = crowd > 8 ? 46 : 24; // asi 30 snímků za vteřinu stačí a šetří baterii
-    const at = el.getBoundingClientRect(); if (at.right < -80 || at.left > innerWidth + 80 || at.bottom < -80 || at.top > innerHeight + 80) return; // co není vidět, se nekreslí
-    const s = skins[cur]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return;
-    const S = gl(); if (!S) { el.classList.remove('alive'); return; }
-    if (!s.tex) { prepare(cur); return; }
+  function plan(ms) {
+    const dt = ms - me.last;
+    if (!el.isConnected) { if (dt > 1500) { running = false; live.delete(me); } return null; }
+    if (dt < 14) return null; me.last = ms;
+    const at = el.getBoundingClientRect(); if (at.right < -80 || at.left > innerWidth + 80 || at.bottom < -80 || at.top > innerHeight + 80) return null; // co není vidět, se nekreslí
+    const s = skins[cur]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return null;
+    if (!s.tex) { prepare(cur); return null; }
     const def = POSES[cur]; const joy = Math.max(0, 1 - (ms - cheerAt) / 1400); talking += ((el.dataset.talk ? 1 : 0) - talking) * 0.12;
     t += (Math.min(dt, 60) / 1000) * (1 + joy * 1.6) * (def.slow ? 0.8 : 1);
     if (finger && ms - finger.at < 2500 && !def.plant) { const r = img.getBoundingClientRect(); look += (Math.max(-1, Math.min(1, (finger.x - r.left - r.width / 2) / 420)) - look) * 0.08; } else look *= 0.96;
     if (ms > nextBlink) { blink = ms + 130; nextBlink = ms + 2200 + Math.random() * 3600; if (Math.random() < 0.2) nextBlink = ms + 320; }
     const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(w * (1 + 2 * PAD) * dpr); const H = Math.round(ht * (1 + 2 * PAD) * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const { c, g, u, count } = S; if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
     // obrázek stojí dole uprostřed svého místa (object-fit: contain)
     const k = Math.min(w / s.img.naturalWidth, ht / s.img.naturalHeight); const iw = (s.img.naturalWidth * k) / w; const ih = (s.img.naturalHeight * k) / ht; const f = 1 + 2 * PAD;
     const ell = new Float32Array(N * 4); const rot = new Float32Array(N * 3); const q = t + seed;
@@ -182,14 +214,17 @@ export function puppet(first, alt = '') {
       if (p[9] === 'head') a = a + look * 4.5 + talking * 2.2 * Math.sin(q * 5.3);
       ell.set(p.slice(0, 4), i * 4); rot.set([p[4], p[5], (a * Math.PI) / 180], i * 3);
     }
-    g.viewport(0, c.height - H, W, H); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-    const { tex } = s; g.bindTexture(g.TEXTURE_2D, ms < blink || (def.eyes && el.closest('.asleep')) ? tex.shut : tex.open);
+    const shut = ms < blink || (def.eyes && el.closest('.asleep')); const { tex } = s;
+    const draw = ({ g, u, count }) => {
+    g.bindTexture(g.TEXTURE_2D, shut ? tex.shut : tex.open);
     g.uniform4f(u.box, (PAD + (1 - iw) / 2) / f, (PAD + 1 - ih) / f, iw / f, ih / f); g.uniform1f(u.asp, s.img.naturalWidth / s.img.naturalHeight);
     g.uniform1f(u.breath, def.plant ? 0 : (def.deep ? 0.022 : 0.009) * Math.sin(q * (def.slow ? 1.3 : 2)) + 0.01 * talking * Math.sin(q * 9)); g.uniform1f(u.sway, def.plant ? 0 : 0.012 * Math.sin(q * 0.9));
     g.uniform4fv(u.ell, ell); g.uniform3fv(u.rot, rot); g.uniform4f(u.fix, ...(def.still || [0, 0, 0, 0]));
     g.uniform1f(u.hop, def.plant || def.slow ? 0 : Math.abs(Math.sin(q * 5)) * (joy * 0.055) + (def.hop ? 0.012 * def.hop * (1 + Math.sin(q * 3.4)) : 0));
     g.drawArrays(g.TRIANGLES, 0, count);
-    x.clearRect(0, 0, W, H); x.drawImage(c, 0, 0, W, H, 0, 0, W, H); el.classList.add('alive');
+    };
+    const job = { W, H, x: 0, y: 0, draw, copy: (c) => { x.clearRect(0, 0, W, H); x.drawImage(c, job.x, job.y, W, H, 0, 0, W, H); el.classList.add('alive'); } };
+    return job;
   }
   pose(first); el.react = () => { cheerAt = performance.now(); }; // cheer() v js/ui.js
   return { el, pose, react: () => { cheerAt = performance.now(); }, talk: (on) => { if (on) el.dataset.talk = 1; else delete el.dataset.talk; } };
@@ -200,7 +235,7 @@ export function puppet(first, alt = '') {
 const DOLL = {
   posypka: { stoji: ['posypka-stoji', 0.84, 0.02], sedi: ['posypka', 0.84, 0.05], raduje: ['posypka-skace', 0.86, 0.04], premysli: ['posypka-premysli', 0.84, -0.03], spi: ['posypka-spi', 0.5, 0] },
   kumula: { stoji: ['kumula-stoji', 0.94, 0], sedi: ['kumula', 0.9, 0.04], raduje: ['kumula-leti', 0.9, 0], premysli: ['kumula-premysli', 0.92, 0], spi: ['kumula-spi', 0.66, 0] },
-  holka: { stoji: ['bibi', 0.9, 0.04], sedi: ['bibi-sedi', 0.66, 0], raduje: ['bibi-skace', 0.94, 0], premysli: ['bibi-premysli', 0.72, 0], spi: ['bibi-spi', 0.4, 0] },
+  holka: { stoji: ['bibi', 0.9, 0.04], sedi: ['bibi-sedi', 0.66, 0], raduje: ['bibi-skace', 0.94, 0], premysli: ['bibi-premysli', 0.9, 0], spi: ['bibi-spi', 0.4, 0] },
 };
 export const charUrl = (who, mood = 'stoji') => POSES[DOLL[who][mood][0]].src;
 // Prvek .doll: mood(nálada) změní pózu natrvalo, react() je chvilka radosti (volá ji cheer() v js/ui.js).

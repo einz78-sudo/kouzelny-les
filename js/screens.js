@@ -1,4 +1,4 @@
-import { puppet, doll } from './puppet.js';
+import { puppet, doll, petDoll, guardMoves } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
@@ -58,8 +58,8 @@ function areaProgress(id) {
 }
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
-  skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [905, 700, 1], brucoun: [1130, 850, 1],
-  prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
+  skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [985, 742, 1], brucoun: [1130, 850, 1],
+  prehazal: [250, 846, 2], mlsalek: [640, 566, 2], mostnik: [1050, 704, 2],
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
 
@@ -77,9 +77,11 @@ export function mapScreen(chapter, hint) {
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
   const here = last && last.chapter === chapter ? s.lastArea : 'house';
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends, napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
+  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
   const scene = h('div.scene', { html: forest });
   scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
+  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112, mlsalek: 112, mostnik: 140 };
+  scene.querySelector('.forest-folk').prepend(...friends.filter(([b]) => guardMoves(b)).map(([b, x, y]) => { const d = petDoll(b); d.style.cssText = `left:${x / 16}%;top:${(y + 10) / 10}%;width:${BIG[b] / 16}%`; return d; }));
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
     if (lk) {
@@ -238,7 +240,7 @@ const HOMES = {
   },
   srub: {
     title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
-    spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [286, 604], holka: [536, 622], kumula: [378, 618] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
   },
   karavan: {
     title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
@@ -283,6 +285,11 @@ export function houseScreen(tab = null, id = homeId) {
   // Jednou: přebytečné věci do krabice a velký nábytek na nová místa.
   s.airy ||= {};
   if (!s.airy[id]) { s.airy[id] = 1; for (const i of home.items) delete s.itemPos2[i.id]; tidyUp(); save(); }
+  // Malovaný srub: nábytek i postavičky začnou jednou na nových místech a na skříňku i poličku přijdou dvě věci.
+  if (id === 'srub' && !s.cabin3) {
+    s.cabin3 = 1; for (const k of [...home.items.map((i) => i.id), 'srub:posypka', 'srub:holka', 'srub:kumula']) delete s.itemPos2[k];
+    s.away = s.away.filter((i) => !home.items.some((x) => x.id === i)); tidyUp(); save();
+  }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
   for (const k of Object.keys(s.itemPos2)) {
     if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
@@ -364,11 +371,13 @@ export function houseScreen(tab = null, id = homeId) {
     stage.append(el); people[who] = el;
   }
   for (const it of home.items.filter((i) => s.items.includes(i.id) && !s.away.includes(i.id))) {
-    stage.append(things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
+    const el = (things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
+    el.onDrop = (e) => { const r = document.querySelector('.housescr .tray')?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientY < r.top) return false; putAway(it.id); return true; }; // puštěná na šuplík dole se uklidí
+    stage.append(el);
   }
 
   // Šuplík dole: dílna, tapety, kamarádi, odznaky
-  const tabs = { shop: '🔨 Dílna', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
+  const tabs = { shop: '🔨 Dílna', box: '📦 Krabice', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
   const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
@@ -386,15 +395,19 @@ export function houseScreen(tab = null, id = homeId) {
     const swap = s.away.includes(id) ? inWay(id) : [];
     if (s.away.includes(id) && inRoom().length - swap.length >= max) { sfx.pop(); g.say('V pokoji už je plno. Nejdřív něco ukliď do krabice, ať máme kde si hrát.'); return; }
     s.away = s.away.includes(id) ? [...s.away.filter((x) => x !== id), ...swap] : [...s.away, id];
-    save(); sfx.pop(); const left = tray.scrollLeft; houseScreen('shop'); document.querySelector('.tray-content').scrollLeft = left;
+    save(); sfx.pop(); const left = tray.scrollLeft; houseScreen(tab === 'shop' ? 'shop' : 'box'); document.querySelector('.tray-content').scrollLeft = left;
   };
   const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
   if (tab === 'shop') {
     for (const it of home.items) {
       const owned = s.items.includes(it.id); if (it.old && !owned) continue;
       tray.append(h('button.shop-card' + (owned ? (s.away.includes(it.id) ? '.away' : '.owned') : '.can'), { onclick: () => (owned ? putAway(it.id) : make({ name: it.name, e: () => pic('item', it.id), word: it.name.split(' ').find((w) => !w.endsWith('ý')).toLowerCase() }, () => { s.items.push(it.id); tidyUp(it.id); }, it.name)) },
-        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '✔️') : how()));
+        h('span.e', pic('item', it.id)), h('span.n', it.name), owned ? h('div.price', s.away.includes(it.id) ? '📦 Vyndat' : '📦 Uklidit') : how()));
     }
+  } else if (tab === 'box') { // Krabice: co je v pokoji, se ťuknutím uklidí, co je v krabici, se vyndá
+    const boxed = home.items.filter((i) => s.items.includes(i.id) && s.away.includes(i.id));
+    tray.append(h('div.box-tip', 'Ťukni na věc v pokoji a uklidí se sem.', h('small', `V pokoji ${inRoom().length} z ${max}`)));
+    for (const it of boxed) tray.append(h('button.shop-card', { onclick: () => putAway(it.id) }, h('span.e', pic('item', it.id)), h('span.n', it.name), h('div.price', '📦 Vyndat')));
   } else if (tab === 'walls') {
     const TILES = { ruzova: ['🌸', '⚪', '🩷'], modra: ['⭐', '🔵', '🌙'], zelena: ['🍃', '🟢', '🌼'], zluta: ['🟡', '🟠', '⚪'] };
     for (const [id, w] of Object.entries(WALLS)) {
@@ -416,6 +429,7 @@ export function houseScreen(tab = null, id = homeId) {
   screen.dataset.home = id;
   show(screen);
   enliven({ home: id, screen, stage, people, things });
+  if (tab === 'box') { stage.classList.add('boxing'); for (const [k, el] of Object.entries(things)) el.onTap = () => { putAway(k); return true; }; }
   setTimeout(() => g.el.classList.add('hide'), 6000);
   if (!tab || tab === 'shop') g.say(s.gifts > 0 ? 'Máš tu dárek! Vyber si něco hned, bez vyrábění.' : home.items.some((i) => s.items.includes(i.id)) ? home.full : home.empty);
 }

@@ -13,7 +13,23 @@ def fit(im, w, h, fx=.5, fy=.5):  # vyplní w × h, fx a fy říkají, která č
     k = max(w / im.width, h / im.height); cw, ch = w / k, h / k; x, y = max(0, (im.width - cw) * fx), max(0, (im.height - ch) * fy)
     return im.resize((w, h), Image.LANCZOS, box=(x, y, min(im.width, x + cw), min(im.height, y + ch)))
 
+def crisp(im): return im.filter(ImageFilter.UnsharpMask(1.6, 70, 2))  # zimní podklady jsou jen v poloviční velikosti, po zvětšení se dokreslí hrany
+def nosmoke(im, x0, y0, x1, y1):  # kouř z komína pryč: obloha se dopočítá z okraje výřezu, zrnitost papíru se vezme z nebe vedle
+    a = np.asarray(im).astype(np.float32).copy(); r = a[y0:y1, x0:x1]; h, w = r.shape[:2]; m = np.zeros((h, w), bool); m[1:-1, 1:-1] = True
+    f = r.copy(); f[m] = np.concatenate([r[0], r[:, 0], r[:, -1]]).mean(0)
+    for _ in range(4000): f[1:-1, 1:-1] = (f[:-2, 1:-1] + f[2:, 1:-1] + f[1:-1, :-2] + f[1:-1, 2:]) / 4
+    far = a[y0:y1, x0 - w:x0]; f += far - np.dstack([nd.gaussian_filter(far[..., c], 4) for c in range(3)]); a[y0:y1, x0:x1][m] = f[m]
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
 save(fit(load('mapa-podzim'), 2000, 1250), 'mapa-podzim')
+save(crisp(fit(load('mapa-zima'), 2000, 1250)), 'mapa-zima')
+for n, fx in (('library', 1), ('mill', 1), ('bridge', .5)):
+    im = load(f'misto-{n}')
+    if n == 'mill': # kouř pryč a k mlýnu kolo
+        im = nosmoke(im, 1045, 70, 1205, 191)
+        k = Image.open(f'{OUT}/../veci/kolo.webp').resize((150, 150), Image.LANCZOS); im.paste(k, (735, 420), k)
+    save(crisp(fit(im, 1600, 1067)), n, 74); save(crisp(fit(im, 900, 1295, fx)), f'{n}-vyska', 74)
+save(crisp(fit(load('pokoj-srub'), 1600, 1024)), 'pokoj-srub', 78)
 for n in ('reading', 'writing', 'math'):  # pozadí úkolů na šířku a na výšku (na výšku je vidět domek vpravo)
     im = load(f'misto-{n}'); save(fit(im, 1600, 1067), n, 74); save(fit(im, 900, 1295, 1), f'{n}-vyska', 74)
 # Palouček: šířky míst jsou v MEADOW (js/scenes.js), každé kromě prvního přesahuje o 130 doleva a prolne se

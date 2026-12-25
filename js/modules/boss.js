@@ -9,6 +9,7 @@ import { stat } from '../state.js';
 import { sfx, stop, speak } from '../speech.js';
 import { nav } from '../nav.js';
 import { pic } from '../pics.js';
+import { petDoll, guardMoves } from '../puppet.js';
 import { calm, calmMath } from '../calm.js';
 import { rescueScene } from './rescue.js';
 import { readingBossRound } from './reading.js';
@@ -33,7 +34,7 @@ export function bossFight(areaId, node) {
     : BOSSES[node.boss];
   const g = guide(area.guide);
   const hp = isRescue ? null : h('div.boss-hp', ...Array.from({ length: boss.hp }, () => h('span', '❤️')));
-  const face = isRescue ? rescueScene(pet, boss.hp) : h('div.boss-face', pic('boss', node.boss));
+  const face = isRescue ? rescueScene(pet, boss.hp) : h('div.boss-face', guardMoves(node.boss) ? petDoll(node.boss) : pic('boss', node.boss));
   const stage = h('div.stage');
   const screen = h(`div.screen.area.${areaId}${isRescue ? '.rescuing.focus' : ''}`,
     h('div.topbar', h('button.icon-btn', { onclick: () => { stop(); nav.area(areaId); } }, '⬅️'), h('div.spacer'),
