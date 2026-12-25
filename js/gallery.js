@@ -80,7 +80,7 @@ export async function galleryScreen(fresh = null) {
   const easel = h('button.gal-easel', { onclick: () => choose() }, h('span.gal-sheet', h('b', '+'), 'Nový obrázek'));
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => leave(nav.world) }, '🌍'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
     wall, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); butterfly(screen);
 

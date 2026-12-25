@@ -30,7 +30,7 @@ const actorUrl = (k) => (WHO[k].char ? (cache['c' + k] ||= still(CHAR[WHO[k].cha
 const PROP = { spi: '💤', tanci: '🎵', kouzli: '✨', ji: '🎂', skace: '', leta: '' };
 
 export function scenePic(p) {
-  const actor = (k, side) => (k ? h(`div.actor${side}${p.does ? '.' + p.does : ''}`, h('img', { src: actorUrl(k), alt: '', draggable: 'false' }), PROP[p.does] ? h('span.prop', PROP[p.does]) : null) : null);
+  const actor = (k, side) => (k ? h(`div.actor${side}${p.does ? '.' + p.does : ''}`, h('img', { src: actorUrl(k), alt: '', draggable: 'false' }), PROP[p.does] ? h('span.prop.emoji', PROP[p.does]) : null) : null);
   return h(`div.tale-pic${p.where ? '.' + p.where : ''}${p.when ? '.' + p.when : ''}`,
     h('img.bg', { src: p.where ? placeUrl(p.where) : (cache.none ||= still(draw('0 0 640 360', EMPTY, 'width="1280" height="720"'))), alt: '', draggable: 'false' }),
     h('div.mood'), actor(p.who, '.one'), actor(p.with, '.two'),

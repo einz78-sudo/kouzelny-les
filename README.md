@@ -1,6 +1,6 @@
-# Kouzelný les
+# Kouzelný ostrov
 
-Webová hra pro prvňáčky: čtení, psaní a počítání v kouzelném lese s průvodci Posypkou a Kumulou.
+Webová hra pro prvňáčky. Na jednom ostrově je Kouzelný les (čtení, psaní a počítání s Posypkou a Kumulou), Kouzelná galerie (malování s Muchomůrkou) a na náměstíčku tabule s plánem dne; další místa zatím drží mlha.
 Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na plochu), funguje i offline.
 
 - **Světlinka písmen** – malá tiskací písmena, párování s velkými, čtení slov, pohyblivá abeceda
@@ -14,6 +14,8 @@ Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na ploch
 
 Postup se ukládá jen v zařízení. Žádné účty, reklamy ani nákupy.
 
-Malovaná pozadí mapy světa a galerie vznikají z předloh v `tools/`: `node tools/bake.js` (Playwright) je znovu vykreslí do `img/`.
+Úvodní ostrov je obrázek `img/ostrov.webp`; kde na něm co leží, je v `js/island.js`. Adresa webu a klíče uložených dat zůstávají `kouzelny-les`, aby nikomu nezmizel postup.
+
+Malovaná pozadí galerie vznikají z předloh v `tools/`: `node tools/bake.js` (Playwright) je znovu vykreslí do `img/`.
 
 Převod fotky (`js/photo/`) používá dvě hotové malé sítě: Informative Drawings na kresbu (MIT, běží přes ONNX Runtime Web) a MediaPipe magic_touch na výběr věci (Apache 2.0, `vendor/`). MediaPipe zůstává na verzi 0.10.21, protože novější verze odesílají statistiky.
