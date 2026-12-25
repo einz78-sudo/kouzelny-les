@@ -50,7 +50,7 @@ export const waterLesson = () => partsLesson({
       });
       masks = DROPS.map((d) => pad.wash.cells(d)); T.again.act = () => { how.fill(null); pad.wash.clear(); pad.wash.render(); ok = false; };
       function check() {
-        const done = how.map((q, i) => q && pad.wash.painted(masks[i]) > 0.55); const n = done.filter(Boolean).length; if (!st.part) keep(0.2 + n * 0.14); if (n < 5) return;
+        const done = how.map((q, i) => q && pad.wash.painted(masks[i]) > 0.55); const n = done.filter(Boolean).length; if (!st.part) keep(0.2 + n * 0.14); if (n < 5) { const gap = how.findIndex((q, i) => q && !done[i]); if (gap >= 0 && how.filter(Boolean).length > n + (now === gap ? 1 : 0)) say('Některá kapka je ještě napůl prázdná. Vybarvi ji celou.', 'premysli'); else if (n === 4 && how.every(Boolean)) say('Vybarvi ještě poslední kapku celou.', 'premysli'); return; }
         if (how.every((q, i) => !i || q.dip > how[i - 1].dip)) { if (ok) return; ok = true; doll.react(); passed(1); offer('Další část ➜'); say('Z jedné barvy je pět odstínů, a stačila na to voda.', 'napad'); } else { ok = false; L.hideNext(); if (tries++ % 2 === 0) say('Porovnej kapky vedle sebe. Je každá o kousek světlejší než ta před ní? Kterou chceš, můžeš přemalovat.', 'premysli'); }
       }
       room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); say('Namaluj pět kapek. První nejsytější a každou další o kousek světlejší.', 'postoj');
@@ -64,29 +64,39 @@ export const waterLesson = () => partsLesson({
       const T = table(['oranzova', 'ruzova'], ['drop']); pad = washPad(450, 260, svg(450, 260, lines([CLOUD])), { set: T.set, locked: () => true }); const m = pad.wash.cells(CLOUD); room.replaceChildren(h('div.wt-sheet.small', pad.el), T.el, L.foot);
       present([() => say('Mráček nejdřív natřu čistou vodou.', 'maluje'), (on) => { T.set.drop.click(); return pad.auto(null, 0, 30, sweep(60, 70, 390, 215, 26), on, m); }, () => say('Papír se leskne, je mokrý. Teď kápnu barvy.', 'postoj'), (on) => { T.set.pick(C.oranzova); return pad.auto(C.oranzova, 0, 26, [[150, 170], [180, 160], [200, 170]], on, m); }, (on) => { T.set.pick(C.ruzova); return pad.auto(C.ruzova, 0, 26, [[260, 130], [290, 140], [310, 170]], on, m); }, () => wait(1500), () => say('Barvy se rozpíjejí samy.', 'napad'), () => wait(1200)], () => { st.wet = 1; keep(0); fly(); });
     };
+    // Puntíky pod papírem ukazují, kolik barev už na každé straně je
+    const tally = (n) => h('div.wt-tally', ...Array.from({ length: n }, (_, k) => h('span', ...[0, 1].map(() => h('i')), k || n === 1 ? 'mokrý papír' : 'suchý papír')));
+    const fill = (el, ...sets) => sets.forEach((q, k) => [...el.children[k].children].forEach((d, i) => { const c = [...q][i]; d.classList.toggle('on', !!c); d.style.setProperty('--c', c || 'transparent'); }));
     function fly() {
-      const T = table(['zluta', 'modra', 'fialova', 'svetlezelena'], ['drop', 'light']); let dry = new Set(); let wet = new Set(); let masks = null; let soaked = {}; let ok = false; let hint = '';
-      const tell = (k, t) => { if (hint !== k) { hint = k; say(t, 'premysli'); } };
+      const T = table(['zluta', 'modra', 'fialova', 'svetlezelena'], ['drop', 'light']); const count = tally(2); let dry = new Set(); let wet = new Set(); let masks = null; let ok = false;
+      const need = (q) => (q.size ? 'ještě jednu barvu' : 'dvě barvy vedle sebe');
       pad = washPad(640, 400, svg(640, 400, lines([WINGS.left, WINGS.right]) + FLY), {
-        set: T.set, size: 24, locked: () => L.locked, begin: () => { soaked = { left: pad.wash.soaked(masks.left), right: pad.wash.soaked(masks.right) }; return masks.all; },
+        set: T.set, size: 24, locked: () => L.locked, begin: () => masks.all,
+        // Na pořadí stran nezáleží. Rozhoduje, jestli byl papír mokrý přímo pod štětcem.
         onStroke: () => {
-          const { S } = T.set; const l = pad.wash.hit(masks.left) > 0.02; const r = pad.wash.hit(masks.right) > 0.02;
-          if (S.clean) { if (l) tell('l', 'Levá křídla dneska necháme suchá. Vodu dej na pravá. Když chceš, vezmi si nový papír.'); else if (pad.wash.soaked(masks.right) > 0.5) tell('go', 'Papír je mokrý. Rychle do něj kápni dvě barvy.'); return; }
-          if (l && soaked.left < 0.1) dry.add(S.color); if (r) { if (soaked.right > 0.35) wet.add(S.color); else if (wet.size < 2) tell('r', 'Tady je papír suchý. Vezmi kapku čisté vody a pravá křídla nejdřív natři.'); }
-          if (st.part < 2) keep(Math.min(0.5, (Math.min(2, dry.size) + Math.min(2, wet.size)) * 0.12));
-          if (!ok && dry.size > 1 && wet.size > 1) { ok = true; doll.react(); say('Podívej se na obě strany. Co udělaly barvy na suchém papíře a co na mokrém?', 'napad'); offer('Malovat rybník ➜', () => { L.run++; L.hideNext(); pond(); }); } else if (!ok && dry.size > 1 && !wet.size) tell('next', 'Levá křídla jsou hotová. Pravá nejdřív natři čistou vodou a pak přidej dvě barvy.');
+          const { S } = T.set; const l = pad.wash.onWet(masks.left); const r = pad.wash.onWet(masks.right); if (l < 0 && r < 0) return;
+          if (!S.clean) { if (l >= 0 && l < 0.5) dry.add(S.color); if (r > 0.3) wet.add(S.color); fill(count, dry, wet); if (st.part < 2) keep(Math.min(0.5, (Math.min(2, dry.size) + Math.min(2, wet.size)) * 0.12)); }
+          if (ok) return; if (dry.size > 1 && wet.size > 1) { ok = true; doll.react(); say('Podívej se na obě strany. Co udělaly barvy na suchém papíře a co na mokrém?', 'napad'); offer('Malovat rybník ➜', () => { L.run++; L.hideNext(); pond(); }); return; }
+          if (S.clean) say(l >= 0 && r < 0 ? 'Levá křídla mají být suchá. Přisviť na ně sluníčkem. Vodu dej na pravá.' : `Papír je mokrý. Teď na pravá křídla kápni ${need(wet)}.`, 'premysli');
+          else if (r >= 0 && r <= 0.3 && wet.size < 2) say('Tady je papír suchý. Vezmi čistou vodu, natři pravá křídla a hned přidej barvu.', 'premysli');
+          else if (l >= 0.5 && dry.size < 2) say('Levá křídla jsou ještě mokrá. Přisviť na ně sluníčkem a pak přidej barvu.', 'premysli');
+          else if (wet.size > 1) say(`Pravá křídla jsou hotová. Teď na levá, suchá, namaluj ${need(dry)}.`, 'postoj');
+          else if (dry.size > 1) say(wet.size ? 'Na pravá křídla přidej ještě jednu barvu, dokud jsou mokrá.' : 'Levá křídla jsou hotová. Pravá nejdřív natři čistou vodou a pak přidej dvě barvy.', 'postoj');
+          else say(r >= 0 ? 'Na pravá křídla přidej ještě jednu barvu, dokud jsou mokrá.' : 'Vedle přidej na levá křídla ještě jednu barvu.', 'postoj');
         },
       });
-      masks = { left: pad.wash.cells(WINGS.left), right: pad.wash.cells(WINGS.right) }; masks.all = masks.left.map((v, i) => v | masks.right[i]); T.again.act = () => { pad.wash.clear(); pad.wash.render(); dry = new Set(); wet = new Set(); hint = ''; };
-      room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); say('Teď ty. Levá křídla vážky vymaluj na suchém papíře dvěma barvami vedle sebe.', 'postoj');
+      masks = { left: pad.wash.cells(WINGS.left), right: pad.wash.cells(WINGS.right) }; masks.all = masks.left.map((v, i) => v | masks.right[i]); T.again.act = () => { pad.wash.clear(); pad.wash.render(); if (!ok) { dry = new Set(); wet = new Set(); fill(count, dry, wet); } };
+      room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď ty. Levá křídla vážky vymaluj na suchém papíře dvěma barvami vedle sebe.', 'postoj');
     }
     function pond() {
-      const T = table(['svetlemodra', 'modra', 'zelena', 'fialova'], ['drop', 'light']); let mask = null; let wet = new Set(); let was = 0; let ok = false; let told = false;
-      pad = washPad(640, 400, svg(640, 400, lines([POND]) + REEDS), { set: T.set, size: 30, locked: () => L.locked, begin: () => { was = pad.wash.soaked(mask); return mask; }, onStroke: () => {
-        const { S } = T.set; if (S.clean) return; if (was > 0.35) wet.add(S.color); else if (!wet.size && !told) { told = true; say('Aby se barvy rozpily, musí být rybník mokrý.', 'premysli'); }
-        if (!ok && wet.size > 1) { ok = true; doll.react(); passed(2); offer('Další část ➜'); say('Voda v rybníku se maluje sama. Můžeš přidat další barvy, nebo jít dál.', 'napad'); }
+      const T = table(['svetlemodra', 'modra', 'zelena', 'fialova'], ['drop', 'light']); const count = tally(1); let mask = null; let wet = new Set(); let ok = false; let dryTries = 0;
+      pad = washPad(640, 400, svg(640, 400, lines([POND]) + REEDS), { set: T.set, size: 30, locked: () => L.locked, begin: () => mask, onStroke: () => {
+        const { S } = T.set; const on = pad.wash.onWet(mask); if (on < 0 || S.clean || ok) return;
+        if (on > 0.3) { wet.add(S.color); fill(count, wet); if (wet.size < 2) return void say('Ještě jednu barvu, dokud je rybník mokrý.', 'postoj'); }
+        else return void say(dryTries++ ? 'Vezmi kapku čisté vody, natři rybník a hned přidej barvu.' : 'Tady se barva nerozpila. Co papíru chybí?', 'premysli');
+        ok = true; doll.react(); passed(2); offer('Další část ➜'); say('Voda v rybníku se maluje sama. Můžeš přidat další barvy, nebo jít dál.', 'napad');
       } });
-      mask = pad.wash.cells(POND); T.again.act = () => { pad.wash.clear(); pad.wash.render(); wet = new Set(); }; room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); say('Teď rybník. Jak to uděláš, aby se v něm barvy samy rozpily?', 'postoj');
+      mask = pad.wash.cells(POND); T.again.act = () => { pad.wash.clear(); pad.wash.render(); if (!ok) { wet = new Set(); fill(count, wet); } }; room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď rybník. Jak to uděláš, aby se v něm barvy samy rozpily?', 'postoj');
     }
     if (st.wet && !again) fly(); else demo();
   }
@@ -101,12 +111,12 @@ export const waterLesson = () => partsLesson({
       const T = table(['svetlemodra', 'ruzova', 'zluta', 'svetlezelena', 'zelena', 'fialova'], ['cup', 'drop', 'light']); const plan = [
         ['Namaluj krajinu s kopci. Začni nebem přes celý papír. Přidej hodně vody, ať je světlé.', FRAME, ''],
         ['Nebe je suché. Teď vzdálené kopce, o kousek tmavší.', FAR, lines([FAR])], ['A nakonec blízké kopce. Ty jsou nejtmavší.', NEAR, lines([FAR, NEAR])],
-      ]; let k = 0; let mask = null; let full = false; const count = h('div.wc-count', ...plan.map(() => h('i')));
+      ]; let k = 0; let mask = null; let full = false; let strokes = 0; const count = h('div.wc-count', ...plan.map(() => h('i')));
       pad = washPad(640, 400, '', { set: T.set, size: 32, locked: () => L.locked, begin: () => mask, onStroke: () => check(), onDry: () => dried() }); const over = pad.el.querySelector('.hl-over');
-      function begin() { mask = pad.wash.cells(plan[k][1]); full = false; over.innerHTML = svg(640, 400, plan[k][2]); if (!k) over.innerHTML = svg(640, 400, `<g opacity=".25">${lines([FAR, NEAR])}</g>`); say(plan[k][0], 'postoj'); }
+      function begin() { mask = pad.wash.cells(plan[k][1]); full = false; strokes = 0; over.innerHTML = svg(640, 400, plan[k][2]); if (!k) over.innerHTML = svg(640, 400, `<g opacity=".25">${lines([FAR, NEAR])}</g>`); say(plan[k][0], 'postoj'); }
       const cover = () => { let n = 0; for (let i = 0; i < mask.length; i++) if (mask[i] && done[i] === k + 1) n++; return n / mask.count; }; const done = new Uint8Array(pad.wash.n);
       function check() {
-        for (let i = 0; i < done.length; i++) if (pad.wash.s[i] > 0.3) done[i] = k + 1; if (full || cover() < 0.6) return; full = true; count.children[k].classList.add('on'); if (st.part < 3) keep((k + 1) / 3.2);
+        for (let i = 0; i < done.length; i++) if (pad.wash.s[i] > 0.3) done[i] = k + 1; if (full) return; if (cover() < 0.6) { if (++strokes % 3 === 0) say(k ? 'Vymaluj ještě zbytek kopců.' : 'Vymaluj ještě bílá místa na nebi.', 'premysli'); return; } full = true; count.children[k].classList.add('on'); if (st.part < 3) keep((k + 1) / 3.2);
         if (k === 2) { doll.react(); offer('Mám hotovo'); say('Tři vrstvy a krajina je hluboká. Můžeš ještě přidat, nebo skončit.', 'napad'); } else say(k ? 'Počkej, až kopce uschnou, nebo přisviť sluníčkem.' : 'Než přijdou kopce, musí nebe uschnout. Počkej, nebo přisviť sluníčkem.', 'premysli');
       }
       function dried() { if (!full || k === 2) return; k++; T.set.S.dip = 0; T.set.face(); begin(); }

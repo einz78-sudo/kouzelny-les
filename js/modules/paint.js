@@ -199,7 +199,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   // ---- Vodovky: mokrá vrstva leží nad papírem. Každý tah jde vrátit, i když už vrstva uschla. ----
   let water = null; const SNAPS = 12;
   if (learned.water) {
-    const wash = new Wash(W, H); wash.canvas.className = 'pt-water'; sheet.insertBefore(wash.canvas, outline); let sun = false;
+    const wash = new Wash(W, H); wash.canvas.className = 'pt-water'; wash.soak = 1.9; wash.flow = 0.13; sheet.insertBefore(wash.canvas, outline); let sun = false;
     const set = waterSet({ color: mine.color, sun: () => { if (wash.wet) { sun = true; sheet.classList.add('sunny'); } } }); const bar = h('div.pt-wash', set.drop, set.cup, set.load, set.light); desk.append(bar);
     const calm = () => { sun = false; sheet.classList.remove('sunny'); };
     water = {
