@@ -25,14 +25,14 @@ export class Wash {
   // w, h = rozměr papíru, ve kterém přicházejí body, gw = počet buněk na šířku
   constructor(w, ht, gw = 384) {
     this.gw = gw; this.gh = Math.round((gw * ht) / w); this.k = gw / w; this.n = this.gw * this.gh; this.a = new Float32Array(this.n * 3); this.w = new Float32Array(this.n); this.s = new Float32Array(this.n); this.paper = paperOf(gw, this.gh);
-    this.canvas = h('canvas', { width: gw, height: this.gh }); this.x = this.canvas.getContext('2d', { willReadFrequently: true }); this.img = this.x.createImageData(gw, this.gh); this.mask = null; this.clear();
+    this.canvas = h('canvas', { width: gw, height: this.gh }); this.x = this.canvas.getContext('2d', { willReadFrequently: true }); this.img = this.x.createImageData(gw, this.gh); this.mask = null; this.soak = 1; this.flow = 0.24; this.was = new Float32Array(this.n); this.clear(); // soak = kolik čisté vody papír vezme, tedy jak dlouho zůstane mokrý
   }
   clear() { this.a.fill(0); this.w.fill(0); this.box = [this.gw, this.gh, -1, -1]; this.wet = false; this.x.fillStyle = '#fff'; this.x.fillRect(0, 0, this.gw, this.gh); this.img.data.fill(255); }
   get empty() { return this.box[2] < 0; }
   copy() { return { a: this.a.slice(), w: this.w.slice(), box: [...this.box], wet: this.wet }; }
   load(c) { this.clear(); if (!c) return; this.a.set(c.a); this.w.set(c.w); this.box = [...c.box]; this.wet = c.wet; }
   // color = null je čistá voda, dip = kolikrát se štětec namočil
-  begin(color, size, dip = 0) { this.s.fill(0); this.now = { ink: color && inkOf(color).map((v) => v * DIP[dip]), water: color ? WATER[dip] : 1, size: size * this.k }; this.at = null; }
+  begin(color, size, dip = 0) { this.s.fill(0); this.was.set(this.w); this.now = { ink: color && inkOf(color).map((v) => v * DIP[dip]), water: color ? WATER[dip] : this.soak, size: size * this.k }; this.at = null; }
   add(x, y, flat = 0) {
     x *= this.k; y *= this.k; const r = this.now.size * (1 + 0.6 * flat); const [px, py] = this.at || [x, y]; const n = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / Math.max(0.8, r * 0.3)));
     for (let i = this.at ? 1 : n; i <= n; i++) this.dab(px + ((x - px) * i) / n, py + ((y - py) * i) / n, r); this.at = [x, y];
@@ -49,7 +49,7 @@ export class Wash {
   // Jeden krok (60 za vteřinu). air = kolik vody uschne: 0 během tahu, 1 samo, 14 na sluníčku
   step(air = 1) {
     if (!this.wet) return; const { gw, a, w, box } = this; const { rough } = this.paper; const [x1, y1, x2, y2] = box;
-    const flow = (o, q) => { const m = Math.min(w[o], w[q]); if (m <= 0.5) return; const k = 0.24 * Math.min(1, (m - 0.5) * 3) * (0.15 + 0.85 * rough[o]); o *= 3; q *= 3; for (let c = 0; c < 3; c++) { const f = (a[o + c] - a[q + c]) * k; a[o + c] -= f; a[q + c] += f; } };
+    const flow = (o, q) => { const m = Math.min(w[o], w[q]); if (m <= 0.5) return; const k = this.flow * Math.min(1, (m - 0.5) * 3) * (0.15 + 0.85 * rough[o]); o *= 3; q *= 3; for (let c = 0; c < 3; c++) { const f = (a[o + c] - a[q + c]) * k; a[o + c] -= f; a[q + c] += f; } };
     for (let t = 0; t < 2; t++) for (let j = y1; j <= y2; j++) for (let i = x1; i <= x2; i++) { const o = j * gw + i; if (w[o] <= 0.5) continue; if (i < x2) flow(o, o + 1); if (j < y2) flow(o, o + gw); }
     if (!air) return; const dry = air / 900; let some = false;
     for (let j = y1; j <= y2; j++) for (let i = x1; i <= x2; i++) { const o = j * gw + i; if (w[o] > 0) { w[o] = Math.max(0, w[o] - dry); if (w[o] > 0) some = true; } }
@@ -59,7 +59,7 @@ export class Wash {
   render(sheen = true) {
     if (this.empty) { this.x.putImageData(this.img, 0, 0); return; } const { gw, gh, a, w, box } = this; const { fine } = this.paper; const p = this.img.data; const [x1, y1, x2, y2] = box;
     for (let j = y1; j <= y2; j++) for (let i = x1; i <= x2; i++) {
-      const o = j * gw + i; const l = i >= GAP ? o - GAP : o; const r = i < gw - GAP ? o + GAP : o; const u = j >= GAP ? o - GAP * gw : o; const d = j < gh - GAP ? o + GAP * gw : o; const g = 0.93 + 0.14 * fine[o]; const wet = sheen && w[o] > 0.02 ? 0.03 + 0.05 * w[o] : 0;
+      const o = j * gw + i; const l = i >= GAP ? o - GAP : o; const r = i < gw - GAP ? o + GAP : o; const u = j >= GAP ? o - GAP * gw : o; const d = j < gh - GAP ? o + GAP * gw : o; const g = 0.93 + 0.14 * fine[o]; const wet = sheen && w[o] > 0.02 ? 0.03 + 0.05 * Math.min(1, w[o]) : 0;
       for (let c = 0; c < 3; c++) { const v = a[o * 3 + c]; const e = v - (a[l * 3 + c] + a[r * 3 + c] + a[u * 3 + c] + a[d * 3 + c]) / 4; p[o * 4 + c] = SHADE[Math.min(2048, ((v + (e > 0 ? e * 0.7 : 0)) * g + (c === 0 ? wet * 1.6 : c === 1 ? wet * 0.8 : 0)) * 400) | 0]; }
     }
     this.x.putImageData(this.img, 0, 0);
@@ -72,6 +72,8 @@ export class Wash {
   share(m, test) { let n = 0; for (let i = 0; i < this.n; i++) if (m[i] && test(i)) n++; return n / m.count; }
   painted(m) { return this.share(m, (i) => this.a[i * 3] + this.a[i * 3 + 1] + this.a[i * 3 + 2] > 0.05); }
   soaked(m) { return this.share(m, (i) => this.w[i] > 0.5); }
+  // Jaký díl posledního tahu v masce m padl na mokrý papír; -1 = tah tam nebyl
+  onWet(m) { let n = 0; let wet = 0; for (let i = 0; i < this.n; i++) if (m[i] && this.s[i] > 0.3) { n++; if (this.was[i] > 0.5) wet++; } return n < m.count * 0.004 ? -1 : wet / n; }
   hit(m) { return this.share(m, (i) => this.s[i] > 0.3); }
   wipe(m) { for (let i = 0; i < this.n; i++) if (m[i]) { this.w[i] = 0; this.a[i * 3] = this.a[i * 3 + 1] = this.a[i * 3 + 2] = 0; } }
 }
@@ -101,7 +103,7 @@ export function waterSet({ color, onChange = () => {}, sun }) {
 
 // Papír v lekci: maluje se jen do obrysů. begin(x, y) může vrátit masku pro tah nebo false.
 export function washPad(w, ht, over, { set, size = 26, locked, begin, onStroke, onDry }) {
-  const wash = new Wash(w, ht, Math.min(400, Math.round(w / 1.7))); const box = h('div.hl-pad.wt-pad', { style: `aspect-ratio:${w} / ${ht}` }, wash.canvas, h('div.hl-over', { html: over })); let id = null; let frame = null; let busy = false; let sun = false;
+  const wash = new Wash(w, ht, Math.min(400, Math.round(w / 1.7))); wash.soak = 1.9; wash.flow = 0.13; const box = h('div.hl-pad.wt-pad', { style: `aspect-ratio:${w} / ${ht}` }, wash.canvas, h('div.hl-over', { html: over })); let id = null; let frame = null; let busy = false; let sun = false;
   const run = flowing(wash, { alive: () => box.isConnected, held: () => busy, sunny: () => sun, onDry: () => { sun = false; box.classList.remove('sunny'); onDry?.(); } });
   const at = (e) => [((e.clientX - frame.left) / frame.width) * w, ((e.clientY - frame.top) / frame.height) * ht];
   box.addEventListener('pointerdown', (e) => { e.preventDefault(); if (locked() || (busy && e.pointerType !== 'pen')) return; frame = box.getBoundingClientRect(); const p = at(e); const m = begin ? begin(...p) : null; if (m === false) return; wash.mask = m; id = e.pointerId; try { box.setPointerCapture(id); } catch (err) { /* už je pryč */ } busy = true; sun = false; box.classList.remove('sunny'); wash.begin(set.S.clean ? null : set.S.color, size, set.S.dip); wash.add(...p); run(); });
