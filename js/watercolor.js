@@ -25,7 +25,7 @@ export class Wash {
   // w, h = rozměr papíru, ve kterém přicházejí body, gw = počet buněk na šířku
   constructor(w, ht, gw = 384) {
     this.gw = gw; this.gh = Math.round((gw * ht) / w); this.k = gw / w; this.n = this.gw * this.gh; this.a = new Float32Array(this.n * 3); this.w = new Float32Array(this.n); this.s = new Float32Array(this.n); this.paper = paperOf(gw, this.gh);
-    this.canvas = h('canvas', { width: gw, height: this.gh }); this.x = this.canvas.getContext('2d', { willReadFrequently: true }); this.img = this.x.createImageData(gw, this.gh); this.mask = null; this.soak = 1; this.flow = 0.24; this.was = new Float32Array(this.n); this.clear(); // soak = kolik čisté vody papír vezme, tedy jak dlouho zůstane mokrý
+    this.canvas = h('canvas', { width: gw, height: this.gh }); this.x = this.canvas.getContext('2d', { willReadFrequently: true }); this.img = this.x.createImageData(gw, this.gh); this.mask = null; this.maps = null; this.soak = 1; this.flow = 0.24; this.was = new Float32Array(this.n); this.clear(); // soak = kolik čisté vody papír vezme, tedy jak dlouho zůstane mokrý
   }
   clear() { this.a.fill(0); this.w.fill(0); this.box = [this.gw, this.gh, -1, -1]; this.wet = false; this.x.fillStyle = '#fff'; this.x.fillRect(0, 0, this.gw, this.gh); this.img.data.fill(255); }
   get empty() { return this.box[2] < 0; }
@@ -34,8 +34,8 @@ export class Wash {
   // color = null je čistá voda, dip = kolikrát se štětec namočil
   begin(color, size, dip = 0) { this.s.fill(0); this.was.set(this.w); this.now = { ink: color && inkOf(color).map((v) => v * DIP[dip]), water: color ? WATER[dip] : this.soak, size: size * this.k }; this.at = null; }
   add(x, y, flat = 0) {
-    x *= this.k; y *= this.k; const r = this.now.size * (1 + 0.6 * flat); const [px, py] = this.at || [x, y]; const n = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / Math.max(0.8, r * 0.3)));
-    for (let i = this.at ? 1 : n; i <= n; i++) this.dab(px + ((x - px) * i) / n, py + ((y - py) * i) / n, r); this.at = [x, y];
+    const { k } = this; const r = this.now.size * (1 + 0.6 * flat); const [px, py] = this.at || [x, y]; const n = Math.max(1, Math.ceil((Math.hypot(x - px, y - py) * k) / Math.max(0.8, r * 0.3)));
+    for (let i = this.at ? 1 : n; i <= n; i++) { const qx = px + ((x - px) * i) / n; const qy = py + ((y - py) * i) / n; if (this.maps) for (const m of this.maps) { const [u, v] = m(qx, qy); this.dab(u * k, v * k, r); } else this.dab(qx * k, qy * k, r); } this.at = [x, y]; // maps = kouzelné zrcadlo (js/mirror.js)
   }
   dab(x, y, r) {
     const { gw, gh, a, w, s, mask, now, box } = this; const { rough } = this.paper; const R = r * 1.2 + 1; const x1 = Math.max(0, Math.floor(x - R)); const x2 = Math.min(gw - 1, Math.ceil(x + R)); const y1 = Math.max(0, Math.floor(y - R)); const y2 = Math.min(gh - 1, Math.ceil(y + R)); if (x2 < x1 || y2 < y1) return;

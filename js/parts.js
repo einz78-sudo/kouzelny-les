@@ -8,6 +8,8 @@ import { puppet } from './puppet.js';
 import { academy, finished } from './academy.js';
 import { STEPS } from './data/academy.js';
 
+const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
+
 // id = lekce, names = jména částí, state = výchozí uložený stav (vedle part), learned = co říct po dokončení, again = co říct při opakování,
 // exits = [čím se otevře editor, obrázek, popisek], build(L) vrátí funkce jednotlivých částí
 export function partsLesson({ id, names, state, learned, again, exits }, build) {
@@ -19,6 +21,13 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
   const heard = new Map(); let talking = 0;
   const speakUp = L.say; L.say = async (t, pose) => { talking++; try { return await speakUp(t, pose); } finally { talking--; } };
   L.hint = (t, pose) => { if (t === last) return; const now = Date.now(); if (talking || now - (heard.get(t) || 0) < 45000) { last = t; text.textContent = t; doll.pose(pose); return; } heard.set(t, now); L.say(t, pose); };
+  // Nápověda přidává po troškách: nejdřív otázka, pak kde hledat, nakonec co přesně udělat. Přijde sama, když se nedaří nebo se nic neděje, nebo si o ni Bibi řekne.
+  // helping(f) = f(stupeň 1 až 3) teď radí, helping(null) = není s čím; waitMore() znovu odpočítá nečinnost
+  L.level = 0; L.assist = null; let idle = 0;
+  L.waitMore = () => { clearTimeout(idle); const run = L.run; idle = setTimeout(() => { if (L.alive(run) && !L.locked) L.help(); }, IDLE); };
+  L.help = () => { if (!L.assist || L.locked) return; L.level++; L.assist(L.level); if (L.level < 3) L.waitMore(); else clearTimeout(idle); };
+  L.helping = (f) => { L.assist = f; L.level = 0; clearTimeout(idle); if (f) L.waitMore(); };
+  L.helpButton = () => L.foot.prepend(h('button.btn.fa-help', { onclick: () => { sfx.tap(); L.help(); } }, '💡 Nápověda'));
   L.alive = (run) => run === L.run && L.screen.isConnected;
   L.keep = (share) => { me.prog[id] = Math.max(me.prog[id] || 0, Math.min(0.97, (st.part + share) / names.length)); save(); }; // share = jak velký kus rozdělané části je hotový
   L.passed = (n) => { st.part = Math.max(st.part, n); L.keep(0); dots(); };
@@ -41,7 +50,7 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
 
   const tabs = names.map((n, i) => h('button.wc-dot', { 'aria-label': n, title: n, onclick: () => { sfx.tap(); open(i); } }, `${i + 1}`));
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
-  function open(i, again) { L.run++; stop(); L.locked = false; cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin'); dots(); parts[i](again); }
+  function open(i, again) { L.run++; stop(); L.locked = false; L.helping(null); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
   L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => nav.paint(null, null, what)) }, h('img', { src: `img/technika/${img}.webp`, alt: '' }), label)),
     h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'));

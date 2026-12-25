@@ -10,5 +10,5 @@ export const STEPS = [
   { id: 'water', name: 'Vodovky', lesson: 1, need: 'mix', fact: 'Albrecht Dürer namaloval vodovými barvami zajíce, na kterém je vidět skoro každý chlup.' },
   { id: 'faces', name: 'Obličeje a nálady', lesson: 1, need: 'mix', fact: 'Malíř Rembrandt zkoušel různé výrazy před zrcadlem a kreslil podle nich sám sebe.' },
   { id: 'print', name: 'Otisky' },
-  { id: 'mirror', name: 'Souměrnost' },
+  { id: 'mirror', name: 'Souměrnost', lesson: 1, need: 'mix', fact: 'Skoro nikdo nemá obě půlky obličeje úplně stejné.' },
 ];
