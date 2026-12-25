@@ -6,7 +6,7 @@ import { h, show } from '../ui.js';
 import { S, save } from '../state.js';
 import { academy } from '../academy.js';
 import { bowl, pots, mixColor } from '../bowl.js';
-import { sfx, stop } from '../speech.js';
+import { sfx, speak, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { draw, vol, line, box } from '../art.js';
 import { shapeBoard, pale, pathOf, place } from '../shapes.js';
@@ -151,7 +151,7 @@ let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1, set: 'all' }; // co
 // id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
 // open = s čím se přichází z lekce: true otevře míchací paletu, 'warm' nebo 'cold' vybere sadu barev
 export async function paintScreen(id = null, page = null, open = false) {
-  stop();
+  stop(); const want = open && typeof open === 'object' ? open : {}; if (open === want) open = false; // ze skicáku: { tool, size, set, mixer, guide, idea }
   const old = id ? await getPic(id).catch(() => null) : null;
   if (SETS[open] && academy().done.warm) { mine.set = open; mine.color = SETS[open][open === 'warm' ? 1 : 2][0]; if (mine.tool !== 'stetec') mine.tool = 'pastelka'; }
   const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
@@ -174,7 +174,8 @@ export async function paintScreen(id = null, page = null, open = false) {
 
   // ---- Nástroje ----
   const btn = (label, html, onclick, cls = '') => h(`button.pt-btn${cls}`, { 'aria-label': label, title: label, html, onclick });
-  const learned = academy().done; const kinds = Object.keys(TOOLS).filter((t) => !TOOLS[t].after || learned[TOOLS[t].after]); if (open === 'tuzka' && learned.hatch) mine.tool = 'tuzka'; if (!kinds.includes(mine.tool)) mine.tool = 'pastelka';
+  const learned = academy().done; const kinds = Object.keys(TOOLS).filter((t) => !TOOLS[t].after || learned[TOOLS[t].after]); if (open === 'tuzka' && learned.hatch) mine.tool = 'tuzka'; if (want.tool) mine.tool = want.tool; if (want.size != null) mine.size = want.size; if (!kinds.includes(mine.tool)) mine.tool = 'pastelka';
+  if (want.set && learned.warm) { mine.set = want.set; mine.color = SETS[want.set][1][0]; }
   const tools = kinds.map((t) => btn(TOOLS[t].name, '', () => { mine.tool = t; sfx.tap(); paintUi(); }, '.pt-tool'));
   const sizes = [0, 1, 2].map((n) => btn(['Tenká', 'Střední', 'Silná'][n], '<i></i>', () => { mine.size = n; sfx.tap(); paintUi(); }, '.pt-size'));
   const inks = COLORS.map((_, k) => h('button.pt-ink', { onclick: () => { mine.color = SETS[mine.set][k][0]; if (!inked()) mine.tool = lastInk; sfx.tap(); paintUi(); } }));
@@ -311,6 +312,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);
   const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
   const ro = new ResizeObserver(fit); ro.observe(desk);
-  paintUi(); show(screen); fit(); if (helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (open === 'tvary' && helps && !pic.guide.length) guideMode('edit'); if (open === true && known) mixer();
+  paintUi(); show(screen); fit(); if (helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (open === 'tvary' && helps && !pic.guide.length) guideMode('edit'); if ((open === true || want.mixer) && known) mixer(); if (want.guide && helps) guideMode('edit');
+  if (want.idea) { const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/muchomurka/napad.webp', alt: '' }), h('span', want.idea)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(want.idea, 'muchomurka'); }
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }

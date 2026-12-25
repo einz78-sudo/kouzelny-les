@@ -19,11 +19,8 @@ const TALK = [
   ['maluje', 'Zkus přes žlutou pastelku přejet modrou. Co vznikne?'],
 ];
 const FLAGS = ['#f29bb8', '#f7d27a', '#9fd3a0', '#9cc7ee', '#c3a8ea'];
-// Obrázky od Muchomůrky: zdobí stěnu, dokud Bibi nemá dost svých, a ukazují, co v editoru jde. Namalované jsou jeho pastelkou a štětcem (tools/muchomurka-maluje.js).
-const HERS = [
-  ['duha', 'Duhu jsem malovala štětcem, barvu po barvě.'], ['motyl', 'Motýla jsem vybarvila pastelkou.'], ['houba', 'Tahle houba má klobouk jako já. Puntíky jsem vygumovala.'], ['kytka', 'Kytky jsou pastelkou a váza štětcem.'],
-  ['snek', 'Šnečí ulita je žlutá a přes ni růžová pastelka.'], ['zmrzlina', 'Zmrzlinu jsem malovala štětcem a kornout pastelkou.'], ['noc', 'Noční oblohu jsem celou malovala štětcem.'], ['strom', 'Nejdřív strom a jablíčka až nakonec.'],
-];
+// Dokud Bibi nemá dost svých obrázků, zdobí stěnu listy z Muchomůrčina skicáku (js/data/sketches.js). Po ťuknutí ukáže, jak vznikly.
+const HERS = ['duha', 'motyl', 'houba', 'zapad', 'snek', 'zmrzlina', 'robot', 'strom'];
 const FULL = 9; // tolik obrázků visí na stěně vždycky
 const STYLES = ['paint', 'gold', 'mat', 'beads', 'wood', 'tape', 'dots'];
 // Skupiny obrázků na stěně, vše v násobcích výšky stěny: [střed x, horní okraj, výška]. Největší je vždy první.
@@ -91,8 +88,8 @@ export async function galleryScreen(fresh = null) {
   });
   if (!own.length) { const f = h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek')); own.push(f); }
   const slots = []; for (let g = 0, x = 0; slots.length < Math.max(FULL, own.length); g++) { const { w, at } = GROUPS[g % GROUPS.length]; for (const [cx, top, ht] of at) slots.push({ x: x + cx, top, ht, end: x + w }); x += w + 0.05; }
-  const hers = HERS.slice(0, slots.length - own.length).map(([name, words], i) => {
-    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => { sfx.pop(); swing(f); say('maluje', words); } }, h('img', { src: `img/od-muchomurky/${name}.webp`, alt: '', draggable: 'false' }));
+  const hers = HERS.slice(0, slots.length - own.length).map((name, i) => {
+    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => leave(() => nav.sketch(name, () => nav.gallery())) }, h('img', { src: `img/od-muchomurky/${name}.webp`, alt: '', draggable: 'false' }));
     return f;
   });
   // Dokud je obrázků málo, dostane Bibi ta největší místa a Muchomůrka zbytek.
@@ -121,9 +118,10 @@ export async function galleryScreen(fresh = null) {
   const thing = (cls, name, label, tune) => { const d = puppet(name); return h(`button.gal-thing.${cls}`, { 'aria-label': label, onclick: () => { d.react(); tune.forEach((f, i) => note(f, i * 0.09, 0.22, 'sine', 0.07)); } }, d.el); };
   const easel = h('button.gal-easel', { onclick: () => choose() }, h('span.gal-sheet', h('b', '+'), 'Nový obrázek'));
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
+  const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/od-muchomurky/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
-    wall, ...arrows, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
+    wall, ...arrows, book, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 
   // Na co se bude malovat: čistý papír je vždy první, omalovánky jsou nabídka.
