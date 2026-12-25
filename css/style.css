@@ -171,7 +171,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .card:active { transform: translateY(4px); box-shadow: none; }
 /* Po chybě u čtení tlačítka na chvilku usnou (js/calm.js); nápověda = správné tlačítko září. */
 .stage button.card, .hideout, .firefly { transition: opacity .25s, filter .25s; }
-.napping button.card, .napping .hideout, .napping .firefly { opacity: .5; filter: grayscale(.7); cursor: default; }
+.napping button.card, .napping .hideout, .napping .firefly, .napping .group, .napping .row > .coinbtn, .napping .step, .napping .stay { opacity: .5; filter: grayscale(.7); cursor: default; }
 .napping button.card:active { transform: none; box-shadow: var(--shadow); }
 .card.shining { background: var(--sun); animation: shining 1s ease-in-out infinite alternate; }
 @keyframes shining { to { box-shadow: 0 0 0 10px rgba(255, 207, 58, .55); } }
@@ -961,14 +961,21 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .wc-big { width: 62%; height: 72%; border-radius: 22px; background: var(--c); border: 6px solid #fff6e4; box-shadow: 0 0 0 4px var(--ink); } .wc-secret { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50% 50% 50% 8px; transform: rotate(135deg); background: var(--c); border: 4px solid #fff; box-shadow: 0 0 0 3px var(--ink); animation: wc-out .7s ease-out; } @keyframes wc-out { from { opacity: 0; transform: rotate(135deg) scale(.2); } }
 .wc-bank.big { gap: 34px; } .wc-bank.big .wc-tile { width: 104px; height: 104px; } .wc-bank.many { max-width: 660px; } .wc-bank.many .wc-tile { width: 64px; height: 64px; border-radius: 18px; }
 .wc-count { display: flex; gap: 10px; } .wc-count i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink); background: #fffdf8; } .wc-count .on { background: var(--ink); }
+/* Stínování (js/modules/hatchlesson.js) */
+.hl-scene { width: min(100%, 100vh); aspect-ratio: 640 / 400; border-radius: 22px; background: #fffdf8; padding: 10px; box-sizing: border-box; box-shadow: 0 6px 14px rgba(91, 58, 82, .35); touch-action: none; } .hl-scene > svg { display: block; } .hl-ray { animation: hl-flow 1s linear infinite; } @keyframes hl-flow { to { stroke-dashoffset: -19; } }
+.hl-pad { position: relative; width: 100%; touch-action: none; } .hl-pad canvas, .hl-over { position: absolute; inset: 0; width: 100%; height: 100%; } .hl-over { pointer-events: none; }
+.hl-sample { display: flex; width: min(100%, 700px); box-sizing: border-box; padding: 0 1.2%; gap: 2.4%; } .hl-sample i { flex: 1; height: 34px; border-radius: 10px; border: 3px solid var(--ink); }
+.hl-strip { width: min(100%, 700px); } .hl-strip.one { width: min(80%, 420px); }
+.hl-tools { --b: 66px; display: flex; gap: 14px; } .hl-round { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; } .hl-round .hl-tools { flex-direction: column; }
+.hl-card { width: min(62%, 66vh); background: #f3e6cf; border-radius: 22px; box-shadow: 0 6px 14px rgba(91, 58, 82, .35); } .hl-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; } .hl-side:last-child { width: 170px; } .hl-model { width: 100%; background: #f3e6cf; border-radius: 16px; } .hl-model svg { display: block; } .hl-peek { font-size: 18px; margin: 0; padding: 9px 12px; background: var(--cream); color: var(--ink); }
 .pt-right .pt-set { padding: 0; background: #fffdf8; overflow: hidden; } .pt-set img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .pt-right.sets .pt-ink { width: min(50px, 5.6vh); height: min(50px, 5.6vh); }
 @media (orientation: portrait) {
   .wc-room { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 0 18px 16px; } .wc-bank.many { max-width: 560px; } .wc-pic { flex: 0 1 50%; } .wc-pics { gap: 18px; } .wc-main { gap: 3vh; }
   .pt-right.sets .pt-ink { width: min(50px, 5.4vw); height: min(50px, 5.4vw); }
 }
-@media (max-width: 500px) { .wc-dot { width: 32px; height: 32px; font-size: 15px; border-width: 3px; } .wc-dots { gap: 6px; } .wc .topbar .chip { display: none; } .wc-bank.big .wc-tile { width: 76px; height: 76px; } .wc-bank.many { max-width: 350px; gap: 7px; } .wc-bank.many .wc-tile { width: 42px; height: 42px; border-radius: 13px; } .wc-secret { width: 30px; height: 30px; margin: -15px; } .wc-big { border-width: 4px; } .wc-sign { width: 46px; left: -9px; top: -10px; } .wc-pic { padding: 5px; } .wc-bank { max-width: 270px; } .wc-tile, .wc-ghost { width: 54px; height: 54px; border-width: 4px; } .wc-ghost { margin: -27px; } .wc-go .btn { font-size: 16px; } .wc-go .btn img { width: 28px; } }
-@media (orientation: landscape) and (max-height: 500px) { .wc-dot { width: 34px; height: 34px; font-size: 16px; } .wc-bank.big .wc-tile { width: 52px; height: 52px; } .wc-bank.many { max-width: none; gap: 6px; } .wc-bank.many .wc-tile { width: 32px; height: 32px; border-radius: 10px; } .wc-secret { width: 28px; height: 28px; margin: -14px; } .wc-go { min-height: 34px; flex-wrap: nowrap; } .wc .wc-go .btn { font-size: 15px; padding: 5px 14px; white-space: nowrap; } .wc-count i { width: 10px; height: 10px; } .wc-main { gap: 8px; } .wc-pic { flex-basis: 54vh; } .wc-pic { padding: 5px; } .wc-sign { width: 46px; } .wc-bank { flex-wrap: nowrap; } .wc-tile, .wc-ghost { width: 44px; height: 44px; border-width: 3px; } .wc-ghost { margin: -22px; } .wc-go .btn img { width: 24px; } }
+@media (max-width: 500px) { .hl-round { flex-wrap: wrap; gap: 10px; } .hl-card { width: 84%; order: -1; } .hl-round .hl-tools { flex-direction: row; } .hl-tools { --b: 50px; } .hl-side:last-child { width: auto; flex-direction: row; } .hl-model { width: 104px; } .hl-peek { font-size: 14px; } .wc-dot { width: 32px; height: 32px; font-size: 15px; border-width: 3px; } .wc-dots { gap: 6px; } .wc .topbar .chip { display: none; } .wc-bank.big .wc-tile { width: 76px; height: 76px; } .wc-bank.many { max-width: 350px; gap: 7px; } .wc-bank.many .wc-tile { width: 42px; height: 42px; border-radius: 13px; } .wc-secret { width: 30px; height: 30px; margin: -15px; } .wc-big { border-width: 4px; } .wc-sign { width: 46px; left: -9px; top: -10px; } .wc-pic { padding: 5px; } .wc-bank { max-width: 270px; } .wc-tile, .wc-ghost { width: 54px; height: 54px; border-width: 4px; } .wc-ghost { margin: -27px; } .wc-go .btn { font-size: 16px; } .wc-go .btn img { width: 28px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hl-scene { width: 92vh; } .hl-card { width: 66vh; } .hl-strip { width: min(100%, 118vh); } .hl-sample { width: min(100%, 118vh); } .hl-sample i { height: 18px; } .hl-tools { --b: 42px; } .hl-side:last-child { width: 110px; } .hl-peek { font-size: 13px; padding: 5px 8px; } .wc-dot { width: 34px; height: 34px; font-size: 16px; } .wc-bank.big .wc-tile { width: 52px; height: 52px; } .wc-bank.many { max-width: none; gap: 6px; } .wc-bank.many .wc-tile { width: 32px; height: 32px; border-radius: 10px; } .wc-secret { width: 28px; height: 28px; margin: -14px; } .wc-go { min-height: 34px; flex-wrap: nowrap; } .wc .wc-go .btn { font-size: 15px; padding: 5px 14px; white-space: nowrap; } .wc-count i { width: 10px; height: 10px; } .wc-main { gap: 8px; } .wc-pic { flex-basis: 54vh; } .wc-pic { padding: 5px; } .wc-sign { width: 46px; } .wc-bank { flex-wrap: nowrap; } .wc-tile, .wc-ghost { width: 44px; height: 44px; border-width: 3px; } .wc-ghost { margin: -22px; } .wc-go .btn img { width: 24px; } }
 
 /* ---------- Rozhýbaná postavička (js/puppet.js) ---------- */
 .pup { position: relative; display: inline-block; line-height: 0; }
@@ -1024,6 +1031,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .pt-sheet.loading { opacity: .4; pointer-events: none; }
 .pt-bar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(8px, 1vh); padding: 8px 10px; }
 .pt-gap { height: min(12px, 1.2vh); width: 12px; flex: none; }
+@media (orientation: landscape) { .pt-left.four { --b: min(62px, 7.6vh); gap: min(7px, .8vh); } }
 .pt-btn { width: var(--b); height: var(--b); flex: none; border-radius: 20px; background: var(--cream); border: 4px solid var(--ink); display: grid; place-items: center; font-size: calc(var(--b) * .5); touch-action: manipulation; }
 .pt-btn svg { width: 82%; height: 82%; overflow: visible; }
 .pt-btn.on { background: var(--sun); box-shadow: 0 0 0 4px #fff; }
@@ -1129,3 +1137,13 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .forest .place.shown { animation: placeShow 1s 2; } @keyframes placeShow { 30% { transform: scale(1.07); } 60% { transform: scale(1); } }
 @media (max-width: 640px), (max-height: 500px) { .pls { left: 6px; bottom: 6px; --w: min(62px, 17vh); max-width: calc(100% - 76px); gap: 6px; } .pls-row { gap: 6px; padding: 9px; border-width: 3px; border-radius: 16px; } .pls-say { top: 134px; font-size: 16px; padding: 4px 14px 4px 8px; border-width: 3px; } .pls-say img { height: 38px; } .pls-enough { font-size: 14px; padding: 6px 10px; bottom: calc(100% + 15px); } }
 @media (prefers-reduced-motion: reduce) { .flag-glow, .flag-cloth, .flag-pole.now, .flag-pole.now .flag-cloth, .flag-ring, .pls-card.did, .forest .place.shown { animation: none; } }
+
+/* Předvedení nového postupu v lese: tlapka průvodce ťuká na skutečnou úlohu (js/show.js) */
+.showing .stage { pointer-events: none; } .showing > .stage:has(+ .stage) { display: none; } .showing .dots, .showing .look { visibility: hidden; }
+.paw { position: fixed; z-index: 50; width: 74px; margin-left: -37px; pointer-events: none; opacity: 0; transition: left .55s ease-in-out, top .55s ease-in-out, opacity .2s; filter: drop-shadow(0 6px 5px rgba(42, 34, 51, .3)); --fur: #fff6e4; }
+.paw.posypka { --fur: #4a4458; } .paw svg { display: block; transition: transform .15s; transform-origin: 50% 0; } .paw.press svg { transform: scale(.82); }
+.told { outline: 4px solid #ffcf3a; outline-offset: 2px; }
+.show-skip { position: absolute; z-index: 51; right: 24px; bottom: 24px; }
+@media (max-width: 500px), (orientation: landscape) and (max-height: 500px) { .show-skip { right: 12px; bottom: auto; top: 18px; font-size: 16px; padding: 10px 14px; } }
+@media (max-width: 500px) { .paw { width: 56px; margin-left: -28px; } }
+@media (orientation: landscape) and (max-height: 500px) { .paw { width: 50px; margin-left: -25px; } }
