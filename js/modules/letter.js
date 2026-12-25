@@ -76,7 +76,7 @@ function open(screen) {
 // Přirozený konec hraní: kamarádi zívnou a pozvou dítě ven. Jednou, a jen když se zrovna nic neděje.
 function yawn(screen, line = 'Uááá, to jsme si pěkně pohráli! Půjdeme teď do lesa?') {
   yawned = true; stop(); note(330, 0, 0.5, 'sine', 0.05); note(247, 0.4, 0.7, 'sine', 0.05);
-  screen.querySelectorAll('.room-char:not(.gone), .meadow-pet .pe').forEach((el, k) => { if (k < 5) setTimeout(() => { cheer(el); el.append(yawnMark()); }, k * 300); });
+  screen.querySelectorAll('.room-char:not(.gone), .meadow-pet .pe').forEach((el, k) => { if (k < 5) setTimeout(() => { cheer(el, false); el.append(yawnMark()); }, k * 300); });
   screen.querySelector('.envelope')?.classList.add('calls'); screen.querySelector('.topbar .icon-btn')?.classList.add('calls');
   speak(line, 'posypka');
 }

@@ -60,9 +60,10 @@ export function guide(who) {
   };
 }
 
-export function cheer(el) {
+// Poskočení; joy = postavička se přitom i zaraduje.
+export function cheer(el, joy = true) {
   el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
-  (el.react ? el : el.querySelector?.('.doll, .pup'))?.react?.();
+  if (joy) (el.react ? el : el.querySelector?.('.doll, .pup'))?.react?.();
 }
 export function wiggle(el) {
   el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
