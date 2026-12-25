@@ -12,6 +12,7 @@ import { Hand, plan } from './brushwork.js';
 import { ICON, W, H } from './modules/paint.js';
 import { pale } from './shapes.js';
 import { draw } from './art.js';
+import { partTile } from './faces.js';
 
 const LEVEL = ['', 'Jednoduché', 'Střední', 'Složité'];
 const pic = (id) => `<img src="img/technika/${id}.webp" alt="" draggable="false">`; const tool = (t, c = '#5a8be8', turn = 0) => `<span style="transform:rotate(${turn}deg)">${ICON[t](c).replaceAll('#2a2233', '#5b3a52')}</span>`;
@@ -21,10 +22,11 @@ const KIT = {
   bok: { name: 'Položená pastelka', art: tool('pastelka', '#f2a03c', 42), open: { tool: 'pastelka' } }, vrstvy: { name: 'Barvy přes sebe', art: `<span class="sk-two">${ICON.pastelka('#ffd428')}${ICON.pastelka('#ff7eb0')}</span>`.replaceAll('#2a2233', '#5b3a52'), open: { tool: 'pastelka' } },
   tuzka: { name: 'Měkká tužka', art: tool('tuzka'), need: 'hatch', open: { tool: 'tuzka' } }, tvary: { name: 'Pomocné tvary', art: pic('shapes'), need: 'shapes', open: { guide: true } }, paleta: { name: 'Míchací paleta', art: pic('mix'), need: 'mix', open: { mixer: true } },
   voda: { name: 'Vodovky', art: tool('voda', '#e8584a'), need: 'water', open: { tool: 'voda' } }, cista: { name: 'Čistá voda', art: pic('water'), need: 'water', open: { tool: 'voda' } }, sucho: { name: 'Sušení sluníčkem', art: pic('slunce'), need: 'water', open: { tool: 'voda' } },
+  obliceje: { name: 'Oči, obočí a pusy', art: `<span>${partTile('oci-kulate')}</span>`, need: 'faces', open: { faces: true } },
   warm: { name: 'Teplé barvy', art: pic('slunce'), need: 'warm', open: { set: 'warm' } }, cold: { name: 'Studené barvy', art: pic('vlocka'), need: 'warm', open: { set: 'cold' } },
 };
 const THICK = { stetec: ['tenký', 'střední', 'silný'], voda: ['tenký štětec', 'střední štětec', 'silný štětec'], other: ['tenká', 'střední', 'silná'] };
-const label = (q) => KIT[q.kit].name + (q.size == null || /tvary|paleta|warm|cold|cista|sucho/.test(q.kit) ? '' : `, ${(THICK[q.kit] || THICK.other)[q.size]}`);
+const label = (q) => KIT[q.kit].name + (q.size == null || /tvary|obliceje|paleta|warm|cold|cista|sucho/.test(q.kit) ? '' : `, ${(THICK[q.kit] || THICK.other)[q.size]}`);
 const brushes = (n) => h('span.sk-level', { 'aria-label': LEVEL[n], html: [1, 2, 3].map((i) => `<i${i > n ? ' class="off"' : ''}>${ICON.stetec('#e8584a').replaceAll('#2a2233', '#5b3a52')}</i>`).join('') });
 
 export function sketchbook() {

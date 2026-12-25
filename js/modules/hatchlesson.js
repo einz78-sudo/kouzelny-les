@@ -44,11 +44,11 @@ const finishedArt = (k) => { const s = SHAPES[k]; const n = Math.hypot(...s.sun)
   return `<svg viewBox="0 0 360 320" width="100%" height="100%"><defs><radialGradient id="hlr${k}" gradientUnits="userSpaceOnUse" cx="${s.c[0] + x * s.r * 0.42}" cy="${s.c[1] + y * s.r * 0.42}" r="${s.r * 1.55}"><stop offset=".12" stop-color="#fffdf8"/><stop offset=".5" stop-color="#c9c4ce"/><stop offset="1" stop-color="#4b4453"/></radialGradient></defs>${s.extra && k === 'hruska' ? s.extra : ''}<path d="${s.d}" fill="url(#hlr${k})" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${s.extra && k === 'hrnek' ? s.extra : ''}${sunMark(s.sun)}</svg>`; };
 
 // Papír, na který se opravdu kreslí. Kreslí se jen dovnitř obrysů, aby šlo soustředit se na stínování.
-export function pad(w, ht, areas, over, { locked, onStroke, size = 13 }) {
+export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
   const cv = h('canvas', { width: w * 2, height: ht * 2 }); const x = cv.getContext('2d', { willReadFrequently: true }); x.scale(2, 2);
   const clip = new Path2D(); areas.forEach((d) => clip.addPath(new Path2D(d))); x.fillStyle = PAPER; x.fill(clip); x.clip(clip); x.scale(0.5, 0.5);
-  const box = h('div.hl-pad', { style: `aspect-ratio:${w} / ${ht}` }, cv, h('div.hl-over', { html: over })); let tool = 'tuzka'; let s = null; let id = null; let penSeen = false; let frame = null;
-  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, 'tuzka', '', size));
+  const box = h('div.hl-pad', { style: `aspect-ratio:${w} / ${ht}` }, cv, h('div.hl-over', { html: over })); const main = ink ? 'pastelka' : 'tuzka'; let tool = main; let s = null; let id = null; let penSeen = false; let frame = null;
+  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, main, ink?.() || '', size)); // ink = barva pastelky, bez ní se kreslí tužkou
   const add = (e) => s.add(((e.clientX - frame.left) / frame.width) * w * 2, ((e.clientY - frame.top) / frame.height) * ht * 2, e.timeStamp, flatness(e));
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); if (e.pointerType === 'pen') penSeen = true; else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
@@ -58,10 +58,10 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13 }) {
   for (const k of ['pointerup', 'pointercancel']) box.addEventListener(k, (e) => { if (!s || e.pointerId !== id) return; s.end(); s = null; onStroke?.(); });
   for (const k of ['touchstart', 'touchmove']) box.addEventListener(k, (e) => e.preventDefault(), { passive: false });
   const small = h('canvas', { width: w / 4, height: ht / 4 }); const sx = small.getContext('2d', { willReadFrequently: true });
-  const tools = h('div.hl-tools', ...[['tuzka', 'Tužka'], ['guma', 'Guma']].map(([t, name]) => h('button.pt-btn', { 'aria-label': name, title: name, 'data-t': t, html: ICON[t]('').replaceAll('#2a2233', INK), onclick: () => { sfx.tap(); use(t); } })));
-  const use = (t) => { tool = t; tools.childNodes.forEach((b) => b.classList.toggle('on', b.dataset.t === t)); }; use('tuzka');
+  const tools = h('div.hl-tools', ...[[main, ink ? 'Pastelka' : 'Tužka'], ['guma', 'Guma']].map(([t, name]) => h('button.pt-btn', { 'aria-label': name, title: name, 'data-t': t, html: ICON[t](ink?.() || '').replaceAll('#2a2233', INK), onclick: () => { sfx.tap(); use(t); } })));
+  const use = (t) => { tool = t; tools.childNodes.forEach((b) => b.classList.toggle('on', b.dataset.t === t)); if (ink) tools.firstChild.innerHTML = ICON.pastelka(ink()).replaceAll('#2a2233', INK); }; use(main);
   return {
-    el: box, tools,
+    el: box, tools, use,
     // průměrná tmavost bodů, pro které test(x, y) platí: 0 = čistý papír, 1 = černá
     dark(test) {
       sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; let sum = 0; let n = 0;
@@ -76,7 +76,7 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13 }) {
     },
     // Muchomůrka kreslí sama: body v souřadnicích papíru
     async auto(points, on, flat = 1) {
-      const a = new Stroke(x, 'tuzka', '', size); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const a = new Stroke(x, main, ink?.() || '', size); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       for (let i = 0; i < points.length; i++) { if (!on()) return; const [q, r] = points[i]; const [q0, r0] = points[i - 1] || points[i]; for (let k = 1; k <= 4; k++) a.add((q0 + ((q - q0) * k) / 4) * 2, (r0 + ((r - r0) * k) / 4) * 2, (t += 5), flat); if (!still) await new Promise((ok) => requestAnimationFrame(ok)); }
       a.end();
     },
