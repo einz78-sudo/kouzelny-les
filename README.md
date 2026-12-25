@@ -15,4 +15,12 @@ Postup se ukládá jen v zařízení. Žádné účty, reklamy ani nákupy.
 
 Úvodní ostrov je obrázek `img/ostrov.webp`; kde na něm co leží, je v `js/island.js`. Adresa webu a klíče uložených dat zůstávají `kouzelny-les`, aby nikomu nezmizel postup.
 
+Postavičky, zvířátka, věci do domečku a krajiny Podzimního lesa jsou malované obrázky v `img/`. Z obrázků vygenerovaných v Gemini je vystřihuje `tools/vystrihat.py` (Bibi, Kumula, Posypka, zvířátka, věci) a připravuje `tools/krajiny.py` (mapa, cestičky, Palouček, pokoj); potřebují Python s Pillow, numpy a scipy. Pohyb postaviček je v `js/puppet.js`: `doll(kdo, nálada)` a `petDoll(id)`.
+
 Malovaná pozadí galerie vznikají z předloh v `tools/`: `node tools/bake.js` (Playwright) je znovu vykreslí do `img/`.
+
+## Načítání
+
+- `index.html` vyjmenovává všechny moduly (`modulepreload`); nový soubor v `js/` se přidává tam i do `FILES` v `sw.js`.
+- `js/preload.js` po prvním zobrazení tiše stáhne obrázky dalších míst, teprve potom se hra uloží do iPadu (`sw.js`).
+- Uložené obrázky se berou rovnou z iPadu. **Změněný obrázek proto potřebuje nové jméno souboru**, jinak se při prvním otevření nové verze ukáže starý.

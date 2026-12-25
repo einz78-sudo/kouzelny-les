@@ -9,23 +9,24 @@ const ALL = ['posypka', 'holka', 'kumula'];
 // Místa, kam se dá vlézt. Souřadnice jsou ve čtverci 200 × 200 jako obrázky věcí (js/pics.js).
 // slots: [střed x, y, měřítko], anchor: který bod postavičky na to místo patří (hlava, nebo spodek),
 // clip = níž už postavička není vidět (peřina, okraj vany), grow = o kolik se věc zvětší, aby bylo na kamarády vidět.
-const HEAD = { posypka: [200, 190], holka: [200, 166], kumula: [200, 207] };
-const SEAT = { posypka: [200, 388], holka: [200, 350], kumula: [200, 384] };
+// Všichni tu sedí (póza 'sedi' v js/puppet.js), souřadnice jsou ve čtverci postavičky 400 × 400.
+const HEAD = { posypka: [190, 171], holka: [207, 201], kumula: [172, 188] };
+const SEAT = { posypka: [200, 386], holka: [200, 378], kumula: [200, 384] };
 const SPOT = {
-  postel: { parts: true, grow: 1.45, clip: 158, anchor: HEAD, slots: { posypka: [57, 112, 0.21], holka: [101, 110, 0.29], kumula: [146, 113, 0.2] }, mood: 'asleep' },
-  gauc: { grow: 1.45, anchor: SEAT, slots: { posypka: [54, 150, 0.23], holka: [101, 146, 0.34], kumula: [148, 150, 0.23] }, mood: 'sitting' },
-  zidlicka: { grow: 1.3, anchor: SEAT, one: 'holka', slots: { posypka: [100, 124, 0.5], holka: [100, 122, 0.8], kumula: [100, 124, 0.56] }, mood: 'sitting' },
+  postel: { parts: true, grow: 1.06, clip: 146, anchor: HEAD, slots: { posypka: [56, 103, 0.19], holka: [87, 97, 0.25], kumula: [122, 103, 0.19] }, mood: 'asleep' },
+  gauc: { grow: 1.1, anchor: SEAT, slots: { posypka: [54, 146, 0.23], holka: [101, 144, 0.36], kumula: [148, 146, 0.23] }, mood: 'sitting' },
+  zidlicka: { grow: 1, anchor: SEAT, one: 'holka', slots: { posypka: [94, 118, 0.43], holka: [94, 118, 0.62], kumula: [94, 118, 0.43] }, mood: 'sitting' },
 };
 Object.assign(SPOT, {
-  divadlo: { parts: true, grow: 2.3, clip: 122, anchor: HEAD, slots: { posypka: [56, 98, 0.2], holka: [100, 92, 0.25], kumula: [145, 98, 0.18] }, mood: 'acting' },
-  palanda: { parts: true, grow: 1.25, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
+  divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
+  palanda: { parts: true, grow: 1, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
   hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
-  kreslo: { grow: 1.35, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
+  kreslo: { grow: 1.07, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště
 Object.assign(SPOT, {
-  stanek: { parts: true, grow: 1.25, clip: 156, anchor: HEAD, slots: { posypka: [66, 132, 0.17], holka: [101, 124, 0.25], kumula: [137, 133, 0.16] }, mood: 'asleep' },
-  klada: { grow: 1.3, anchor: SEAT, slots: { posypka: [56, 140, 0.24], holka: [100, 138, 0.38], kumula: [144, 140, 0.24] }, mood: 'sitting' },
+  stanek: { parts: true, grow: 1.06, clip: 156, anchor: HEAD, slots: { posypka: [66, 132, 0.17], holka: [101, 124, 0.25], kumula: [137, 133, 0.16] }, mood: 'asleep' },
+  klada: { grow: 1.1, anchor: SEAT, slots: { posypka: [56, 140, 0.24], holka: [100, 138, 0.38], kumula: [144, 140, 0.24] }, mood: 'sitting' },
   lodka: { parts: true, grow: 1.5, clip: 138, water: 432, anchor: HEAD, slots: { posypka: [50, 100, 0.23], holka: [100, 90, 0.33], kumula: [150, 101, 0.22] }, mood: 'sitting', move: 'camp-sail' },
 });
 const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
@@ -111,7 +112,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     const el = things[id]; if (!el) continue;
     const slots = h('div.slots3'); const em = (v) => `${(v / 200) * 1.25}em`;
     if (sp.clip) slots.style.clipPath = `inset(-200% -100% calc(100% - ${em(sp.clip + 8)}) -100%)`;
-    if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, ...(id === 'divadlo' ? ['l', 'r'].map((d) => { const c = pic('part', `divadlo-${d}`); c.classList.add('curtain', d); return c; }) : []), pic('part', `${id}-front`)); else el.append(slots);
+    if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, pic('part', `${id}-front`)); else el.append(slots);
     el.classList.add('spot'); el.style.setProperty('--size0', el.style.getPropertyValue('--size'));
     spots[id] = { ...sp, id, el, slots, em };
     el.onTap = (hit) => {
@@ -140,11 +141,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     const sp = spots[id]; if (!sp || where[who] === id && sp.slots.querySelector(`[data-who="${who}"]`)) return;
     if (where[who] && where[who] !== id) leave(who);
     if (sp.one) inside(id).filter((w) => w !== who).forEach((w) => leave(w));
-    const [x, y, k] = SPOT[id].slots[who]; const [ax, ay] = sp.anchor[who];
-    const slot = h(`div.slot3.${sp.mood}`, h('div.lean', people[who].querySelector('svg'))); slot.dataset.who = who;
+    people[who].querySelector('.doll')?.mood('sedi'); const [x, y, k] = SPOT[id].slots[who]; const [ax, ay] = sp.anchor[who];
+    const slot = h(`div.slot3.${sp.mood}`, h('div.lean', people[who].querySelector('.doll'))); slot.dataset.who = who;
     slot.style.cssText = `width:${sp.em(400 * k)};height:${sp.em(400 * k)};left:${sp.em(x - ax * k)};top:${sp.em(y + 8 - ay * k)};--n:${ALL.indexOf(who)}`;
-    // Holka sedí: místo stojících nohou jí visí botičky dopředu.
-    if (who === 'holka' && sp.mood === 'sitting' && !sp.water) { slot.classList.add('legs'); const b = pic('part', 'boty'); b.className = 'boots'; slot.append(b); }
     if (sp.heads) slot.classList.add('head', who);
     if (sp.mood === 'asleep') slot.append(h('span.zz', 'z'), h('span.zz.two', 'z'));
     sp.slots.append(slot); people[who].classList.add('gone'); where[who] = id;
@@ -157,7 +156,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   function leave(who) {
     const id = where[who]; const slot = spots[id]?.slots.querySelector(`[data-who="${who}"]`); delete where[who];
     if (!slot) return;
-    people[who].append(slot.querySelector('svg')); people[who].classList.remove('gone'); slot.remove(); people[who].goHome(); cheer(people[who]);
+    const d = slot.querySelector('.doll'); d.mood('stoji'); people[who].append(d); people[who].classList.remove('gone'); slot.remove(); people[who].goHome(); cheer(people[who]);
     if (SPOT[id].mood === 'asleep') hush();
     arrange(id);
   }

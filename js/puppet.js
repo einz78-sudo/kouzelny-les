@@ -19,10 +19,61 @@ export const POSES = {
     [0.4, 0.28, 0.4, 0.3, 0.42, 0.6, 4, 1.2, 0, 'head'], [0.86, 0.5, 0.18, 0.32, 0.74, 0.8, 9, 1.9, 0]] },
   kumula: { src: 'img/postavy/kumula.webp', lid: '#474650', lash: '#1d1c26', eyes: [[0.178, 0.44, 0.058, 0.068], [0.396, 0.447, 0.072, 0.074]], parts: [
     [0.4, 0.34, 0.42, 0.36, 0.42, 0.72, 3.4, 1, 0, 'head'], [0.84, 0.54, 0.18, 0.14, 0.66, 0.6, 9, 3.2, 0, 'arm'], [0.87, 0.82, 0.12, 0.14, 0.76, 0.9, 10, 2.1, 0]] },
+  'posypka-stoji': { src: 'img/postavy/posypka-stoji.webp', lid: '#2e2d33', lash: '#8a8794', eyes: [[0.216, 0.289, 0.047, 0.05], [0.437, 0.3, 0.062, 0.056]], parts: [
+    [0.4, 0.26, 0.42, 0.32, 0.45, 0.58, 3.4, 1.2, 0, 'head'], [0.08, 0.53, 0.19, 0.12, 0.3, 0.56, 7, 2.6, 0, 'arm'], [0.9, 0.5, 0.18, 0.32, 0.74, 0.76, 8, 1.9, 0]] },
+  'posypka-skace': { src: 'img/postavy/posypka-skace.webp', hop: 1, parts: [
+    [0.42, 0.24, 0.38, 0.3, 0.43, 0.52, 4, 2.2, 0, 'head'], [0.08, 0.47, 0.17, 0.12, 0.27, 0.6, 9, 4.2, 0, 'arm'], [0.74, 0.47, 0.13, 0.11, 0.56, 0.6, -9, 4.2, 0, 'arm'], [0.92, 0.6, 0.13, 0.22, 0.76, 0.8, 9, 3, 0]] },
+  'posypka-premysli': { src: 'img/postavy/posypka-premysli.webp', lid: '#2e2d33', lash: '#8a8794', eyes: [[0.574, 0.351, 0.063, 0.056], [0.79, 0.311, 0.048, 0.056]], parts: [
+    [0.68, 0.26, 0.32, 0.32, 0.62, 0.58, 3, 0.9, 0, 'head'], [0.1, 0.55, 0.16, 0.28, 0.28, 0.78, 8, 1.5, 0]] },
+  'posypka-spi': { src: 'img/postavy/posypka-spi.webp', slow: 1, deep: 1, parts: [[0.62, 0.86, 0.14, 0.12, 0.78, 0.82, 5, 0.9, 0]] },
+  'kumula-stoji': { src: 'img/postavy/kumula-stoji.webp', lid: '#474650', lash: '#1d1c26', eyes: [[0.665, 0.421, 0.056, 0.044], [0.863, 0.411, 0.042, 0.043]], parts: [
+    [0.68, 0.3, 0.38, 0.36, 0.66, 0.68, 3, 1, 0, 'head'], [0.14, 0.42, 0.2, 0.18, 0.38, 0.55, 8, 3.2, 0, 'arm'], [0.06, 0.58, 0.12, 0.15, 0.2, 0.68, 10, 2.1, 0]] },
+  'kumula-leti': { src: 'img/postavy/kumula-leti.webp', hop: 1, parts: [
+    [0.35, 0.32, 0.36, 0.38, 0.42, 0.66, 3, 1.8, 0, 'head'], [0.05, 0.36, 0.14, 0.18, 0.18, 0.44, 12, 6, 0, 'arm'], [0.86, 0.4, 0.2, 0.2, 0.66, 0.56, -12, 6, 0, 'arm'], [0.93, 0.6, 0.12, 0.17, 0.82, 0.72, 9, 3, 0], [0.12, 0.8, 0.12, 0.09, 0.26, 0.74, 7, 3.2, 1], [0.9, 0.88, 0.1, 0.12, 0.8, 0.76, 8, 3.2, 0]] },
+  'kumula-premysli': { src: 'img/postavy/kumula-premysli.webp', lid: '#474650', lash: '#1d1c26', eyes: [[0.666, 0.455, 0.058, 0.048], [0.858, 0.418, 0.046, 0.046]], parts: [
+    [0.68, 0.3, 0.36, 0.36, 0.64, 0.66, 2.8, 0.9, 0, 'head'], [0.09, 0.48, 0.14, 0.2, 0.2, 0.66, 8, 1.7, 0], [0.24, 0.52, 0.12, 0.12, 0.42, 0.56, 4, 2.4, 0]] },
+  'kumula-spi': { src: 'img/postavy/kumula-spi.webp', slow: 1, deep: 1, parts: [[0.86, 0.88, 0.12, 0.16, 0.9, 0.7, 6, 0.9, 0]] },
+  bibi: { src: 'img/bibi/stoji.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.327, 0.223, 0.055, 0.03], [0.543, 0.21, 0.052, 0.03]], parts: [
+    [0.42, 0.2, 0.42, 0.24, 0.43, 0.38, 2.6, 1.1, 0, 'head'], [0.9, 0.2, 0.18, 0.15, 0.68, 0.4, 8, 2.8, 0, 'arm'], [0.05, 0.62, 0.14, 0.13, 0.22, 0.42, 3, 1.2, 1]] },
+  'bibi-sedi': { src: 'img/bibi/sedi.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.42, 0.297, 0.062, 0.038], [0.668, 0.272, 0.057, 0.036]], parts: [
+    [0.46, 0.26, 0.46, 0.3, 0.46, 0.5, 2.8, 1, 0, 'head']] },
+  'bibi-skace': { src: 'img/bibi/skace.webp', hop: 1, parts: [
+    [0.5, 0.18, 0.3, 0.24, 0.5, 0.38, 3.4, 2.2, 0, 'head'], [0.07, 0.17, 0.14, 0.18, 0.26, 0.4, 8, 4, 0, 'arm'], [0.92, 0.24, 0.15, 0.14, 0.7, 0.42, -8, 4, 0, 'arm'], [0.8, 0.75, 0.16, 0.1, 0.62, 0.7, 6, 3, 1]] },
+  'bibi-premysli': { src: 'img/bibi/premysli.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.452, 0.298, 0.064, 0.044], [0.7, 0.25, 0.055, 0.042]], parts: [
+    [0.48, 0.24, 0.46, 0.3, 0.52, 0.5, 2.4, 0.9, 0, 'head']] },
+  'bibi-spi': { src: 'img/bibi/spi.webp', slow: 1, deep: 1, parts: [] },
   rostlina1: { src: 'img/rostlina-1.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.9, 0, 'arm']] },
   rostlina2: { src: 'img/rostlina-2.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.8, 2, 'arm']] },
   kelimek: { src: 'img/kelimek.webp', plant: 1, parts: [[0.18, 0.3, 0.16, 0.34, 0.36, 0.66, 1.6, 0.9, 0, 'arm'], [0.5, 0.28, 0.14, 0.34, 0.5, 0.66, 1.4, 1.1, 2, 'arm'], [0.82, 0.3, 0.16, 0.34, 0.64, 0.66, 1.6, 0.8, 4, 'arm']] },
 };
+
+// Zvířátka z Paloučku (js/data/pets.js): oči [x, y, x, y], poloměr oka [x, y] a části. Spící obrázek je vedle, jméno-spi.
+const PET = {
+  leo: [[0.465, 0.357, 0.74, 0.338], [0.06, 0.052], [[0.56, 0.28, 0.52, 0.36, 0.54, 0.62, 3, 1.1, 0, 'head'], [0.07, 0.65, 0.11, 0.28, 0.18, 0.9, 9, 1.9, 0]]],
+  pepik: [[0.302, 0.243, 0.572, 0.274], [0.056, 0.052], [[0.45, 0.25, 0.52, 0.32, 0.45, 0.56, 3.6, 1.3, 0, 'head'], [0.94, 0.72, 0.12, 0.17, 0.84, 0.86, 13, 5.5, 0]]],
+  fanynka: [[0.246, 0.355, 0.514, 0.369], [0.062, 0.05], [[0.38, 0.28, 0.44, 0.34, 0.4, 0.58, 3, 1, 0, 'head'], [0.88, 0.66, 0.17, 0.27, 0.72, 0.92, 7, 1.7, 0]]],
+  zofka: [[0.077, 0.21, 0.29, 0.234], [0.042, 0.07], [[0.2, 0.25, 0.24, 0.32, 0.38, 0.52, 5, 0.8, 0, 'head'], [0.98, 0.66, 0.06, 0.08, 0.92, 0.66, 10, 1.6, 0]]],
+  aja: [[0.468, 0.249, 0.732, 0.232], [0.062, 0.05], [[0.55, 0.2, 0.36, 0.27, 0.56, 0.5, 3.6, 1.2, 0, 'head'], [0.13, 0.46, 0.22, 0.16, 0.36, 0.55, 9, 3.6, 0, 'arm'], [0.92, 0.44, 0.15, 0.16, 0.76, 0.54, -9, 3.6, 0, 'arm']]],
+  risa: [[0.653, 0.473, 0.861, 0.447], [0.05, 0.075], [[0.08, 0.58, 0.18, 0.3, 0.26, 0.56, 10, 3, 0], [0.38, 0.63, 0.11, 0.14, 0.48, 0.62, 8, 2.6, 1, 'arm'], [0.96, 0.57, 0.06, 0.12, 0.9, 0.6, 8, 2.6, 1]], 2],
+  verka: [[0.156, 0.352, 0.426, 0.357], [0.058, 0.058], [[0.3, 0.27, 0.36, 0.32, 0.32, 0.55, 3.2, 1.4, 0, 'head'], [0.84, 0.48, 0.24, 0.32, 0.64, 0.86, 5, 1.7, 0]]],
+  paja: [[0.41, 0.291, 0.673, 0.316], [0.042, 0.042], [[0.55, 0.24, 0.42, 0.32, 0.54, 0.52, 3, 0.9, 0, 'head'], [0.12, 0.42, 0.16, 0.16, 0.3, 0.56, 5, 1.4, 0]]],
+  sofie: [[0.451, 0.277, 0.691, 0.258], [0.072, 0.07], [[0.52, 0.24, 0.36, 0.27, 0.52, 0.5, 3.4, 1.1, 0, 'head'], [0.1, 0.46, 0.18, 0.2, 0.3, 0.55, 9, 3.4, 0, 'arm'], [0.9, 0.46, 0.18, 0.2, 0.74, 0.55, -9, 3.4, 0, 'arm']]],
+  kuba: [[0.467, 0.441, 0.797, 0.42], [0.072, 0.052], [[0.55, 0.34, 0.6, 0.3, 0.52, 0.62, 3, 1.2, 0, 'head'], [0.18, 0.14, 0.2, 0.18, 0.36, 0.3, 5, 1.9, 0], [0.8, 0.12, 0.18, 0.18, 0.7, 0.28, -5, 2.3, 1]]],
+  dobik: [[0.249, 0.347, 0.531, 0.369], [0.046, 0.042], [[0.4, 0.3, 0.42, 0.28, 0.42, 0.56, 2.8, 1, 0, 'head'], [0.08, 0.88, 0.1, 0.1, 0.22, 0.92, 6, 1.6, 0]]],
+  tonda: [[0.33, 0.27, 0.596, 0.295], [0.044, 0.046], [[0.48, 0.22, 0.38, 0.28, 0.48, 0.48, 3.4, 1.2, 0, 'head'], [0.09, 0.61, 0.14, 0.14, 0.24, 0.52, 9, 3, 0, 'arm'], [0.92, 0.62, 0.13, 0.16, 0.78, 0.52, -9, 3, 0, 'arm']]],
+  jenik: [[0.522, 0.459, 0.776, 0.423], [0.058, 0.05], [[0.64, 0.32, 0.42, 0.36, 0.66, 0.64, 3, 1, 0, 'head'], [0.05, 0.65, 0.1, 0.13, 0.14, 0.74, 13, 3.6, 0]]],
+  misa: [[0.355, 0.28, 0.61, 0.28], [0.046, 0.042], [[0.5, 0.24, 0.42, 0.3, 0.48, 0.52, 3, 0.9, 0, 'head']]],
+  zuzka: [[0.151, 0.322, 0.428, 0.345], [0.056, 0.055], [[0.34, 0.26, 0.42, 0.34, 0.44, 0.6, 3.2, 1.1, 0, 'head'], [0.95, 0.76, 0.1, 0.15, 0.84, 0.88, 10, 2.2, 0]]],
+  emil: [[0.308, 0.368, 0.484, 0.381], [0.046, 0.072], [[0.14, 0.48, 0.24, 0.6, 0.34, 0.56, 6, 4.2, 0, 'arm'], [0.8, 0.48, 0.3, 0.6, 0.52, 0.56, -6, 4.2, 0, 'arm'], [0.4, 0.3, 0.16, 0.32, 0.41, 0.58, 3, 1.3, 0, 'head']], 3],
+  bara: [[0.452, 0.374, 0.694, 0.37], [0.058, 0.056], [[0.14, 0.42, 0.18, 0.22, 0.3, 0.52, 8, 13, 0, 'arm'], [0.92, 0.4, 0.13, 0.2, 0.78, 0.52, -8, 13, 0, 'arm'], [0.54, 0.24, 0.36, 0.28, 0.54, 0.52, 3, 1.4, 0, 'head']], 3],
+  cipik: [[0.353, 0.339, 0.659, 0.339], [0.056, 0.054], [[0.5, 0.28, 0.4, 0.3, 0.5, 0.55, 3.4, 1.5, 0, 'head'], [0.08, 0.57, 0.14, 0.14, 0.22, 0.55, 9, 4, 0, 'arm'], [0.92, 0.57, 0.14, 0.14, 0.78, 0.55, -9, 4, 0, 'arm']]],
+  olinka: [[0.357, 0.373, 0.631, 0.379], [0.046, 0.046], [[0.5, 0.28, 0.52, 0.3, 0.5, 0.56, 3, 1, 0, 'head'], [0.09, 0.33, 0.12, 0.09, 0.22, 0.27, 7, 1.7, 0], [0.91, 0.33, 0.12, 0.09, 0.78, 0.27, -7, 1.7, 0]]],
+  gabinka: [[0.279, 0.308, 0.595, 0.328], [0.064, 0.05], [[0.42, 0.26, 0.52, 0.32, 0.42, 0.74, 3, 0.9, 0, 'head'], [0.94, 0.72, 0.09, 0.15, 0.86, 0.84, 10, 2.1, 0]]],
+};
+for (const [id, [[x1, y1, x2, y2], [rx, ry], parts, hop]] of Object.entries(PET)) {
+  POSES[id] = { src: `img/zviratka/${id}.webp`, lash: '#4a3226', eyes: [[x1, y1, rx, ry], [x2, y2, rx, ry]], parts, hop };
+  POSES[`${id}-spi`] = { src: `img/zviratka/${id}-spi.webp`, slow: 1, deep: 1, parts: [] };
+}
 
 const PAD = 0.14; // o kolik plátno přesahuje obrázek, aby se mávnutí neořízlo
 const N = 6; // nejvíc částí jedné pózy
@@ -61,23 +112,35 @@ const skins = {};
 function skin(pose) {
   if (skins[pose]) return skins[pose];
   const def = POSES[pose]; const s = (skins[pose] = { tex: null, img: new Image() });
-  s.ready = new Promise((ok) => { s.img.onload = () => { s.ok = true; ok(); }; s.img.onerror = ok; }); s.img.src = def.src;
+  s.ready = new Promise((ok) => { s.img.onload = async () => { await s.img.decode?.().catch(() => {}); s.ok = true; ok(); }; s.img.onerror = ok; }); s.img.src = def.src;
   return s;
 }
+// První zavolání připraví otevřené oči, druhé zavřené: každé v jiném snímku, aby se obraz nezasekl.
 function textures(pose) {
-  const s = skins[pose]; if (s.tex) return s.tex; const { g } = gl(); const def = POSES[pose]; const { naturalWidth: w, naturalHeight: ht } = s.img;
+  const s = skins[pose]; const { g } = gl(); const def = POSES[pose]; const { naturalWidth: w, naturalHeight: ht } = s.img;
   const make = (src) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
-  const open = make(s.img); let shut = open;
-  if (def.eyes) {
+  if (!s.tex) { const open = make(s.img); s.tex = { open, shut: open, eyes: !!def.eyes }; return; }
+  if (s.tex.eyes) {
+    s.tex.eyes = false;
     const c = h('canvas', { width: w, height: ht }); const x = c.getContext('2d'); x.drawImage(s.img, 0, 0);
     for (const [cx, cy, rx, ry] of def.eyes) {
-      x.fillStyle = def.lid; x.filter = 'none'; x.beginPath(); x.ellipse(cx * w, cy * ht, rx * w, ry * ht, 0, 0, 7); x.fill();
+      let lid = def.lid; // barva víčka: zadaná, nebo z kůže těsně nad okem
+      if (!lid) { const p = x.getImageData(Math.round((cx - rx * 0.5) * w), Math.round(Math.max(0, cy - ry * 1.4) * ht), Math.max(1, Math.round(rx * w)), 2).data; const c = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) for (let k = 0; k < 3; k++) c[k] += p[i + k] / (p.length / 4); lid = `rgb(${c.map(Math.round)})`; }
+      x.fillStyle = lid; x.filter = 'none'; x.beginPath(); x.ellipse(cx * w, cy * ht, rx * w, ry * ht, 0, 0, 7); x.fill();
       x.strokeStyle = def.lash || '#4a3042'; x.lineWidth = w * 0.009; x.lineCap = 'round'; x.beginPath(); x.ellipse(cx * w, (cy + ry * 0.1) * ht, rx * w * 0.86, ry * ht * 0.5, 0, 0.12 * Math.PI, 0.88 * Math.PI); x.stroke();
     }
-    shut = make(c);
+    s.tex.shut = make(c);
   }
-  return (s.tex = { open, shut });
 }
+let line = Promise.resolve(); // pózy se chystají jedna po druhé
+function prepare(pose) {
+  const s = skins[pose]; if (s.tex || s.wait) return s.wait;
+  const step = (n) => new Promise((ok) => requestAnimationFrame(() => { if (gl() && (n || !s.tex)) textures(pose); ok(); }));
+  s.wait = line.then(() => step(0)).then(() => { s.wait = null; });
+  line = s.wait.then(() => { if (s.tex?.eyes) return step(1); });
+  return s.wait;
+}
+let crowd = 0; // kolik postaviček se právě hýbe; ve velké partě stačí méně snímků
 
 let finger = null; // kam se naposledy sáhlo: postavičky se tam podívají
 addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performance.now() }; }, true);
@@ -85,18 +148,25 @@ addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performanc
 // Vrátí { el, pose(jméno), react(), talk(ano/ne) }. Velikost určuje CSS obrázku uvnitř el.
 export function puppet(first, alt = '') {
   const img = h('img', { alt, draggable: 'false' }); const cv = h('canvas'); const el = h('span.pup', img, cv); const x = cv.getContext('2d');
-  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; let last = 0; const seed = Math.random() * 9; let running = false; let t = 0;
+  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; let last = 0; const seed = Math.random() * 9; let running = false; let t = 0; let cur = null; let pace = 24;
   async function pose(p) {
     now = p; const s = skin(p); await s.ready; if (now !== p) return;
-    img.src = POSES[p].src; if (!still() && s.ok && gl()) { el.classList.add('alive'); if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+    const moves = !still() && s.ok && gl();
+    if (moves && running) { await prepare(p); if (now !== p) return; } // stará póza se hýbe, dokud není nová připravená
+    cur = p; img.src = POSES[p].src; if (s.img.naturalWidth) el.style.setProperty('--ar', s.img.naturalWidth / s.img.naturalHeight);
+    if (!moves || running) return;
+    await prepare(p); if (now !== p || running) return;
+    running = true; crowd++; last = performance.now() - Math.random() * 40; requestAnimationFrame(frame);
   }
   function frame(ms) {
-    if (!el.isConnected) { if (ms - last < 1500) { requestAnimationFrame(frame); return; } running = false; return; }
+    if (!el.isConnected) { if (ms - last < 1500) { requestAnimationFrame(frame); return; } running = false; crowd--; return; }
     requestAnimationFrame(frame);
-    const dt = ms - last; if (dt < 24) return; last = ms; // asi 30 snímků za vteřinu stačí a šetří baterii
-    const s = skins[now]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return;
+    const dt = ms - last; if (dt < pace) return; last = ms; pace = crowd > 8 ? 46 : 24; // asi 30 snímků za vteřinu stačí a šetří baterii
+    const at = el.getBoundingClientRect(); if (at.right < -80 || at.left > innerWidth + 80 || at.bottom < -80 || at.top > innerHeight + 80) return; // co není vidět, se nekreslí
+    const s = skins[cur]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return;
     const S = gl(); if (!S) { el.classList.remove('alive'); return; }
-    const def = POSES[now]; const joy = Math.max(0, 1 - (ms - cheerAt) / 1400); talking += ((el.dataset.talk ? 1 : 0) - talking) * 0.12;
+    if (!s.tex) { prepare(cur); return; }
+    const def = POSES[cur]; const joy = Math.max(0, 1 - (ms - cheerAt) / 1400); talking += ((el.dataset.talk ? 1 : 0) - talking) * 0.12;
     t += (Math.min(dt, 60) / 1000) * (1 + joy * 1.6) * (def.slow ? 0.8 : 1);
     if (finger && ms - finger.at < 2500 && !def.plant) { const r = img.getBoundingClientRect(); look += (Math.max(-1, Math.min(1, (finger.x - r.left - r.width / 2) / 420)) - look) * 0.08; } else look *= 0.96;
     if (ms > nextBlink) { blink = ms + 130; nextBlink = ms + 2200 + Math.random() * 3600; if (Math.random() < 0.2) nextBlink = ms + 320; }
@@ -113,14 +183,35 @@ export function puppet(first, alt = '') {
       ell.set(p.slice(0, 4), i * 4); rot.set([p[4], p[5], (a * Math.PI) / 180], i * 3);
     }
     g.viewport(0, c.height - H, W, H); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-    const tex = textures(now); g.bindTexture(g.TEXTURE_2D, ms < blink ? tex.shut : tex.open);
+    const { tex } = s; g.bindTexture(g.TEXTURE_2D, ms < blink || (def.eyes && el.closest('.asleep')) ? tex.shut : tex.open);
     g.uniform4f(u.box, (PAD + (1 - iw) / 2) / f, (PAD + 1 - ih) / f, iw / f, ih / f); g.uniform1f(u.asp, s.img.naturalWidth / s.img.naturalHeight);
-    g.uniform1f(u.breath, def.plant ? 0 : 0.009 * Math.sin(q * (def.slow ? 1.3 : 2)) + 0.01 * talking * Math.sin(q * 9)); g.uniform1f(u.sway, def.plant ? 0 : 0.012 * Math.sin(q * 0.9));
+    g.uniform1f(u.breath, def.plant ? 0 : (def.deep ? 0.022 : 0.009) * Math.sin(q * (def.slow ? 1.3 : 2)) + 0.01 * talking * Math.sin(q * 9)); g.uniform1f(u.sway, def.plant ? 0 : 0.012 * Math.sin(q * 0.9));
     g.uniform4fv(u.ell, ell); g.uniform3fv(u.rot, rot); g.uniform4f(u.fix, ...(def.still || [0, 0, 0, 0]));
-    g.uniform1f(u.hop, def.plant || def.slow ? 0 : Math.abs(Math.sin(q * 5)) * (joy * 0.055) + (def.hop ? 0.012 * (1 + Math.sin(q * 3.4)) : 0));
+    g.uniform1f(u.hop, def.plant || def.slow ? 0 : Math.abs(Math.sin(q * 5)) * (joy * 0.055) + (def.hop ? 0.012 * def.hop * (1 + Math.sin(q * 3.4)) : 0));
     g.drawArrays(g.TRIANGLES, 0, count);
-    x.clearRect(0, 0, W, H); x.drawImage(c, 0, 0, W, H, 0, 0, W, H);
+    x.clearRect(0, 0, W, H); x.drawImage(c, 0, 0, W, H, 0, 0, W, H); el.classList.add('alive');
   }
-  pose(first);
+  pose(first); el.react = () => { cheerAt = performance.now(); }; // cheer() v js/ui.js
   return { el, pose, react: () => { cheerAt = performance.now(); }, talk: (on) => { if (on) el.dataset.talk = 1; else delete el.dataset.talk; } };
 }
+
+// ---------- Průvodci a hráčka ----------
+// Každý stojí ve čtverci, nohy má kousek nad spodním okrajem. [póza, výška v podílu čtverce, posun do strany]
+const DOLL = {
+  posypka: { stoji: ['posypka-stoji', 0.84, 0.02], sedi: ['posypka', 0.84, 0.05], raduje: ['posypka-skace', 0.86, 0.04], premysli: ['posypka-premysli', 0.84, -0.03], spi: ['posypka-spi', 0.5, 0] },
+  kumula: { stoji: ['kumula-stoji', 0.94, 0], sedi: ['kumula', 0.9, 0.04], raduje: ['kumula-leti', 0.9, 0], premysli: ['kumula-premysli', 0.92, 0], spi: ['kumula-spi', 0.66, 0] },
+  holka: { stoji: ['bibi', 0.9, 0.04], sedi: ['bibi-sedi', 0.66, 0], raduje: ['bibi-skace', 0.94, 0], premysli: ['bibi-premysli', 0.72, 0], spi: ['bibi-spi', 0.4, 0] },
+};
+export const charUrl = (who, mood = 'stoji') => POSES[DOLL[who][mood][0]].src;
+// Prvek .doll: mood(nálada) změní pózu natrvalo, react() je chvilka radosti (volá ji cheer() v js/ui.js).
+export function doll(who, mood = 'stoji') {
+  const p = puppet(DOLL[who][mood][0]); const el = h('div.doll', p.el); let base = mood; let timer = 0;
+  const wear = (m) => { const [name, tall, dx] = DOLL[who][m]; p.el.style.setProperty('--tall', tall); p.el.style.setProperty('--dx', dx); p.pose(name); };
+  wear(mood);
+  el.mood = (m) => { if (!DOLL[who][m]) return; base = m; clearTimeout(timer); wear(m); };
+  el.react = () => { p.react(); if (el.closest('.asleep')) return; clearTimeout(timer); wear('raduje'); timer = setTimeout(() => wear(base), 1300); };
+  el.talk = p.talk;
+  return el;
+}
+// Zvířátko: puppet v obrázku stejně velkém jako pic().
+export const petDoll = (id, name = '') => { const p = puppet(id, name); p.el.classList.add('petdoll'); return p.el; };
