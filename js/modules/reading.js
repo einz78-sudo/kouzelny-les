@@ -53,8 +53,8 @@ export function intro(node) {
           });
         });
       }
-      // 3. stupeň: „Co je tohle?“ – vyber obrázek, který začíná touto hláskou
-      const opts = choices(l, letters, Math.min(3, letters.length));
+      // 3. stupeň: „Co je tohle?“ – vyber obrázek, ve kterém je tahle hláska. V jiném slově z nabídky být nesmí (autobus má taky o).
+      const opts = choices(l, letters.filter((x) => x === l || !tokenize(LETTER_INFO[x].try[0]).map(base).includes(l)), 3);
       // Obrázky jsou jiné než ty, které předtím ukázala Posypka, takže si dítě hlásku musí najít samo.
       const [word] = info.try;
       api.say('Co je tohle? Ukaž obrázek, který k tomu písmenku patří.');
@@ -146,7 +146,7 @@ export function buildRound(stage, api, known) {
           wiggle(c);
           const l = base(toks[pos]);
           api.miss(`r:${l}`, ['Poslouchej:', `${w}.`, 'Jaké písmenko tam slyšíš teď?'], {
-            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`,
+            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`, hide: `${w}.`,
             hint: () => shine(buttons.find((b, k) => tiles[k] === toks[pos] && !b.classList.contains('gone'))), help: ['Poslouchej:', `${w}.`, 'Hledáme', `${soundOf(l)}.`],
           });
         }

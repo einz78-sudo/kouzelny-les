@@ -49,7 +49,7 @@ export function runExercise(spec) {
   let cur = null; let busy = false; let extra = 0; let anyMiss = false;
   const api = {
     guide: g, stage, who,
-    say: (t) => { asked = t; return g.say(t); },
+    say: (t, o) => { asked = [t, o]; return g.say(t, o); },
     // label = popis pro závěrečnou obrazovku; když chybí, vezme se z odpovědi
     async ok(key, text, label) {
       if (busy) return; busy = true;
@@ -72,20 +72,20 @@ export function runExercise(spec) {
       busy = false;
       next();
     },
-    // more = začátek znovu a nápověda u čtení (js/calm.js), slow = slovo, které průvodce řekne pomalu
+    // more = začátek znovu a nápověda u čtení (js/calm.js), slow = slovo, které průvodce řekne pomalu, hide = slovo, které se jen řekne
     miss(key, text, more) {
       if (busy) return;
       anyMiss = true; cur.missed = true;
       if (key && !cur.keys.has(key)) { cur.keys.add(key); stat(key, false); }
       sfx.oops();
-      g.say(quiet?.miss(more) || text || pick(RETRY[who]), { slow: more?.slow });
+      g.say(quiet?.miss(more) || text || pick(RETRY[who]), { slow: more?.slow, hide: more?.hide });
     },
   };
 
   const quiet = area.kind === 'reading' ? calm(stage) : area.kind === 'math' ? calmMath(stage) : null;
   let asked = null; let playing = false;
   const showing = async () => { if (playing) return; playing = true; await present(shows, { screen, stage, guide: g, who, round: spec.round }); playing = false; };
-  async function replay() { if (busy || playing || !cur) return; stop(); await showing(); if (asked) g.say(asked); }
+  async function replay() { if (busy || playing || !cur) return; stop(); await showing(); if (asked) g.say(...asked); }
   let shown = i;
   async function next() {
     const redo = i >= total ? again.shift() : null;

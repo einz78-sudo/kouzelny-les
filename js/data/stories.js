@@ -26,7 +26,7 @@ export const SENTENCES = {
   ],
 };
 
-// Montessori příkazové kartičky: přečti a udělej. targets = na co ťuknout (popořadě).
+// Montessori příkazové kartičky: přečti a udělej. targets = na co ťuknout (popořadě; true = na pořadí nezáleží).
 export const BOARD = ['🍎', '🍏', '🎈', '⭐', '🌙', '🐟', '🌸', '🚗', '⚽'];
 export const COMMANDS = {
   1: [
@@ -34,7 +34,7 @@ export const COMMANDS = {
     ['Ťukni na balónek.', ['🎈']], ['Ukaž kytičku.', ['🌸']], ['Najdi auto.', ['🚗']], ['Ťukni na míč.', ['⚽']], ['Ukaž měsíc.', ['🌙']],
   ],
   2: [
-    ['Ťukni nejdřív na hvězdu a potom na měsíc.', ['⭐', '🌙']], ['Ukaž obě jablka.', ['🍎', '🍏']],
+    ['Ťukni nejdřív na hvězdu a potom na měsíc.', ['⭐', '🌙']], ['Ukaž obě jablka.', ['🍎', '🍏'], true],
     ['Dej rybičce kytičku: ťukni na kytičku a pak na rybičku.', ['🌸', '🐟']], ['Ťukni na míč, potom na auto.', ['⚽', '🚗']],
     ['Najdi věc, která létá, a pak měsíc.', ['🎈', '🌙']], ['Ukaž něco k jídlu, co je zelené.', ['🍏']],
   ],

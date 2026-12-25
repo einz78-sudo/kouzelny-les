@@ -24,8 +24,8 @@ export function coinsRound(stage, api, level = 1) {
     })));
     return;
   }
-  const n = rand(2, 3); const cs = Array.from({ length: n }, () => pick([1, 2, 5, 10].slice(0, level === 1 ? 3 : 4)));
-  const sum = cs.reduce((a, b) => a + b, 0);
+  let cs; let sum;
+  do { cs = Array.from({ length: rand(2, 3) }, () => pick([1, 2, 5, 10].slice(0, level === 1 ? 3 : 4))); sum = cs.reduce((a, b) => a + b, 0); } while (sum > 20); // počítáme jen do dvaceti
   api.say('Kolik je to dohromady korun?');
   stage.append(h('div.row', ...cs.map((v) => coin(v))));
   numberButtons(stage, api, sum, numberChoices(sum, 1, 20), 'k:sum', () => 'Sečti čísla na mincích.', `${cs.join(' + ')} = ${sum} Kč`);

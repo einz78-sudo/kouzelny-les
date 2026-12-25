@@ -55,11 +55,13 @@ export function syl(node) {
   });
 }
 
+// Obrázky, které dítě může číst dvojím způsobem (muž je i táta, vajíčko je i vejce): spolu v nabídce nebudou.
+const CLASH = { ta: 'mu', mu: 'ta', va: 've', ve: 'va' };
 // --- Slabika a obrázek: přečti slabiku a najdi obrázek, který jí začíná ---
 export function sylpicRound(stage, api, known) {
   const pool = sylPool(known);
   const s = pickNew(pool, (x) => `s:${x}`);
-  const others = shuffle(pool.filter((x) => x !== s && SYL_PICS[x][1] !== SYL_PICS[s][1])).slice(0, 2);
+  const others = shuffle(pool.filter((x) => x !== s && CLASH[s] !== x && SYL_PICS[x][1] !== SYL_PICS[s][1])).slice(0, 2);
   const opts = shuffle([s, ...others]);
   api.say('Přečti slabiku a najdi obrázek, který tak začíná.');
   stage.append(h('div.card', { style: 'height:auto;padding:12px 44px' }, h('div.huge.letter', ...plates(s))));
@@ -97,7 +99,7 @@ export function sylbuildRound(stage, api, known, words) {
         } else {
           wiggle(c);
           api.miss(null, ['Poslouchej:', `${w}.`, 'Kterou slabiku slyšíš teď?'], {
-            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`,
+            restart, again: ['Nevadí. Zkus to znovu:', `${w}.`], slow: `${w}.`, hide: `${w}.`,
             hint: () => shine(buttons.find((b, k) => tiles[k] === syls[pos] && !b.classList.contains('gone'))),
           });
         }
@@ -180,7 +182,7 @@ export function phonoRound(stage, api, set) {
   const [w, pic, right, wrong] = pickNew(PHONO[set], ([x]) => `ph:${x}`);
   const at = w.indexOf(right);
   const gap = h('span.gapbox', '?');
-  api.say(['Poslouchej:', `${w}.`, 'Co patří do okénka?']);
+  api.say(['Poslouchej:', `${w}.`, 'Co patří do okénka?'], { hide: `${w}.` });
   stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, pic), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
   stage.append(h('div.card', { style: 'height:auto;padding:12px 40px;font-size:96px' }, h('span.letter', w.slice(0, at), gap, w.slice(at + right.length))));
   stage.append(h('div.row', ...shuffle([right, wrong]).map((o) => {

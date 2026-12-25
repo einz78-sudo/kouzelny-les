@@ -36,7 +36,7 @@ function freeWrite(stage, word, api) {
     const ink = document.createElement('canvas');
     box.append(svg, ink);
     const ctx = ink.getContext('2d');
-    requestAnimationFrame(() => { const r = box.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
+    requestAnimationFrame(() => { const r = ink.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
     let drawing = false; let last = null; let penSeen = false; let inkLen = 0;
     // Kolik čáry slovo potřebuje. Tečka nebo klikyhák nestačí, malé písmo ano.
     const enough = () => { const r = box.getBoundingClientRect(); return inkLen > 0.35 * Math.min(r.width / (vbW + extra * 2), r.height / vbH) * [...model.querySelectorAll('path')].reduce((a, p) => a + p.getTotalLength(), 0); };
@@ -71,7 +71,7 @@ function freeWrite(stage, word, api) {
       fix.addEventListener('click', () => {
         sfx.tap(); ctx.clearRect(0, 0, ink.width, ink.height); inkLen = 0; model.style.display = 'none';
         stat(`d:${word}`, false); row.replaceChildren(clear, done);
-        api.guide.say(['Nevadí. Zkus to znovu:', `${word}.`]);
+        api.guide.say(['Nevadí. Zkus to znovu:', `${word}.`], { hide: `${word}.` });
       });
     });
   });
@@ -137,7 +137,7 @@ export const towerBossRound = async (stage, api, node) => {
   const w = pickNew(node.words.filter((x) => [...x].every((c) => CURSIVE[c] || c === 'h')), (x) => `d:${x}`);
   if (node.type === 'boss' && chance(0.5)) {
     stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, picOf(w)), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
-    api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.']);
+    api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.'], { hide: `${w}.` });
     await freeWrite(stage, w, api);
   } else {
     api.guide.say(node.practice ? ['Napiš slovo', `${w}.`] : node.type === 'rescue' ? ['Napiš slovo', `${w}.`, 'Ustřihneš šlahoun!'] : ['Fičák rozfoukal slovo', `${w}.`, 'Napiš ho znovu!']);

@@ -30,7 +30,7 @@ export function bossFight(areaId, node) {
   const isRescue = node.type === 'rescue';
   const pet = isRescue ? PETS.find((p) => p.id === node.pet) : null;
   const boss = isRescue
-    ? { name: `Zachraň: ${pet.name}`, hp: 5, intro: ['Pomoc!', `${pet.name.replace(/^./, (c) => c.toUpperCase())}`, 'potřebuje pomoct z trní. Každá správná odpověď ustřihne jeden šlahoun. Pomůžeš?'] }
+    ? { name: `Zachraň: ${pet.name.replace(/^./, (c) => c.toUpperCase())}`, hp: 5, intro: ['Pomoc!', `${pet.name.replace(/^./, (c) => c.toUpperCase())}`, 'potřebuje pomoct z trní. Každá správná odpověď ustřihne jeden šlahoun. Pomůžeš?'] }
     : BOSSES[node.boss];
   const g = guide(area.guide);
   const hp = isRescue ? null : h('div.boss-hp', ...Array.from({ length: boss.hp }, () => h('span', '❤️')));
@@ -53,7 +53,7 @@ export function bossFight(areaId, node) {
   let turn = 0; const later = []; // čtení: co se nepovedlo napoprvé, přijde za chvíli ještě jednou
   const api = {
     guide: g, stage,
-    say: (t) => g.say(t),
+    say: (t, o) => g.say(t, o),
     async ok(key, text) {
       if (busy) return; busy = true;
       if (key && !missed.has(key)) stat(key, !dirty);
@@ -75,7 +75,7 @@ export function bossFight(areaId, node) {
       sfx.oops(); if (isRescue) face.shake(); else wiggle(face);
       if (misses >= MAX_MISSES) return retreat();
       pause?.miss();
-      g.say(quiet?.miss(more) || text || pick(RETRY[area.guide]), { slow: more?.slow });
+      g.say(quiet?.miss(more) || text || pick(RETRY[area.guide]), { slow: more?.slow, hide: more?.hide });
     },
   };
 
