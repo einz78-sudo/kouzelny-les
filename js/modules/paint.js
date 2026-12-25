@@ -8,12 +8,13 @@ import { sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { draw, vol, line, box } from '../art.js';
 import { savePic, getPic } from '../pictures.js';
+import { overpaint, putAway } from '../mixing.js';
 
 export const W = 2048; export const H = 1536;
 const PAPER = '#fffdf8';
 export const COLORS = [
-  ['#e8392f', 'červená'], ['#ff8a2b', 'oranžová'], ['#ffd21f', 'žlutá'], ['#8ccf3f', 'světle zelená'], ['#2f9a4b', 'zelená'], ['#46b9ea', 'světle modrá'],
-  ['#2b5fd0', 'modrá'], ['#8a55cf', 'fialová'], ['#ff7eb0', 'růžová'], ['#f3bf94', 'tělová'], ['#8a5632', 'hnědá'], ['#2a2233', 'černá'],
+  ['#e8392f', 'červená'], ['#ff8a2b', 'oranžová'], ['#ffd428', 'žlutá'], ['#8ccf3f', 'světle zelená'], ['#2f9a4b', 'zelená'], ['#6fcdf2', 'světle modrá'],
+  ['#3180e4', 'modrá'], ['#8a55cf', 'fialová'], ['#ff7eb0', 'růžová'], ['#f3bf94', 'tělová'], ['#8a5632', 'hnědá'], ['#2a2233', 'černá'],
 ];
 // Velikosti = poloměr stopy na papíře (W = 2048).
 const TOOLS = {
@@ -59,7 +60,7 @@ function grain(color) {
 // Jeden tah. add() přidává body, stopa se klade po hladké křivce mezi nimi.
 class Stroke {
   constructor(ctx, tool, color, size) {
-    Object.assign(this, { ctx, tool, color, size, speed: 0, len: 0, flat: 0, left: 0, box: [W, H, 0, 0], width: size });
+    Object.assign(this, { ctx, tool, color, size, speed: 0, len: 0, flat: 0, left: 0, box: [W, H, 0, 0], fresh: [W, H, 0, 0], width: size });
     if (tool === 'stetec') this.hairs = Array.from({ length: 9 }, (_, i) => ({ o: (i - 4) / 4.8 + (Math.random() - 0.5) * 0.14, light: Math.random() > 0.45, a: 0.08 + Math.random() * 0.12 }));
   }
   add(x, y, t, flat) {
@@ -97,13 +98,15 @@ class Stroke {
     }
   }
   dab(x, y, r) {
-    const c = this.ctx; const b = this.box; const e = r + 3;
-    b[0] = Math.min(b[0], x - e); b[1] = Math.min(b[1], y - e); b[2] = Math.max(b[2], x + e); b[3] = Math.max(b[3], y + e);
+    const c = this.ctx; const e = r * 1.1 + 3;
+    for (const b of [this.box, this.fresh]) { b[0] = Math.min(b[0], x - e); b[1] = Math.min(b[1], y - e); b[2] = Math.max(b[2], x + e); b[3] = Math.max(b[3], y + e); }
     c.beginPath();
     if (this.tool === 'pastelka') {
       c.globalAlpha = (0.5 - 0.16 * clamp(this.speed / 7)) * (1 - 0.72 * this.flat); c.fillStyle = grain(this.color);
       const j = r * 0.12; c.arc(x + (Math.random() - 0.5) * j, y + (Math.random() - 0.5) * j, r * (0.9 + Math.random() * 0.15), 0, 7);
-    } else { c.globalAlpha = 1; c.fillStyle = this.tool === 'guma' ? PAPER : this.color; if (this.hairs) c.globalCompositeOperation = 'destination-over'; c.arc(x, y, r, 0, 7); }
+    } else {
+      c.globalAlpha = 1; c.fillStyle = this.tool === 'guma' ? PAPER : this.color; if (this.hairs) c.globalCompositeOperation = 'destination-over'; c.arc(x, y, r, 0, 7);
+    }
     c.fill(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (!this.hairs) this.width = r;
   }
@@ -129,15 +132,27 @@ const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="trans
 
 let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1 }; // co měla Bibi naposledy v ruce
 
-export async function paintScreen(id = null) {
+// id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
+export async function paintScreen(id = null, page = null) {
   stop();
   const old = id ? await getPic(id).catch(() => null) : null;
-  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now() };
+  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
 
   const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
-  const base = paper.getContext('2d'); const live = wet.getContext('2d');
+  const base = paper.getContext('2d'); const live = wet.getContext('2d'); 
+  // Pastelka: wet je jen stopa, mixed je papír celý přetřený vybranou barvou (už smíchanou s tím, co je pod ní) a shown ukazuje mixed tam, kde je stopa.
+  const shown = h('canvas.pt-wet', { width: W, height: H }); const show2 = shown.getContext('2d'); const mixed = h('canvas', { width: W, height: H }); const mix2 = mixed.getContext('2d'); let mixedFor = '';
+  function prepare() { if (mine.tool === 'pastelka' && mixedFor !== mine.color && mixed.width) { overpaint(paper, mix2, mine.color); mixedFor = mine.color; } }
+  function reveal() {
+    if (stroke?.tool !== 'pastelka') return; const [x1, y1, x2, y2] = stroke.fresh; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
+    stroke.fresh = [W, H, 0, 0]; if (w <= 0 || ht <= 0) return;
+    show2.save(); show2.beginPath(); show2.rect(x, y, w, ht); show2.clip(); show2.clearRect(x, y, w, ht); show2.drawImage(wet, x, y, w, ht, x, y, w, ht);
+    show2.globalCompositeOperation = 'source-in'; show2.drawImage(mixed, x, y, w, ht, x, y, w, ht); show2.restore();
+  }
+  // Obrysy omalovánky leží navrch, takže je nejde zamalovat ani vygumovat.
+  const outline = pic.page ? h('img.pt-lines', { src: `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
   base.fillStyle = PAPER; base.fillRect(0, 0, W, H);
-  const sheet = h('div.pt-sheet', paper, wet); const desk = h('div.pt-desk', sheet);
+  const sheet = h('div.pt-sheet', paper, wet, shown, outline); const desk = h('div.pt-desk', sheet);
 
   // ---- Nástroje ----
   const btn = (label, html, onclick, cls = '') => h(`button.pt-btn${cls}`, { 'aria-label': label, title: label, html, onclick });
@@ -152,7 +167,7 @@ export async function paintScreen(id = null) {
     Object.keys(TOOLS).forEach((t, k) => { tools[k].innerHTML = ICON[t](mine.color).replaceAll('#2a2233', '#5b3a52'); tools[k].classList.toggle('on', t === mine.tool); });
     sizes.forEach((b, n) => { b.classList.toggle('on', n === mine.size); b.style.setProperty('--d', `${[22, 42, 68][n]}%`); b.style.setProperty('--c', mine.tool === 'guma' ? '#fff' : mine.color); });
     inks.forEach((b, k) => b.classList.toggle('on', COLORS[k][0] === mine.color && mine.tool !== 'guma'));
-    undoB.disabled = !undos.length; redoB.disabled = !redos.length;
+    setTimeout(prepare, 60); undoB.disabled = !undos.length; redoB.disabled = !redos.length;
   }
 
   // ---- Krok zpět a vpřed: schovává se jen kousek papíru, který tah změnil ----
@@ -170,13 +185,12 @@ export async function paintScreen(id = null) {
       undos.push(cut(x, y, w, ht)); redos.length = 0;
       let sum = 0; for (let i = undos.length - 1; i >= 0; i--) { sum += undos[i].img.data.length; if (sum > STEP_BYTES && i < undos.length - 1) { undos.splice(0, i + 1); break; } }
       if (undos.length > STEPS) undos.shift();
-      base.globalCompositeOperation = stroke.tool === 'pastelka' ? 'multiply' : 'source-over'; // pastelky se přes sebe míchají jako opravdové
-      base.drawImage(wet, x, y, w, ht, x, y, w, ht); base.globalCompositeOperation = 'source-over';
+      base.drawImage(stroke.tool === 'pastelka' ? shown : wet, x, y, w, ht, x, y, w, ht);
       changed();
     }
     drop(); paintUi();
   }
-  function drop() { stroke = null; pointer = null; live.clearRect(0, 0, W, H); }
+  function drop() { stroke = null; pointer = null; live.clearRect(0, 0, W, H); show2.clearRect(0, 0, W, H); }
 
   // ---- Tužka, prst, dlaň ----
   let stroke = null; let pointer = null; let penSeen = false; let penAt = 0; let touchEnd = 0;
@@ -193,18 +207,18 @@ export async function paintScreen(id = null) {
     if (stroke || (e.pointerType === 'mouse' && e.button)) return;
     pointer = { id: e.pointerId, type: e.pointerType }; try { sheet.setPointerCapture(e.pointerId); } catch (err) { /* tužka už je pryč */ }
     frame = sheet.getBoundingClientRect(); clearTimeout(timer);
-    wet.style.mixBlendMode = mine.tool === 'pastelka' ? 'multiply' : 'normal';
-    stroke = new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]); add(e);
+    wet.style.visibility = mine.tool === 'pastelka' ? 'hidden' : ''; prepare();
+    stroke = new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]); add(e); reveal();
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!stroke || e.pointerId !== pointer.id) return;
-    const all = e.getCoalescedEvents?.() || []; for (const q of all.length ? all : [e]) add(q);
+    const all = e.getCoalescedEvents?.() || []; for (const q of all.length ? all : [e]) add(q); reveal();
   });
   const lift = (e) => {
     if (!stroke || e.pointerId !== pointer.id) return;
     if (pointer.type === 'pen') penAt = Date.now(); else touchEnd = e.timeStamp;
     if (e.type === 'pointercancel' && pointer.type === 'touch') { drop(); return; }
-    stroke.end(); commit();
+    stroke.end(); reveal(); commit();
   };
   for (const t of ['pointerup', 'pointercancel']) sheet.addEventListener(t, lift);
   // Safari by jinak posouvalo stránku nebo otevřelo lupu.
@@ -213,13 +227,14 @@ export async function paintScreen(id = null) {
   // ---- Ukládání ----
   let timer = 0; let dirty = 0; let saved = 0; let queue = Promise.resolve();
   const note = h('div.pt-note'); // ukáže se, jen když se obrázek nevejde
-  function changed() { dirty++; clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); }
+  function changed() { dirty++; mixedFor = ''; setTimeout(prepare, 60); clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); }
   const blobOf = (cv, ...a) => new Promise((res) => { cv.toBlob(res, ...a); });
   function store() {
     clearTimeout(timer);
     queue = queue.then(async () => {
       if (saved === dirty) return true; const now = dirty;
       const small = h('canvas', { width: 640, height: 480 }); const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(paper, 0, 0, 640, 480);
+      if (outline?.naturalWidth) { c.globalCompositeOperation = 'multiply'; c.drawImage(outline, 0, 0, 640, 480); }
       const [blob, thumb] = await Promise.all([blobOf(paper, 'image/png'), blobOf(small, 'image/jpeg', 0.86)]);
       if (!blob || !thumb) throw new Error('Obrázek se nepovedlo převést');
       await savePic(Object.assign(pic, { blob, thumb, at: Date.now() }));
@@ -235,7 +250,7 @@ export async function paintScreen(id = null) {
     const touched = dirty > 0; const ok = await store();
     if (!ok && !note.dataset.seen) { note.dataset.seen = 1; closing = false; return; } // podruhé už pustí ven i bez uložení
     document.removeEventListener('visibilitychange', hidden); ro.disconnect();
-    for (const cv of [paper, wet]) cv.width = cv.height = 0; // Safari jinak paměť pláten drží
+    for (const cv of [paper, wet, shown, mixed]) cv.width = cv.height = 0; putAway(); // Safari jinak paměť pláten drží
     nav.gallery(touched && ok ? pic.id : null);
   }
 

@@ -1,5 +1,5 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v34';
+const CACHE = 'kouzelny-les-v35';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
@@ -7,11 +7,11 @@ const FILES = [
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
   'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
-  'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
+  'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
   'js/state.js', 'js/ui.js', 'js/world.js',
-  'img/svet-sirka.webp', 'img/svet-vyska.webp', 'img/galerie-sirka.webp', 'img/galerie-vyska.webp', 'img/stojan.webp',
+  'img/svet-sirka.webp', 'img/svet-vyska.webp', 'img/galerie-sirka.webp', 'img/galerie-vyska.webp', 'img/stojan.webp', 'img/mrak.webp', 'img/rostlina-1.webp', 'img/rostlina-2.webp', 'img/kelimek.webp', 'img/postavy/posypka.webp', 'img/postavy/kumula.webp',
+  'img/omalovanky/muchomurka.webp', 'img/omalovanky/posypka.webp', 'img/omalovanky/kumula.webp', 'img/omalovanky/kamaradi.webp', 'img/omalovanky/kumula-leti.webp', 'img/omalovanky/muchomurka-odpociva.webp', 'img/omalovanky/zviratka.webp', 'img/omalovanky/galerie.webp', 'img/omalovanky/domecek.webp',
   'img/muchomurka/postoj.webp', 'img/muchomurka/maluje.webp', 'img/muchomurka/napad.webp', 'img/muchomurka/premysli.webp', 'img/muchomurka/odpociva.webp',
-  'img/postavy/posypka.webp',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

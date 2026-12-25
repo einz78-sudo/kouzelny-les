@@ -1,6 +1,7 @@
 // Mapa světa na začátku hry: ostrovy, na které se dá jít. Další místa zatím drží mlha.
 // Nové místo = položka v ISLES, kresba v tools/art-world.js (pak znovu spustit tools/bake.js) a funkce v js/nav.js.
 import { h, show, cheer } from './ui.js';
+import { puppet } from './puppet.js';
 import { stop, speak, sfx } from './speech.js';
 import { nav } from './nav.js';
 import { parentGear } from './screens.js';
@@ -17,6 +18,8 @@ export const ISLES = [
   { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', wide: [430, 640], tall: [500, 700] },
   { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', wide: [1168, 640], tall: [500, 1230] },
 ];
+// Kdo na ostrově bydlí: [postavička, posun od středu ostrova, výška]. Kreslí se nad krajinou, aby se mohl hýbat.
+const FOLK = { map: [['posypka', -118, 114, 132], ['kumula', 124, 116, 142]], gallery: [['postoj', 104, 124, 178]] };
 // [x, y, šířka, výška] viditelné části a celého obrázku; přesah vyplní okraje na jinak širokých displejích
 export const VIEWS = { wide: { box: [0, 0, 1600, 960], art: [-400, -150, 2400, 1260], src: 'img/svet-sirka.webp' }, tall: { box: [0, 0, 1000, 1500], art: [-150, -300, 1300, 2100], src: 'img/svet-vyska.webp' } };
 
@@ -35,12 +38,19 @@ function worldSvg(k) {
 export function worldScreen() {
   stop();
   const sea = h('div.wm-sea'); let tall = null;
-  const fit = () => { const t = sea.clientHeight > sea.clientWidth; if (t !== tall && sea.clientWidth) { tall = t; sea.innerHTML = worldSvg(t ? 'tall' : 'wide'); } };
+  const folk = Object.entries(FOLK).flatMap(([id, list]) => list.map(([p, dx, dy, height]) => ({ id, dx, dy, height, doll: puppet(p) })));
+  const clouds = [0, 1, 2].map((k) => h('img.wm-cloud', { src: 'img/mrak.webp', alt: '', style: `top:${[7, 30, 62][k]}%;width:${[150, 110, 130][k]}px;animation-duration:${[95, 130, 110][k]}s;animation-delay:-${[20, 85, 60][k]}s` }));
+  function fit() {
+    const w = sea.clientWidth; const ht = sea.clientHeight; if (!w || !ht) return; const k = ht > w ? 'tall' : 'wide';
+    if (k !== tall) { tall = k; sea.innerHTML = worldSvg(k); sea.append(...clouds, ...folk.map((f) => f.doll.el)); }
+    const [, , W, H] = VIEWS[k].box; const z = Math.min(w / W, ht / H); const left = (w - W * z) / 2; const top = (ht - H * z) / 2;
+    for (const f of folk) { const [x, y] = ISLES.find((s) => s.id === f.id)[k]; Object.assign(f.doll.el.style, { left: `${left + (x + f.dx) * z}px`, top: `${top + (y + f.dy) * z}px`, height: `${f.height * z}px` }); }
+  }
   sea.addEventListener('click', (e) => {
     const p = e.target.closest('.wm-place'); if (!p) return;
     if (p.dataset.fog) { sfx.oops(); cheer(p.querySelector('.wm-sign')); speak('Tohle místo je zatím v mlze. Časem se otevře.', 'posypka'); return; }
     if (p.classList.contains('tapped')) return;
-    sfx.tap(); p.classList.add('tapped'); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 280);
+    sfx.tap(); p.classList.add('tapped'); folk.filter((f) => f.id === p.dataset.go).forEach((f) => f.doll.react()); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 420);
   });
   show(h('div.screen.worldscr', sea, h('div.wm-title', 'Kam se vydáme?'), parentGear()));
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
