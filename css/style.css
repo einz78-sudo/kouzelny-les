@@ -1243,5 +1243,5 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .area > .guide .avatar { width: 58px; height: 58px; } .area > .guide .bubble { margin-bottom: 6px; max-width: none; } .area > .topbar { padding: 5px 10px; } .area > .topbar .icon-btn { width: 48px; height: 48px; }
-  .housescr .tray-tabs .practice { font-size: 11px; line-height: 1.15; padding: 5px 4px; border-radius: 14px; width: 100%; } .housescr .tray-tabs .practice .ico { display: none; } .enough { gap: 8px; } .enough h2 { font-size: 30px; } .enough p { font-size: 18px; } .enough .btn { font-size: 18px; padding: 8px 20px; }
+  .housescr .tray-tabs .practice { font-size: 10.5px; line-height: 1.15; padding: 5px 2px; border-width: 3px; border-radius: 14px; width: 100%; min-width: 0; box-sizing: border-box; } .housescr:has(.tray.shut) { grid-template-columns: minmax(0, 1fr) 112px; } .meadowscr .guide { top: 62px; } .housescr .tray-tabs .practice .ico { display: none; } .enough { gap: 8px; } .enough h2 { font-size: 30px; } .enough p { font-size: 18px; } .enough .btn { font-size: 18px; padding: 8px 20px; }
 }

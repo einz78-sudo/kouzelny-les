@@ -1,6 +1,6 @@
 // Telefon: když se úkol nevejde mezi horní lištu a průvodce, zmenší se celý, ať nic nepřečnívá. Na iPadu se nic neděje.
 const small = () => Math.min(innerWidth, innerHeight) <= 500;
-const LEAST = 0.4; // menší už by nešlo přečíst ani trefit
+const LEAST = 0.33; // menší už by nešlo přečíst ani trefit
 
 function over(stage) { // kolikrát je obsah větší než místo
   const s = stage.getBoundingClientRect(); let l = 1e9; let t = 1e9; let r = -1e9; let b = -1e9;
