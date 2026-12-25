@@ -86,12 +86,17 @@ export function edit() {
 export const canEdit = () => { const p = plan(); return p.started && p.todo.some((c) => !c.did && !c.min); };
 export function addPair() { const p = plan(); Object.assign(p, { from: p.done.length, round: p.round + 1, started: false }); commit(p, [null, null]); }
 
+// Kartičky tohoto kola v pořadí: napřed odložené, pak zbytek.
+export const roundCards = () => { const p = plan(); return [...inRound(p).map((c) => ({ ...c, aside: true })), ...p.todo.filter(Boolean)]; };
+export const remaining = () => { const p = plan(); return p.started ? p.todo.filter((c) => !c.did) : []; };
+// Všechno je splněné, jen ještě nejsou odložené poslední kartičky.
+export const allDone = () => { const p = plan(); return p.started && p.todo.length > 0 && p.todo.every((c) => c.did); };
 export const finished = () => { const p = plan(); return p.started && !p.todo.length; };
 export const nextCard = () => plan().todo.find((c) => c && !c.did);
 // Hotový úkol v lese splní kartičku svého předmětu, ať je v pořadí kdekoliv.
-export function workDone(kind) {
+export function workDone(kind, at) {
   const c = planOn() && plan().started && plan().todo.find((x) => x.k === kind && !x.did); if (!c) return null;
-  c.did = true; save(); return c;
+  c.did = true; c.at = at; save(); return c;
 }
 export function putAside(k) {
   const p = plan(); const c = p.started && p.todo.find((x) => x.k === k && (x.did || x.min)); if (!c) return false;

@@ -127,7 +127,7 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
   save();
   const found = gather(area.kind); // kousek materiálu do košíku
 
-  const planned = workDone(area.kind); // splní kartičku v plánu dne
+  const planned = workDone(area.kind, area.id); // splní kartičku v plánu dne
 
   const newBadges = [];
   if (giveBadge('first')) newBadges.push('first');
@@ -142,7 +142,8 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
 // Co přibylo v košíku: kousek dřeva, látky nebo barvy na vyrábění v dílně.
 export const foundCard = (g) => h('div.bsk-found.pop', pic('item', g), h('span', '➜'), pic('item', 'kosik'), h('b', String(count(g))));
 
-const planButton = () => h('button.btn.big.green', { onclick: () => { stop(); nav.plan(); } }, '🗓️ Můj plán ➜');
+// Po splněné kartičce se jde do lesa, kde na ni čeká proužek s plánem.
+const onward = (area, planned) => h('button.btn.big.green', { onclick: () => { stop(); if (planned) nav.map(area.chapter, { why: 'back' }); else if (limitReached()) nav.enough(); else nav.area(area.id); } }, planned ? 'Do lesa ➜' : 'Dál ➜');
 const planNote = (c) => h('div.newfriend.pop', h('span.e', '🗓️'), h('span', `Kartička ${CARDS[c.k].name} je hotová`));
 
 async function showReward({ area, node, boss, newBadges, log, bud, opened, found, planned }) {
@@ -164,7 +165,7 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened, found
   if (extras.children.length) parts.push(extras);
   parts.push(h('div.row',
     boss ? null : h('button.btn.big', { onclick: () => { stop(); if (limitReached()) nav.enough(); else nav.node(area.id, node); } }, '🔁 Ještě jednou'),
-    h('button.btn.big' + (planned ? '' : '.green'), { onclick: () => { stop(); if (limitReached()) nav.enough(); else nav.area(area.id); } }, 'Dál ➜'), planned && planButton()));
+    onward(area, planned)));
   const screen = h('div.screen.reward', ...parts, g.el);
   show(screen);
   sfx.win(); if (boss) confetti(['🌸', '✨', '🍄', '⭐']);
@@ -187,7 +188,7 @@ async function showRescue({ area, pet, newBadges, found, planned }) {
     extras,
     h('div.row',
       playState('meadow') === 'open' && h('button.btn.big.pink', { onclick: () => { stop(); nav.meadow(pet.id); } }, '🐾 Na Palouček'),
-      h('button.btn.big', { onclick: () => { stop(); if (limitReached()) nav.enough(); else nav.area(area.id); } }, 'Dál ➜'), planned && planButton()));
+      onward(area, planned)));
   show(screen);
   sfx.win(); confetti(['🌸', '✨', '💗', '⭐']);
   await wait(900);

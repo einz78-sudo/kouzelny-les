@@ -24,6 +24,7 @@ import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
 import { nextOf, planGlass } from './modules/letter.js';
 import { planOn, playState, plan, atLeast, CARDS } from './plan.js';
+import { planStrip, planFlags, nextChapter, chapterFlag } from './plan-strip.js';
 import { GOODS, KIND, MISSING, basket, count, missing, needs, use } from './basket.js';
 
 // ---------------- Úvod ----------------
@@ -60,10 +61,12 @@ const FRIEND_AT = {
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
 
-export function mapScreen(chapter) {
+export function mapScreen(chapter, hint) {
   stop();
   const s = S();
   const last = AREAS[s.lastArea];
+  // Hned po naplánování se ukáže ta část roku, kde je první kartička.
+  if (hint?.why === 'start') chapter = nextChapter() || chapter;
   chapter = chapter || s.mapChapter || (last ? last.chapter : maxChapter());
   if (!CHAPTERS[chapter - 1]) chapter = 1;
   s.mapChapter = chapter; save();
@@ -72,7 +75,7 @@ export function mapScreen(chapter) {
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
   const at = (last && last.chapter === chapter && PLACES[s.lastArea]) || PLACES.house;
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, places, pets, friends, napping: { house: playState('house') !== 'open', meadow: playState('meadow') !== 'open' }, holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
+  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends, napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) }, holkaAt: [...(at === PLACES.house ? [at.x - 208, at.y + 12] : [at.x - 230, at.y + 78])] });
   const scene = h('div.scene', { html: forest });
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
@@ -97,16 +100,17 @@ export function mapScreen(chapter) {
   // Přepínání ročních období (kapitol). Zamčené kapitoly jdou prohlédnout, ale místa jsou v mlze.
   const tabs = h('div.chapters', ...CHAPTERS.map((c) => h('button.chap' + (c.id === chapter ? '.on' : '') + (chapterOpen(c.id) ? '' : '.closed'),
     { onclick: () => { sfx.tap(); mapScreen(c.id); if (!chapterOpen(c.id)) speak(`${c.name} je zatím v mlze. Uvidíš, co tě tam čeká!`, 'posypka'); } },
-    `${c.icon} ${c.short}${chapterOpen(c.id) ? '' : ' 🔒'}`)),
+    `${c.icon} ${c.short}${chapterOpen(c.id) ? '' : ' 🔒'}${c.id !== chapter && chapterFlag(c.id) ? ' 🚩' : ''}`)),
   h('button.chap' + (festivalOpen() ? '.party' : '.closed'), { onclick: () => { sfx.tap(); if (festivalOpen()) festivalScreen(); else speak('Letní slavnost bude, až porazíš všechny strážce jarního lesa.', 'posypka'); } }, `☀️ Slavnost${festivalOpen() ? '' : ' 🔒'}`));
 
   const gear = parentGear();
   const screen = h('div.screen.map', scene,
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => { sfx.tap(); nav.world(); } }, '🌍'), planOn() && h('button.icon-btn', { 'aria-label': 'Můj plán', onclick: () => { sfx.tap(); nav.plan(); } }, '🗓️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
     gear);
+  const strip = planStrip(screen, chapter); if (strip) screen.append(strip.el);
   show(screen);
   // Na výšku se les posouvá prstem do stran; začneme u hráčka
-  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (at.x / 1600) * w - scene.clientWidth / 2); });
+  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (at.x / 1600) * w - scene.clientWidth / 2); if (hint) strip?.hint(hint); });
 }
 
 // ---------------- Letní slavnost ----------------

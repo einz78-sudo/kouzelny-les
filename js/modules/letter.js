@@ -1,6 +1,6 @@
 // Dopis z lesa: jemné pozvání z domečku nebo z Paloučku zpátky k úkolům.
 // Montessori: dítě dostane pozvání a samo si vybere, komu pomůže. Když nechce, dopis jen počká.
-// Když je zapnuté plánování dne (js/plan.js), dopis nechodí: hraní trvá, dokud se nepřesypou hodiny, a pak se jde k tabulce s plánem.
+// Když je zapnuté plánování dne (js/plan.js), dopis nechodí: hraní trvá, dokud se nepřesypou hodiny, a pak se jde do lesa k plánu.
 import { h, cheer, pick } from '../ui.js';
 import { S, save, limitReached } from '../state.js';
 import { planOn, playState, sand, secondsLeft, spend } from '../plan.js';
@@ -81,8 +81,8 @@ function yawn(screen, line = 'Uááá, to jsme si pěkně pohráli! Půjdeme te�
   speak(line, 'posypka');
 }
 
-// Přesýpací hodiny v rohu domečku a Paloučku. Ťuknutí vede k tabulce s plánem.
-export const planGlass = (k) => (planOn() ? h('button.pln-glass', { 'aria-label': 'Můj plán', 'data-k': k, html: glassSvg(sand(k)), onclick: () => { sfx.tap(); nav.plan(); } }) : null);
+// Přesýpací hodiny v rohu domečku a Paloučku. Ťuknutí vede do lesa k proužku s plánem.
+export const planGlass = (k) => (planOn() ? h('button.pln-glass', { 'aria-label': 'Do lesa', 'data-k': k, html: glassSvg(sand(k)), onclick: () => { sfx.tap(); nav.map(); } }) : null);
 
 // Jedna vteřina hraní podle plánu.
 function playTick(screen, speed) {
@@ -100,7 +100,7 @@ function playTick(screen, speed) {
   screen.querySelector('.painting .btn.green')?.click(); // rozmalovaný obrázek se uloží
   screen.querySelectorAll('.piano, .mail').forEach((el) => el.remove());
   yawn(screen, 'Písek už se přesypal. Podíváme se, co je dál v plánu?');
-  setTimeout(() => { letterDone(); if (screen.isConnected && !secondsLeft(k)) nav.plan(); }, 5500);
+  setTimeout(() => { letterDone(); if (screen.isConnected && !secondsLeft(k)) nav.map(undefined, { why: 'back' }); }, 5500);
 }
 const yawnMark = () => { const m = h('span.yawn', '🥱'); setTimeout(() => m.remove(), 2600); return m; };
 

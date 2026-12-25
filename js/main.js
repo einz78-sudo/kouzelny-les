@@ -1,7 +1,7 @@
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached, today } from './state.js';
-import { planOn, playState } from './plan.js';
+import { planOn, plan, playState, allDone } from './plan.js';
 import { planScreen } from './planner.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
 import { meadowScreen } from './modules/meadow.js';
@@ -15,16 +15,30 @@ nav.start = () => { inParent = false; startScreen(); };
 nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
-nav.paint = (id, page) => { inParent = false; paintScreen(typeof id === 'string' ? id : null, page); };
-nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
+nav.paint = (id, page) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page); };
+// Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
+let away = false;
+nav.map = (ch, hint) => {
+  inParent = false;
+  if (limitReached()) {
+    if (planOn() && allDone()) return planScreen(); // poslední kartičky jde odložit i po denním limitu
+    // Zvolené hraní se do limitu nepočítá, takže se k němu dá dojít i po limitu.
+    if (!planOn() || !['house', 'meadow'].some((k) => plan().started && ['time', 'open'].includes(playState(k)))) return enoughScreen();
+  }
+  mapScreen(typeof ch === 'number' ? ch : undefined, hint || (away ? { why: 'back' } : undefined)); away = false;
+};
+// Domeček a Palouček se otevírají podle plánu dne. Když na ně není řada, řekne to mapa; bez plánu se nejdřív plánuje.
+function gate(k, id, open) {
+  inParent = false; const st = playState(k);
+  if (st === 'open') { away = true; open(); } else if (plan().started) nav.map(undefined, { why: st, k, id }); else planScreen();
+}
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
-nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };
-nav.plan = (o) => { inParent = false; planScreen(o); };
-// Domeček a Palouček se otevírají podle plánu dne; když na ně není řada, ukáže se tabulka.
-nav.house = (id = 'dum') => { inParent = false; const st = playState('house'); if (st === 'open') houseScreen('shop', id); else planScreen({ why: st, k: 'house', id }); };
+nav.node = (id, n) => { away = true; inParent = false; letterDone(); openNode(id, n); };
+nav.plan = () => { inParent = false; planScreen(); };
+nav.house = (id = 'dum') => gate('house', id, () => houseScreen('shop', id));
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
-nav.meadow = (id) => { inParent = false; const st = playState('meadow'); if (st === 'open') meadowScreen(id); else planScreen({ why: st, k: 'meadow' }); };
+nav.meadow = (id) => gate('meadow', id, () => meadowScreen(id));
 
 // Počítání času hraní (jen když je hra vidět a nejsme v rodičovském koutku)
 // a jen když si dítě v poslední minutě hrálo, takže otevřená a opuštěná hra se nepočítá.
