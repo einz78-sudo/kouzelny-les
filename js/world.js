@@ -58,14 +58,14 @@ export function worldScreen() {
     const whole = Math.min(w / W, ht / H); const k = Math.max(whole, ht > w ? Math.min((ht * 0.86) / H, Math.max((w * 1.2) / W, 0.46)) : 0.42); const roam = k > whole * 1.02;
     const LW = MW * k; const LH = MH * k; const mid = (view, all, from, size) => (all * k <= view ? (view - all * k) / 2 : roam && size * k > view ? 0 : (view - size * k) / 2 - from * k);
     Object.assign(land.style, { width: `${LW}px`, height: `${LH}px`, left: `${mid(w, MW, X, W)}px`, top: `${BAR + mid(ht, MH, Y, H)}px` });
-    sea.classList.toggle('roam', roam); if (roam && !placed) { sea.scrollLeft = w / k < 1250 ? 110 * k : (LW - w) / 2; sea.scrollTop = (LH - ht) / 2; } placed = true; // na telefonu začíná u lesa, ať je aspoň jedno místo vidět celé
+    sea.classList.toggle('roam', roam); if (roam && !placed) { sea.scrollLeft = w / k < 1250 ? 110 * k : (LW - w) / 2; } placed = true; // na telefonu začíná u lesa, ať je aspoň jedno místo vidět celé
   }
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř.
   const card = h('div.wm-card'); let shown = ''; let timer = 0;
   function tell(id) {
     if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = ABOUT[id] || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
-    const lines = who.lines; card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h('p', who.text)), s.go ? h('button.btn.green', { onclick: () => enter(id) }, 'Vejít ▶') : null);
+    const lines = who.lines; card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h('p', who.text)), ...(s.go ? [h('button.btn.green', { onclick: () => enter(id) }, 'Vejít ▶')] : []));
     card.classList.toggle('low', s.sign[1] < MH / 2); card.classList.add('on'); // karta nezakryje místo, o kterém mluví
     (async () => { for (const [k, t] of lines) { const d = dolls[Math.min(lines.findIndex((l) => l[0] === k), dolls.length - 1)]; d.talk(true); const ok = await speak(t, k); d.talk(false); if (!ok || shown !== id) return; } })();
   }
