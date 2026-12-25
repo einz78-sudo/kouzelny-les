@@ -1,5 +1,5 @@
 // Obrázky z Kouzelné galerie. Ukládají se jen v iPadu (IndexedDB), nikam se neposílají.
-// Obrázek: { id, blob (PNG v plné velikosti), thumb (malý JPEG na stěnu), made, at }
+// Obrázek: { id, blob (PNG v plné velikosti), thumb (malý JPEG na stěnu), made, at, page (omalovánka ze hry) nebo lines + photo (obrysy z fotky jako PNG a číslo té omalovánky) }
 const DB = 'kouzelna-galerie';
 const memory = new Map(); // náhradní úložiště, když prohlížeč IndexedDB nedovolí (soukromé okno, náhled)
 let opened = null;

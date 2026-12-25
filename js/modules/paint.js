@@ -132,11 +132,11 @@ const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="trans
 
 let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1 }; // co měla Bibi naposledy v ruce
 
-// id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
+// id = rozdělaný obrázek, page = omalovánka pro nový: jméno z js/gallery.js (PAGES), nebo obrysy z fotky { lines, photo }
 export async function paintScreen(id = null, page = null) {
   stop();
   const old = id ? await getPic(id).catch(() => null) : null;
-  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
+  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), ...(page?.lines ? page : { page }) };
 
   const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
   const base = paper.getContext('2d'); const live = wet.getContext('2d'); 
@@ -150,7 +150,8 @@ export async function paintScreen(id = null, page = null) {
     show2.globalCompositeOperation = 'source-in'; show2.drawImage(mixed, x, y, w, ht, x, y, w, ht); show2.restore();
   }
   // Obrysy omalovánky leží navrch, takže je nejde zamalovat ani vygumovat.
-  const outline = pic.page ? h('img.pt-lines', { src: `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
+  const ownLines = pic.lines ? URL.createObjectURL(pic.lines) : '';
+  const outline = pic.page || ownLines ? h('img.pt-lines', { src: ownLines || `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
   base.fillStyle = PAPER; base.fillRect(0, 0, W, H);
   const sheet = h('div.pt-sheet', paper, wet, shown, outline); const desk = h('div.pt-desk', sheet);
 
@@ -250,7 +251,7 @@ export async function paintScreen(id = null, page = null) {
     const touched = dirty > 0; const ok = await store();
     if (!ok && !note.dataset.seen) { note.dataset.seen = 1; closing = false; return; } // podruhé už pustí ven i bez uložení
     document.removeEventListener('visibilitychange', hidden); ro.disconnect();
-    for (const cv of [paper, wet, shown, mixed]) cv.width = cv.height = 0; putAway(); // Safari jinak paměť pláten drží
+    for (const cv of [paper, wet, shown, mixed]) cv.width = cv.height = 0; putAway(); if (ownLines) URL.revokeObjectURL(ownLines); // Safari jinak paměť pláten drží
     nav.gallery(touched && ok ? pic.id : null);
   }
 
@@ -262,5 +263,6 @@ export async function paintScreen(id = null, page = null) {
   const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
   const ro = new ResizeObserver(fit); ro.observe(desk);
   paintUi(); show(screen); fit();
+  if (!old && ownLines) outline.decode().then(() => { if (!closing) changed(); }, () => {}); // omalovánka z fotky se uloží hned, ať o ni Bibi nepřijde
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }

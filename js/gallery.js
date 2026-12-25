@@ -85,9 +85,10 @@ export async function galleryScreen(fresh = null) {
   // Na co se bude malovat: čistý papír je vždy první, omalovánky jsou nabídka.
   function choose() {
     if (screen.querySelector('.gal-pick')) return; sfx.tap();
-    const card = (label, inside, page) => h('button.gal-page', { onclick: () => leave(() => nav.paint(null, page)) }, inside, h('b', label));
+    const card = (label, inside, page) => h('button.gal-page', { onclick: () => leave(() => (page === 'photo' ? nav.photo() : nav.paint(null, page))) }, inside, h('b', label));
+    const own = pics.filter((p, i) => p.lines && pics.findIndex((q) => q.photo === p.photo) === i); // každá omalovánka z fotky jednou
     const panel = h('div.gal-pick', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Co si vybereš?')),
-      h('div.gal-pages', card('Čistý papír', h('span.gal-blank', '✏️'), null), ...PAGES.map(([id, name]) => card(name, h('img', { src: `img/omalovanky/${id}.webp`, alt: '', loading: 'lazy', draggable: 'false' }), id))));
+      h('div.gal-pages', card('Čistý papír', h('span.gal-blank', '✏️'), null), card('Z fotky', h('span.gal-blank', '📷'), 'photo'), ...own.map((p) => card('Moje omalovánka', h('img', { src: url(p.lines), alt: '', draggable: 'false' }), { lines: p.lines, photo: p.photo })), ...PAGES.map(([id, name]) => card(name, h('img', { src: `img/omalovanky/${id}.webp`, alt: '', loading: 'lazy', draggable: 'false' }), id))));
     screen.append(panel); speak('Vyber si čistý papír, nebo omalovánku. Můžeš do ní i něco přikreslit.', 'muchomurka');
   }
 
@@ -99,7 +100,7 @@ export async function galleryScreen(fresh = null) {
       sfx.tap(); if (!sure) { sure = true; bin.textContent = '🗑️ Opravdu vyhodit?'; bin.classList.add('sure'); setTimeout(() => { sure = false; bin.textContent = '🗑️ Vyhodit'; bin.classList.remove('sure'); }, 4000); return; }
       await deletePic(p.id).catch(() => {}); leave(() => nav.gallery());
     } }, '🗑️ Vyhodit');
-    const view = h('div.gal-view', h('div.gal-big', h('img', { src: url(full.blob), alt: 'Obrázek' }), full.page ? h('img.pt-lines', { src: `img/omalovanky/${full.page}.webp`, alt: '' }) : null), h('div.row',
+    const view = h('div.gal-view', h('div.gal-big', h('img', { src: url(full.blob), alt: 'Obrázek' }), full.page || full.lines ? h('img.pt-lines', { src: full.lines ? url(full.lines) : `img/omalovanky/${full.page}.webp`, alt: '' }) : null), h('div.row',
       h('button.btn', { onclick: () => { sfx.tap(); view.remove(); } }, '← Zpět'), bin, h('button.btn.green', { onclick: () => leave(() => nav.paint(p.id)) }, '✏️ Malovat dál')));
     screen.append(view);
   }

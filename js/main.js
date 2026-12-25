@@ -6,6 +6,7 @@ import { meadowScreen } from './modules/meadow.js';
 import { worldScreen } from './world.js';
 import { galleryScreen } from './gallery.js';
 import { paintScreen } from './modules/paint.js';
+import { photoScreen } from './modules/photo.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
 let inParent = false;
@@ -14,6 +15,7 @@ nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
 nav.paint = (id, page) => { inParent = false; paintScreen(typeof id === 'string' ? id : null, page); };
+nav.photo = () => { inParent = false; photoScreen(); };
 nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
 nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };

@@ -1,12 +1,13 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v33';
+const CACHE = 'kouzelny-les-v34';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
+const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro výběr věci na fotce (16 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
   'js/art.js', 'js/basket.js', 'js/calm.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
-  'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
+  'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/obrysy.bin', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
   'js/pics.js', 'js/pictures.js', 'js/playtime.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
   'js/state.js', 'js/ui.js', 'js/world.js',
   'img/svet-sirka.webp', 'img/svet-vyska.webp', 'img/galerie-sirka.webp', 'img/galerie-vyska.webp', 'img/stojan.webp', 'img/mrak.webp', 'img/rostlina-1.webp', 'img/rostlina-2.webp', 'img/kelimek.webp', 'img/postavy/posypka.webp', 'img/postavy/kumula.webp',
@@ -19,12 +20,13 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES && k !== PICKER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Nejdřív síť (aby se nové verze hned projevily), bez sítě z cache.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
+  if (e.request.url.includes('/vendor/vyber/')) { e.respondWith(picker(e.request)); return; }
   e.respondWith(
     fetch(e.request).then((r) => {
       const copy = r.clone();
@@ -43,4 +45,9 @@ async function voice(req) {
   const buf = await hit.arrayBuffer(); const from = Number(range[1]); const to = Math.min(range[2] ? Number(range[2]) : Infinity, buf.byteLength - 1);
   if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buf.byteLength}` } });
   return new Response(buf.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1), 'Content-Range': `bytes ${from}-${to}/${buf.byteLength}` } });
+}
+
+async function picker(req) {
+  const c = await caches.open(PICKER); const hit = await c.match(req.url); if (hit) return hit;
+  const r = await fetch(req); if (r.ok) await c.put(req.url, r.clone()).catch(() => {}); return r;
 }
