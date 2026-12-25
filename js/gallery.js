@@ -32,7 +32,7 @@ const GROUPS = [
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Vlaječky, každá se houpe po svém.
-function garland() {
+export function garland() {
   const n = 22; const W = 1600; const Y = (x) => 20 + 34 * Math.sin((x / W) * Math.PI * 4 - 0.4) ** 2;
   const rope = Array.from({ length: 81 }, (_, i) => `${i ? 'L' : 'M'}${i * 20} ${Y(i * 20).toFixed(1)}`).join('');
   return h('div.gal-flags', { html: `<svg viewBox="0 0 ${W} 110"><path d="${rope}" fill="none" stroke="#5b3a52" stroke-width="3"/>${Array.from({ length: n }, (_, i) => { const x = (i + 0.5) * (W / n); return `<g transform="translate(${x} ${Y(x).toFixed(1)})"><path class="gal-flag" style="animation-delay:-${(i * 0.37) % 3}s" d="M-18 0H18L0 40Z" fill="${FLAGS[i % 5]}" stroke="#5b3a52" stroke-width="3" stroke-linejoin="round"/></g>`; }).join('')}</svg>` });

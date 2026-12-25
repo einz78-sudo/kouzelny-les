@@ -19,6 +19,10 @@ import { mirrorLesson } from './modules/mirrorlesson.js';
 import { sketchbook, sketchScreen } from './sketchbook.js';
 import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
+import { musicScreen, musicAcademy } from './music.js';
+import { silenceLesson } from './modules/silencelesson.js';
+import { rhythmLesson } from './modules/rhythmlesson.js';
+import { pitchLesson } from './modules/pitchlesson.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -32,6 +36,10 @@ nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typ
 nav.academy = () => { inParent = false; academyScreen(); };
 nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, back) => { inParent = false; sketchScreen(id, back); };
 nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, mirror: mirrorLesson, water: waterLesson }[id] || mixLesson)(id); };
+// Hudební altán je jako galerie: volné hraní bez limitu a vedle něj akademie.
+nav.music = () => { away = true; inParent = false; musicScreen(); };
+nav.musicAcademy = () => { inParent = false; musicAcademy(); };
+nav.musicLesson = (id) => { inParent = false; ({ ticho: silenceLesson, rytmus: rhythmLesson, vyska: pitchLesson })[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
@@ -62,7 +70,7 @@ let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
   // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
-  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;
