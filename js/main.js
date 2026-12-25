@@ -3,10 +3,17 @@ import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached } from './state.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
 import { meadowScreen } from './modules/meadow.js';
+import { worldScreen } from './world.js';
+import { galleryScreen } from './gallery.js';
+import { paintScreen } from './modules/paint.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
 let inParent = false;
 nav.start = () => { inParent = false; startScreen(); };
+nav.world = () => { inParent = false; worldScreen(); };
+// Malování se do denního limitu nepočítá a je otevřené i po něm.
+nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
+nav.paint = (id) => { inParent = false; paintScreen(typeof id === 'string' ? id : null); };
 nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
 nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };
@@ -20,7 +27,7 @@ nav.meadow = (id) => { inParent = false; meadowScreen(id); };
 let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
-  const resting = document.querySelector('.screen.enough');
+  const resting = document.querySelector('.screen.enough, .screen.worldscr, .screen.gal, .screen.ptscr');
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;
