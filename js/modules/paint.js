@@ -3,7 +3,8 @@
 // Tah se kreslí na průhlednou vrstvu nad papírem a teprve hotový se na papír otiskne. Díky tomu jde vrátit
 // (schová se jen kousek papíru pod tahem) a dlaň, která se dotkla dřív než tužka, nic nepokazí.
 import { h, show } from '../ui.js';
-import { S } from '../state.js';
+import { S, save } from '../state.js';
+import { bowl, pots, mixColor } from '../bowl.js';
 import { sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { draw, vol, line, box } from '../art.js';
@@ -54,7 +55,8 @@ function grain(color) {
   }
   const c = h('canvas', { width: N, height: N }); const x = c.getContext('2d');
   x.drawImage(grainTile, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, N, N);
-  const p = x.createPattern(c, 'repeat'); patterns.set(color, p); return p;
+  const p = x.createPattern(c, 'repeat'); if (patterns.size > 40) patterns.clear(); // namíchaných barev může být hodně
+  patterns.set(color, p); return p;
 }
 
 // Jeden tah. add() přidává body, stopa se klade po hladké křivce mezi nimi.
@@ -133,7 +135,8 @@ const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="trans
 let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1 }; // co měla Bibi naposledy v ruce
 
 // id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
-export async function paintScreen(id = null, page = null) {
+// palette = rovnou otevřít míchací paletu (přichází se z lekce)
+export async function paintScreen(id = null, page = null, palette = false) {
   stop();
   const old = id ? await getPic(id).catch(() => null) : null;
   const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
@@ -161,12 +164,27 @@ export async function paintScreen(id = null, page = null) {
   const inks = COLORS.map(([c, name]) => h('button.pt-ink', { 'aria-label': name, title: name, style: `--c:${c}`, onclick: () => { mine.color = c; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
+  // ---- Míchací paleta: otevře se, až Muchomůrka míchání předvede (js/modules/mixlesson.js) ----
+  const known = S().lessonMix?.seen; const own = () => !COLORS.some(([c]) => c === mine.color);
+  const palB = known ? h('button.pt-ink.pt-palb', { 'aria-label': 'Míchací paleta', title: 'Míchací paleta', onclick: () => { sfx.tap(); mixer(); } }) : null;
+  function mixer() {
+    if (screen.querySelector('.pt-pal')) return; const s = S(); s.mixes ||= [];
+    const take = (c) => { mine.color = c; if (mine.tool === 'guma') mine.tool = lastInk; s.mixes = [c, ...s.mixes.filter((q) => q !== c)].slice(0, 6); save(); sfx.tap(); panel.remove(); paintUi(); };
+    const use = h('button.btn.green', { disabled: true, onclick: () => take(mixColor(b.count())) }, h('i.pt-drop'), 'Malovat touto barvou');
+    const b = bowl({ onChange: (n) => { const any = Object.values(n).some(Boolean); use.disabled = wash.disabled = !any; use.style.setProperty('--c', any ? mixColor(n) : 'transparent'); }, onFull: () => sfx.pop() });
+    const wash = h('button.mx-wash', { disabled: true, onclick: () => { sfx.pop(); b.wash(); } }, '💧 Umýt');
+    const panel = h('div.pt-pal', { onclick: (e) => { if (e.target === panel) panel.remove(); } }, h('div.pt-palbox', h('button.icon-btn.pt-palx', { 'aria-label': 'Zavřít', onclick: () => { sfx.tap(); panel.remove(); } }, '✕'),
+      h('div.mx-bowl', b.el, wash), pots(b, s.lessonMix.white ? ['r', 'y', 'b', 'w'] : ['r', 'y', 'b']).el,
+      s.mixes.length ? h('div.pt-mine', ...s.mixes.map((c) => h('button.pt-ink', { 'aria-label': 'Moje barva', style: `--c:${c}`, onclick: () => take(c) }))) : null, use));
+    screen.append(panel);
+  }
   let lastInk = mine.tool === 'guma' ? 'pastelka' : mine.tool;
   function paintUi() {
     if (mine.tool !== 'guma') lastInk = mine.tool;
     Object.keys(TOOLS).forEach((t, k) => { tools[k].innerHTML = ICON[t](mine.color).replaceAll('#2a2233', '#5b3a52'); tools[k].classList.toggle('on', t === mine.tool); });
     sizes.forEach((b, n) => { b.classList.toggle('on', n === mine.size); b.style.setProperty('--d', `${[22, 42, 68][n]}%`); b.style.setProperty('--c', mine.tool === 'guma' ? '#fff' : mine.color); });
     inks.forEach((b, k) => b.classList.toggle('on', COLORS[k][0] === mine.color && mine.tool !== 'guma'));
+    if (palB) { palB.classList.toggle('on', own() && mine.tool !== 'guma'); palB.style.setProperty('--c', own() ? mine.color : '#fffdf8'); }
     setTimeout(prepare, 60); undoB.disabled = !undos.length; redoB.disabled = !redos.length;
   }
 
@@ -256,11 +274,11 @@ export async function paintScreen(id = null, page = null) {
 
   const screen = h('div.screen.ptscr',
     h('div.pt-bar.pt-left', done, h('div.pt-gap'), ...tools, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
-    desk, h('div.pt-bar.pt-right', ...inks), note);
+    desk, h(`div.pt-bar.pt-right${known ? '.more' : ''}`, palB, ...inks), note);
   // Dlaň při malování nesmí omylem zmáčknout tlačítko na kraji.
   screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);
   const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
   const ro = new ResizeObserver(fit); ro.observe(desk);
-  paintUi(); show(screen); fit();
+  paintUi(); show(screen); fit(); if (palette && known) mixer();
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }

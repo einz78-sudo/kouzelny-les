@@ -26,4 +26,14 @@ export const easelArt = () => draw('0 0 420 500', () => shadow(210, 486, 170, 12
 
 // Věci, které se ve hře hýbou, jsou samostatné obrázky.
 export const plantArt = (c) => draw('-100 -275 200 297', () => plant(0, 0, 1, c));
+// Lekce míchání barev: dřevěný stůl shora, bílá miska, kelímky s barvou a štětec.
+export const tableArt = () => draw('0 0 1600 1200', () => `<rect width="1600" height="1200" fill="${lin('#f3d3ac', '#e6b98a', null, 'v')}"/>` +
+  [0, 1, 2, 3, 4, 5].map((k) => `<rect y="${k * 200}" width="1600" height="200" fill="${k % 2 ? '#fff' : '#b57d52'}" opacity="${k % 2 ? 0.1 : 0.08}"/>`).join('') +
+  line([1, 2, 3, 4, 5].map((k) => `M0 ${k * 200}H1600`).join('') + [[300, 0], [1180, 0], [760, 1], [220, 2], [1340, 2], [880, 3], [420, 4], [1240, 4], [700, 5]].map(([x, k]) => `M${x} ${k * 200}v200`).join(''), '#b07a52', 4, 0.45) +
+  line('M80 90Q300 60 520 96M900 120Q1200 80 1500 118M60 520Q340 470 640 516M1000 700Q1240 660 1520 706M200 1090Q520 1050 820 1096', '#b07a52', 3, 0.25) +
+  splat(140, 1060, 1.1, '#f29bb8') + splat(1480, 160, 1, '#9cc7ee') + splat(1420, 1080, 0.8, '#f7d27a'));
+export const bowlArt = () => draw('0 0 600 600', () => shadow(306, 330, 268, 250) + `<circle cx="300" cy="296" r="272" fill="${lin('#ffffff', '#dfe6f3', null, 'v')}" stroke="${PLUM}" stroke-width="7"/><circle cx="300" cy="296" r="240" fill="#f7f8fc" stroke="#b9c3dc" stroke-width="5"/>` + line('M96 214Q140 118 236 84', '#fff', 14, 0.9));
+export const potArt = (c) => draw('0 0 200 220', () => shadow(100, 206, 78, 10) + vol('M28 62H172L158 196Q100 214 42 196Z', '#eef3fa', { w: 12, tex: `<path d="M30 104Q64 92 100 104T170 102V210H30Z" fill="${c}"/>` }) +
+  `<ellipse cx="100" cy="62" rx="74" ry="24" fill="#fff" stroke="${PLUM}" stroke-width="6"/><ellipse cx="100" cy="64" rx="60" ry="17" fill="${c}" stroke="${PLUM}" stroke-width="3"/>` + line('M62 60Q84 50 108 52', '#fff', 5, 0.7));
+export const brushArt = () => draw('0 0 120 300', () => vol(box(50, 0, 20, 190, 8), '#c98f62', { w: 5 }) + vol(box(44, 180, 32, 40, 6), '#c9d2de', { w: 5 }) + vol('M44 218H76Q86 256 60 296Q34 256 44 218Z', '#9a6fd0', { w: 6 }));
 export const jarArt = () => draw('-60 -175 120 190', () => jar(0, 0, 1));
