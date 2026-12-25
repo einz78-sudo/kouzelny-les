@@ -140,7 +140,7 @@ function playFile(file, rate = 1) {
 
 // Cizí jména čte český hlas po písmenkách, proto dostane jejich výslovnost. Na displeji zůstává správný pravopis.
 // Každé nové cizí jméno v textech patří i sem, v tom pádu, ve kterém ve větě je. Totéž platí při generování nahrávek.
-const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', Rembrandt: 'Rembrant', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel', 'Pšt': 'Pššt', 'Guido z Arezza': 'Gvido z Areca', Beethoven: 'Bétovn', 'Johann Strauss': 'Johan Štraus', Mozart: 'Mocart' };
+const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', Rembrandt: 'Rembrant', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel', 'Pšt': 'Pššt', 'Guido z Arezza': 'Gvido z Areca', Beethoven: 'Bétovn', 'Johann Strauss': 'Johan Štraus', Mozart: 'Mocart', crescendo: 'krešendo' };
 const TON = { C: 'cé', D: 'dé', E: 'é', F: 'ef', G: 'gé', A: 'á', H: 'há' }; // jména tónů, aby je hlas nečetl jako spojky a předložky
 export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.replaceAll(name, how), t).replace(/([Tt]ón[a-zů]*) ([CDEFGAH])(?![\p{L}])/gu, (_, a, b) => `${a} ${TON[b]}`);
 
