@@ -19,7 +19,7 @@ export function academyScreen() {
   const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i]}`, onclick: () => {
     if (open(t)) return leave(() => nav.lesson(t.id)); sfx.pop();
     say(t.lesson ? `Nejdřív ti ukážu ${STEPS.find((q) => q.id === t.need).name.toLowerCase()}.` : `${t.name}. Tuhle lekci teprve chystám.`, 'premysli');
-  } }, h('span.ac-tray', { html: `<svg viewBox="0 0 100 100">${t.icon}</svg>` }), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'už znám' }, '✓') : !t.lesson ? h('small', 'chystá se') : null));
+  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'už znám' }, '✓') : !t.lesson ? h('small', 'chystá se') : null));
   const line = h('div.ac-line'); const path = h('div.ac-path', line, ...steps);
   // Cesta se vine tam a zpátky; kolik je zastávek v řadě, záleží na tvaru displeje.
   function lay() {
@@ -35,7 +35,7 @@ export function academyScreen() {
   function facts() {
     sfx.tap(); if (screen.querySelector('.ac-facts')) return; const mine = STEPS.filter((t) => t.fact);
     const panel = h('div.ac-facts', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Zajímavosti')),
-      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, 'muchomurka'); } }, h('span.ac-tray', { html: `<svg viewBox="0 0 100 100">${t.icon}</svg>` }), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
+      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, 'muchomurka'); } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
     screen.append(panel);
   }
 
