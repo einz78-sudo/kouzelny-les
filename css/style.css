@@ -142,6 +142,20 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .node .name { font-size: 18px; font-weight: 800; background: rgba(255,255,255,.85); border-radius: 12px; padding: 2px 10px; white-space: nowrap; }
 .node .stars { font-size: 32px; line-height: 1; height: 34px; margin-top: -8px; position: relative; z-index: 1; }
 
+/* ---------- Ikony (js/icons.js) a destičky s písmeny a čísly (js/tiles.js) ---------- */
+.ico { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; pointer-events: none; }
+.icon-btn > .ico, .say > .ico, .parent-gear > .ico, .rec-btn > .ico { width: 1.35em; height: 1.35em; vertical-align: middle; display: block; margin: auto; }
+.node .disc .ico { width: 1.5em; height: 1.5em; display: block; } .confetti .ico { display: block; }
+.ltile { display: inline-block; height: 1.3em; width: auto; vertical-align: middle; pointer-events: none; }
+.disc-tiles { display: flex; gap: 2px; } .node .disc .ltile { height: 1.4em; display: block; } .disc-tiles .ltile + .ltile, .disc-tiles:has(.ltile + .ltile) .ltile { height: 1.15em; }
+.card:has(> .ltile), .card:has(> .letter > .ltile) { background: none !important; border-color: transparent; box-shadow: none; padding: 0 !important; border-width: 3px; min-width: 0; border-radius: 20px; }
+.card > .letter:has(.ltile) { display: flex; gap: 4px; } .card.ok:has(.ltile) { background: #c6f0c0 !important; border-color: var(--leaf-dark); }
+.card.shining:has(.ltile) { background: var(--sun) !important; } .slot.filled:has(.ltile) { border-color: transparent; background: none; } .slot .ltile { height: 116px; }
+.numrow .card .ltile { height: 92px; } .numrow .card:has(> .ltile) { min-width: 68px; } .q .ltile { height: 1.2em; }
+.numrow:has(.ltile) { gap: 5px; } .numline > span:has(.ltile) { background: none; border-color: transparent; box-shadow: none; padding: 0; } .numline .ltile { display: block; }
+.enough .btn { color: var(--ink); }
+@media (max-width: 640px) { .numrow .card .ltile { height: 62px; } .numrow .card:has(> .ltile) { min-width: 48px; height: 68px; } .eq:has(.ltile) { font-size: 46px; gap: 8px; } .eq:has(.ltile) .q { min-width: 62px; height: 72px; font-size: 44px; } }
+
 /* ---------- Karty a dlaždice ---------- */
 .row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
 .card {

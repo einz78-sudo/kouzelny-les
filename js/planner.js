@@ -80,7 +80,7 @@ export function planScreen() {
   }
   function go(c) { if (c.did) return aside(c.k); stop(); sfx.tap(); nav.map(undefined, { why: 'show', k: c.k }); } // cestu si dítě v lese najde samo
   function doneSide(p, pickFun = false) {
-    return h('div.pln-done' + (pickFun ? '.asks' : ''), h('h3', '✓ Hotovo'), h('div.pln-stack', ...p.done.map((c, i) => card(c, { cls: '.small' + (p.fun === c.k ? '.fun' : ''), tap: pickFun ? () => { p.fun = c.k; save(); sfx.ok(); draw(); cheer(board.querySelectorAll('.pln-stack .pln-card')[i]); } : null, extra: p.fun === c.k ? h('i.pln-heart', '💛') : null }))));
+    return h('div.pln-done' + (pickFun ? '.asks' : ''), h('h3', '✔ Hotovo'), h('div.pln-stack', ...p.done.map((c, i) => card(c, { cls: '.small' + (p.fun === c.k ? '.fun' : ''), tap: pickFun ? () => { p.fun = c.k; save(); sfx.ok(); draw(); cheer(board.querySelectorAll('.pln-stack .pln-card')[i]); } : null, extra: p.fun === c.k ? h('i.pln-heart', '💛') : null }))));
   }
   function drawDay(p) {
     if (finished()) {
@@ -93,7 +93,7 @@ export function planScreen() {
       cls: (c.did ? '.did' : '') + (c === now && !p.todo.some((x) => x.did) ? '.now' : ''), tap: () => go(c),
       drop: (el) => { if (el?.closest('.pln-done')) aside(c.k); },
       extra: c.did ? h('i.pln-tick', '✓') : c.min ? h('i.pln-mini', { html: glassSvg(sand(c.k)) }) : null,
-    }), c.min && !c.did ? h('button.pln-enough', { onclick: () => aside(c.k) }, 'Dohráno ✓') : null)));
+    }), c.min && !c.did ? h('button.pln-enough', { onclick: () => aside(c.k) }, 'Dohráno ✔') : null)));
     board.replaceChildren(h('div.pln-main', row), doneSide(p));
     acts.replaceChildren(...(canEdit() ? [h('button.btn', { onclick: () => { sfx.tap(); edit(); draw(); } }, '✏️ Změnit plán')] : []));
   }

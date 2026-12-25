@@ -1,5 +1,5 @@
 // Kouzelná galerie: na stěnách visí obrázky, Muchomůrka tu žije a u stojanu se maluje.
-import { h, show } from './ui.js';
+import { h, show, setRich } from './ui.js';
 import { S, save, personalize } from './state.js';
 import { speak, sfx, note, stop } from './speech.js';
 import { nav } from './nav.js';
@@ -99,7 +99,7 @@ export async function galleryScreen(fresh = null) {
     if (screen.querySelector('.gal-view')) return;
     const full = (await getPic(p.id).catch(() => p)) || p; let sure = false;
     const bin = h('button.btn', { onclick: async () => {
-      sfx.tap(); if (!sure) { sure = true; bin.textContent = '🗑️ Opravdu vyhodit?'; bin.classList.add('sure'); setTimeout(() => { sure = false; bin.textContent = '🗑️ Vyhodit'; bin.classList.remove('sure'); }, 4000); return; }
+      sfx.tap(); if (!sure) { sure = true; setRich(bin, '🗑️ Opravdu vyhodit?'); bin.classList.add('sure'); setTimeout(() => { sure = false; setRich(bin, '🗑️ Vyhodit'); bin.classList.remove('sure'); }, 4000); return; }
       await deletePic(p.id).catch(() => {}); leave(() => nav.gallery());
     } }, '🗑️ Vyhodit');
     const view = h('div.gal-view', h('div.gal-big', h('img', { src: url(full.blob), alt: 'Obrázek' }), full.page || full.lines ? h('img.pt-lines', { src: full.lines ? url(full.lines) : `img/omalovanky/${full.page}.webp`, alt: '' }) : null), h('div.row',
