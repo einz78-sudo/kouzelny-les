@@ -20,5 +20,5 @@ function fit(stage) {
 let waiting = 0; let late = 0;
 const all = () => { for (const s of document.querySelectorAll('.stage')) fit(s); };
 const soon = () => { if (!small()) return; cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); clearTimeout(late); late = setTimeout(all, 450); }; // podruhé, až doběhnou úvodní pohyby
-new MutationObserver((l) => { if (small() && l.some((m) => m.target.closest?.('.stage') || [...m.addedNodes].some((n) => n.querySelector?.('.stage')))) soon(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver((l) => { if (small() && l.some((m) => m.target.closest?.('.stage, .guide') || [...m.addedNodes].some((n) => n.querySelector?.('.stage')))) soon(); }).observe(document.body, { childList: true, subtree: true });
 addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); });
