@@ -124,6 +124,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* ---------- Cesta v části lesa ---------- */
 .area { background: var(--leaf); }
 .path-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; position: relative; }
+/* posouvá se tažením (js/pan.js), lišta by přerušila obrázek */
+.path-wrap, .tray-content { scrollbar-width: none; } .path-wrap::-webkit-scrollbar, .tray-content::-webkit-scrollbar { display: none; }
 .path { position: relative; height: 100%; min-height: 420px; }
 .path svg.trail { position: absolute; inset: 0; height: 100%; }
 .node {

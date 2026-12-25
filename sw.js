@@ -1,5 +1,5 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v46';
+const CACHE = 'kouzelny-les-v47';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
@@ -7,7 +7,7 @@ const FILES = [
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
   'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
-  'js/island.js', 'img/ostrov.webp', 'js/words.js', 'js/words/zvirata.js', 'js/words/priroda.js', 'js/words/veci.js', 'js/icons.js', 'js/tiles.js', 'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan-strip.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/bowl.js', 'js/academy.js', 'js/data/academy.js', 'js/modules/mixlesson.js', 'js/modules/warmlesson.js', 'js/modules/hatchlesson.js', 'js/parts.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
+  'js/island.js', 'img/ostrov.webp', 'js/words.js', 'js/words/zvirata.js', 'js/words/priroda.js', 'js/words/veci.js', 'js/icons.js', 'js/tiles.js', 'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan-strip.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/pan.js', 'js/preload.js', 'js/mixing.js', 'js/bowl.js', 'js/academy.js', 'js/data/academy.js', 'js/modules/mixlesson.js', 'js/modules/warmlesson.js', 'js/modules/hatchlesson.js', 'js/parts.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',
   'js/state.js', 'js/ui.js', 'js/world.js',
   'img/galerie-sirka.webp', 'img/galerie-vyska.webp', 'img/stojan.webp', 'img/mrak.webp', 'img/rostlina-1.webp', 'img/rostlina-2.webp', 'img/kelimek.webp', 'img/stul.webp', 'img/miska.webp', 'img/stetec.webp', 'img/barva-r.webp', 'img/barva-y.webp', 'img/barva-b.webp', 'img/barva-w.webp', 'img/barva-k.webp', 'img/akademie.webp', 'img/technika/mix.webp', 'img/technika/more.webp', 'img/technika/shade.webp', 'img/technika/warm.webp', 'img/technika/vlocka.webp', 'img/technika/slunce.webp', 'img/technika/hatch.webp', 'img/technika/shapes.webp', 'img/technika/water.webp', 'img/technika/dots.webp', 'img/technika/print.webp', 'img/technika/mirror.webp', 'img/postavy/posypka.webp', 'img/postavy/kumula.webp',
   'img/omalovanky/muchomurka.webp', 'img/omalovanky/posypka.webp', 'img/omalovanky/kumula.webp', 'img/omalovanky/kamaradi.webp', 'img/omalovanky/kumula-leti.webp', 'img/omalovanky/muchomurka-odpociva.webp', 'img/omalovanky/zviratka.webp', 'img/omalovanky/galerie.webp', 'img/omalovanky/domecek.webp',
@@ -16,8 +16,13 @@ const FILES = [
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
+// Po malých dávkách, ať ukládání nezdržuje hru. no-cache = ověřit, že prohlížeč nemá starší soubor.
+async function store() {
+  const c = await caches.open(CACHE);
+  for (let i = 0; i < FILES.length; i += 4) await c.addAll(FILES.slice(i, i + 4).map((f) => new Request(f, { cache: 'no-cache' })));
+}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(store().then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -26,6 +31,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
+  // Obrázky rovnou z iPadu, na síť se nečeká. Změněný obrázek proto potřebuje nové jméno souboru.
+  if (/\.(webp|png)$/.test(new URL(e.request.url).pathname)) { e.respondWith(picture(e.request)); return; }
   e.respondWith(
     fetch(e.request).then((r) => {
       const copy = r.clone();
@@ -34,6 +41,12 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(e.request, { ignoreSearch: true })),
   );
 });
+
+async function picture(req) {
+  const c = await caches.open(CACHE); const hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit;
+  const r = await fetch(req); if (r.ok && new URL(req.url).origin === location.origin) c.put(req, r.clone());
+  return r;
+}
 
 // Nahrávka z iPadu, jinak ze sítě. Safari si o zvuk říká po částech (Range), proto se z uložené vyřízne kousek.
 async function voice(req) {

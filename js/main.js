@@ -1,3 +1,4 @@
+import './pan.js';
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached, today } from './state.js';
@@ -12,6 +13,7 @@ import { academyScreen } from './academy.js';
 import { mixLesson } from './modules/mixlesson.js';
 import { hatchLesson } from './modules/hatchlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
+import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
 let inParent = false;
@@ -76,6 +78,7 @@ initSpeech();
 initLetter();
 nav.start();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+// Nejdřív obrázky, které budou hned potřeba, potom teprve uložení celé hry do iPadu: ať se o linku neperou.
+warm().then(() => {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+});
