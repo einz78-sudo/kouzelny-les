@@ -5,7 +5,7 @@ import { save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
-import { ART } from './academy.js';
+import { ART, wholeWay } from './academy.js';
 
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
@@ -45,7 +45,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   L.offer = (label, act) => { next.replaceChildren(label); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
   L.hideNext = () => { next.hidden = true; };
   async function finish() {
-    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin');
+    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin'); if (wholeWay(school) && !L.foot.querySelector('.wc-diploma')) L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => school.open(true)) }, '🎓 Diplom'));
     if (await L.say(first ? learned : again, 'napad') && L.alive(run)) L.say(`A víš, co je zajímavé? ${step.fact}`, 'premysli');
   }
 
