@@ -18,6 +18,8 @@ import { workshop } from './workshop.js';
 const HOME = Object.fromEntries(MEADOW.flatMap((pl) => Object.entries(pl.spots).map(([id, [x, y]]) => [id, { place: pl, x: ((pl.x + x) / MEADOW_W) * 100, y: y / 6.4 }])));
 // Kde mají temeno, v procentech čtverce s obrázkem: tam se posadí ozdoba.
 const HEAD = { leo: [56, 8], pepik: [47, 4], fanynka: [44, 15], zofka: [20, 25], aja: [54, 5], risa: [72, 33], verka: [37, 16], paja: [58, 5], sofie: [52, 5], kuba: [50, 26], dobik: [44, 9], tonda: [50, 5], jenik: [60, 23], misa: [47, 5], zuzka: [43, 11], emil: [37, 32], bara: [53, 16], cipik: [50, 9], olinka: [50, 4], gabinka: [48, 14] };
+// Velikost zvířátek vůči sobě: žirafka je největší, včelka a kuřátko nejmenší (ale pořád na prst).
+const BIG = { leo: 1.08, pepik: 0.92, fanynka: 0.95, zofka: 0.8, aja: 0.84, risa: 0.76, verka: 0.76, paja: 1.12, sofie: 0.84, kuba: 0.78, dobik: 0.74, tonda: 0.92, jenik: 1.08, misa: 1.16, zuzka: 1.2, emil: 0.72, bara: 0.68, cipik: 0.68, olinka: 1.02, gabinka: 1.42 };
 const HAPPY = ['Jupí!', 'Mám tě rád!', 'To je príma!', 'Hihi, to lechtá!', 'Jsi nejlepší!'];
 const YUM = ['Mňam mňam!', 'To je dobrota!', 'Děkuju!', 'Mňam, ještě!'];
 
@@ -48,7 +50,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
     const { x, y } = HOME[p.id];
     const hat = HATS.find((x) => x.id === rec.hat);
     const el = h('button.meadow-pet', { style: `left:${x}%;top:${y}%` },
-      h('div.pe' + (grown(p) ? '' : '.baby'), petDoll(p.id, p.name), hat ? h('div.hat', { style: `left:${HEAD[p.id][0]}%;top:${HEAD[p.id][1]}%` }, pic('hat', hat.id)) : null),
+      h('div.pe' + (grown(p) ? '' : '.baby'), { style: `font-size:${BIG[p.id]}em` }, petDoll(p.id, p.name), hat ? h('div.hat', { style: `left:${HEAD[p.id][0]}%;top:${HEAD[p.id][1]}%` }, pic('hat', hat.id)) : null),
       h('div.about', h('div.tag', p.name.split(' ')[1]), h('div.love', hearts(Math.ceil((rec.love || 0) / 3)))));
     el.addEventListener('click', () => {
       selected = p.id; [...field.querySelectorAll('.meadow-pet')].forEach((e) => e.classList.toggle('sel', e === el));

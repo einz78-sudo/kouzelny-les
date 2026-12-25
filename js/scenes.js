@@ -87,9 +87,9 @@ export const PLACES = {
 // Podzimní mapa je malovaný obrázek (img/les/mapa-podzim.webp) a domky na ní stojí jinde.
 // x, y = střed místa u země, lx, ly = cedule, w, h = kam se dá ťuknout, me = kde stojí hráčka, who = [kdo, x, y, velikost].
 const AUTUMN = {
-  reading: { x: 262, y: 662, lx: 250, ly: 712, w: 400, h: 370, me: [462, 905], who: ['posypka', 446, 690, 150] },
+  reading: { x: 262, y: 662, lx: 250, ly: 712, w: 400, h: 370, me: [462, 905], who: ['posypka', 440, 684, 114] },
   writing: { x: 640, y: 402, lx: 560, ly: 448, w: 470, h: 300, me: [770, 520] },
-  math: { x: 1254, y: 590, lx: 1226, ly: 624, w: 520, h: 380, me: [1036, 672], who: ['kumula', 962, 566, 160] },
+  math: { x: 1254, y: 590, lx: 1226, ly: 624, w: 520, h: 380, me: [1036, 672], who: ['kumula', 976, 566, 126] },
   house: { x: 640, y: 905, lx: 640, ly: 938, w: 390, h: 330, me: [400, 900] },
   meadow: { x: 1376, y: 925, lx: 1236, ly: 944, w: 420, h: 270, me: [1100, 960] },
 };
@@ -172,7 +172,7 @@ export function forestHtml({ season = 'autumn', places, pets, friends, napping =
 export function forestFolk(season, places, lastArea) {
   const P = placesOf(season); const here = P[lastArea] || P.house;
   const guides = places.filter((p) => !p.locked).map(({ id }) => P[id].who || (DRAW[id]?.who && [DRAW[id].who[0], P[id].x + DRAW[id].who[1], P[id].y + DRAW[id].who[2], DRAW[id].who[3]])).filter(Boolean);
-  return [...guides, ['holka', ...(here.me || (here === P.house ? [here.x - 208, here.y + 12] : [here.x - 230, here.y + 78])), season === 'autumn' ? 190 : 164]];
+  return [...guides, ['holka', ...(here.me || (here === P.house ? [here.x - 208, here.y + 12] : [here.x - 230, here.y + 78])), season === 'autumn' ? 158 : 164]];
 }
 
 // ---------------- Pozadí cvičení: každé místo na mapě má vlastní krajinu ----------------

@@ -13,9 +13,9 @@ const ALL = ['posypka', 'holka', 'kumula'];
 const HEAD = { posypka: [190, 171], holka: [207, 201], kumula: [172, 188] };
 const SEAT = { posypka: [200, 386], holka: [200, 378], kumula: [200, 384] };
 const SPOT = {
-  postel: { parts: true, grow: 1.45, clip: 146, anchor: HEAD, slots: { posypka: [56, 103, 0.19], holka: [87, 97, 0.25], kumula: [122, 103, 0.19] }, mood: 'asleep' },
-  gauc: { grow: 1.45, anchor: SEAT, slots: { posypka: [54, 146, 0.23], holka: [101, 144, 0.36], kumula: [148, 146, 0.23] }, mood: 'sitting' },
-  zidlicka: { grow: 1.3, anchor: SEAT, one: 'holka', slots: { posypka: [94, 118, 0.5], holka: [94, 118, 0.7], kumula: [94, 118, 0.5] }, mood: 'sitting' },
+  postel: { parts: true, grow: 1.06, clip: 146, anchor: HEAD, slots: { posypka: [56, 103, 0.19], holka: [87, 97, 0.25], kumula: [122, 103, 0.19] }, mood: 'asleep' },
+  gauc: { grow: 1.1, anchor: SEAT, slots: { posypka: [54, 146, 0.23], holka: [101, 144, 0.36], kumula: [148, 146, 0.23] }, mood: 'sitting' },
+  zidlicka: { grow: 1, anchor: SEAT, one: 'holka', slots: { posypka: [94, 118, 0.43], holka: [94, 118, 0.62], kumula: [94, 118, 0.43] }, mood: 'sitting' },
 };
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },

@@ -235,7 +235,7 @@ async function studio() {
 const HOMES = {
   dum: {
     title: '🏡 Domeček', items: ITEMS, floor: [530, 630], svg: (s) => roomSvg(s.wall), surfaces: SURFACES, key: 'char:', done: 'je v domečku. Můžeš to prstem přesunout, kam chceš.',
-    spots: { posypka: [345, 610], holka: [552, 616], kumula: [448, 624] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [350, 612], holka: [575, 616], kumula: [482, 624] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
     title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
@@ -266,8 +266,10 @@ export function houseScreen(tab = 'shop', id = homeId) {
     save();
   }
   // Malovaný pokoj má nábytek jinde než dřívější kreslený: rozestavené věci se jednou přestěhují s ním.
+  // Nábytek má nově skutečnou velikost, proto začíná na svém místě, aby nezakryl zbytek.
   if (!s.room2) {
-    s.room2 = 1; for (const i of ITEMS) if (s.itemPos2[i.id]) s.itemPos2[i.id] = fromOldRoom(s.itemPos2[i.id], i.kind);
+    s.room2 = 1; for (const k of ['postel', 'gauc', 'klavir', 'stojan', 'zidlicka', 'divadlo']) delete s.itemPos2[k];
+    for (const i of ITEMS) if (s.itemPos2[i.id]) s.itemPos2[i.id] = fromOldRoom(s.itemPos2[i.id], i.kind);
     for (const w of ['posypka', 'holka', 'kumula']) if (s.itemPos2[`char:${w}`]) s.itemPos2[`char:${w}`] = fromOldRoom(s.itemPos2[`char:${w}`], 'small');
     save();
   }
