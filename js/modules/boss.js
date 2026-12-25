@@ -9,7 +9,7 @@ import { stat } from '../state.js';
 import { sfx, stop, speak } from '../speech.js';
 import { nav } from '../nav.js';
 import { pic } from '../pics.js';
-import { calm } from '../calm.js';
+import { calm, calmMath } from '../calm.js';
 import { rescueScene } from './rescue.js';
 import { readingBossRound } from './reading.js';
 import { writingBossRound } from './writing.js';
@@ -48,6 +48,7 @@ export function bossFight(areaId, node) {
   let left = boss.hp; let misses = 0; let busy = false; let missed = new Set(); let dirty = false;
   let tape = null; let again = false; const wrong = []; // zadání, která se nepovedla
   const quiet = area.kind === 'reading' ? calm(stage) : null;
+  const pause = area.kind === 'math' ? calmMath(stage) : null;
   let turn = 0; const later = []; // čtení: co se nepovedlo napoprvé, přijde za chvíli ještě jednou
   const api = {
     guide: g, stage,
@@ -72,6 +73,7 @@ export function bossFight(areaId, node) {
       if (key && !missed.has(key)) { missed.add(key); stat(key, false); }
       sfx.oops(); if (isRescue) face.shake(); else wiggle(face);
       if (misses >= MAX_MISSES) return retreat();
+      pause?.miss();
       g.say(quiet?.miss(more) || text || pick(RETRY[area.guide]), { slow: more?.slow });
     },
   };
@@ -81,7 +83,7 @@ export function bossFight(areaId, node) {
       return finish(areaId, node, isRescue ? { pet } : { boss: node.boss });
     }
     missed = new Set(); dirty = false;
-    stage.replaceChildren(); focus(false); quiet?.reset();
+    stage.replaceChildren(); focus(false); quiet?.reset(); pause?.reset();
     turn++;
     const due = later.length && (later[0].at <= turn || left === 1) ? later.shift() : null; again = !!due;
     const round = deal(() => ROUNDS[areaId](stage, api, node), due?.tape);
@@ -96,7 +98,7 @@ export function bossFight(areaId, node) {
   }
 
   async function retreat() {
-    stop(); focus(false); quiet?.reset();
+    stop(); focus(false); quiet?.reset(); pause?.reset();
     const text = isRescue
       ? 'Trní je dneska nějak tuhé. Nevadí! Zvířátko na tebe počká. Trochu si to procvičíme a zkusíme to znovu.'
       : `${boss.name} se zasmál a schoval se. Nevadí! Trochu si to procvičíme a zkusíme to znovu.`;

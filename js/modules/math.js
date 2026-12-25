@@ -1,12 +1,13 @@
 // Houbový kopec čísel – počítání (průvodce Kumula).
 // Montessori: od konkrétního (korálky, houby) k abstraktnímu (číslice a znaménka).
-import { h, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
+import { h, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { hopRound } from './play.js';
 import { numbers } from '../tiles.js';
+import { NUM } from '../words-num.js';
 
-export const NUM = ['nula', 'jedna', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct', 'dvacet'];
+export { NUM };
 export const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
 // Všechny dvojice, ze kterých se losují příklady.
 export const pairs = (as, bs) => as.flatMap((a) => bs(a).map((b) => [a, b]));
@@ -145,9 +146,11 @@ export function more(node) {
   runExercise({ area: 'math', node, rounds: 5, intro: 'Hop hop! Podíváme se, kde je víc.', round: (s, i, api) => moreRound(s, api, node.max) });
 }
 
+// Dvojice k porovnání, která tu ještě nebyla. Každá pátá je stejná.
+export const drawPair = (nums) => { const same = chance(0.2); return pickNew(pairs(nums, (a) => nums.filter((b) => (a === b) === same)), () => 'c:', ([a, b]) => `cp:${a},${b}`); };
 // Větší, menší, rovná se
 export function compareRound(stage, api, max) {
-  const a = rand(0, max); const b = chance(0.2) ? a : rand(0, max);
+  const [a, b] = drawPair(range(0, max));
   const sign = a > b ? '>' : a < b ? '<' : '=';
   const q = h('div.q', '?');
   api.say('Které znaménko patří doprostřed? Zobáček se otvírá k většímu číslu.');
