@@ -15,6 +15,7 @@ import { mixLesson } from './modules/mixlesson.js';
 import { hatchLesson } from './modules/hatchlesson.js';
 import { shapesLesson } from './modules/shapeslesson.js';
 import { faceLesson } from './modules/facelesson.js';
+import { mirrorLesson } from './modules/mirrorlesson.js';
 import { sketchbook, sketchScreen } from './sketchbook.js';
 import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
@@ -30,7 +31,7 @@ nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'str
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
 nav.academy = () => { inParent = false; academyScreen(); };
 nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, back) => { inParent = false; sketchScreen(id, back); };
-nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, water: waterLesson }[id] || mixLesson)(id); };
+nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, mirror: mirrorLesson, water: waterLesson }[id] || mixLesson)(id); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {

@@ -154,4 +154,12 @@ export const SKETCHES = [
     { kit: 'tuzka', size: 1, say: 'Měkkou tužkou přidám kouř a stíny ve sněhu.', draw: (P) => { for (const [x, y, w, t] of HOUSES) { for (let i = 0; i < 3; i++) { P.stroke('tuzka', 'cerna', 9, Array.from({ length: 24 }, (_, k) => [x + w * 0.8 + Math.sin(k * 0.55) * (12 + k * 1.6), y - 240 - k * 11]), { flat: 0.4 }); P.stroke('tuzka', 'cerna', 15, [[x + 10, y + t + 30 + i * 14], [x + w + 90, y + t + 30 + i * 14]], { flat: 0.8 }); } } } },
     { kit: 'guma', size: 0, say: 'Gumou nakonec nechám padat sníh.', ms: 3000, draw: (P) => { for (let i = 0; i < 46; i++) { const x = 40 + P.rnd() * 1970; const y = 30 + P.rnd() * 1050; P.stroke('guma', 'cerna', 18, [[x, y], [x + 2, y + 2]], { shake: 0 }); } } },
   ] },
+  { id: 'krajka', name: 'Krajka', level: 2, idea: 'Zkus v zrcadle nakreslit třeba hvězdu nebo pavučinu.', steps: [
+    { kit: 'zrcadlo', say: 'Zapnu kouzelné zrcadlo na šest dílů.', ms: 900 },
+    { kit: 'pastelka', size: 2, say: 'Kreslím jen půlku lístku. Zrcadla ji doplní a lístky jsou hned tři.', ms: 3500, draw: (P) => { P.mirror(6); const leaf = Array.from({ length: 21 }, (_, i) => { const t = i / 20; return [1024 + Math.sin(t * Math.PI) * 150, 640 - t * 420]; }); P.fill('pastelka', 'ruzova', 19, [[1024, 640], ...leaf, [1024, 220]], { gap: 28, turn: 0 }); P.stroke('pastelka', 'fialova', 19, leaf); } },
+    { kit: 'pastelka', size: 1, say: 'Mezi lístky přidám obloučky.', ms: 4000, draw: (P) => { P.mirror(6); for (const [r, c] of [[430, 'modra'], [500, 'svetlemodra'], [570, 'modra']]) P.stroke('pastelka', c, 11, Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + 0.36 + (i / 12) * 0.69; const q = r + Math.sin((i / 12) * Math.PI) * 60; return [1024 + Math.cos(a) * q, 768 + Math.sin(a) * q]; })); } },
+    { kit: 'stetec', size: 1, say: 'Štětcem udělám puntíky, hned se zopakují dokola.', ms: 3000, draw: (P) => { P.mirror(6); for (const [x, y, s, c] of [[1130, 660, 26, 'zluta'], [1024, 150, 26, 'oranzova'], [1250, 330, 26, 'zelena'], [1330, 210, 26, 'zluta']]) P.stroke('stetec', c, s, [[x, y], [x + 2, y + 2]], { shake: 0 }); } },
+    { kit: 'stetec', size: 0, say: 'Tenké čárky ji rozjasní až do krajů.', ms: 3000, draw: (P) => { P.mirror(6); for (const k of [0, 1, 2]) P.stroke('stetec', 'fialova', 12, [[1090 + k * 44, 190 + k * 26], [1110 + k * 60, 90 + k * 34]], { shake: 2 }); } },
+    { kit: 'stetec', size: 2, say: 'A doprostřed jeden velký puntík.', ms: 1500, draw: (P) => { P.stroke('stetec', 'zluta', 54, [[1024, 768], [1027, 770]], { shake: 0 }); } },
+  ] },
 ];

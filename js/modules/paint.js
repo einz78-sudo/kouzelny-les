@@ -13,6 +13,7 @@ import { shapeBoard, pale, pathOf, place } from '../shapes.js';
 import { FACE_KINDS, partArt, partTile, stamp, around } from '../faces.js';
 import { savePic, getPic } from '../pictures.js';
 import { overpaint, putAway } from '../mixing.js';
+import { copies, together, axes, mirrorIcon } from '../mirror.js';
 import { Wash, flowing, waterSet, waterIcon } from '../watercolor.js';
 
 export const W = 2048; export const H = 1536;
@@ -166,8 +167,11 @@ export async function paintScreen(id = null, page = null, open = false) {
   const shown = h('canvas.pt-wet', { width: W, height: H }); const show2 = shown.getContext('2d'); const mixed = h('canvas', { width: W, height: H }); const mix2 = mixed.getContext('2d'); let mixedFor = '';
   function prepare() { if (mine.tool === 'pastelka' && mixedFor !== mine.color && mixed.width) { overpaint(paper, mix2, mine.color); mixedFor = mine.color; } }
   function reveal() {
-    if (stroke?.tool !== 'pastelka') return; const [x1, y1, x2, y2] = stroke.fresh; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
-    stroke.fresh = [W, H, 0, 0]; if (w <= 0 || ht <= 0) return;
+    if (stroke?.tool !== 'pastelka') return; for (const s of stroke.list) uncover(s);
+  }
+  function uncover(s) {
+    const [x1, y1, x2, y2] = s.fresh; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
+    s.fresh = [W, H, 0, 0]; if (w <= 0 || ht <= 0) return;
     show2.save(); show2.beginPath(); show2.rect(x, y, w, ht); show2.clip(); show2.clearRect(x, y, w, ht); show2.drawImage(wet, x, y, w, ht, x, y, w, ht);
     show2.globalCompositeOperation = 'source-in'; show2.drawImage(mixed, x, y, w, ht, x, y, w, ht); show2.restore();
   }
@@ -226,6 +230,11 @@ export async function paintScreen(id = null, page = null, open = false) {
       },
     };
   }
+  // ---- Kouzelné zrcadlo: otevře ho lekce Souměrnost. Ťuknutím se mění počet stejných dílů. ----
+  const mirroring = !!learned.mirror; let folds = 1; const lines = h('div.pt-axes', { 'aria-hidden': 'true' }); const FOLDS = [1, 2, 4, 6];
+  function mirrorMode(n) { folds = n; const name = n > 1 ? `Kouzelné zrcadlo, ${n === 6 ? 'šest stejných dílů' : n === 4 ? 'čtyři stejné díly' : 'dva stejné díly'}` : 'Kouzelné zrcadlo'; mirrorB.innerHTML = mirrorIcon(n); mirrorB.title = name; mirrorB.setAttribute('aria-label', name); mirrorB.classList.toggle('on', n > 1); lines.innerHTML = n > 1 ? axes(n, W, H, 9) : ''; if (water) water.wash.maps = n > 1 ? copies(n, W / 2, H / 2) : null; }
+  const mirrorB = mirroring ? btn('Kouzelné zrcadlo', '', () => { sfx.tap(); if (!stroke) mirrorMode(FOLDS[(FOLDS.indexOf(folds) + 1) % 4]); }) : null;
+  if (mirroring) { sheet.append(lines); mirrorMode(open === 'zrcadlo' ? 6 : want.mirror || 1); }
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
   // ---- Míchací paleta: otevře se, až Bibi dokončí lekci Míchání barev; bílá a černá přibudou s lekcí Světlejší a tmavší ----
@@ -257,28 +266,31 @@ export async function paintScreen(id = null, page = null, open = false) {
 
   // ---- Krok zpět a vpřed: schovává se jen kousek papíru, který tah změnil ----
   const undos = []; const redos = [];
-  const cut = (x, y, w, ht) => ({ x, y, img: base.getImageData(x, y, w, ht) });
+  const cut = (x, y, w, ht) => ({ parts: [{ x, y, img: base.getImageData(x, y, w, ht) }] });
+  const put = (p) => { for (const q of p.parts) base.putImageData(q.img, q.x, q.y); }; const again = (p) => ({ parts: p.parts.map((q) => cut(q.x, q.y, q.img.width, q.img.height).parts[0]) }); const weight = (p) => p.parts.reduce((a, q) => a + q.img.data.length, 0);
+  const inside = ([x1, y1, x2, y2]) => { const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); return [x, y, Math.min(W, Math.ceil(x2)) - x, Math.min(H, Math.ceil(y2)) - y]; };
   function step(from, to) {
     if (stroke) return; if (facing && !faces.el.hidden) { pic.faces.length = 0; faceMode(false); dirty++; } const wash = water?.wash; const back = from === undos;
     if (back && water?.snaps.length) { redos.push({ wash: wash.copy() }); wash.load(water.snaps.pop()); water.show(); sfx.pop(); dirty++; paintUi(); return; } // vrátí poslední mokrý tah
     const p = from.pop(); if (!p) return;
     if (p.wash) { water.snaps.push(wash.empty ? null : wash.copy()); wash.load(p.wash); water.show(); sfx.pop(); paintUi(); return; }
     if (wash && !wash.empty) { wash.clear(); wash.render(); }
-    if (back && p.water) { base.putImageData(p.img, p.x, p.y); water.snaps = p.water.snaps; redos.push({ wash: p.water.last }); wash.load(water.snaps.pop()); water.show(); sfx.pop(); changed(); paintUi(); return; } // vrstva už uschla: papír se vrátí a zůstanou dřívější tahy
-    to.push(cut(p.x, p.y, p.img.width, p.img.height)); base.putImageData(p.img, p.x, p.y);
+    if (back && p.water) { put(p); water.snaps = p.water.snaps; redos.push({ wash: p.water.last }); wash.load(water.snaps.pop()); water.show(); sfx.pop(); changed(); paintUi(); return; } // vrstva už uschla: papír se vrátí a zůstanou dřívější tahy
+    to.push(again(p)); put(p);
     sfx.pop(); changed(); paintUi();
   }
   function keepUndo(u) {
-    undos.push(u); redos.length = 0; let sum = 0; for (let i = undos.length - 1; i >= 0; i--) { sum += undos[i].img.data.length; if (sum > STEP_BYTES && i < undos.length - 1) { undos.splice(0, i + 1); break; } }
+    undos.push(u); redos.length = 0; let sum = 0; for (let i = undos.length - 1; i >= 0; i--) { sum += weight(undos[i]); if (sum > STEP_BYTES && i < undos.length - 1) { undos.splice(0, i + 1); break; } }
     if (undos.length > STEPS) undos.shift();
   }
   function commit() {
     if (stroke.tool === 'voda') { stroke = pointer = null; redos.length = 0; dirty++; water.run(); paintUi(); return; }
-    const [x1, y1, x2, y2] = stroke.box; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1));
-    const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
-    if (w > 0 && ht > 0) {
-      keepUndo(cut(x, y, w, ht));
-      base.drawImage(stroke.tool === 'pastelka' ? shown : wet, x, y, w, ht, x, y, w, ht);
+    // V zrcadle je tahů víc. Když se jejich kousky překrývají moc, schová se radši jeden společný; otiskují se naráz, ať se nic nenatře dvakrát.
+    let areas = stroke.list.map((s) => inside(s.box)).filter(([, , w, ht]) => w > 0 && ht > 0);
+    if (areas.length > 1) { const all = [Math.min(...areas.map((a) => a[0])), Math.min(...areas.map((a) => a[1])), Math.max(...areas.map((a) => a[0] + a[2])), Math.max(...areas.map((a) => a[1] + a[3]))]; const one = [all[0], all[1], all[2] - all[0], all[3] - all[1]]; if (areas.reduce((a, [, , w, ht]) => a + w * ht, 0) >= one[2] * one[3]) areas = [one]; }
+    if (areas.length) {
+      keepUndo({ parts: areas.map((a) => cut(...a).parts[0]) });
+      base.save(); base.beginPath(); for (const a of areas) base.rect(...a); base.clip(); base.drawImage(stroke.tool === 'pastelka' ? shown : wet, 0, 0); base.restore();
       changed();
     }
     drop(); paintUi();
@@ -306,7 +318,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     }
     water?.dry(); // jiný nástroj maluje až na suché
     wet.style.visibility = mine.tool === 'pastelka' ? 'hidden' : ''; prepare();
-    stroke = new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]); add(e); reveal();
+    stroke = together(() => new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]), folds > 1 ? copies(folds, W / 2, H / 2) : [(...q) => q]); add(e); reveal();
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!stroke || e.pointerId !== pointer.id) return;
@@ -353,7 +365,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   }
 
   const screen = h('div.screen.ptscr',
-    h(`div.pt-bar.pt-left${kinds.length + helps + facing > 6 ? '.five.six.seven' : kinds.length + helps + facing > 5 ? '.five.six' : kinds.length + helps + facing > 4 ? '.five' : kinds.length + helps + facing > 3 ? '.four' : ''}`, done, h('div.pt-gap'), ...tools, guideB, faceB, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
+    h(`div.pt-bar.pt-left${['', '.four', '.five', '.five.six', '.five.six.seven', '.five.six.seven.eight', '.five.six.seven.eight.nine'][Math.max(0, kinds.length + helps + facing + mirroring - 3)]}`, done, h('div.pt-gap'), ...tools, guideB, faceB, mirrorB, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
     desk, h(`div.pt-bar.pt-right${known ? '.more' : ''}${setB ? '.sets' : ''}`, palB, setB, ...inks), note);
   // Dlaň při malování nesmí omylem zmáčknout tlačítko na kraji.
   screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);

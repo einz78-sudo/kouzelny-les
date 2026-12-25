@@ -6,6 +6,7 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { Stroke, flatness, ICON } from './paint.js';
 import { draw, vol, line, el, box } from '../art.js';
+import { copies, together } from '../mirror.js';
 
 const INK = '#5b3a52'; const PAPER = '#fffdf8'; const GROUND = 320; const X = 320;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -44,11 +45,13 @@ const finishedArt = (k) => { const s = SHAPES[k]; const n = Math.hypot(...s.sun)
   return `<svg viewBox="0 0 360 320" width="100%" height="100%"><defs><radialGradient id="hlr${k}" gradientUnits="userSpaceOnUse" cx="${s.c[0] + x * s.r * 0.42}" cy="${s.c[1] + y * s.r * 0.42}" r="${s.r * 1.55}"><stop offset=".12" stop-color="#fffdf8"/><stop offset=".5" stop-color="#c9c4ce"/><stop offset="1" stop-color="#4b4453"/></radialGradient></defs>${s.extra && k === 'hruska' ? s.extra : ''}<path d="${s.d}" fill="url(#hlr${k})" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${s.extra && k === 'hrnek' ? s.extra : ''}${sunMark(s.sun)}</svg>`; };
 
 // Papír, na který se opravdu kreslí. Kreslí se jen dovnitř obrysů, aby šlo soustředit se na stínování.
-export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
+// folds() = na kolik dílů kreslí kouzelné zrcadlo (js/mirror.js), 1 = bez něj
+export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink, folds = () => 1 }) {
+  const many = (make) => together(make, folds() > 1 ? copies(folds(), w, ht) : [(...q) => q]);
   const cv = h('canvas', { width: w * 2, height: ht * 2 }); const x = cv.getContext('2d', { willReadFrequently: true }); x.scale(2, 2);
   const clip = new Path2D(); areas.forEach((d) => clip.addPath(new Path2D(d))); x.fillStyle = PAPER; x.fill(clip); x.clip(clip); x.scale(0.5, 0.5);
   const box = h('div.hl-pad', { style: `aspect-ratio:${w} / ${ht}` }, cv, h('div.hl-over', { html: over })); const main = ink ? 'pastelka' : 'tuzka'; let tool = main; let s = null; let id = null; let penSeen = false; let frame = null;
-  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, main, ink?.() || '', size)); // ink = barva pastelky, bez ní se kreslí tužkou
+  const brush = () => many(() => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, main, ink?.() || '', size))); // ink = barva pastelky, bez ní se kreslí tužkou
   const add = (e) => s.add(((e.clientX - frame.left) / frame.width) * w * 2, ((e.clientY - frame.top) / frame.height) * ht * 2, e.timeStamp, flatness(e));
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); if (e.pointerType === 'pen') penSeen = true; else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
@@ -71,12 +74,12 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
     // jaký díl zadaných bodů má do vzdálenosti r nějakou čáru
     near(points, r) {
       sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; const q = Math.ceil(r / 4);
-      const inked = ([u, v]) => { const a = Math.round(u / 4); const b = Math.round(v / 4); for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const o = ((b + j) * small.width + a + i) * 4; if (a + i >= 0 && a + i < small.width && p[o + 3] > 250 && p[o] < 225) return true; } return false; };
+      const inked = ([u, v]) => { const a = Math.round(u / 4); const b = Math.round(v / 4); for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const o = ((b + j) * small.width + a + i) * 4; if (a + i >= 0 && a + i < small.width && p[o + 3] > 250 && Math.min(p[o], p[o + 1], p[o + 2]) < 225) return true; } return false; };
       return points.filter(inked).length / points.length;
     },
     // Muchomůrka kreslí sama: body v souřadnicích papíru
     async auto(points, on, flat = 1) {
-      const a = new Stroke(x, main, ink?.() || '', size); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const a = many(() => new Stroke(x, main, ink?.() || '', size)); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       for (let i = 0; i < points.length; i++) { if (!on()) return; const [q, r] = points[i]; const [q0, r0] = points[i - 1] || points[i]; for (let k = 1; k <= 4; k++) a.add((q0 + ((q - q0) * k) / 4) * 2, (r0 + ((r - r0) * k) / 4) * 2, (t += 5), flat); if (!still) await new Promise((ok) => requestAnimationFrame(ok)); }
       a.end();
     },
