@@ -25,7 +25,7 @@ export function planScreen() {
   const cat = h('button.pln-cat', { 'aria-label': 'Posypka', onclick: () => { sfx.tap(); cheer(cat); speak(last, 'posypka'); } }, h('img', { src: 'img/postavy/posypka.webp', alt: '', draggable: 'false' }));
   const acts = h('div.pln-acts');
   const screen = h('div.screen.planscr',
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => { sfx.tap(); nav.world(); } }, '🌍'), h('div.chip', '🗓️ Můj plán'), h('div.spacer'), h('div.chip.pln-day', new Date().toLocaleDateString('cs-CZ', { weekday: 'long' }))),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), h('div.chip', '🗓️ Můj plán'), h('div.spacer'), h('div.chip.pln-day', new Date().toLocaleDateString('cs-CZ', { weekday: 'long' }))),
     board, h('div.pln-foot', cat, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); speak(last, 'posypka'); } }, '🔊'), text), acts));
   screen.dataset.day = today();
 
