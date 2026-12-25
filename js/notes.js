@@ -56,13 +56,14 @@ export function staff({ list = [], cols = list.length, step = 40, color = false,
 // set(sloupec, tón) se zavolá po zvednutí prstu. open(sloupec) = smí se do sloupce psát?
 export function pad(L, { cols, step = 60, set, open = () => true, draw }) {
   const el = h('div.mn-staff.pad', { role: 'group', 'aria-label': 'Notová osnova' }); const list = Array(cols).fill(null); let now0 = null;
+  el.style.setProperty('--r', (LEFT + cols * step + 10) / 130);
   const paint = (o = {}) => { el.innerHTML = staff({ list, cols, step, color: true, ...(draw ? draw() : {}), ...o }); };
   const find = (e) => { const svg = el.firstChild.getBoundingClientRect(); const k = (LEFT + cols * step + 10) / svg.width; const x = (e.clientX - svg.left) * k; const y = (e.clientY - svg.top) * k; return [Math.floor((x - LEFT) / step), Math.max(0, Math.min(7, Math.round((96 - y) / 7) + 2))]; };
   const put = (c, n) => { if (list[c]?.[0] === n) return; list[c] = [n, 1]; bar(n); paint(); };
   const move = (e) => { if (now0 && e.pointerId === now0.id && !L.locked) put(now0.c, find(e)[1]); };
   const up = (e) => { if (!now0 || (e.pointerId !== undefined && e.pointerId !== now0.id)) return; const { c } = now0; now0 = null; for (const [k, f] of W) removeEventListener(k, f, true); if (!L.locked && list[c]) set?.(c, list[c][0]); };
   const W = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['blur', up]];
-  el.addEventListener('pointerdown', (e) => { if (L.locked || now0) return; e.preventDefault(); const [c, n] = find(e); if (c < 0 || c >= cols || !open(c)) return; now0 = { id: e.pointerId, c }; for (const [k, f] of W) addEventListener(k, f, true); if (list[c]?.[0] === n) bar(n); put(c, n); });
+  el.addEventListener('pointerdown', (e) => { if (L.locked || now0) return; e.preventDefault(); const [c, n] = find(e); if (c < 0 || c >= cols || !open(c)) return; now0 = { id: e.pointerId, c }; try { el.setPointerCapture(e.pointerId); } catch (err) { /* už je pryč */ } for (const [k, f] of W) addEventListener(k, f, true); if (list[c]?.[0] === n) bar(n); put(c, n); });
   paint(); return { el, list, paint, full: () => list.every(Boolean) };
 }
 

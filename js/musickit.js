@@ -3,6 +3,7 @@ import { h, wait } from './ui.js';
 import { MUSIC } from './music.js';
 import { nav } from './nav.js';
 import { sfx } from './speech.js';
+import { CARD, cardPic } from './notes.js';
 
 export const lesson = (o) => ({ school: MUSIC, exits: [[() => nav.music(), 'img/hudba/kamen-3.webp', 'Hrát si v altánu']], ...o });
 // Hraník každou větu řekne v jedné části jen poprvé, podruhé ji jen napíše do bubliny (Zdendacz: opakované pokyny jsou otravné). Reproduktor v bublině ji přečte znovu. Předvedení mluví vždycky (L.say).
@@ -67,4 +68,18 @@ export function slots(L, { spots, bank, settled, tap }) {
     on[to] = el; spots[to].append(el); settled(on, to);
   } });
   return { on, add: carry.add, clear: carry.clear, full: () => Object.keys(on).length === spots.length };
+}
+// Takty jako krabičky: každá kartička zabere tolik místa, kolik dob trvá, takže se do taktu víc dob prostě nevejde.
+// items = jména kartiček na stole, copies = kartičky na stole nedocházejí, lit(krabička, kartička) zvýrazní právě hranou
+export function measures(L, { boxes, beats, items, copies, taste, changed }) {
+  const box = Array.from({ length: boxes }, (_, i) => h('div.mn-bar', { 'data-spot': i, style: `--n:${beats}` })); const bank = h('div.mu-bank.mn-notes', { 'data-spot': 'bank' });
+  const used = (b) => [...b.children].reduce((a, c) => a + CARD[c.dataset.c].d, 0);
+  const carry = carrier(L, { tap: (el) => taste(el.dataset.c), drop(el, s) {
+    const from = el.parentNode; if (s === from) return; if (s === bank) { if (copies) el.remove(); else bank.append(el); sfx.pop(); return changed(); }
+    if (used(s) + CARD[el.dataset.c].d > beats) { s.classList.remove('tight'); void s.offsetWidth; s.classList.add('tight'); return void L.write('Sem se už nevejde. Takt je plný, nebo je v něm málo místa.', 'premysli'); }
+    s.append(copies && from === bank ? make(el.dataset.c) : el); sfx.pop(); changed();
+  } });
+  const make = (c) => carry.add(h('button.mn-note', { 'data-c': c, 'aria-label': CARD[c].name, style: `--d:${CARD[c].d}` }, cardPic(c)));
+  const fill = (l) => bank.replaceChildren(...l.map(make)); fill(items);
+  return { box, bank, make, clear: () => { carry.clear(); box.forEach((b) => b.replaceChildren()); fill(items); }, list: () => box.map((b) => [...b.children].map((c) => c.dataset.c)), full: () => box.every((b) => used(b) === beats), lit: (k) => box.flatMap((b) => [...b.children]).forEach((c, i) => c.classList.toggle('now', i === k)) };
 }
