@@ -1,5 +1,5 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v53';
+const CACHE = 'kouzelny-les-v54';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [

@@ -2,7 +2,7 @@
 // Krajina je nehybný obrázek (still), nad ní leží jen to, co se hýbe nebo na co se ťuká.
 import { draw, still, vol, lin, rad, line, at, el, box, shadow, glow, tree, scallop, pine, grass, flower, mushroom, cloud, stone, hillPath, rng, lite, dark } from './art.js';
 import { picUrl } from './pics.js';
-import { iconAt } from './icons.js';
+import { iconAt, iconUrl } from './icons.js';
 
 const INK = '#2a2233', f = (n) => Math.round(n * 10) / 10;
 const FONT = 'font-family="ui-rounded, system-ui, sans-serif"';
@@ -21,7 +21,10 @@ export function cottageArt(x, y) { // Domeček
     [-74, 74].map((d) => glow(x + d, y - 72, 60, '#ffe48a', 0.55) + `<path d="${box(x + d - 25, y - 96, 50, 48, 8)}" fill="${lin('#fff8cf', '#ffcf5a')}" stroke="${INK}" stroke-width="5"/>` + line(`M${x + d - 25} ${y - 72}h50M${x + d} ${y - 96}v48`, INK, 4) + vol(box(x + d - 31, y - 46, 62, 14, 4), '#b87848', { w: 3, sw: 4 }) + [-18, 0, 18].map((k, i) => `<circle cx="${x + d + k}" cy="${y - 52}" r="8" fill="${['#ff7eb6', '#ffd84d', '#c7a6ff'][i]}" stroke="${INK}" stroke-width="3"/><circle cx="${x + d + k - 2}" cy="${y - 55}" r="2.2" fill="#fff"/>`).join('')).join('');
 }
 
-const smoke = (x, y) => `<g class="smoke">${[[0, 0, 13], [12, -28, 17], [-2, -62, 21]].map(([a, b, r], i) => `<circle cx="${x + 82 + a}" cy="${y - 254 + b}" r="${r}" fill="#fff" opacity="${0.75 - i * 0.2}"/>`).join('')}</g>`;
+// Co se na mapě hýbe, je samostatný obrázek nad ní (.forest-air): prohlížeč pak nepřekresluje celou mapu.
+const sprite = (src, x, y, w, cls, style = '') => `<img class="${cls}" alt="" draggable="false" src="${src}" style="left:${x / 16}%;top:${y / 10}%;width:${w / 16}%;${style}">`;
+let puffUrl = '';
+const smoke = (x, y) => sprite(puffUrl ||= still(draw('0 0 70 120', () => [[27, 98, 13], [39, 70, 17], [25, 36, 21]].map(([a, b, r], i) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" opacity="${0.75 - i * 0.2}"/>`).join(''), 'width="140" height="240"')), x - 27, y - 98, 70, 'smoke');
 function meadowArt(x, y, c = '#b9e582') { const rail = (yy) => line(`M${x - 150} ${yy}h300`, INK, 17) + line(`M${x - 150} ${yy}h300`, '#c98a55', 8) + line(`M${x - 148} ${yy - 3}h296`, '#f2c590', 2.4); return mound(x, y, 164, 42, c) + rail(y - 12) + rail(y - 38) + Array.from({ length: 7 }, (_, i) => vol(`M${x - 158 + i * 50} ${y + 6}V${y - 52}Q${x - 150 + i * 50} ${y - 66} ${x - 142 + i * 50} ${y - 52}V${y + 6}Z`, '#d2935a', { w: 4, sw: 4 })).join(''); }
 
 const mistRow = (y, a) => `<ellipse cx="800" cy="${y + 60}" rx="1300" ry="90" fill="${rad('#fff6dc', a, 0.6)}"/>`;
@@ -133,7 +136,6 @@ const fog = (x, y, title) => `<g class="fog">${[[-170, -20, 170], [150, -40, 180
   ${vol(el(x, y - 112, 42), '#fff6e0', { w: 7 })}${iconAt('zamek', x, y - 112, 56)}
   <text x="${x}" y="${y - 32}" text-anchor="middle" font-size="22" font-weight="800" fill="#4a4358">Otevře se po strážci</text>
   <text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="#2a2233">${title}</text></g>`;
-const paintedWheel = (x, y, d) => shadow(x, y + d / 2 - 3, d * 0.36, 8, 0.35) + `<g class="wheel" style="transform-origin:${x}px ${y}px"><image href="img/veci/kolo.webp" x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}"/></g>`;
 const hit = (x, y, w, h) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#fff" fill-opacity="0"/>`;
 
 // Praporek z plánu dne (js/plan-strip.js) u cedule: číslo v pořadí, hotové má fajfku, to na řadě svítí.
@@ -149,13 +151,16 @@ export function forestHtml({ season = 'autumn', places, pets, friends, napping =
   const mine = pets.slice(-4);
   const flag = (id) => (flags[id] ? planFlag(P[id].lx, P[id].ly, flags[id]) : '');
   const live = draw('0 0 1600 1000', () =>
-    `<g class="place" data-go="house">${hit(H.x, H.y + 20, H.w || 310, H.h || 290)}${season === 'spring' ? '' : H.smoke ? smoke(H.smoke[0] - 82, H.smoke[1] + 238) : painted ? smoke(H.x, H.y - 56) : smoke(H.x, H.y)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${flag('house')}${napping.house ? iconAt('spi', H.x + 110, H.y - 150, 84) : ''}</g>` +
-    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, M.w || 330, M.h || 150)}${mine.length ? mine.map((e, k) => `<image href="${picUrl('pet', e)}" x="${M.x - 142 + k * 66}" y="${M.y + (M.py ?? (painted ? -196 : -104)) + (k % 2) * (M.py ? 14 : painted ? 44 : -12)}" width="86" height="86" preserveAspectRatio="xMidYMax" class="critter" style="animation-delay:${k * 0.5}s"/>`).join('') : iconAt('tlapka', M.x, M.y - (painted ? 110 : 72), 58)}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? iconAt('spi', M.x + 128, M.y - 126, 84) : ''}</g>` +
-    places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x, y + 60, P[pl.id].w || 400, P[pl.id].h || 300)}${P[pl.id].wheel ? paintedWheel(...P[pl.id].wheel) : ''}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}${flag(pl.id)}</g>`; }).join('') +
+    `<g class="place" data-go="house">${hit(H.x, H.y + 20, H.w || 310, H.h || 290)}${sign(H.lx, H.ly, { winter: 'Srub', spring: 'Karavan' }[season] || 'Domeček', '')}${flag('house')}${napping.house ? iconAt('spi', H.x + 110, H.y - 150, 84) : ''}</g>` +
+    `<g class="place" data-go="meadow">${hit(M.x, M.y + 40, M.w || 330, M.h || 150)}${mine.length ? '' : iconAt('tlapka', M.x, M.y - (painted ? 110 : 72), 58)}${sign(M.lx, M.ly, 'Palouček', '')}${flag('meadow')}${napping.meadow ? iconAt('spi', M.x + 128, M.y - 126, 84) : ''}</g>` +
+    places.map((pl) => { const { x, y, lx, ly } = P[pl.id]; return `<g class="place" ${pl.locked ? `data-locked="${pl.id}"` : `data-go="${pl.id}"`}>${hit(x, y + 60, P[pl.id].w || 400, P[pl.id].h || 300)}${pl.locked ? fog(x, y, pl.lockText) : ''}${sign(lx, ly, pl.title, pl.sub)}${flag(pl.id)}</g>`; }).join('') +
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
-    Array.from({ length: 14 }, (_, i) => iconAt(S.fall[i % 2], (i * 211) % 1600, -44, 34 + (i % 3) * 9, `class="falling" style="animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s"`)).join('') +
     '', 'class="forest-live" preserveAspectRatio="xMidYMid slice"');
-  return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}<div class="forest-folk"></div></div>`;
+  const air = (H.smoke ? smoke(...H.smoke) : season === 'autumn' ? smoke(H.x + 82, H.y - 310) : '') +
+    places.filter((pl) => P[pl.id].wheel).map((pl) => { const [x, y, d] = P[pl.id].wheel; return sprite('img/veci/kolo.webp', x - d / 2, y - d / 2, d, 'wheel'); }).join('') +
+    mine.map((e, k) => sprite(picUrl('pet', e), M.x - 142 + k * 66, M.y + (M.py ?? (painted ? -196 : -104)) + (k % 2) * (M.py ? 14 : painted ? 44 : -12), 86, 'critter', `animation-delay:${k * 0.5}s`)).join('') +
+    Array.from({ length: 14 }, (_, i) => sprite(iconUrl(S.fall[i % 2]), (i * 211) % 1600, -60, 34 + (i % 3) * 9, 'falling', `animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s`)).join('');
+  return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}<div class="forest-air">${air}</div><div class="forest-folk"></div></div>`;
 }
 // Kdo stojí na mapě: [kdo, x, y nohou, velikost]. Kreslí se nad mapou jako pohyblivé postavičky (js/screens.js).
 export function forestFolk(season, places, lastArea) {

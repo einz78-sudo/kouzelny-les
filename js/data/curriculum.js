@@ -222,7 +222,7 @@ export const BADGES = [
 export const TURNS = [['stojan', 'klavir', 'zidlicka'], ['vlacek', 'kocicka'], ['stromecek', 'kreslo']];
 export const ROOM = {
   dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
-  srub: { max: 6, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
+  srub: { max: 9, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'svicka', 'sova', 'snezitko', 'kytara', 'darek', 'pernicek'] },
   karavan: { max: 7, first: ['volant', 'hamaka', 'limonada', 'harmonika', 'dalekohled', 'drak', 'tulipany', 'lampion', 'zabka', 'palacinky'] },
   tabor: { max: 7, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
 };
@@ -231,7 +231,7 @@ export const ROOM = {
 export const CABIN_ITEMS = [
   { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 428, y: 528, size: 400 },
   { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 846, y: 592, size: 312 },
-  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 628, y: 574, size: 215 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 628, y: 590, size: 250 },
   { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 628, y: 560, size: 262 },
   { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 92, y: 448, size: 62 },
   { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 596, y: 214, size: 120 },

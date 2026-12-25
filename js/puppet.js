@@ -153,7 +153,28 @@ function prepare(pose) {
   line = s.wait.then(() => { if (s.tex?.eyes) return step(1); });
   return s.wait;
 }
-let crowd = 0; // kolik postaviček se právě hýbe; ve velké partě stačí méně snímků
+// Všechny postavičky kreslí jedna smyčka. Střídají se po skupinách, ať žádný snímek není o moc delší než ostatní,
+// a jedna skupina se vykreslí najednou do společného plátna: vyzvednout z něj obraz je to nejdražší.
+const live = new Set(); let turn = 0; let slow = 0; let before = 0; let gap = 17; const SHEET = 2048;
+function tick(ms) {
+  if (!live.size) { before = 0; return; }
+  requestAnimationFrame(tick);
+  if (before) gap += (Math.min(ms - before, 80) - gap) * 0.04; before = ms;
+  if (gap > 26 && slow < 3) { slow++; gap = 17; } else if (gap < 17.6 && slow && Math.random() < 0.002) slow--; // zařízení nestíhá: každá postavička se kreslí méně často
+  const groups = (live.size > 8 ? 3 : 2) + slow; const all = [...live]; turn = (turn + 1) % groups; const jobs = [];
+  all.forEach((d, i) => { if (i % groups === turn || ms - d.last > 90 + slow * 30) { const j = d.plan(ms); if (j) jobs.push(j); } });
+  if (!jobs.length) return;
+  const S = gl(); if (!S) { all.forEach((d) => d.lost()); return; }
+  for (let from = 0; from < jobs.length;) { // rozložit vedle sebe; co se nevejde, jde v dalším kole
+    let x = 0; let y = 0; let row = 0; let n = from;
+    for (; n < jobs.length; n++) { const j = jobs[n]; if (x && x + j.W > SHEET) { x = 0; y += row; row = 0; } if (n > from && y + j.H > SHEET) break; j.x = x; j.y = y; x += j.W; row = Math.max(row, j.H); }
+    const part = jobs.slice(from, n); from = n; const { c, g } = S;
+    const W = Math.max(...part.map((j) => j.x + j.W)); const H = Math.max(...part.map((j) => j.y + j.H)); if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
+    g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    for (const j of part) { g.viewport(j.x, c.height - j.y - j.H, j.W, j.H); j.draw(S); }
+    for (const j of part) j.copy(c);
+  }
+}
 
 let finger = null; // kam se naposledy sáhlo: postavičky se tam podívají
 addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performance.now() }; }, true);
@@ -161,7 +182,7 @@ addEventListener('pointerdown', (e) => { finger = { x: e.clientX, at: performanc
 // Vrátí { el, pose(jméno), react(), talk(ano/ne) }. Velikost určuje CSS obrázku uvnitř el.
 export function puppet(first, alt = '') {
   const img = h('img', { alt, draggable: 'false' }); const cv = h('canvas'); const el = h('span.pup', img, cv); const x = cv.getContext('2d');
-  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; let last = 0; const seed = Math.random() * 9; let running = false; let t = 0; let cur = null; let pace = 24;
+  let now = null; let cheerAt = -1e9; let talking = 0; let look = 0; let blink = 0; let nextBlink = 1500 + Math.random() * 3000; const me = { last: 0, plan, lost: () => el.classList.remove('alive') }; const seed = Math.random() * 9; let running = false; let t = 0; let cur = null;
   async function pose(p) {
     now = p; const s = skin(p); await s.ready; if (now !== p) return;
     const moves = !still() && s.ok && gl();
@@ -169,23 +190,21 @@ export function puppet(first, alt = '') {
     cur = p; img.src = POSES[p].src; if (s.img.naturalWidth) el.style.setProperty('--ar', s.img.naturalWidth / s.img.naturalHeight);
     if (!moves || running) return;
     await prepare(p); if (now !== p || running) return;
-    running = true; crowd++; last = performance.now() - Math.random() * 40; requestAnimationFrame(frame);
+    running = true; me.last = performance.now(); if (!live.size) requestAnimationFrame(tick); live.add(me);
   }
-  function frame(ms) {
-    if (!el.isConnected) { if (ms - last < 1500) { requestAnimationFrame(frame); return; } running = false; crowd--; return; }
-    requestAnimationFrame(frame);
-    const dt = ms - last; if (dt < pace) return; last = ms; pace = crowd > 8 ? 46 : 24; // asi 30 snímků za vteřinu stačí a šetří baterii
-    const at = el.getBoundingClientRect(); if (at.right < -80 || at.left > innerWidth + 80 || at.bottom < -80 || at.top > innerHeight + 80) return; // co není vidět, se nekreslí
-    const s = skins[cur]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return;
-    const S = gl(); if (!S) { el.classList.remove('alive'); return; }
-    if (!s.tex) { prepare(cur); return; }
+  function plan(ms) {
+    const dt = ms - me.last;
+    if (!el.isConnected) { if (dt > 1500) { running = false; live.delete(me); } return null; }
+    if (dt < 14) return null; me.last = ms;
+    const at = el.getBoundingClientRect(); if (at.right < -80 || at.left > innerWidth + 80 || at.bottom < -80 || at.top > innerHeight + 80) return null; // co není vidět, se nekreslí
+    const s = skins[cur]; const w = img.clientWidth; const ht = img.clientHeight; if (!s?.ok || !w || !ht) return null;
+    if (!s.tex) { prepare(cur); return null; }
     const def = POSES[cur]; const joy = Math.max(0, 1 - (ms - cheerAt) / 1400); talking += ((el.dataset.talk ? 1 : 0) - talking) * 0.12;
     t += (Math.min(dt, 60) / 1000) * (1 + joy * 1.6) * (def.slow ? 0.8 : 1);
     if (finger && ms - finger.at < 2500 && !def.plant) { const r = img.getBoundingClientRect(); look += (Math.max(-1, Math.min(1, (finger.x - r.left - r.width / 2) / 420)) - look) * 0.08; } else look *= 0.96;
     if (ms > nextBlink) { blink = ms + 130; nextBlink = ms + 2200 + Math.random() * 3600; if (Math.random() < 0.2) nextBlink = ms + 320; }
     const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(w * (1 + 2 * PAD) * dpr); const H = Math.round(ht * (1 + 2 * PAD) * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const { c, g, u, count } = S; if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
     // obrázek stojí dole uprostřed svého místa (object-fit: contain)
     const k = Math.min(w / s.img.naturalWidth, ht / s.img.naturalHeight); const iw = (s.img.naturalWidth * k) / w; const ih = (s.img.naturalHeight * k) / ht; const f = 1 + 2 * PAD;
     const ell = new Float32Array(N * 4); const rot = new Float32Array(N * 3); const q = t + seed;
@@ -195,14 +214,17 @@ export function puppet(first, alt = '') {
       if (p[9] === 'head') a = a + look * 4.5 + talking * 2.2 * Math.sin(q * 5.3);
       ell.set(p.slice(0, 4), i * 4); rot.set([p[4], p[5], (a * Math.PI) / 180], i * 3);
     }
-    g.viewport(0, c.height - H, W, H); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-    const { tex } = s; g.bindTexture(g.TEXTURE_2D, ms < blink || (def.eyes && el.closest('.asleep')) ? tex.shut : tex.open);
+    const shut = ms < blink || (def.eyes && el.closest('.asleep')); const { tex } = s;
+    const draw = ({ g, u, count }) => {
+    g.bindTexture(g.TEXTURE_2D, shut ? tex.shut : tex.open);
     g.uniform4f(u.box, (PAD + (1 - iw) / 2) / f, (PAD + 1 - ih) / f, iw / f, ih / f); g.uniform1f(u.asp, s.img.naturalWidth / s.img.naturalHeight);
     g.uniform1f(u.breath, def.plant ? 0 : (def.deep ? 0.022 : 0.009) * Math.sin(q * (def.slow ? 1.3 : 2)) + 0.01 * talking * Math.sin(q * 9)); g.uniform1f(u.sway, def.plant ? 0 : 0.012 * Math.sin(q * 0.9));
     g.uniform4fv(u.ell, ell); g.uniform3fv(u.rot, rot); g.uniform4f(u.fix, ...(def.still || [0, 0, 0, 0]));
     g.uniform1f(u.hop, def.plant || def.slow ? 0 : Math.abs(Math.sin(q * 5)) * (joy * 0.055) + (def.hop ? 0.012 * def.hop * (1 + Math.sin(q * 3.4)) : 0));
     g.drawArrays(g.TRIANGLES, 0, count);
-    x.clearRect(0, 0, W, H); x.drawImage(c, 0, 0, W, H, 0, 0, W, H); el.classList.add('alive');
+    };
+    const job = { W, H, x: 0, y: 0, draw, copy: (c) => { x.clearRect(0, 0, W, H); x.drawImage(c, job.x, job.y, W, H, 0, 0, W, H); el.classList.add('alive'); } };
+    return job;
   }
   pose(first); el.react = () => { cheerAt = performance.now(); }; // cheer() v js/ui.js
   return { el, pose, react: () => { cheerAt = performance.now(); }, talk: (on) => { if (on) el.dataset.talk = 1; else delete el.dataset.talk; } };

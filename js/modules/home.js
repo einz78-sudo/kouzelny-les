@@ -12,6 +12,7 @@ const ALL = ['posypka', 'holka', 'kumula'];
 // Všichni tu sedí (póza 'sedi' v js/puppet.js), souřadnice jsou ve čtverci postavičky 400 × 400.
 const HEAD = { posypka: [190, 171], holka: [207, 201], kumula: [172, 188] };
 const SEAT = { posypka: [200, 386], holka: [200, 378], kumula: [200, 384] };
+const LIE = { posypka: [200, 386], holka: [200, 386], kumula: [200, 386] }; // leží celí (póza 'spi'), hlavou na polštáři vpravo
 const SPOT = {
   postel: { parts: true, grow: 1.06, clip: 146, anchor: HEAD, slots: { posypka: [56, 103, 0.19], holka: [87, 97, 0.25], kumula: [122, 103, 0.19] }, mood: 'asleep' },
   gauc: { grow: 1.1, anchor: SEAT, slots: { posypka: [54, 146, 0.23], holka: [101, 144, 0.36], kumula: [148, 146, 0.23] }, mood: 'sitting' },
@@ -19,9 +20,9 @@ const SPOT = {
 };
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
-  palanda: { grow: 1, anchor: HEAD, slots: { posypka: [150, 20, 0.16], holka: [150, 80, 0.19], kumula: [150, 138, 0.15] }, mood: 'asleep', heads: true },
+  palanda: { parts: true, grow: 1, anchor: LIE, slots: { posypka: [137, 41, 0.2], holka: [120, 97, 0.27], kumula: [122, 157, 0.17] }, mood: 'asleep', lie: true },
   hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
-  kreslo: { grow: 1.07, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
+  kreslo: { parts: true, grow: 1, anchor: SEAT, one: 'holka', near: { posypka: [470, 604], kumula: [360, 620] }, slots: { posypka: [104, 128, 0.4], holka: [104, 130, 0.48], kumula: [104, 128, 0.36] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště
 Object.assign(SPOT, {
@@ -129,7 +130,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
 
   function arrange(id) {
     const sp = spots[id]; const n = inside(id).length; const size = Number(sp.el.style.getPropertyValue('--size0')) * (n ? sp.grow : 1);
-    sp.el.style.setProperty('--size', size); sp.el.classList.toggle('occupied', !!n); if (sp.move) sp.el.classList.toggle(sp.move, n === 3);
+    sp.el.style.setProperty('--size', size); sp.el.classList.toggle('occupied', !!n); if (sp.move) sp.el.classList.toggle(sp.move, n === (sp.one ? 1 : 3));
     if (n) { // zvětšená věc se musí vejít do pokoje
       const half = (size * 1.125) / 2; sp.el.goHome(); const x = parseFloat(sp.el.style.left) * 10; const y = parseFloat(sp.el.style.top) * 6.4;
       sp.el.moveTo(Math.min(995 - half, Math.max(5 + half, x)), sp.water || Math.max(y, 520)); sp.el.style.zIndex = sp.water ? 460 : 700;
@@ -137,18 +138,29 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     lights();
   }
 
+  // Kamarád na nové místo dojde plynule: prvek už tam je a jen se k němu z předchozího místa přisune.
+  function glide(el, from) {
+    const to = el.getBoundingClientRect(); if (!from.width || !to.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dx = from.left + from.width / 2 - to.left - to.width / 2; const dy = from.bottom - to.bottom; const k = from.width / to.width;
+    el.animate([{ translate: `${dx}px ${dy}px`, scale: k }, { translate: `${dx * 0.45}px ${dy * 0.5 - 26}px`, scale: (1 + k) / 2, offset: 0.55 }, { translate: '0 0', scale: 1 }], { duration: 620, easing: 'ease-in-out' });
+  }
+
   function sit(who, id, quiet = false, silent = false) {
     const sp = spots[id]; if (!sp || where[who] === id && sp.slots.querySelector(`[data-who="${who}"]`)) return;
     if (where[who] && where[who] !== id) leave(who);
     if (sp.one) inside(id).filter((w) => w !== who).forEach((w) => leave(w));
-    people[who].querySelector('.doll')?.mood('sedi'); const [x, y, k] = SPOT[id].slots[who]; const [ax, ay] = sp.anchor[who];
+    const from = people[who].getBoundingClientRect();
+    people[who].querySelector('.doll')?.mood(!sp.lie ? 'sedi' : silent ? 'spi' : 'stoji'); const [x, y, k] = SPOT[id].slots[who]; const [ax, ay] = sp.anchor[who];
     const slot = h(`div.slot3.${sp.mood}`, h('div.lean', people[who].querySelector('.doll'))); slot.dataset.who = who;
     slot.style.cssText = `width:${sp.em(400 * k)};height:${sp.em(400 * k)};left:${sp.em(x - ax * k)};top:${sp.em(y + 8 - ay * k)};--n:${ALL.indexOf(who)}`;
-    if (sp.heads) slot.classList.add('head', who);
-    if (sp.mood === 'asleep') slot.append(h('span.zz', 'z'), h('span.zz.two', 'z'));
+    if (sp.lie) slot.classList.add('lie');
+    const doze = () => { if (sp.lie) slot.querySelector('.doll')?.mood('spi'); if (sp.mood === 'asleep') slot.append(h('span.zz', 'z'), h('span.zz.two', 'z')); };
+    if (sp.lie && !silent) setTimeout(() => { if (slot.isConnected) doze(); }, 520); else doze(); // nejdřív do postele doběhne, pak si lehne
     sp.slots.append(slot); people[who].classList.add('gone'); where[who] = id;
     arrange(id);
     if (silent) return;
+    slot.style.transformOrigin = '50% 100%'; glide(slot, from);
+    if (sp.near) for (const [w, [nx, ny]] of Object.entries(sp.near)) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(nx, ny); people[w].style.zIndex = 690; }
     sfx.pop();
     if (!quiet) greet(id);
   }
@@ -156,7 +168,8 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   function leave(who) {
     const id = where[who]; const slot = spots[id]?.slots.querySelector(`[data-who="${who}"]`); delete where[who];
     if (!slot) return;
-    const d = slot.querySelector('.doll'); d.mood('stoji'); people[who].append(d); people[who].classList.remove('gone'); slot.remove(); people[who].goHome(); cheer(people[who]);
+    const from = slot.getBoundingClientRect(); const d = slot.querySelector('.doll'); d.mood('stoji'); people[who].append(d); people[who].classList.remove('gone'); slot.remove(); people[who].classList.remove('walking'); people[who].goHome(); glide(people[who], from);
+    if (spots[id].near) { ALL.forEach((w) => { if (!where[w] && w !== who) people[w].goHome(); }); }
     if (SPOT[id].mood === 'asleep') hush();
     arrange(id);
   }
