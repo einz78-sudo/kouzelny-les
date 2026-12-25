@@ -24,7 +24,7 @@ const OVLADANI = [
   ['stop', 'Zastavit', () => V(box(20, 20, 60, 60, 12), '#f0604d')],
   ['bezmikrofonu', 'Mikrofon nejde', () => mic() + P('M18 16L82 86', '#f0604d', 6)],
   ['mapa', 'Mapa lesa', () => V('M8 24L36 14L64 24L92 14V76L64 86L36 76L8 86Z', '#f3dca8', { w: 5, tex: '<path d="M36 0H64V100H36Z" fill="#c98f62" opacity=".22"/>' }) + line('M36 16V75M64 25V84', INK, 3, 0.45) + line('M18 70Q28 50 44 58T66 46', '#e8584a', 5) + line('M70 32l12 12M82 32l-12 12', '#e8584a', 6) + leaf('M18 44L27 26L36 44Z', '#5fb04a')],
-  ['svet', 'Mapa světa', () => V(el(50, 50, 40), '#5ec3f2', { w: 9, tex: '<path d="M14 26Q34 8 50 18Q52 32 38 38Q34 52 22 50Q10 42 14 26ZM56 40Q74 30 92 44Q90 70 70 80Q56 72 60 60Q50 50 56 40ZM22 66Q36 62 42 76Q38 88 30 86Z" fill="#7ccb6b" stroke="#2a2233" stroke-width="3"/>' })],
+  ['ostrov', 'Kouzelný ostrov', () => V(el(50, 72, 46, 20), '#5ec3f2', { w: 5 }) + V(el(50, 66, 36, 15), '#f7dfa6', { w: 3, sw: 4 }) + V('M20 62Q26 38 50 38Q74 38 80 62Q50 74 20 62Z', '#7ccb6b', { w: 5 }) + V('M26 44L38 18L50 44Z', '#4fa35e', { w: 3, sw: 4 }) + V(box(57, 34, 18, 20, 3), '#fff0d6', { w: 2, sw: 4 }) + V('M48 36Q50 16 66 16Q82 16 84 36Q66 42 48 36Z', '#f0604d', { w: 3, sw: 4 }) + dot(60, 27, 3, '#fffaf0') + dot(72, 28, 3.4, '#fffaf0')],
   ['plan', 'Můj plán', () => V(box(12, 18, 76, 70, 10), '#fffaf0') + V('M22 18H78Q88 18 88 28V40H12V28Q12 18 22 18Z', '#ff8bbd', { w: 3 }) + P('M32 10V24M68 10V24', '#c98f62', 4) + [[20, '#ffcf3a'], [42, '#ffcf3a'], [64, '#7ccb6b']].map(([x, c]) => V(box(x, 52, 17, 23, 4), c, { w: 2, sw: 4 })).join('')],
   ['nastaveni', 'Nastavení', () => V(`M${Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * 6.283 - 0.3, r = i % 4 < 2 ? 42 : 31; return `${(50 + Math.cos(a) * r).toFixed(1)} ${(50 + Math.sin(a) * r).toFixed(1)}`; }).join('L')}Z`, '#a9b4d6') + V(el(50, 50, 13), '#fffaf0', { w: 2 })],
   ['zamek', 'Zamčeno', () => P('M32 48V32Q32 14 50 14Q68 14 68 32V48', '#c3cbe0', 7) + V(box(18, 44, 64, 46, 11), '#ffcf3a') + dot(50, 62, 7, INK) + line('M50 64V76', INK, 7)],
@@ -125,7 +125,7 @@ export function icon(id) { const i = new Image(); i.src = iconUrl(id); i.classNa
 export const iconName = (id) => VSE[id].name;
 
 const ZNAK = {
-  '⬅': 'zpet', '➜': 'dal', '🔊': 'poslech', '🎤': 'mikrofon', '⏹': 'stop', '🚫': 'bezmikrofonu', '🗺': 'mapa', '🌍': 'svet', '🗓': 'plan', '⚙': 'nastaveni', '🔒': 'zamek', '✔': 'hotovo', '✕': 'krizek', '🔁': 'znovu',
+  '⬅': 'zpet', '➜': 'dal', '🔊': 'poslech', '🎤': 'mikrofon', '⏹': 'stop', '🚫': 'bezmikrofonu', '🗺': 'mapa', '🏝': 'ostrov', '🗓': 'plan', '⚙': 'nastaveni', '🔒': 'zamek', '✔': 'hotovo', '✕': 'krizek', '🔁': 'znovu',
   '✏': 'upravit', '✍': 'upravit', '➕': 'pridat', '🗑': 'kos', '🧽': 'smazat', '🧹': 'smazat', '💾': 'ulozit', '👍': 'ano', '📖': 'kniha', '📚': 'knizky', '🔨': 'dilna', '🎨': 'malovani', '🧺': 'obchod', '🛒': 'obchod', '🏅': 'odznak', '🎁': 'darek', '📦': 'krabice', '✉': 'dopis', '💌': 'dopis',
   '🍂': 'podzim', '❄': 'zima', '🌸': 'jaro', '☀': 'leto', '🌙': 'noc', '💤': 'spi', '💗': 'srdicko', '💛': 'srdicko', '❤': 'srdicko', '🤍': 'srdickoprazdne', '⭐': 'hvezda', '✨': 'jiskry', '🌱': 'sazenice', '🌷': 'pupen', '🌼': 'kvitek', '🐾': 'tlapka', '💧': 'kapka', '🌲': 'stromek', '🍃': 'zvadlylist',
   '🪵': 'drevo', '🏡': 'domecek', '🛖': 'srub', '🚐': 'karavan', '⛺': 'stan', '🍎': 'jablko', '🎀': 'masle', '🍼': 'lahvicka', '🌿': 'procvicit', '🥄': 'varecka', '🎵': 'noty', '🎶': 'noty', '🎼': 'noty', '🍥': 'dortik', '🎉': 'oslava', '🧵': 'nit',
