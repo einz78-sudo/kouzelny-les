@@ -1,7 +1,7 @@
 // Náhledy Muchomůrčina skicáku. Maluje je stejný kód, který je ve hře přehrává (js/brushwork.js, js/data/sketches.js), nástroji z editoru.
-// Spuštění: node tools/muchomurka-maluje.js [id…]  →  img/od-muchomurky/*.webp
+// Spuštění: node tools/muchomurka-maluje.js [id…]  →  img/skicak/*.webp
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs'); const path = require('path');
-const root = path.join(__dirname, '..'); const out = path.join(root, 'img/od-muchomurky'); const only = process.argv.slice(2);
+const root = path.join(__dirname, '..'); const out = path.join(root, 'img/skicak'); const only = process.argv.slice(2);
 
 const paintAll = async (only) => {
   const { SKETCHES } = await import('/js/data/sketches.js'); const { Hand, plan } = await import('/js/brushwork.js'); const res = {}; const hand = new Hand();

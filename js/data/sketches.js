@@ -48,7 +48,7 @@ export const SKETCHES = [
     { kit: 'stetec', size: 2, say: 'Šnek poleze po trávě.', draw: grass(1215) },
     { kit: 'pastelka', size: 2, say: 'Tělíčko vybarvím světlou pastelkou.', draw: (P) => { P.fill('pastelka', 'telova', 19, [[380, 1200], [520, 1090], [1500, 1090], [1690, 1200], [380, 1200]], { gap: 27, turn: 0 }); P.fill('pastelka', 'telova', 19, [[1500, 1200], [1560, 820], [1660, 740], [1780, 800], [1790, 960], [1690, 1200]], { gap: 27 }); P.stroke('pastelka', 'hneda', 11, SNAIL); } },
     { kit: 'pastelka', size: 2, say: 'Ulitu udělám žlutou.', draw: (P) => P.fill('pastelka', 'zluta', 19, ring(960, 740, 420, 400), { gap: 27 }) },
-    { kit: 'vrstvy', size: 2, say: 'A teď přes žlutou růžová pastelka. Kde se potkají, barva se změní.', draw: (P) => P.fill('pastelka', 'ruzova', 19, ring(960, 740, 420, 400), { gap: 40, turn: 0.9 }) },
+    { kit: 'vrstvy', size: 2, say: 'A teď přes žlutou červená pastelka. Kde se potkají, barva se změní.', draw: (P) => P.fill('pastelka', 'cervena', 19, ring(960, 740, 420, 400), { gap: 40, turn: 0.9 }) },
     { kit: 'bok', size: 1, say: 'Pastelku položím na bok a dole ulitu jemně ztmavím.', draw: (P) => { for (const r of [370, 330]) P.stroke('pastelka', 'hneda', 11, ring(960, 740, r, r * 0.95, 1.7, 4.2), { flat: 0.8 }); } },
     { kit: 'stetec', size: 1, say: 'Spirálu namaluju jedním tahem štětce.', draw: (P) => P.stroke('stetec', 'fialova', 26, Array.from({ length: 90 }, (_, i) => { const a = i * 0.21; const r = 20 + i * 4.5; return [960 + Math.cos(a) * r, 740 + Math.sin(a) * r * 0.95]; }), { shake: 6 }) },
     { kit: 'pastelka', size: 1, say: 'Zbývají tykadla, oči a úsměv.', ms: 2500, draw: (P) => { P.stroke('pastelka', 'hneda', 11, [[1640, 750], [1600, 580]]); P.stroke('pastelka', 'hneda', 11, [[1740, 760], [1780, 590]]); dot(P, 'stetec', 'cerna', 26, 1598, 570); dot(P, 'stetec', 'cerna', 26, 1783, 578); P.stroke('pastelka', 'cervena', 11, ring(1700, 900, 60, 46, 2, 4), { shake: 2 }); } },
@@ -73,7 +73,7 @@ export const SKETCHES = [
   { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť, nebo ledové království.', steps: [
     { kit: 'warm', say: 'Slunce zapadá, proto si vyberu teplou sadu barev.', ms: 900 },
     { kit: 'stetec', size: 2, say: 'Nebe maluju silným štětcem v pruzích, od korálové po žlutou.', ms: 6500, draw: (P) => ['#ff6b4a', '#ff8a2b', '#ffb74d', '#ffd428'].forEach((c, i) => P.fill('stetec', c, 54, rect(20, 15 + i * 220, 2008, 270), { turn: 0.02, gap: 74, miss: 16 })) },
-    { kit: 'stetec', size: 1, say: 'Slunce je světle žluté, aby na nebi zářilo.', draw: (P) => P.fill('stetec', '#fff0a0', 26, ring(1100, 700, 190), { gap: 38, turn: 0.3 }) },
+    { kit: 'stetec', size: 1, say: 'Slunce je světle žluté, aby na nebi zářilo.', draw: (P) => { P.fill('stetec', '#fff0a0', 26, ring(1100, 700, 180), { gap: 38, turn: 0.3 }); P.stroke('stetec', '#fff0a0', 26, ring(1100, 700, 172)); } },
     { kit: 'cold', say: 'Na moře si přepnu studenou sadu.', ms: 900 },
     { kit: 'stetec', size: 2, say: 'Voda je dole tmavší a u nebe světlejší.', ms: 5000, draw: (P) => ['#3180e4', '#2b4a9b', '#1f2f66'].forEach((c, i) => P.fill('stetec', c, 54, rect(20, 860 + i * 205, 2008, i === 2 ? 245 : 270), { turn: -0.015, gap: 72, miss: 16 })) },
     { kit: 'stetec', size: 0, say: 'Tenkým štětcem přidám odlesky slunce ve vodě.', draw: (P) => { for (let i = 0; i < 17; i++) { const y = 915 + i * 32; const w = 40 + P.rnd() * 130; const x = 1100 + P.j(60 + i * 5); P.stroke('stetec', i % 3 ? '#ffd428' : '#ffb74d', 12, [[x - w, y], [x + w, y + P.j(6)]]); } } },

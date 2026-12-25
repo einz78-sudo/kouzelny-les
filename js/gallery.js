@@ -89,7 +89,7 @@ export async function galleryScreen(fresh = null) {
   if (!own.length) { const f = h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek')); own.push(f); }
   const slots = []; for (let g = 0, x = 0; slots.length < Math.max(FULL, own.length); g++) { const { w, at } = GROUPS[g % GROUPS.length]; for (const [cx, top, ht] of at) slots.push({ x: x + cx, top, ht, end: x + w }); x += w + 0.05; }
   const hers = HERS.slice(0, slots.length - own.length).map((name, i) => {
-    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => leave(() => nav.sketch(name, () => nav.gallery())) }, h('img', { src: `img/od-muchomurky/${name}.webp`, alt: '', draggable: 'false' }));
+    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => leave(() => nav.sketch(name, () => nav.gallery())) }, h('img', { src: `img/skicak/${name}.webp`, alt: '', draggable: 'false' }));
     return f;
   });
   // Dokud je obrázků málo, dostane Bibi ta největší místa a Muchomůrka zbytek.
@@ -101,12 +101,6 @@ export async function galleryScreen(fresh = null) {
   const arrows = [arrow(-1, 'Předchozí obrázky'), arrow(1, 'Další obrázky')];
   const aim = () => { const end = wall.scrollWidth - wall.clientWidth; arrows[0].hidden = wall.scrollLeft < 8; arrows[1].hidden = wall.scrollLeft > end - 8; const y = wall.offsetTop + wall.clientHeight / 2; arrows[0].style.top = arrows[1].style.top = `${y}px`; arrows[0].style.left = `${wall.offsetLeft + 4}px`; };
   wall.addEventListener('scroll', aim, { passive: true });
-  wall.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); wall.scrollLeft += e.deltaY; } }, { passive: false });
-  let grab = null; let dragged = false;
-  wall.addEventListener('pointerdown', (e) => { dragged = false; if (e.pointerType === 'mouse' && !e.button) grab = { x: e.clientX, from: wall.scrollLeft }; });
-  const pull = (e) => { if (!screen.isConnected) return removeEventListener('pointermove', pull); if (!grab) return; if (!e.buttons) { grab = null; return; } const d = e.clientX - grab.x; if (Math.abs(d) > 6) dragged = true; if (dragged) wall.scrollLeft = grab.from - d; };
-  addEventListener('pointermove', pull); wall.addEventListener('pointerup', () => { grab = null; });
-  wall.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true); // tažení není ťuknutí na obrázek
   function hang() {
     const room = wall.clientHeight - 14; const H = Math.min(room, wall.clientWidth * 1.1); if (H < 40) return; strip.style.width = `${Math.max(...hung.map(([q]) => q.end)) * H}px`; strip.style.height = `${H}px`;
     for (const [q, f] of hung) { const ht = q.ht * H; const pad = Math.max(5, ht * 0.065); const wd = (ht - 2 * pad) * (4 / 3) + 2 * pad; Object.assign(f.style, { height: `${ht}px`, width: `${wd}px`, left: `${q.x * H - wd / 2}px`, top: `${q.top * H}px`, padding: `${pad}px` }); f.style.setProperty('--p', `${pad}px`); }
@@ -118,7 +112,7 @@ export async function galleryScreen(fresh = null) {
   const thing = (cls, name, label, tune) => { const d = puppet(name); return h(`button.gal-thing.${cls}`, { 'aria-label': label, onclick: () => { d.react(); tune.forEach((f, i) => note(f, i * 0.09, 0.22, 'sine', 0.07)); } }, d.el); };
   const easel = h('button.gal-easel', { onclick: () => choose() }, h('span.gal-sheet', h('b', '+'), 'Nový obrázek'));
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
-  const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/od-muchomurky/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
+  const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/skicak/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
     wall, ...arrows, book, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));

@@ -105,10 +105,6 @@ const ITEM = {
   splavek: () => line('M100 20V70', INK, 9) + line('M100 20V70', '#ffcf3a', 4) + vol(el(100, 116, 46, 50), '#fff6e6', { w: 9 }) + vol('M54 116A46 50 0 0 1 146 116Z', '#f0564c', { w: 6 }),
   svetylka: () => line('M4-8Q100 110 196-8', INK, 5) + [[23, 13, '#ff7eb6'], [62, 42, '#ffe066'], [100, 51, '#7ee0ff'], [138, 42, '#b6f09c'], [177, 13, '#ffb35a']].map(([x, y, c]) => line(`M${x} ${y}v8`, INK, 5) + vol(el(x, y + 21, 11, 14), c, { w: 4, sw: 3.5 }) + `<path d="${box(x - 6, y + 5, 12, 6, 2)}" fill="${INK}"/>`).join(''),
   // Košík a materiál z lesa
-  drevo: () => shadow(100, 184, 84, 9) + [[100, 150], [70, 150], [86, 104]].map(([x, y]) => vol(`M${x - 34} ${y - 26}H${x + 62}Q${x + 80} ${y - 24} ${x + 80} ${y}Q${x + 80} ${y + 24} ${x + 62} ${y + 26}H${x - 34}Z`, '#b0733f', { w: 7, tex: line(`M${x} ${y - 10}h50M${x + 10} ${y + 8}h56`, '#6b3f22', 4, 0.6) }) + vol(el(x - 34, y, 18, 26), '#f0c48c', { w: 4 }) + line(`M${x - 34} ${y - 12}a8 12 0 1 0 1 0`, '#a86a3d', 4)).slice(0).reverse().join(''),
-  latka: () => shadow(100, 184, 80, 9) + vol('M26 60Q60 40 100 56T176 52V160Q140 184 100 168T26 172Z', '#ff8fc4', { w: 11, tex: [[56, 90], [104, 84], [148, 94], [78, 128], [126, 130], [54, 156], [156, 144]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/>`).join('') }) + line('M36 74Q68 56 100 70T166 66', '#fff', 4, 0.9),
-  barva: () => shadow(100, 184, 66, 9) + line('M44 70Q100-22 156 70', INK, 11) + line('M44 70Q100-22 156 70', '#d5dcec', 5) + vol('M40 72H160L152 172Q150 182 138 182H62Q50 182 48 172Z', '#d5dcec', { w: 9 }) + vol(el(100, 72, 60, 20), '#6c95f0', { w: 5 }) + vol('M48 78Q52 128 64 128T78 92Q86 146 98 146T110 92Q116 116 126 112T138 84Q100 98 48 78Z', '#6c95f0', { w: 5, sw: 4 }),
-  kosik: () => shadow(100, 184, 82, 10) + line('M40 92Q100-40 160 92', INK, 18) + line('M40 92Q100-40 160 92', '#c98a55', 10) + vol('M22 92H178L160 172Q156 184 142 184H58Q44 184 40 172Z', '#e2a767', { w: 11, tex: line('M26 114H174M30 138H170M36 162H164M56 92L66 184M84 92L88 184M116 92L112 184M144 92L134 184', '#a86a3d', 4.5, 0.75) }) + vol(box(16, 82, 168, 20, 9), '#c98a55', { w: 5 }),
   dopis: () => shadow(100, 170, 84, 9) + vol(box(18, 44, 164, 118, 10), '#fff3dc', { w: 9, tex: line('M22 158L84 100M178 158L116 100', '#c9a070', 4, 0.7) }) + vol('M20 48H180L108 112Q100 118 92 112Z', '#ffe2b8', { w: 6 }) + vol('M100 128c-28-18-24-38-10-38c6 0 9 5 10 8c2-4 5-8 11-8c14 0 17 21-11 38Z', '#f0564c', { w: 4, sw: 4 }),
   ptacek: () => vol('M146 100L196 78L188 104L198 124L144 118Z', '#3f7fd6', { w: 4 }) + vol(el(100, 104, 58, 46), '#6cb0ff', { w: 11, tex: oval(76, 128, 40, 26, '#fff6e6') }) + vol(el(54, 78, 34, 32), '#6cb0ff', { w: 8 }) + vol('M24 74L-2 84L24 92Z', '#ffb02e', { w: 3, sw: 4 }) + `<circle cx="46" cy="74" r="7" fill="${INK}"/><circle cx="44" cy="71" r="2.5" fill="#fff"/>` + oval(58, 88, 7, 5, '#ff9fb0', 0.8) + vol('M96 92Q130 30 170 34Q164 88 122 116Q102 116 96 92Z', '#3f7fd6', { w: 6 }) + line('M92 150v18M110 150v18', '#ffb02e', 5),
   divadlo: () => PART['divadlo-back']() + PART['divadlo-l']() + PART['divadlo-r']() + PART['divadlo-front'](),
@@ -185,17 +181,16 @@ const PART = {
 export const PETS_ART = PET; // pro omalovánky (tools/bake.js)
 const SETS = { pet: PET, boss: BOSS, item: ITEM, hat: HAT, food: FOOD, part: PART };
 const cache = {};
+// Malované obrázky z archů (tools/vystrihat.py): zvířátka a věci do domečku. Ostatní se kreslí kódem.
+const PAINTED = new Set(['kyticka', 'kvetinac', 'obrazek', 'medvidek', 'susenky', 'balonky', 'kniha', 'zidlicka', 'gauc', 'dort', 'muffin', 'masle', 'drahokam', 'stojan', 'klavir', 'postel', 'divadlo', 'kostky', 'jednorozec', 'kocicka', 'duha']);
+const file = (set, id) => (set === 'pet' ? `img/zviratka/${id}.webp` : set === 'item' && PAINTED.has(id) ? `img/veci/${id}.webp` : set === 'part' && /^(postel|divadlo)-/.test(id) ? `img/veci/${id.split('-')[0]}.webp` : '');
 // Obrázek jako adresa: picUrl('pet', 'leo'). Kreslí se až ve chvíli, kdy je potřeba.
-export const picUrl = (set, id) => (cache[`${set}-${id}`] ||= still(draw('0 -8 200 200', SETS[set][id], 'width="400" height="400"')));
-// Zvířátko v náladě 'sleep' | 'drowsy' | 'joy'.
-const LID = { leo: '#ffc45a', pepik: '#f8e6cb', fanynka: '#f58a3c', verka: '#c8713a', paja: '#3d3548', kuba: '#d9cfdf', dobik: '#fbe0bd', tonda: '#fffaf4', jenik: '#c98852', misa: '#f2f6ff', zuzka: '#fdfaf6', olinka: '#f8d3b8', gabinka: '#ffd36a', sofie: '#fff0d6', cipik: '#ffdc50', aja: '#3fa06a', risa: '#ff9a48', zofka: '#a2dc70', emil: '#9a78c8', bara: '#ffdb57' };
-export function petUrl(id, m = '') {
-  if (!m) return picUrl('pet', id);
-  return (cache[`pet-${id}:${m}`] ||= (() => { mood = m; lidColor = LID[id] || '#fff'; try { return still(draw('0 -8 200 200', PET[id], 'width="400" height="400"')); } finally { mood = ''; } })());
-}
+export const picUrl = (set, id) => file(set, id) || (cache[`${set}-${id}`] ||= still(draw('0 -8 200 200', SETS[set][id], 'width="400" height="400"')));
+// Zvířátko, m = 'sleep' spí.
+export const petUrl = (id, m = '') => `img/zviratka/${id}${m === 'sleep' ? '-spi' : ''}.webp`;
 // Obrázek do stránky. Velikost se řídí písmem (1em), takže sedí všude tam, kde by byl znak.
 export function pic(set, id, alt = '') {
-  const img = new Image(); img.className = 'paint'; img.alt = alt; img.draggable = false; img.src = picUrl(set, id);
+  const img = new Image(); img.className = 'paint'; img.alt = alt; img.draggable = false; img.src = picUrl(set, id); if (set === 'part' && file(set, id)) img.classList.add(`cut-${id}`); // jen přední část (peřina, rám divadla)
   return img;
 }
 export const PIC_IDS = Object.fromEntries(Object.entries(SETS).map(([k, v]) => [k, Object.keys(v)]));

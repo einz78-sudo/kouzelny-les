@@ -3,7 +3,8 @@
 import { h, rand, pick, pickNew, shuffle, wait, wiggle, cheer } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
-import { CHAR, draw, still, vol, line, el, box, shadow, at, mushroom, glow } from '../art.js';
+import { doll } from '../puppet.js';
+import { draw, still, vol, line, el, box, shadow, at, mushroom, glow } from '../art.js';
 import { picUrl } from '../pics.js';
 import { NUM, form } from './math.js';
 
@@ -30,7 +31,7 @@ const CAULDRON = () => shadow(160, 214, 130, 15) + [70, 250].map((x) => vol(box(
   vol('M26 62Q6 196 104 202H216Q314 196 294 62Z', '#5d5378', { w: 20, sw: 6, hi: 0.45 }) + vol(el(160, 60, 146, 34), '#756a94', { w: 8, sw: 6 });
 
 function kumulaFx() { // každý účinek má svou vrstvu, takže se ve vlastním lektvaru dají skládat
-  const el0 = h('div.fx', h('div.fx-lift', h('div.fx-grow', h('div.fx-spin', h('div.fx-tint', { html: CHAR.kumula })))));
+  const el0 = h('div.fx', h('div.fx-lift', h('div.fx-grow', h('div.fx-spin', h('div.fx-tint', doll('kumula'))))));
   el0.apply = (bag) => {
     for (const [k, n] of Object.entries(bag)) if (n) { el0.classList.add(k); el0.style.setProperty(`--${k}`, Math.min(n, 6)); }
     if (bag.hvezda) for (let i = 0; i < 7; i++) el0.append(h('i.spark', { style: `left:${8 + i * 13}%;top:${[30, 4, 22, -6, 16, 2, 34][i]}%;animation-delay:${i * 0.17}s` }, '✨'));

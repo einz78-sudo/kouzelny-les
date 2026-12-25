@@ -65,7 +65,6 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Průvodce s bublinou */
 .guide { display: flex; align-items: flex-end; gap: 10px; padding: 0 18px 10px; min-height: 120px; z-index: 4; pointer-events: none; }
 .guide .avatar { width: 116px; height: 116px; flex: none; pointer-events: auto; }
-.guide .avatar svg { width: 100%; height: 100%; }
 .bubble {
   position: relative; background: var(--cream); border: 4px solid var(--ink); border-radius: 26px;
   padding: 14px 20px; font-size: 26px; font-weight: 700; max-width: 640px; margin-bottom: 34px;
@@ -90,8 +89,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .start h1 { font-size: 64px; margin: 0; letter-spacing: 1px; color: #5b3a52; text-shadow: 0 4px 0 #fff; text-align: center; }
 .st-trio { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; height: min(44vh, 48vw); } .st-friend { height: 66%; } .st-friend.mid { height: 100%; } .st-friend .pup { height: 100%; } .st-friend img { height: 100%; width: auto; }
 .trio { display: flex; align-items: flex-end; gap: 10px; }
-.trio svg { width: 200px; height: 200px; }
-.trio .holka svg { width: 230px; height: 230px; }
+.trio .doll { width: min(230px, 38vw); }
 .trio > div { animation: float 3s ease-in-out infinite; }
 .trio > div:nth-child(2) { animation-delay: .6s; }
 .trio > div:nth-child(3) { animation-delay: 1.2s; }
@@ -126,6 +124,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* ---------- Cesta v části lesa ---------- */
 .area { background: var(--leaf); }
 .path-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; position: relative; }
+/* posouvá se tažením (js/pan.js), lišta by přerušila obrázek */
+.path-wrap, .tray-content { scrollbar-width: none; } .path-wrap::-webkit-scrollbar, .tray-content::-webkit-scrollbar { display: none; }
 .path { position: relative; height: 100%; min-height: 420px; }
 .path svg.trail { position: absolute; inset: 0; height: 100%; }
 .node {
@@ -144,7 +144,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 
 /* ---------- Ikony (js/icons.js) a destičky s písmeny a čísly (js/tiles.js) ---------- */
 .ico { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; pointer-events: none; }
-.wpic { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; pointer-events: none; }
+.wpic { object-fit: contain; display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; pointer-events: none; }
 .icon-btn > .ico, .say > .ico, .parent-gear > .ico, .rec-btn > .ico { width: 1.35em; height: 1.35em; vertical-align: middle; display: block; margin: auto; }
 .node .disc .ico { width: 1.5em; height: 1.5em; display: block; } .confetti .ico { display: block; }
 .ltile { display: inline-block; height: 1.3em; width: auto; vertical-align: middle; pointer-events: none; }
@@ -239,15 +239,15 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .room-stage .item { position: absolute; font-size: calc(var(--size) * 0.09cqw); line-height: 1; transform: translate(-50%, -95%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .room-stage .item[data-kind="wall"] { transform: translate(-50%, -50%); }
 .room-char { position: absolute; width: calc(var(--size) * 0.1cqw); height: calc(var(--size) * 0.1cqw); transform: translate(-50%, -96%); touch-action: none; cursor: grab; filter: drop-shadow(0 6px 0 rgba(42,34,51,.18)); }
-.room-char svg { width: 100%; height: 100%; display: block; }
 /* Chytá se jen za nakreslenou postavičku, ne za průhledný čtverec kolem, aby šly vzít věci za ní. */
-.room-char { pointer-events: none; } .room-char svg * { pointer-events: visiblePainted; }
+.room-char { pointer-events: none; } .room-char .pup { pointer-events: auto; }
 .lifted { filter: drop-shadow(0 18px 6px rgba(42,34,51,.3)) !important; scale: 1.12; }
 .settle { transition: top .25s cubic-bezier(.3,1.4,.6,1), left .25s; }
 .tray { margin: 12px 18px 0; background: var(--cream); border: 5px solid var(--ink); border-radius: var(--radius) var(--radius) 0 0; border-bottom: none; padding: 10px 12px 12px; }
 .tray-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .tab { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; }
 .tab.on { background: var(--sun); }
+.tray.shut .tray-tabs { margin-bottom: 0; } .tray.shut .tray-content { display: none; }
 .tray-content { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
 .shop-card { flex: none; width: 118px; min-height: 118px; border-radius: 22px; border: 4px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; }
 .shop-card .e { font-size: 48px; line-height: 1.1; }
@@ -273,7 +273,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .meadow-bg { position: absolute; top: 0; height: 100%; }
 .meadow-pet { position: absolute; font-size: clamp(70px, 19cqh, 150px); transform: translate(-50%, -96%); transition: left 1.6s ease-in-out, top 1.6s ease-in-out; }
 .meadow-pet .pe { position: relative; line-height: 1; transform-origin: center bottom; }
-.meadow-pet .hat { position: absolute; left: 50%; top: -.62em; transform: translateX(-50%); font-size: .53em; z-index: 2; }
+.meadow-pet .hat { position: absolute; transform: translate(-50%, -72%); font-size: .53em; z-index: 2; }
 .meadow-pet .about { display: none; position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); flex-direction: column; align-items: center; white-space: nowrap; }
 .meadow-pet.sel { z-index: 3; }
 .meadow-pet.sel .about { display: flex; }
@@ -411,7 +411,6 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .party-row { display: flex; justify-content: center; align-items: flex-end; gap: 20px; }
 .party-row > div { width: 200px; height: 200px; animation: float 2.4s ease-in-out infinite; }
 .party-row .holka { width: 240px; height: 240px; }
-.party-row svg { width: 100%; height: 100%; }
 .party-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 54px; max-width: 900px; margin: 0 auto; }
 .party-friends .critter { display: inline-block; animation: float 3s ease-in-out infinite; }
 .diploma { margin: 16px auto; max-width: 760px; text-align: center; background: #fffaf0; border: 6px double var(--ink); border-radius: 24px; padding: 18px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
@@ -522,16 +521,9 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 
 /* Pohyb postaviček */
 @media (prefers-reduced-motion: no-preference) {
-  .eye { animation: blink 4.6s infinite; }
-  .sway { animation: sway 3.4s ease-in-out infinite alternate; transform-origin: 200px 290px; }
-  .wing { animation: wing 1.7s ease-in-out infinite alternate; transform-origin: 268px 302px; }
-  .tail { animation: wing 1.3s ease-in-out infinite alternate; transform-origin: 268px 352px; }
   .wheel { animation: wheel 12s linear infinite; }
   .smoke { animation: smoke 5s ease-in-out infinite alternate; }
 }
-@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
-@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
-@keyframes wing { to { transform: rotate(-9deg); } }
 @keyframes wheel { to { transform: rotate(360deg); } }
 @keyframes smoke { to { transform: translate(8px, -9px); } }
 
@@ -584,7 +576,6 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .step b { position: absolute; inset: 0 0 6px; display: grid; place-items: center; font-size: clamp(22px, 3.6vw, 38px); font-weight: 900; text-shadow: none; }
 .step.ok img { filter: sepia(1) hue-rotate(55deg) saturate(2.4); }
 .jumper { position: absolute; top: 0; width: 128px; margin-left: -64px; pointer-events: none; transition: left .32s ease-in-out; }
-.jumper svg { display: block; width: 100%; }
 .hops .bead { opacity: .35; width: 40px; height: 40px; transition: opacity .2s, transform .2s; }
 .hops .bead.lit { opacity: 1; transform: scale(1.12); }
 @media (prefers-reduced-motion: reduce) { .firefly .hover, .hideout.peek .thing { animation: none; } }
@@ -627,7 +618,6 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .pour { width: 72px; height: 58px; border: 4px solid var(--ink); border-radius: 18px; background: var(--blue-soft); font-size: 25px; font-weight: 900; touch-action: none; }
 .pour:active { background: #a9d4ff; }
 .fx { position: relative; width: 100%; }
-.fx svg { display: block; width: 100%; }
 .fx > div, .fx > div div { transition: transform 1.1s cubic-bezier(.3, 1.5, .5, 1), filter .8s; transform-origin: 50% 96%; }
 .fx.houba .fx-grow { transform: scale(calc(1.12 + var(--houba) * .1)); }
 .fx.pirko .fx-lift { transform: translateY(calc(-14% - var(--pirko) * 7%)); }
@@ -681,10 +671,10 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes rain { to { top: 105%; } }
 .actor { position: absolute; bottom: 5%; width: 33cqw; left: 33.5cqw; animation-duration: 1.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 .tale-pic:has(.two) .one { left: 14cqw; } .actor.two { left: 53cqw; animation-delay: -.5s; }
-.actor img { width: 100%; display: block; }
+.actor img { width: 100%; max-height: 40cqw; object-fit: contain; object-position: bottom; display: block; }
 .actor .prop { position: absolute; right: -8%; top: 2%; font-size: 9cqw; line-height: 1; }
 .actor.ji .prop { top: auto; bottom: 0; right: -14%; font-size: 12cqw; }
-.actor.spi img { transform: rotate(-78deg) translate(-12%, 4%); } .actor.spi { animation-name: breathe; animation-duration: 3s; }
+.actor.lies img { transform: rotate(-78deg) translate(-12%, 4%); } .actor.spi { animation-name: breathe; animation-duration: 3s; }
 .actor.tanci { animation-name: dance; } .actor.leta { animation-name: flying; animation-duration: 3s; }
 .actor.skace { animation-name: jump; animation-duration: .9s; } .actor.kouzli .prop { animation: twinkle 1s infinite; } .actor.ji { animation-name: munch; animation-duration: .7s; }
 @keyframes breathe { 50% { transform: scale(1.04); } }
@@ -730,10 +720,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .room-stage .spot > .paint { position: absolute; inset: 0; }
 .slots3 { position: absolute; inset: 0; pointer-events: none; }
 .slot3 { position: absolute; } .slot3 .lean { width: 100%; height: 100%; }
-.slot3 svg { width: 100%; height: 100%; display: block; overflow: visible; } .slot3 svg * { pointer-events: visiblePainted; }
-.slot3.legs .lean { clip-path: inset(-20% -20% 12.5% -20%); }
-.slot3 .boots { position: absolute; left: 28%; top: 79%; width: 44%; pointer-events: none; }
-.asleep .eye { animation: none !important; transform: scaleY(.1); }
+.slot3 .pup { pointer-events: auto; }
 .asleep .lean { animation: snooze 3s ease-in-out calc(var(--n) * .5s) infinite; transform-origin: 50% 90%; }
 .zz { position: absolute; left: 62%; top: 8%; font-size: .13em; font-weight: 900; color: #fff; -webkit-text-stroke: .035em var(--ink); animation: zed 2.8s ease-in-out calc(var(--n) * .6s) infinite; }
 .zz.two { animation-delay: calc(var(--n) * .6s + 1.4s); }
@@ -741,8 +728,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes snooze { 50% { transform: scale(1.02, 1.05); } }
 @keyframes zed { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(.7em, -1.6em) scale(1.3); opacity: 0; } }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7%) rotate(3deg); } }
-.room-char.dance svg { animation: groove .58s ease-in-out infinite alternate; transform-origin: 50% 95%; }
-.room-char.dance:nth-of-type(odd) svg { animation-name: twist; }
+.room-char.dance .doll { animation: groove .58s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+.room-char.dance:nth-of-type(odd) .doll { animation-name: twist; }
 @keyframes groove { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-9%); } }
 @keyframes twist { from { transform: translate(-7%, -7%) scaleX(1); } to { transform: translate(7%, 0) scaleX(.9) rotate(4deg); } }
 .item.loud .paint { animation: loud .29s ease-in-out infinite alternate; transform-origin: 50% 95%; }
@@ -787,7 +774,6 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .snowfall { position: absolute; inset: 0; z-index: 810; pointer-events: none; overflow: hidden; } .snowfall i { position: absolute; top: -4%; border-radius: 50%; background: #fff; opacity: 0; animation: snowfall 4s linear infinite; } @keyframes snowfall { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .95; } 88% { opacity: .95; } 100% { transform: translate(4cqw, 66cqw); opacity: 0; } }
 /* Dětský pokoj: divadlo, kostky, vláček a malování */
 .acting .lean { animation: bob 2.4s ease-in-out calc(var(--n) * .4s) infinite; } .acting.talks .lean { animation: bob .5s ease-in-out infinite; } .acting.talks { scale: 1.12; transform-origin: 50% 50%; }
-.curtain { transition: transform .8s ease-in-out; } .curtain.l { transform-origin: 13% 50%; } .curtain.r { transform-origin: 87% 50%; } .occupied .curtain { transform: scaleX(.2); }
 .blocktower { position: absolute; left: 53%; top: 97%; z-index: 780; font-size: 13cqw; line-height: 1; pointer-events: none; transform-origin: 50% 0; }
 .block { position: absolute; left: -.625em; bottom: calc(var(--k) * .5em - .33em); translate: calc(var(--dx) * .045em) 0; animation: drop .45s cubic-bezier(.5, 0, .8, 1); } .block .paint { display: block; margin: 0; width: 1.25em; height: 1.25em; }
 @keyframes drop { from { transform: translateY(-3em) rotate(12deg); opacity: 0; } 30% { opacity: 1; } 85% { transform: none; } 93% { transform: scale(1.06, .92); } }
@@ -795,7 +781,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .blocktower.fall .block { animation: tumble .9s cubic-bezier(.4, 0, .7, 1) calc((5 - var(--k)) * .05s) forwards; } @keyframes tumble { to { transform: translate(calc(var(--dx) * 1.7em), calc(var(--k) * .5em)) rotate(calc(var(--dx) * 200deg)); } }
 .rails { position: absolute; left: 23.8%; top: 76%; width: 52.4%; height: 20.6%; border-radius: 50%; border: 7px double #8a6a5a; z-index: 2; pointer-events: none; }
 .car { position: absolute; font-size: 7.4cqw; line-height: 1; translate: -50% -92%; pointer-events: none; will-change: left, top; } .car .paint { display: block; margin: 0; } .car .toy { position: absolute; left: .3em; top: -.12em; font-size: .72em; }
-.item .canvas { position: absolute; left: 20%; top: 25%; width: 60%; height: 45%; border-radius: 3%; pointer-events: none; }
+.item .canvas { position: absolute; left: 35.5%; top: 24.5%; width: 30%; height: 24%; border-radius: 3%; transform: skew(7deg, -3deg); pointer-events: none; }
 .painting { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(42, 34, 51, .55); }
 .easel { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #e2a767; border: 5px solid var(--ink); border-radius: var(--radius); }
 .easel canvas { display: block; width: min(86vw, calc((100dvh - 210px) * 1.319)); aspect-ratio: 620 / 470; border: 4px solid var(--ink); border-radius: 12px; touch-action: none; background: #fffdf8; }
@@ -816,7 +802,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes meteor { from { transform: translate(-14cqh, -11cqh); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(50cqh, 39cqh); opacity: 0; } }
 .meteor.caught { animation-play-state: paused; } .meteor.caught::before { opacity: 0; } .meteor.caught span { transition: scale .4s, opacity .4s; scale: 2.2; opacity: 0; }
 .item.flying { animation: kite 4.2s ease-in-out; z-index: 830 !important; } @keyframes kite { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 20cqw 8cqh; rotate: 18deg; } 45% { translate: 48cqw -4cqh; rotate: -14deg; } 70% { translate: 30cqw 20cqh; rotate: 16deg; } 88% { translate: 6cqw 4cqh; rotate: -8deg; } }
-@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > * { animation: none; } .disco::after, .sky i, .room-char.dance svg, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > * { animation: none; } .disco::after, .sky i, .room-char.dance .doll, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
 /* Dopis z lesa */
 .envelope { position: absolute; z-index: 6; width: 104px; height: 104px; padding: 0; border: 0; background: none; display: grid; place-items: center; font-size: 84px; line-height: 1; animation: float 3.4s ease-in-out infinite; } .envelope .paint { margin: 0; }
 .envelope.landing { animation: letterIn 1.5s cubic-bezier(.3, .8, .5, 1) backwards, float 3.4s ease-in-out 1.5s infinite; } @keyframes letterIn { from { transform: translate(60vw, -40vh) rotate(30deg); } }
@@ -833,16 +819,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
   .housescr .topbar { position: absolute; left: 0; top: 0; padding: 6px; pointer-events: none; } .housescr .topbar .icon-btn { pointer-events: auto; width: 48px; height: 48px; } .housescr .topbar .chip { display: none; }
   .housescr .room { height: 100%; margin: 0 8px 0 60px; } .housescr .guide { top: 6px; left: calc(50% - 40px); } .housescr .bubble { font-size: 16px; padding: 6px 12px; }
   .housescr .tray { margin: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px; border-radius: 20px 0 0 20px; } .housescr .tray-tabs { gap: 4px; margin-bottom: 6px; } .housescr .tab { font-size: 12px; padding: 4px 8px; }
+  .housescr:has(.tray.shut) { grid-template-columns: minmax(0, 1fr) 100px; }
   .housescr .tray-content { flex: 1; min-height: 0; flex-direction: column; overflow: hidden auto; align-items: center; } .housescr .shop-card { width: 100px; min-height: 92px; }
 }
 
-/* Košík z lesa */
-.bsk { display: flex; align-items: center; gap: 12px; margin-left: auto; padding: 2px 14px; font-size: 22px; font-weight: 900; background: #fff; border: 3px solid var(--ink); border-radius: 999px; }
-.bsk > .paint { font-size: 34px; } .bsk span { display: flex; align-items: center; gap: 4px; } .bsk span .paint { font-size: 26px; }
-.bsk-need .paint { font-size: 25px; margin: 0; } .bsk-none { opacity: .28; filter: grayscale(1); }
-.bsk-found { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; } .bsk-found .paint { font-size: 62px; }
-.bsk-lack { font-size: 110px; line-height: 1; } .sheet > p { margin: 0; font-size: 26px; font-weight: 700; text-align: center; }
-@media (max-width: 640px), (max-height: 500px) { .bsk { gap: 7px; padding: 0 8px; font-size: 16px; } .bsk > .paint { font-size: 24px; } .bsk span .paint { font-size: 19px; } .bsk-lack { font-size: 64px; } .sheet > p { font-size: 18px; } }
+.sheet > p { margin: 0; font-size: 26px; font-weight: 700; text-align: center; }
+@media (max-width: 640px), (max-height: 500px) { .sheet > p { font-size: 18px; } }
 
 /* Tábořiště */
 .camp-flame { position: absolute; left: 0; bottom: 18%; pointer-events: none; }
@@ -994,6 +976,14 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .pup { position: relative; display: inline-block; line-height: 0; }
 .pup canvas { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; pointer-events: none; display: none; }
 .pup.alive canvas { display: block; } .pup.alive img { opacity: 0; }
+/* Průvodci a hráčka: čtverec, ve kterém stojí póza (js/puppet.js, doll). Zvířátko má stejný čtverec jako obrázek .paint. */
+.doll { position: relative; display: block; width: 100%; aspect-ratio: 1; } .doll .pup { position: absolute; left: calc(50% + var(--dx, 0) * 100%); bottom: 3.5%; height: calc(var(--tall, .9) * 100%); aspect-ratio: var(--ar, .7); transform: translateX(-50%); } .doll .pup img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.petdoll { display: block; width: 1.16em; height: 1.16em; margin: -.08em; } .petdoll img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.forest-folk { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1.6; transform: translateY(-50%); pointer-events: none; } .forest-folk .doll { position: absolute; transform: translate(-50%, -96.5%); }
+.paint[src$=".webp"] { object-fit: contain; object-position: bottom; }
+/* Přední část malované věci: peřina a čelo postele, rám divadla. Kamarádi jsou mezi ní a celým obrázkem. */
+.cut-postel-front { clip-path: polygon(24% 67.5%, 42.5% 61.5%, 56% 59.5%, 56% 19.6%, 61.2% 19.6%, 61.2% 59.5%, 92% 61.6%, 92% 98%, 8% 98%, 8% 81%, 24% 79%); }
+.cut-divadlo-front { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 31.5% 32.6%, 49.5% 34.5%, 67.6% 32.6%, 80.9% 54.5%, 77.1% 76.5%, 22% 76.5%, 18.8% 54.5%, 31.5% 32.6%, 0 0); }
 
 /* ---------- Kouzelná galerie (js/gallery.js) ---------- */
 /* Obrázky pozadí a stojanu kreslí tools/bake.js; 62 % = kde končí stěna. */

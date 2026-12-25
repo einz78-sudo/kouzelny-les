@@ -28,7 +28,7 @@ const brushes = (n) => h('span.sk-level', { 'aria-label': LEVEL[n], html: [1, 2,
 
 export function sketchbook() {
   stop(); const go = (f) => { stop(); sfx.tap(); f(); };
-  const page = (s) => h('button.sk-page', { onclick: () => go(() => nav.sketch(s.id)) }, h('span.sk-sheet', h('img', { src: `img/od-muchomurky/${s.id}.webp`, alt: '', draggable: 'false' })), h('b', s.name));
+  const page = (s) => h('button.sk-page', { onclick: () => go(() => nav.sketch(s.id)) }, h('span.sk-sheet', h('img', { src: `img/skicak/${s.id}.webp`, alt: '', draggable: 'false' })), h('b', s.name));
   show(h('div.screen.sk', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do galerie', onclick: () => go(() => nav.gallery()) }, '⬅️'), h('div.chip', 'Muchomůrčin skicák'), h('div.spacer')),
     h('div.sk-list', ...[1, 2, 3].map((n) => h('section', h('h2', brushes(n), LEVEL[n]), h('div.sk-row', ...SKETCHES.filter((s) => s.level === n).map(page)))))));
   speak('Tohle je můj skicák. Vyber si obrázek a já ti ukážu, jak jsem ho malovala.', 'muchomurka');
