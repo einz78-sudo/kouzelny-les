@@ -1,5 +1,5 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v61';
+const CACHE = 'kouzelny-les-v62'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
@@ -19,10 +19,16 @@ const FILES = [
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
-// Po malých dávkách, ať ukládání nezdržuje hru. no-cache = ověřit, že prohlížeč nemá starší soubor.
+// Obrázek se pod stejným jménem nikdy nemění, takže se z minulé verze jen překopíruje. Ostatní se stáhne; no-cache = ověřit, že prohlížeč nemá starší soubor.
+const PICTURE = /\.(webp|png|jpe?g)$/;
 async function store() {
-  const c = await caches.open(CACHE);
-  for (let i = 0; i < FILES.length; i += 4) await c.addAll(FILES.slice(i, i + 4).map((f) => new Request(f, { cache: 'no-cache' })));
+  const c = await caches.open(CACHE); const list = [...FILES];
+  const one = async (f) => {
+    const old = PICTURE.test(f) && await caches.match(new URL(f, location.href).href);
+    if (old) await c.put(f, old); else await c.add(new Request(f, { cache: 'no-cache' }));
+  };
+  const lane = async () => { while (list.length) await one(list.shift()); }; // po malých dávkách, ať ukládání nezdržuje hru
+  await Promise.all([lane(), lane(), lane(), lane()]);
 }
 self.addEventListener('install', (e) => {
   e.waitUntil(store().then(() => self.skipWaiting()));
@@ -30,25 +36,18 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES && k !== PICKER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Nejdřív síť (aby se nové verze hned projevily), bez sítě z cache.
+// Celá hra se bere z iPadu a vždy z jedné verze: na slabou síť se nečeká a staré soubory se nepotkají s novými.
+// Novou verzi stáhne stranou install a js/main.js ji pustí, jakmile to hru nepřeruší.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  if (e.request.url.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
-  if (e.request.url.includes('/vendor/')) { e.respondWith(picker(e.request)); return; }
-  // Obrázky rovnou z iPadu, na síť se nečeká. Změněný obrázek proto potřebuje nové jméno souboru.
-  if (/\.(webp|png)$/.test(new URL(e.request.url).pathname)) { e.respondWith(picture(e.request)); return; }
-  e.respondWith(
-    fetch(e.request).then((r) => {
-      const copy = r.clone();
-      if (r.ok && new URL(e.request.url).origin === location.origin) caches.open(CACHE).then((c) => c.put(e.request, copy));
-      return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true })),
-  );
+  const url = new URL(e.request.url); if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
+  if (url.pathname.includes('/vendor/')) { e.respondWith(picker(e.request)); return; }
+  e.respondWith(stored(e.request));
 });
 
-async function picture(req) {
-  const c = await caches.open(CACHE); const hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit;
-  const r = await fetch(req); if (r.ok && new URL(req.url).origin === location.origin) c.put(req, r.clone());
+async function stored(req) {
+  const c = await caches.open(CACHE); const hit = await c.match(req.mode === 'navigate' ? './' : req, { ignoreSearch: true }); if (hit) return hit;
+  const r = await fetch(req); if (r.ok) c.put(req, r.clone());
   return r;
 }
 
