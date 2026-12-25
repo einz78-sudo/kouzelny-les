@@ -1,0 +1,21 @@
+// Telefon: když se úkol nevejde mezi horní lištu a průvodce, zmenší se celý, ať nic nepřečnívá. Na iPadu se nic neděje.
+const small = () => Math.min(innerWidth, innerHeight) <= 500;
+const LEAST = 0.4; // menší už by nešlo přečíst ani trefit
+
+function over(stage) { // kolikrát je obsah větší než místo
+  const s = stage.getBoundingClientRect(); let l = 1e9; let t = 1e9; let r = -1e9; let b = -1e9;
+  for (const e of stage.querySelectorAll('*')) {
+    if (e.closest('.wpic, svg, .emoji') && !e.matches('.wpic, .emoji')) continue;
+    const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+  }
+  return r < l ? 0 : Math.max((r - l) / (s.width - 8), (b - t) / (s.height - 4), (s.left - l) / s.width + 1, (r - s.right) / s.width + 1, (s.top - t) / s.height + 1, (b - s.bottom) / s.height + 1);
+}
+function fit(stage) {
+  stage.style.zoom = ''; if (!small() || stage.querySelector('canvas, .firefly')) return; // psaní a světlušky počítají s polohou prstu
+  for (let z = 1; z >= LEAST && over(stage) > 1.005; z -= 0.06) stage.style.zoom = z;
+}
+let waiting = 0; let late = 0;
+const all = () => { for (const s of document.querySelectorAll('.stage')) fit(s); };
+const soon = () => { if (!small()) return; cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); clearTimeout(late); late = setTimeout(all, 450); }; // podruhé, až doběhnou úvodní pohyby
+new MutationObserver((l) => { if (small() && l.some((m) => m.target.closest?.('.stage') || [...m.addedNodes].some((n) => n.querySelector?.('.stage')))) soon(); }).observe(document.body, { childList: true, subtree: true });
+addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(all); });
