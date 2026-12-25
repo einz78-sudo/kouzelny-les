@@ -73,7 +73,7 @@ export function hideRound(stage, api, known) {
     let busy = false;
     stage.append(h('div.card', { style: 'height:auto;padding:12px 44px;font-size:100px' }, h('span.letter', w)));
     stage.append(h('div.hideouts', ...opts.map(([ow, op], k) => {
-      const c = h('button.hideout', { 'aria-label': ow, style: `--y:${[0, 34, 6, 40, 12][k]}px;--b:${PEEK[spots[k]]}` }, h('span.thing', op), img(art(`hide-${spots[k]}`, '0 0 200 156', HIDE[spots[k]])));
+      const c = h('button.hideout', { 'aria-label': ow, style: `--y:${[0, 34, 6, 40, 12][k]}px;--b:${PEEK[spots[k]]}` }, h('span.thing.emoji', op), img(art(`hide-${spots[k]}`, '0 0 200 156', HIDE[spots[k]])));
       c.addEventListener('click', async () => {
         if (busy) return;
         if (ow === w) {

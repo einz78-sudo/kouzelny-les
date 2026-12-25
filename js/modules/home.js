@@ -97,7 +97,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   const at = (el) => { const r = stage.getBoundingClientRect(); const q = el.getBoundingClientRect(); return [((q.left + q.width / 2 - r.left) / r.width) * 1000, ((q.top - r.top) / r.height) * 640]; };
   // Něco vyletí a zmizí: srdíčka, noty, drobky
   function puff(text, x, y, cls = '') {
-    const p = h('div.puff' + cls, text); p.style.left = `${x / 10}%`; p.style.top = `${y / 6.4}%`; p.style.setProperty('--dx', `${Math.random() * 70 - 35}px`);
+    const p = h('div.puff.emoji' + cls, text); p.style.left = `${x / 10}%`; p.style.top = `${y / 6.4}%`; p.style.setProperty('--dx', `${Math.random() * 70 - 35}px`);
     stage.append(p); setTimeout(() => p.remove(), 1600);
   }
   const puffs = (list, el, gap = 130) => list.forEach((t, k) => setTimeout(() => { if (!el.isConnected) return; const [x, y] = at(el); puff(t, x + (k % 3 - 1) * 26, y + 10); }, k * gap));
@@ -522,7 +522,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       const hit = await new Promise((res) => { bite = res; setTimeout(() => res(false), 2200); }); bite = null; bob.classList.remove('camp-dip');
       if (!stage.isConnected) return;
       if (!hit) continue;
-      const c = CATCH[got % CATCH.length]; got++; [0, 4, 7].forEach((n, q) => note(N(n + got * 2), q * 0.08, 0.25, 'triangle', 0.12)); puff(c, 500, 330); splash(); row.append(h('span.pop', c)); cheer(people[ALL[got % 3]]);
+      const c = CATCH[got % CATCH.length]; got++; [0, 4, 7].forEach((n, q) => note(N(n + got * 2), q * 0.08, 0.25, 'triangle', 0.12)); puff(c, 500, 330); splash(); row.append(h('span.pop.emoji', c)); cheer(people[ALL[got % 3]]);
     }
     if (got) { confetti(['🐟', '💧', '⭐']); sfx.win(); await speak('To je ale úlovek!', 'posypka'); }
     if (!stage.isConnected) return;

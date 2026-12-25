@@ -2,6 +2,7 @@ import { doll } from './puppet.js';
 import { VIEW, backdrop } from './scenes.js';
 import { S, personalize } from './state.js';
 import { rich, iconName } from './icons.js';
+import { pictures } from './words.js';
 import { speak, sfx, joinParts } from './speech.js';
 
 export const app = () => document.getElementById('app');
@@ -21,8 +22,8 @@ export function h(sel, attrs, ...kids) {
     else if (k === 'style') el.style.cssText = v;
     else el.setAttribute(k, v);
   }
-  const words = cls.some((c) => c === 'emoji' || c === 'pic'); // obrázky ke slovům zatím zůstávají znaky
-  for (const k of kids.flat()) if (k != null && k !== false) { if (k instanceof Node) el.append(k); else { const t = personalize(String(k)); el.append(...(words ? [t] : rich(t))); } }
+  const words = cls.some((c) => c === 'emoji' || c === 'pic'); // obrázky ke slovům
+  for (const k of kids.flat()) if (k != null && k !== false) { if (k instanceof Node) el.append(k); else { const t = personalize(String(k)); el.append(...(words ? pictures(t) : rich(t))); } }
   const only = el.childNodes.length === 1 && el.firstChild.dataset?.icon;
   if (tag === 'button' && only && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', iconName(only));
   return el;
