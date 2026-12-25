@@ -1,6 +1,6 @@
 // Palouček s mazlíčky: zachránění kamarádi, o které se dítě stará (hlazení, krmení, ozdoby).
 // Zvířátka nikdy nestůňou a nesmutní, jen se na dítě těší. Žádný pocit viny.
-import { h, show, guide, confetti, cheer, wiggle, pick } from '../ui.js';
+import { h, show, guide, confetti, cheer, wiggle, pick, setRich } from '../ui.js';
 import { S, save, today } from '../state.js';
 import { PETS, FOODS, HATS, FEEDS_PER_DAY } from '../data/pets.js';
 import { AREAS } from '../data/curriculum.js';
@@ -51,7 +51,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
     el.addEventListener('click', () => {
       selected = p.id; [...field.querySelectorAll('.meadow-pet')].forEach((e) => e.classList.toggle('sel', e === el));
       sfx.tap(); cheer(el.firstChild); floatUp(el, '💗');
-      if (rec.petted !== today()) { rec.petted = today(); petLove(p.id, 1); el.querySelector('.love').textContent = hearts(Math.ceil(rec.love / 3)); }
+      if (rec.petted !== today()) { rec.petted = today(); petLove(p.id, 1); setRich(el.querySelector('.love'), hearts(Math.ceil(rec.love / 3))); }
       speak([pick(HAPPY), 'Já jsem', `${p.name}.`], 'narrator');
       renderTray();
     });
@@ -92,7 +92,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
             rec.fed = { [today()]: fedToday + 1 }; petLove(p.id, 1);
           }
           save(); sfx.ok(); cheer(el.firstChild); floatUp(el, pic('food', f.id)); setTimeout(() => floatUp(el, '💗'), 300);
-          el.querySelector('.love').textContent = hearts(Math.ceil(rec.love / 3));
+          setRich(el.querySelector('.love'), hearts(Math.ceil(rec.love / 3)));
           speak(pick(YUM), 'narrator');
           if (isTreat) confetti(['💗', '🍥', '✨']);
           renderTray();

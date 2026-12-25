@@ -1,5 +1,5 @@
 import { puppet } from './puppet.js';
-import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
+import { h, show, guide, charSvg, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, limitReached, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
@@ -27,6 +27,11 @@ import { nextOf, planGlass } from './modules/letter.js';
 import { planOn, playState, plan, atLeast, CARDS } from './plan.js';
 import { planStrip, planFlags, nextChapter, chapterFlag } from './plan-strip.js';
 import { GOODS, KIND, MISSING, basket, count, missing, needs, use } from './basket.js';
+import { icon } from './icons.js';
+import { plates, numbers } from './tiles.js';
+
+// Kolečko na cestičce: písmena ke čtení a čísla na destičkách, psací písmena a znaménka textem.
+const discIcon = (a, n) => { const t = n.icon === '🔟' ? '10' : n.icon; return a.kind === 'math' && /^\d+$/.test(t) ? numbers(t) : a.kind === 'reading' && /^\p{L}{1,2}$/u.test(t) ? h('span.disc-tiles', ...plates(t)) : t; };
 
 // ---------------- Úvod ----------------
 export function startScreen() {
@@ -152,8 +157,8 @@ export function areaScreen(id) {
     if (unlocked && !stars && current < 0) current = k;
     const cls = ['node']; if (!unlocked) cls.push('locked'); if (n.type === 'boss') cls.push('boss'); if (current === k) cls.push('current');
     const el = h('button.' + cls.join('.'), { style: `left:${pts[k][0]}px;top:${pts[k][1]}%` },
-      h('div.disc', h('span' + (n.type === 'intro' || n.type === 'pairs' || n.type === 'write' ? '.letter' : ''), !unlocked ? '🔒' : n.type === 'boss' ? pic('boss', n.boss) : n.type === 'rescue' ? pic('pet', n.pet) : n.icon)),
-      h('div.stars', stars ? (s.nodes[n.id].bud ? '🌷' : '🌸') : s.resume?.[n.id] ? '🌱' : ''),
+      h('div.disc', h('span' + (n.type === 'intro' || n.type === 'pairs' || n.type === 'write' ? '.letter' : ''), !unlocked ? '🔒' : n.type === 'boss' ? pic('boss', n.boss) : n.type === 'rescue' ? pic('pet', n.pet) : discIcon(a, n))),
+      h('div.stars', stars ? (s.nodes[n.id].bud ? '🌷' : icon('kvitek')) : s.resume?.[n.id] ? '🌱' : ''),
       h('div.name', n.name));
     el.addEventListener('click', () => {
       if (!unlocked) { sfx.oops(); speak('Tahle cestička se otevře, až si vyzkoušíš ty před ní.', a.guide); return; }
@@ -209,9 +214,9 @@ async function studio() {
     stage.replaceChildren(h('div.pic', pic), h('div.card', { style: 'height:auto;padding:16px 44px;font-size:110px' }, h('span.letter', w)), h('div.row', { style: 'align-items:center' }, rec, play), nxt);
     rec.addEventListener('click', async () => {
       if (!r) {
-        try { r = new Recorder(); await r.start(); rec.classList.add('on'); rec.textContent = '⏹'; g.say('Nahrávám. Přečti slovo nahlas a pak ťukni na čtvereček.', { silent: true }); } catch (e) { r = null; g.say('Mikrofon není povolený. Požádej tátu, ať ho povolí.'); }
+        try { r = new Recorder(); await r.start(); rec.classList.add('on'); setRich(rec, '⏹'); g.say('Nahrávám. Přečti slovo nahlas a pak ťukni na čtvereček.', { silent: true }); } catch (e) { r = null; g.say('Mikrofon není povolený. Požádej tátu, ať ho povolí.'); }
       } else {
-        const blob = await r.stop(); r = null; rec.classList.remove('on'); rec.textContent = '🎤';
+        const blob = await r.stop(); r = null; rec.classList.remove('on'); setRich(rec, '🎤');
         await saveRec(w, blob);
         url = URL.createObjectURL(blob); play.style.visibility = 'visible';
         sfx.ok(); g.cheer(); g.say('Prrr, krásně! Poslechni si, jak čteš.');
@@ -232,7 +237,7 @@ const HOMES = {
     spots: { posypka: [345, 604], holka: [552, 612], kumula: [448, 616] }, empty: 'Mňau! Tohle je náš domeček! V dílně si do něj vyrobíš, co budeš chtít.', full: 'Mňau! Domeček ožil! Ťukni na věci a uvidíš, co umí.',
   },
   srub: {
-    title: '🪵 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
+    title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
     spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
   },
   karavan: {
@@ -505,7 +510,7 @@ export async function parentScreen() {
       };
       mic.addEventListener('pointerdown', async (e) => {
         e.preventDefault(); stop(); held = true; const x = new Recorder();
-        try { await x.start(); } catch (err) { held = false; mic.textContent = '🚫'; return; }
+        try { await x.start(); } catch (err) { held = false; setRich(mic, '🚫'); return; }
         r = x; mic.classList.add('on'); if (!held) { r = null; mic.classList.remove('on'); x.stop(); }
       });
       for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) mic.addEventListener(ev, end);
@@ -549,8 +554,8 @@ export async function parentScreen() {
   vsel.addEventListener('change', () => { s.settings.voice = vsel.value; save(); });
   const unlock = h('input', { type: 'checkbox' }); unlock.checked = s.settings.unlockAll;
   unlock.addEventListener('change', () => { s.settings.unlockAll = unlock.checked; save(); });
-  const extra = h('button.btn', { onclick: () => { s.settings.extraToday = today(); s.settings.extraFrom = playedToday(); save(); extra.textContent = '✔ Ještě 10 minut'; } }, '+10 minut hned teď');
-  const zero = h('button.btn', { onclick: () => { s.days[today()] = 0; s.settings.extraToday = ''; save(); zero.textContent = '✔ Dnešní čas je 0 min'; } }, 'Vynulovat dnešní čas');
+  const extra = h('button.btn', { onclick: () => { s.settings.extraToday = today(); s.settings.extraFrom = playedToday(); save(); setRich(extra, '✔ Ještě 10 minut'); } }, '+10 minut hned teď');
+  const zero = h('button.btn', { onclick: () => { s.days[today()] = 0; s.settings.extraToday = ''; save(); setRich(zero, '✔ Dnešní čas je 0 min'); } }, 'Vynulovat dnešní čas');
   const name = h('input', { value: s.name, style: 'width:160px' });
   name.addEventListener('change', () => { s.name = name.value.trim(); save(); });
   let armed = false;
