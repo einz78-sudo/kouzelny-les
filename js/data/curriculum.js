@@ -219,10 +219,10 @@ export const BADGES = [
 // Kolik věcí se do pokoje vejde, aby v něm zůstalo místo na hraní; ostatní čekají v krabici a dají se vyměnit.
 // first = co zůstane venku, když je věcí moc (v tomhle pořadí).
 // Věci se stejným místem: vyndaná vystřídá tu, která tam stojí (když ji dítě samo nepřestavělo).
-export const TURNS = [['stojan', 'klavir', 'zidlicka'], ['vlacek', 'kocicka']];
+export const TURNS = [['stojan', 'klavir', 'zidlicka'], ['vlacek', 'kocicka'], ['stromecek', 'kreslo']];
 export const ROOM = {
   dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
-  srub: { max: 7, first: ['krb', 'palanda', 'kreslo', 'stromecek', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
+  srub: { max: 6, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
   karavan: { max: 7, first: ['volant', 'hamaka', 'limonada', 'harmonika', 'dalekohled', 'drak', 'tulipany', 'lampion', 'zabka', 'palacinky'] },
   tabor: { max: 7, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
 };
@@ -231,7 +231,7 @@ export const ROOM = {
 export const CABIN_ITEMS = [
   { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 590, y: 482, size: 420 },
   { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 822, y: 592, size: 320 },
-  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 345, y: 618, size: 215 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 170, y: 612, size: 215 },
   { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 100, y: 560, size: 300 },
   { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 250, y: 372, size: 58 },
   { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 470, y: 160, size: 130 },
