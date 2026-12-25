@@ -79,3 +79,63 @@ export function gaps(edge, ink) {
     for (let i = 1; i <= n; i++) { const j = (from + i) % n; if (free[j]) { run.push(pts[j]); skip = 0; } else if (run.length && ++skip < S * 0.02) run.push(pts[j]); else flush(); } flush(); }
   return out;
 }
+
+// ---- Jednoduchá omalovánka: jen obrys a pár hlavních hladkých tahů ----
+function thin(on, w, h) { // Zhang–Suen: čára na šířku jednoho pixelu
+  let list = []; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (on[y * w + x]) list.push(y * w + x);
+  for (let y = 0; y < h; y++) on[y * w] = on[y * w + w - 1] = 0; for (let x = 0; x < w; x++) on[x] = on[(h - 1) * w + x] = 0;
+  for (let go = true; go;) { go = false; for (let s = 0; s < 2; s++) { const del = [];
+    for (const i of list) { const p = [on[i - w], on[i - w + 1], on[i + 1], on[i + w + 1], on[i + w], on[i + w - 1], on[i - 1], on[i - w - 1]]; let b = 0; let a = 0; for (let k = 0; k < 8; k++) { b += p[k]; if (!p[k] && p[(k + 1) & 7]) a++; }
+      if (b < 2 || b > 6 || a !== 1) continue; if (s ? p[0] * p[2] * p[6] || p[0] * p[4] * p[6] : p[0] * p[2] * p[4] || p[2] * p[4] * p[6]) continue; del.push(i); }
+    if (del.length) { go = true; for (const i of del) on[i] = 0; list = list.filter((i) => on[i]); } } }
+  return on;
+}
+// Kostra → cesty. Na křižovatce čára pokračuje tam, kde se nejmíň láme.
+function trace(sk, w, h) {
+  const N8 = [-w, 1, w, -1, -w + 1, w + 1, w - 1, -w - 1]; const deg = new Uint8Array(w * h); const left = Uint8Array.from(sk); const px = []; for (let i = 0; i < sk.length; i++) if (sk[i]) { px.push(i); for (const d of N8) deg[i] += sk[i + d]; }
+  const xy = (i) => [i % w, (i / w) | 0]; const paths = [];
+  const walk = (from) => { const p = [from]; for (;;) { const c = p[p.length - 1]; const [cx, cy] = xy(c); const [bx, by] = xy(p[Math.max(0, p.length - 6)]); let best = -1; let bs = -9; const vx = cx - bx; const vy = cy - by; const vl = Math.hypot(vx, vy) || 1;
+    for (const d of N8) { const q = c + d; if (!left[q]) continue; const [qx, qy] = xy(q); const dx = qx - cx; const dy = qy - cy; const s = p.length > 1 ? (dx * vx + dy * vy) / vl / Math.hypot(dx, dy) : 0; if (s > bs) { bs = s; best = q; } }
+    if (best < 0 || (p.length > 4 && bs < -0.2)) return p; left[best] = 0; p.push(best); } };
+  const start = (i) => { if (!left[i]) return; left[i] = 0; const a = walk(i); const b = walk(i); const p = [...b.slice(1).reverse(), ...a]; if (p.length > 2) paths.push(p); };
+  for (const i of px) if (deg[i] === 1) start(i); for (const i of px) start(i);
+  return paths.map((p) => p.map(xy));
+}
+// Spojí konce, které na sebe navazují.
+function join(paths, gap) {
+  const dir = (p, end) => { const n = p.length; const a = end ? p[n - 1] : p[0]; const b = end ? p[Math.max(0, n - 8)] : p[Math.min(n - 1, 7)]; const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [(a[0] - b[0]) / l, (a[1] - b[1]) / l]; };
+  const cand = []; const ends = []; paths.forEach((q, i) => { if (q.pts.length > 4) for (const e of [0, 1]) ends.push({ i, e, p: e ? q.pts[q.pts.length - 1] : q.pts[0], d: dir(q.pts, e) }); });
+  for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) { const A = ends[a]; const B = ends[b]; if (A.i === B.i) continue; const dx = B.p[0] - A.p[0]; const dy = B.p[1] - A.p[1]; const l = Math.hypot(dx, dy); if (l > gap) continue; const line = l < 2.5 ? 1 : Math.min((A.d[0] * dx + A.d[1] * dy) / l, -(B.d[0] * dx + B.d[1] * dy) / l); const turn = -(A.d[0] * B.d[0] + A.d[1] * B.d[1]); if (line > 0.55 && turn > 0.45) cand.push([l * (2 - line) * (2 - turn), A, B]); }
+  cand.sort((a, b) => a[0] - b[0]); const used = new Set(); const link = new Map(); const root = paths.map((_, i) => i); const find = (i) => (root[i] === i ? i : (root[i] = find(root[i])));
+  for (const [, A, B] of cand) { const ka = A.i * 2 + A.e; const kb = B.i * 2 + B.e; if (used.has(ka) || used.has(kb) || find(A.i) === find(B.i)) continue; used.add(ka); used.add(kb); link.set(ka, kb); link.set(kb, ka); root[find(A.i)] = find(B.i); }
+  const done = new Set(); const out = [];
+  for (let i = 0; i < paths.length; i++) { if (done.has(i)) continue; let k = i * 2; const vis = new Set([i]); while (link.has(k)) { const n = link.get(k); const j = n >> 1; if (vis.has(j)) break; vis.add(j); k = n ^ 1; }
+    let pts = []; for (let c = k; ;) { const j = c >> 1; done.add(j); const q = paths[j].pts; pts = pts.concat(c & 1 ? [...q].reverse() : q); const n = link.get(c ^ 1); if (n === undefined || done.has(n >> 1)) break; c = n; }
+    out.push({ pts }); }
+  return out;
+}
+const long = (p) => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+function even(p, step) { // body ve stejných rozestupech
+  const o = [p[0]]; let need = step;
+  for (let i = 1; i < p.length; i++) { let [ax, ay] = p[i - 1]; const [bx, by] = p[i]; let l = Math.hypot(bx - ax, by - ay); while (l >= need) { const t = need / l; ax += (bx - ax) * t; ay += (by - ay) * t; o.push([ax, ay]); l -= need; need = step; } need -= l; }
+  o.push(p[p.length - 1]); return o;
+}
+function relax(p, s, closed) { // Gaussovo vyhlazení, konce zůstanou na místě
+  const n = p.length; const r = Math.min(Math.ceil(s * 2.5), (n - 1) >> 1);
+  return p.map((c, i) => { const m = closed ? r : Math.min(r, i, n - 1 - i); let x = 0; let y = 0; let k = 0; for (let j = -m; j <= m; j++) { const g = Math.exp((-j * j) / (2 * s * s)); const q = p[(i + j + n) % n]; x += q[0] * g; y += q[1] * g; k += g; } return [x / k, y / k]; });
+}
+// zones = místa očí a čumáku [x, y, r] v bodech vstupu; tam se nekreslí nic, přijde tam čistá kresba.
+export function simple(paper, mask, w, h, k, { loose = false, zones = [], most = 14 } = {}) {
+  let d = Float32Array.from(paper, (v) => clamp(0.98 - v)); const mean = boxBlur(boxBlur(d, w, h, 5), w, h, 5); d = d.map((v, i) => clamp(v - clamp(mean[i] - 0.05)));
+  const S = 900; const f = S / Math.max(w, h); const g = grow(d, w, h, f); const { W, H } = g; const r = Math.max(1, Math.round(f * 0.45)); const D = boxBlur(boxBlur(g.B, W, H, r), W, H, r);
+  const M = cleanMask(grow(mask, w, h, f).B, W, H); const deep = boxBlur(M, W, H, 26); // tah těsně podél obrysu by ho jen zdvojil
+  const on = Uint8Array.from(D, (v, i) => (v > 0.055 && deep[i] > (loose ? 0.6 : 0.86) ? 1 : 0)); const p = parts(on, W, H); const top = new Float32Array(p.size.length);
+  for (let i = 0; i < on.length; i++) if (on[i]) top[p.lab[i]] = Math.max(top[p.lab[i]], D[i]); for (let i = 0; i < on.length; i++) if (on[i] && top[p.lab[i]] < 0.18) on[i] = 0;
+  const Z = zones.map((z) => z.map((v) => v * f)); const runs = [];
+  for (const { pts } of join(trace(thin(on, W, H), W, H).map((q) => ({ pts: q })), 20)) { let run = []; for (const a of pts) if (Z.some((z) => Math.hypot(a[0] - z[0], a[1] - z[1]) < z[2])) { if (run.length) runs.push(run); run = []; } else run.push(a); if (run.length) runs.push(run); }
+  const out = [];
+  for (const q of runs) { const l = long(q); const a = q[0]; const b = q[q.length - 1]; const closed = l > S * 0.05 && Math.hypot(a[0] - b[0], a[1] - b[1]) < S * 0.012; if (l < S * (closed ? 0.1 : 0.06)) continue;
+    let s = 0; for (const [x, y] of q) s += D[y * W + x]; const e = even(q, 4); if (closed) e.pop(); out.push({ pts: relax(e, closed ? 2 : Math.min(4.5, 2 + e.length / 14), closed), closed, power: l * Math.min(0.2, s / q.length) * (closed ? 1.6 : 1) }); }
+  const big = (q) => ({ closed: q.closed, pts: q.pts.map(([x, y]) => [((x + 0.5) / f) * k, ((y + 0.5) / f) * k]) });
+  return { lines: out.sort((a, b) => b.power - a.power).slice(0, most).map(big), edge: outlineOf(M, W, H).map((q) => big({ pts: relax(even(q.pts, 4), loose ? 9 : 4, true), closed: true })) };
+}

@@ -8,7 +8,7 @@ Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na ploch
 - **Houbový kopec čísel** – korálky, porovnávání, rozklad čísel, sčítání a odčítání do 10
 - **Strážci lesa**, zvířátka, odznaky a **dílna**, kde si dítě samo vyrobí věci do domečku
 - **Kouzelná galerie** – malování s Muchomůrkou: pastelka, štětec, guma, krok zpět; obrázky visí na stěně a zůstávají jen v iPadu
-- **Omalovánka z fotky** – Bibi něco vyfotí, ťukne na to a hra z toho udělá obrysy; převod běží celý v iPadu a fotka se nikam neposílá ani neukládá
+- **Omalovánka z fotky** – Bibi něco vyfotí, ťukne na to, ukáže, kde má oči a čumák, a hra z toho udělá obrysy; převod běží celý v iPadu a fotka se nikam neposílá ani neukládá
 - **Plán dne** – dítě si vybere a seřadí tři kartičky (dvě pracovní), hotové samo odkládá; domeček a Palouček jsou na čas, který si předem zvolí
 - **Rodičovský koutek** – podržet ⚙️ na mapě 3 vteřiny
 
