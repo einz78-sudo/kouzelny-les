@@ -18,7 +18,7 @@ export const MAP_SAY = {
 };
 
 // Kde se kartička v lese plní: část lesa s dalším úkolem toho předmětu, nebo domeček a Palouček.
-const placeOf = (c) => c.at || (CARDS[c.k].work ? nextOf(c.k).area.id : c.k);
+const placeOf = (c) => c.at || (CARDS[c.k].work && c.k !== 'practice' ? nextOf(c.k).area.id : c.k);
 const chapterOf = (c) => AREAS[placeOf(c)]?.chapter || null;
 export const planShown = () => planOn() && plan().started;
 // Praporky pro mapu: místo -> { n: pořadí, did, now }
@@ -38,7 +38,8 @@ export function planStrip(screen, chapter) {
   const say = (t, shown = t) => { text.textContent = shown; bubble.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('on'), 9000); return speak(t, 'posypka'); };
   const point = (c) => {
     const there = chapterOf(c); if (there && there !== chapter) { nav.map(there, { why: 'show', k: c.k }); return; }
-    const el = screen.querySelector(`.forest [data-go="${placeOf(c)}"]`); if (!el) return;
+    const el = screen.querySelector(`[data-go="${placeOf(c)}"]`); if (!el) return;
+    if (!el.closest('.forest')) { el.classList.remove('shown'); void el.offsetWidth; el.classList.add('shown'); return; }
     const scene = screen.querySelector('.scene'); const r = el.getBoundingClientRect(); scene.scrollBy({ left: r.left + r.width / 2 - scene.clientWidth / 2, behavior: 'smooth' });
     el.classList.remove('shown'); void el.getBoundingClientRect(); el.classList.add('shown');
   };

@@ -11,6 +11,7 @@ import { calm, calmMath } from './calm.js';
 import { present, showsFor } from './show.js';
 import { rescueScene } from './modules/rescue.js';
 import { icon } from './icons.js';
+import { shorten } from './practice.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
 // tapes = hotová zadání k procvičení, onDone = co dál místo závěrečné obrazovky (procvičení před strážcem)
@@ -18,7 +19,8 @@ import { icon } from './icons.js';
 const MAX_AGAIN = 4;
 const FORWARD = { posypka: 'Ještě jednou, prrr, zvládneš to.', kumula: 'Ještě jednou, hop, zvládneš to.' };
 
-export function runExercise(spec) {
+export function runExercise(full) {
+  const spec = shorten(full);
   const area = AREAS[spec.area];
   const who = area.guide;
   const g = guide(who);
@@ -29,9 +31,9 @@ export function runExercise(spec) {
   // Nové postupy průvodce poprvé předvede na jiném příkladu, potom kdykoli na ťuknutí.
   const shows = spec.onDone ? [] : showsFor(spec.node);
   const look = shows.length ? h('button.icon-btn.look', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); replay(); } }, '👀') : null;
-  const home = h('button.icon-btn', { onclick: () => { stop(); nav.area(spec.area); } }, '⬅️');
+  const home = h('button.icon-btn', { onclick: () => { stop(); if (spec.exit) spec.exit(); else nav.area(spec.area); } }, '⬅️');
   const screen = h('div.screen.area.' + spec.area,
-    h('div.topbar', home, h('div.spacer'), dots, h('div.spacer'), look || h('div.topbar-pad')),
+    h('div.topbar', home, spec.label && h('div.chip', spec.label), h('div.spacer'), dots, h('div.spacer'), look || h('div.topbar-pad')),
     stage, g.el);
   show(screen);
   newSession(shows.map((x) => x.id));
@@ -49,7 +51,7 @@ export function runExercise(spec) {
   let cur = null; let busy = false; let extra = 0; let anyMiss = false;
   const api = {
     guide: g, stage, who,
-    say: (t) => { asked = t; return g.say(t); },
+    say: (t, o) => { asked = [t, o]; return g.say(t, o); },
     // label = popis pro závěrečnou obrazovku; když chybí, vezme se z odpovědi
     async ok(key, text, label) {
       if (busy) return; busy = true;
@@ -72,20 +74,20 @@ export function runExercise(spec) {
       busy = false;
       next();
     },
-    // more = začátek znovu a nápověda u čtení (js/calm.js), slow = slovo, které průvodce řekne pomalu
+    // more = začátek znovu a nápověda u čtení (js/calm.js), slow = slovo, které průvodce řekne pomalu, hide = slovo, které se jen řekne
     miss(key, text, more) {
       if (busy) return;
       anyMiss = true; cur.missed = true;
       if (key && !cur.keys.has(key)) { cur.keys.add(key); stat(key, false); }
       sfx.oops();
-      g.say(quiet?.miss(more) || text || pick(RETRY[who]), { slow: more?.slow });
+      g.say(quiet?.miss(more) || text || pick(RETRY[who]), { slow: more?.slow, hide: more?.hide });
     },
   };
 
   const quiet = area.kind === 'reading' ? calm(stage) : area.kind === 'math' ? calmMath(stage) : null;
   let asked = null; let playing = false;
   const showing = async () => { if (playing) return; playing = true; await present(shows, { screen, stage, guide: g, who, round: spec.round }); playing = false; };
-  async function replay() { if (busy || playing || !cur) return; stop(); await showing(); if (asked) g.say(asked); }
+  async function replay() { if (busy || playing || !cur) return; stop(); await showing(); if (asked) g.say(...asked); }
   let shown = i;
   async function next() {
     const redo = i >= total ? again.shift() : null;

@@ -215,9 +215,7 @@ const KINDS = {
   count: either(countRound, hopCountRound), collect: collectRound, more: moreRound, compare: compareRound, add: either(addRound, hopAddRound), sub: either(subRound, hopSubRound),
   split5: (s, a) => splitRound(s, a, 5), split: (s, a) => splitRound(s, a, pick([5, 10])),
 };
-export const mathBossRound = (stage, api, node) => {
-  const kinds = node.kinds || ['count', 'more', 'compare', 'add', 'sub', 'split'];
-  return KINDS[pick(kinds)](stage, api, node.max);
-};
+export const BOSS_KINDS = ['count', 'more', 'compare', 'add', 'sub', 'split'];
+export const mathBossRound = (stage, api, node) => KINDS[pick(node.kinds || BOSS_KINDS)](stage, api, node.max);
 
 export const MATH = { count, collect, more, compare, split, add, sub };
