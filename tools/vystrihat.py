@@ -1,6 +1,6 @@
 """Vystřihne postavičky, zvířátka a věci z obrázků z Gemini (světlé pozadí) do průhledných webp.
 Použití: python3 tools/vystrihat.py <gemini-obrazky> <avatary> <cíl, obvykle img> [jen tenhle zdroj]
-Nový arch = položka v SHEETS: jména zleva doprava po řádcích (None = nechat být). holes = místa uvnitř věci, kterými má být vidět skrz."""
+Nový arch = položka v SHEETS: jména zleva doprava po řádcích (None = nechat být). Kumula a Posypka vyjdou do složek kumula/ a posypka/, do hry patří jako img/postavy/<kdo>-<póza>.webp. holes = místa uvnitř věci, kterými má být vidět skrz."""
 import os, sys
 import numpy as np
 from PIL import Image

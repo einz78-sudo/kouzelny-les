@@ -668,10 +668,10 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @keyframes rain { to { top: 105%; } }
 .actor { position: absolute; bottom: 5%; width: 33cqw; left: 33.5cqw; animation-duration: 1.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 .tale-pic:has(.two) .one { left: 14cqw; } .actor.two { left: 53cqw; animation-delay: -.5s; }
-.actor img { width: 100%; display: block; }
+.actor img { width: 100%; max-height: 40cqw; object-fit: contain; object-position: bottom; display: block; }
 .actor .prop { position: absolute; right: -8%; top: 2%; font-size: 9cqw; line-height: 1; }
 .actor.ji .prop { top: auto; bottom: 0; right: -14%; font-size: 12cqw; }
-.actor.spi img { transform: rotate(-78deg) translate(-12%, 4%); } .actor.spi { animation-name: breathe; animation-duration: 3s; }
+.actor.lies img { transform: rotate(-78deg) translate(-12%, 4%); } .actor.spi { animation-name: breathe; animation-duration: 3s; }
 .actor.tanci { animation-name: dance; } .actor.leta { animation-name: flying; animation-duration: 3s; }
 .actor.skace { animation-name: jump; animation-duration: .9s; } .actor.kouzli .prop { animation: twinkle 1s infinite; } .actor.ji { animation-name: munch; animation-duration: .7s; }
 @keyframes breathe { 50% { transform: scale(1.04); } }
