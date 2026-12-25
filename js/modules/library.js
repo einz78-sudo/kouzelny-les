@@ -24,12 +24,13 @@ function wordPool(known) { const w = SYL_WORDS.filter(([syls]) => syls.every((s)
 
 // --- Slabiky: hláska + hláska = slabika (třístupňová lekce) ---
 export function syl(node) {
-  const syls = node.cons.flatMap((c) => shuffle(VOWELS).slice(0, 2).map((v) => c + v));
+  // Posypka spojí jednu slabiku, dítě pak hledá jinou se stejnou souhláskou: [předvedená, hledaná].
+  const syls = node.cons.flatMap((c) => { const [a, b, x, y] = shuffle(VOWELS).map((v) => c + v); return [[a, x], [b, y]]; });
   runExercise({
     area: node.area, node, rounds: syls.length,
     intro: 'Mňau! Vítej v kouzelné knihovně! Když dáš dvě písmenka k sobě, vznikne slabika.',
     round: (stage, i, api) => new Promise((resolve) => {
-      const s = syls[i]; const c = consOf(s); const v = s.slice(c.length);
+      const [s, ask] = syls[i]; const c = consOf(s); const v = s.slice(c.length);
       const a = h('div.card.slide-l', P(c)); const b = h('div.card.slide-r', P(v));
       const pair = h('div.row.joinrow', a, b);
       const go = h('button.btn.big.pink', 'Dál ➜');
@@ -40,15 +41,15 @@ export function syl(node) {
       tell();
       go.addEventListener('click', () => {
         sfx.tap(); stage.replaceChildren();
-        const opts = shuffle([s, ...shuffle(sylPool(node.known).filter((x) => x !== s && (consOf(x) === c || x.slice(-1) === v))).slice(0, 2)]);
-        say(['Ukaž mi', `${s}.`]);
+        const opts = shuffle([ask, s, ...shuffle(sylPool(node.known).filter((x) => x !== s && x !== ask && (consOf(x) === c || x.slice(-1) === ask.slice(-1)))).slice(0, 1)]);
+        say(['Ukaž mi', `${ask}.`]);
         stage.append(h('div.row', ...opts.map((o) => {
           const k = h('button.card', P(o));
           k.addEventListener('click', () => {
-            if (o === s) { k.classList.add('ok'); api.ok(`s:${s}`, ['Ano!', `${s}.`]); resolve(); } else { wiggle(k); api.miss(`s:${s}`, ['Tohle je', `${o}.`, 'Najdi', `${s}.`]); }
+            if (o === ask) { k.classList.add('ok'); api.ok(`s:${ask}`, ['Ano!', `${ask}.`]); resolve(); } else { wiggle(k); api.miss(`s:${ask}`, ['Tohle je', `${o}.`, 'Najdi', `${ask}.`]); }
           });
           return k;
-        })), h('button.icon-btn', { onclick: () => say(`${s}.`) }, '🔊'));
+        })), h('button.icon-btn', { onclick: () => say(`${ask}.`) }, '🔊'));
       });
     }),
   });
