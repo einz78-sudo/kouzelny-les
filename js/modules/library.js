@@ -114,7 +114,7 @@ export function sylbuildRound(stage, api, known, words) {
   });
 }
 export function sylbuild(node) {
-  runExercise({ area: node.area, node, rounds: 4, intro: 'Mňau! Šotek nám rozházel slabiky. Poskládáme z nich slova!', round: (s, i, api) => sylbuildRound(s, api, node.known) });
+  runExercise({ area: node.area, node, rounds: 4, intro: 'Mňau! Trpaslík nám rozházel slabiky. Poskládáme z nich slova!', round: (s, i, api) => sylbuildRound(s, api, node.known) });
 }
 
 // --- Dlouhá slova: přečti a ukaž obrázek ---

@@ -28,6 +28,7 @@ SHEETS = {
     'srub-veci': (f'{G}/veci-srub-2.jpg', None, 440),
     'srub-veci-2': (f'{G}/veci-2.jpg', None, 440),
     'kolo': (f'{G}/kola.jpg', None, 440),
+    'strazci-les': (f'{G}/strazci-les.jpg', None, 440),
 }
 # postavy stojí v archu volně: rámeček [x0, y0, x1, y1] v podílech archu
 BOXES = {
@@ -42,10 +43,11 @@ BOXES = {
     'srub-veci': {'kakao': [.08, .06, .33, .5], 'darek': [.37, .12, .63, .51], 'snezitko': [.69, .11, .92, .51], 'pernicek': [.23, .52, .47, .985], 'svicka': [.54, .52, .78, .985]},
     'srub-veci-2': {'kytara': [.06, .055, .335, .345], 'sova': [.37, .065, .635, .335], 'ohen': [.72, .69, .91, .94]},
     'kolo': {'kolo': [.08, .08, .92, .92]},
+    'strazci-les': {'skritek-podzim': [.08, .08, .3, .53], 'zmatlik-listi': [.39, .05, .65, .53], 'vydra': [.672, .12, .955, .52], 'trpaslik': [.08, .53, .335, .97], 'mlsalek-sala': [.38, .54, .61, .97], 'mostnik-cepice': [.69, .52, .94, .97]},
 }
-FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
-MANY = {'bublifuk', 'chobotnicka', 'ohen'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
-GLOW = {'zmatlik': [.68, .04, 1, .46], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
+FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
+MANY = {'bublifuk', 'chobotnicka', 'vydra', 'ohen'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
+GLOW = {'zmatlik': [.68, .04, 1, .46], 'zmatlik-listi': [.68, .04, 1, .4], 'trpaslik': [0, .4, .28, .9], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
 THIN = {'radio', 'lucerna'} # tenká anténa a drátěné ucho
 FLIP = {'vlacek'} # ve hře jezdí doprava
 TALL = {'krb': [.055, .26, 2]} # rovný kus komína [od, do] v podílech výšky se nahoru přidá ještě n×, ať komín dosáhne ke stropu
@@ -66,7 +68,7 @@ OLD = {'kyticka': [31, 18, 170, 193], 'kvetinac': [22, 23, 167, 193], 'obrazek':
        'zidlicka': [34, 20, 165, 193], 'gauc': [2, 76, 197, 193], 'dort': [14, 17, 185, 195], 'muffin': [33, 18, 166, 191], 'masle': [10, 32, 189, 192], 'drahokam': [14, 37, 185, 189], 'stojan': [26, 14, 173, 196], 'klavir': [8, 20, 191, 193],
        'postel': [12, 6, 187, 193], 'divadlo': [2, 6, 197, 193], 'kostky': [18, 30, 181, 193], 'jednorozec': [30, 14, 185, 196], 'kocicka': [30, 24, 184, 196], 'duha': [1, 60, 198, 172],
        'radio': [15, 22, 185, 197], 'akvarium': [9, 39, 191, 197], 'lampicka': [30, 22, 170, 197], 'bublifuk': [24, 12, 176, 197], 'lucerna': [25, 8, 175, 199], 'vlacek': [6, 33, 194, 197], 'krb': [40, 0, 160, 193], 'palanda': [4, 0, 196, 194], 'stromecek': [10, 2, 190, 196], 'kreslo': [10, 6, 190, 196], 'kakao': [16, 6, 190, 195], 'darek': [22, 18, 178, 195], 'snezitko': [22, 14, 178, 195], 'pernicek': [20, 20, 180, 195],
-       'svicka': [22, 0, 178, 195], 'kytara': [8, 8, 192, 192], 'sova': [22, 14, 178, 195], 'ohen': [10, 6, 190, 194], 'kolo': [0, 0, 200, 200], **dict.fromkeys(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik'], [6, 6, 194, 198])}
+       'svicka': [22, 0, 178, 195], 'kytara': [8, 8, 192, 192], 'sova': [22, 14, 178, 195], 'ohen': [10, 6, 190, 194], 'kolo': [0, 0, 200, 200], **dict.fromkeys(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik', 'skritek-podzim', 'zmatlik-listi', 'vydra', 'trpaslik', 'mlsalek-sala', 'mostnik-cepice'], [6, 6, 194, 198])}
 
 
 def cut(img, box, name):

@@ -260,7 +260,7 @@ export function write(node) {
 export const writingBossRound = async (stage, api, node) => {
   const l = pickNew(node.letters, (x) => `w:${x}`);
   const mode = node.practice ? 'faint' : 'free';
-  api.guide.say(node.practice ? STEP_TEXT.faint(l) : node.type === 'rescue' ? ['Napiš písmenko', `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : ['Chobotnička rozmazala písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
+  api.guide.say(node.practice ? STEP_TEXT.faint(l) : node.type === 'rescue' ? ['Napiš písmenko', `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : ['Vydra rozmazala písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
   await writeLetter(stage, l, mode, {
     onMiss: () => api.miss(`w:${l}`, 'Cestička utekla. Zkus to znovu od zelené tečky.'),
     onHint: (k) => api.guide.say(k === 'dot' ? 'Nezapomeň na tečku!' : 'Začni u zelené tečky.'),
