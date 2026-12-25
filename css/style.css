@@ -791,8 +791,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .inks { display: flex; gap: 8px; align-items: center; justify-content: center; } .ink { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 24px; padding: 0; } .ink.on { outline: 5px solid #fff; transform: scale(1.1); } .brush { background: #fffdf8; } .brush i { border-radius: 50%; background: var(--ink); } .easel .btn { font-size: 20px; padding: 8px 18px; }
 @media (max-width: 700px) { .ink { width: 7.6vw; height: 7.6vw; border-width: 3px; font-size: 16px; } .easel .btn { font-size: 15px; padding: 6px 10px; } .easel { padding: 8px; } }
 /* Karavan: krajina je za stěnou a je vidět jen okny. Při jízdě se posouvá, jinak stojí tam, kam se dojelo. */
-.outside { position: absolute; inset: 14% 0 47%; overflow: hidden; background: radial-gradient(circle at 60% 22%, #fff6c0 0 5%, rgba(255, 246, 192, .5) 7%, transparent 20%), linear-gradient(#74c8fb, #e4f7ff); }
-.land { position: absolute; inset: 0 auto 0 0; width: 400%; display: flex; will-change: transform; animation: trip 26s linear infinite paused; } .land img { width: 50%; height: 100%; display: block; pointer-events: none; }
+.outside { position: absolute; inset: 7% 0 50%; overflow: hidden; background: radial-gradient(circle at 60% 22%, #fff6c0 0 5%, rgba(255, 246, 192, .5) 7%, transparent 20%), linear-gradient(#74c8fb, #e4f7ff); }
+.land { position: absolute; inset: 0 auto 0 0; width: 236%; display: flex; will-change: transform; animation: trip 17s linear infinite paused; } .land img { width: 25%; height: 100%; display: block; pointer-events: none; }
 @keyframes trip { to { transform: translateX(-50%); } }
 .driving .land { animation-play-state: running; } .driving .room-bg, .driving .item > .paint { animation: rumble .32s ease-in-out infinite alternate; } @keyframes rumble { to { translate: 0 2px; } }
 .item.swing > .slots3, .item.swing > .slots3 + .paint { animation: swing 3.4s ease-in-out infinite; transform-origin: 50% 25%; } @keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
@@ -987,6 +987,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Přední část malované věci: peřina a čelo postele, rám divadla. Kamarádi jsou mezi ní a celým obrázkem. */
 .cut-postel-front { clip-path: polygon(24% 67.5%, 42.5% 61.5%, 56% 59.5%, 56% 19.6%, 61.2% 19.6%, 61.2% 59.5%, 92% 61.6%, 92% 98%, 8% 98%, 8% 81%, 24% 79%); }
 .cut-palanda-front { clip-path: polygon(34% 7.3%, 68% 7.3%, 68% 5.6%, 73% 5.6%, 73% 24.5%, 68% 24.5%, 68% 17.8%, 34% 17.8%, 34% 14.3%, 68% 14.3%, 68% 10.5%, 34% 10.5%); }
+.cut-hamaka-front { clip-path: polygon(20% 50%, 29% 53%, 36% 59%, 44% 62.5%, 52% 63.5%, 60% 62%, 68% 58%, 73% 53%, 82% 50%, 82% 88%, 20% 88%); }
 .cut-kreslo-front { clip-path: polygon(22% 40%, 34% 40%, 48% 44%, 48% 65%, 40.5% 66%, 39.5% 51%, 24% 48%); }
 .cut-divadlo-front { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 31.5% 32.6%, 49.5% 34.5%, 67.6% 32.6%, 80.9% 54.5%, 77.1% 76.5%, 22% 76.5%, 18.8% 54.5%, 31.5% 32.6%, 0 0); }
 

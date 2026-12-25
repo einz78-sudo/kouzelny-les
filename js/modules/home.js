@@ -21,7 +21,7 @@ const SPOT = {
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
   palanda: { parts: true, grow: 1, anchor: LIE, slots: { posypka: [137, 41, 0.2], holka: [120, 97, 0.27], kumula: [122, 157, 0.17] }, mood: 'asleep', lie: true },
-  hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
+  hamaka: { parts: true, grow: 1.08, anchor: LIE, slots: { posypka: [72, 104, 0.15], holka: [101, 126, 0.29], kumula: [128, 108, 0.14] }, mood: 'asleep', lie: true, move: 'swing' },
   kreslo: { parts: true, grow: 1, anchor: SEAT, one: 'holka', near: { posypka: [470, 604], kumula: [360, 620] }, slots: { posypka: [104, 128, 0.4], holka: [104, 130, 0.48], kumula: [104, 128, 0.36] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště

@@ -60,7 +60,7 @@ function areaProgress(id) {
 const FRIEND_AT = {
   skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [985, 742, 1], brucoun: [1130, 850, 1],
   prehazal: [250, 846, 2], mlsalek: [640, 566, 2], mostnik: [1050, 704, 2],
-  drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
+  drak: [350, 822, 3], ficak: [930, 440, 3], straka: [1552, 742, 3],
 };
 
 export function mapScreen(chapter, hint) {
@@ -80,7 +80,7 @@ export function mapScreen(chapter, hint) {
   const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
   const scene = h('div.scene', { html: forest });
   scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
-  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112, mlsalek: 112, mostnik: 140 };
+  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112, mlsalek: 112, mostnik: 140, drak: 146, ficak: 130, straka: 96 };
   scene.querySelector('.forest-folk').prepend(...friends.filter(([b]) => guardMoves(b)).map(([b, x, y]) => { const d = petDoll(b); d.style.cssText = `left:${x / 16}%;top:${(y + 10) / 10}%;width:${BIG[b] / 16}%`; return d; }));
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
@@ -244,7 +244,7 @@ const HOMES = {
   },
   karavan: {
     title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
-    spots: { posypka: [395, 606], holka: [600, 604], kumula: [495, 616] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
+    spots: { posypka: [390, 604], holka: [582, 606], kumula: [488, 618] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
   },
   tabor: {
     title: '⛺ Tábořiště', items: CAMP_ITEMS, svg: () => campSvg(), surfaces: CAMP_SURFACES, key: 'tabor:', done: 'je v táboře!',
@@ -285,9 +285,10 @@ export function houseScreen(tab = null, id = homeId) {
   // Jednou: přebytečné věci do krabice a velký nábytek na nová místa.
   s.airy ||= {};
   if (!s.airy[id]) { s.airy[id] = 1; for (const i of home.items) delete s.itemPos2[i.id]; tidyUp(); save(); }
-  // Malovaný srub: nábytek i postavičky začnou jednou na nových místech a na skříňku i poličku přijdou dvě věci.
-  if (id === 'srub' && !s.cabin3) {
-    s.cabin3 = 1; for (const k of [...home.items.map((i) => i.id), 'srub:posypka', 'srub:holka', 'srub:kumula']) delete s.itemPos2[k];
+  // Malovaná obydlí: nábytek i postavičky začnou jednou na nových místech a na skříňku i poličku přijdou dvě věci.
+  const moved = { srub: 'cabin3', karavan: 'van3' }[id];
+  if (moved && !s[moved]) {
+    s[moved] = 1; for (const k of [...home.items.map((i) => i.id), ...['posypka', 'holka', 'kumula'].map((w) => home.key + w)]) delete s.itemPos2[k];
     s.away = s.away.filter((i) => !home.items.some((x) => x.id === i)); tidyUp(); save();
   }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.

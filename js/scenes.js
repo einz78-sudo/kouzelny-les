@@ -87,8 +87,16 @@ const WINTER = {
   house: { x: 780, y: 905, lx: 800, ly: 944, w: 390, h: 330, me: [560, 930], smoke: [844, 590] },
   meadow: { x: 1270, y: 925, lx: 1270, ly: 952, w: 440, h: 280, me: [1040, 962], py: -122 },
 };
-const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima' };
-export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER }[season] || PLACES);
+// Jarní mapa (img/les/mapa-jaro.webp)
+const SPRING = {
+  castle: { x: 305, y: 640, lx: 300, ly: 702, w: 440, h: 440, me: [590, 700], who: ['posypka', 520, 726, 114] },
+  tower: { x: 775, y: 410, lx: 775, ly: 462, w: 280, h: 370, me: [640, 524] },
+  market: { x: 1370, y: 640, lx: 1370, ly: 380, w: 400, h: 250, me: [1040, 640], who: ['kumula', 1130, 652, 120] },
+  house: { x: 780, y: 905, lx: 780, ly: 948, w: 350, h: 250, me: [520, 905] },
+  meadow: { x: 1270, y: 930, lx: 1270, ly: 956, w: 440, h: 250, me: [1010, 965], py: -132 },
+};
+const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro' };
+export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER, spring: SPRING }[season] || PLACES);
 // art = nehybná kresba, who = kdo tam stojí [kdo, posun, posun, velikost]
 const DRAW = {
   castle: { art: castleArt, who: ['posypka', 214, 54, 134] },
@@ -184,16 +192,10 @@ export const VIEW = {
   library: { img: 'img/les/library' },
   mill: { img: 'img/les/mill' },
   bridge: { img: 'img/les/bridge' },
-  castle: { season: 'spring', sky: ['#ffb7d8', '#ffdcec', '#fff3e2'], back: (W, g, k) => at(W - 225 * k, g - 22, 1.02 * k, castleArt(0, 0)) + at(130 * k, g - 54, 1 * k, tree('#ffb2d6', 4)) + at(270 * k, g - 62, 0.62 * k, tree('#ffd9ea', 6)),
-    front: (W, H, g) => vol(scallop(20, g + 40, 108, 54, 11, 3), '#5fb85c', { w: 12 }) + vol(scallop(W - 10, g + 46, 100, 56, 11, 5), '#5fb85c', { w: 12 }) + [[14, 20], [62, 8], [92, 44], [30, 62]].map(([x, y], i) => flower(x, g + y, ['#ff8fc4', '#fff', '#ffd84d', '#ff8fc4'][i], 1.1) + flower(W - x, g + y + 6, ['#fff', '#ff8fc4', '#ff8fc4', '#ffd84d'][i], 1.1)).join('') },
-  tower: { season: 'spring', sky: ['#58b4f7', '#a9dfff', '#eafaff'], low: true, back: (W, g, k) => cloud(W * 0.22, 200, 1.5, 0) + cloud(W * 0.56, 330, 1.1, 0) + at(W - 200 * k, g - 6, 1.3 * k, towerArt(0, 0)) + letter(170 * k, g - 330 * k, 0.95 * k, -14) + letter(300 * k, g - 250 * k, 0.6 * k, 12) + letter(92 * k, g - 190 * k, 0.7 * k, 8) + line(`M${60 * k} ${g - 290 * k}q30-24 60 0M${196 * k} ${g - 222 * k}q26-20 52 0`, '#fff', 6, 0.9),
-    front: (W, H, g) => at(66, g + 40, 1.15, post(0, 0, 'A–Ž')) + flower(150, g + 60, '#ffd84d', 1.1) + flower(W - 60, g + 70, '#ff8fc4', 1.2) + flower(W - 116, g + 96, '#c7a6ff', 1) },
-  market: { season: 'spring', sky: ['#ffd98a', '#fff0c4', '#fffbe8'], back: (W, g, k) => at(W - 132 * k, g + 10, 1.12 * k, marketStall(0, '#5fae5a', ['#ffcf3a', '#e2a767', '#ffcf3a', '#e2a767', '#ff9a3d'])) + at(130 * k, g + 10, 1.12 * k, marketStall(0, '#ff74b0', ['#f0463c', '#ff9a3d', '#f0463c', '#ffcf3a', '#8fd062'])),
-    front: (W, H, g) => bunting(W) + balloon(W - 40, g - 230, '#ff74b0') + balloon(34, g - 215, '#7ab8f5') + at(60, g + 78, 1.15, crate(['#f0463c', '#ff9a3d', '#8fd062'])) + at(W - 62, g + 84, 1.15, crate(['#ffcf3a', '#ffcf3a', '#e2a767'])) },
+  castle: { img: 'img/les/castle' },
+  tower: { img: 'img/les/tower' },
+  market: { img: 'img/les/market' },
 };
-const marketStall = (x, c, goods) => at(x, 0, 1, shadow(8, 6, 92, 16, 0.45) + vol(box(-72, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + vol(box(59, -146, 13, 150, 4), '#9a6440', { w: 4, sw: 4 }) + goods.map((q, k) => vol(el(-46 + k * 23, -64 - (k % 2) * 9, 12), q, { w: 4, sw: 3.5 })).join('') + vol(box(-82, -56, 164, 58, 8), '#d2935a', { w: 8, tex: line('M-82-36h164M-82-16h164', '#8a5530', 3, 0.5) }) +
-  vol(`M-72-168H72L92-104${[0, 1, 2, 3, 4, 5].map(() => 'q-15.3 22-30.7 0').join('')}Z`, '#fffaf0', { w: 10, tex: [0, 1, 2].map((k) => `<path d="M${-72 + k * 48}-168h24L${-61.4 + k * 61.4}-80h-30.7Z" fill="${c}"/>`).join('') }));
-const crate = (goods) => shadow(4, 4, 54, 11, 0.45) + goods.map((c, k) => vol(el(-24 + k * 24, -44 - (k % 2) * 8, 17), c, { w: 5, sw: 4 })).join('') + vol(box(-48, -40, 96, 42, 6), '#d2935a', { w: 6, sw: 4.5, tex: line('M-48-20h96', '#8a5530', 4, 0.6) });
 
 export function backdrop(area, tall = false) {
   const key = `bg:${area}:${tall}`; if (cache[key]) return cache[key];
@@ -268,46 +270,11 @@ export const CABIN_SURFACES = [
 ];
 export const cabinSvg = () => '<img class="room-bg" alt="" draggable="false" src="img/les/pokoj-srub.webp">';
 export const VAN_SURFACES = [
-  [345, 655, 392],  // výklopný stolek pod oknem
-  [765, 955, 252],  // police nad sítí
+  [384, 616, 366], // výklopný stolek pod oknem
+  [716, 862, 166], // police na zdi
 ];
-// Krajina za oknem karavanu: dva stejné díly vedle sebe, takže při jízdě navazují (css .land).
-const wave = (y, a, n, base) => `M0 ${base}V${y}` + Array.from({ length: 80 }, (_, i) => `L${(i + 1) * 25} ${f(y - a * Math.sin(((i + 1) / 80) * 6.2832 * n))}`).join('') + `V${base}Z`;
-const cottage = (x, y, s, roof) => at(x, y, s, vol(box(-34, -50, 68, 52, 4), '#fff0d8', { w: 7 }) + vol('M-46-46L0-92L46-46Z', roof, { w: 7 }) + `<path d="${box(-22, -36, 16, 16, 2)}" fill="#9fdcff" stroke="${INK}" stroke-width="4"/>` + vol(box(6, -28, 17, 30, 3), '#a86a3d', { w: 3, sw: 4 }));
-const lamb = (x, y, s) => at(x, y, s, line('M-14-8V6M14-8V6', INK, 7) + vol(scallop(0, -22, 26, 18, 9, 2), '#ffffff', { w: 5, sw: 4 }) + vol(el(28, -30, 11, 13), '#5a4a5e', { w: 3, sw: 4 }));
-let landUrl = '';
-const land = () => (landUrl ||= still(draw('0 0 2000 300', () =>
-  cloud(240, 60, 0.7, 0) + cloud(820, 44, 0.6, 0) + cloud(1330, 66, 0.75, 0) + cloud(1790, 48, 0.55, 0) +
-  `<path d="M860 220L1010 96L1090 160L1180 84L1330 220Z" fill="#b4d0f0"/><path d="M1010 96l-34 28l24-4l14 12l16-14l18 6ZM1180 84l-32 29l24-4l12 12l18-14l20 8Z" fill="#fff"/>` +
-  `<path d="${wave(188, 16, 3, 300)}" fill="${lin('#b9e6b0', '#8fcf94', null, 'v')}"/>` + `<path d="${wave(216, 13, 2, 300)}" fill="${lin('#d2f39c', '#83cc62', null, 'v')}" stroke="${INK}" stroke-width="3.5"/>` +
-  // rozkvetlý sad s jehňátky
-  [[110, 0.36, '#ffb2d6'], [230, 0.42, '#ffd9ea'], [380, 0.38, '#ffb2d6']].map(([x, s, c], i) => at(x, 236, s, tree(c, i + 3))).join('') + lamb(168, 264, 0.8) + lamb(304, 270, 0.95) +
-  // jezero s plachetnicí
-  vol(el(690, 250, 180, 27), '#6cc7ff', { w: 9, sw: 4 }) + line('M590 244h40M740 262h52M650 268h34', '#fff', 4, 0.8) + at(690, 246, 0.9, line('M0-10V-92', INK, 6) + vol('M6-90L48-24H6Z', '#fff6e6', { w: 4, sw: 4 }) + vol('M-6-78L-36-24H-6Z', '#f0564c', { w: 4, sw: 4 }) + vol('M-44-16H46Q36 8 22 8H-22Q-38 8-44-16Z', '#a86a3d', { w: 4 })) +
-  // vesnička
-  cottage(1040, 246, 0.84, '#f0564c') + cottage(1130, 258, 0.95, '#a07be8') + at(1220, 248, 0.9, vol(box(-20, -96, 40, 98, 3), '#fff6e6', { w: 6 }) + vol('M-28-92L0-150L28-92Z', '#4aa3d8', { w: 6 }) + `<circle cy="-66" r="11" fill="#fff" stroke="${INK}" stroke-width="4"/>` + line('M0-66V-73M0-66H5', INK, 3)) + cottage(1306, 256, 0.88, '#ff9a3d') +
-  // balón nad květinami
-  at(1560, 146, 0.8, line('M-26 30L-14 74M26 30L14 74', INK, 4) + vol('M0-76Q58-74 56-20Q50 26 18 46H-18Q-50 26-56-20Q-58-74 0-76Z', '#ff7eb6', { w: 10, tex: line('M0-78V48M-28-72Q-44-10-14 48M28-72Q44-10 14 48', '#ffe066', 9) }) + vol(box(-18, 70, 36, 24, 5), '#c98a55', { w: 4, sw: 4 })) +
-  [[1450, 258], [1500, 274], [1560, 256], [1620, 272], [1690, 260]].map(([x, y], i) => flower(x, y, ['#ff7eb6', '#ffd84d', '#c7a6ff'][i % 3], 1)).join('') + at(1800, 236, 0.5, pine('#3aa36c', 0)) + at(1870, 242, 0.62, pine('#2f9462', 0)) + at(1940, 238, 0.46, pine('#3aa36c', 0)), 'width="2000" height="300"')));
-export function vanSvg() {
-  const wood = '#e2a767', mint = '#8fd9c8', hole = (x, y, w, h, r) => `M${x + r} ${y}Q${x} ${y} ${x} ${y + r}V${y + h - r}Q${x} ${y + h} ${x + r} ${y + h}H${x + w - r}Q${x + w} ${y + h} ${x + w} ${y + h - r}V${y + r}Q${x + w} ${y} ${x + w - r} ${y}Z`;
-  const rim = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="20"/><path d="${d}" fill="none" stroke="#f4f8ff" stroke-width="11"/>`;
-  const wide = hole(290, 96, 420, 190, 34), front = 'M-20 130Q-20 128 30 128H86Q104 128 110 150L134 300Q136 318 118 318H-20Z', shine = (d) => `<path d="${d}" fill="#fff" opacity=".28"/>`;
-  return `<div class="outside"><div class="land"><img src="${land()}" alt=""><img src="${land()}" alt=""></div></div>` + draw('0 0 1000 640', () =>
-    // stěna s vyříznutými okny
-    vol('M-20-20H1020V460H-20Z' + wide + 'M-20 318H118Q136 318 134 300L110 150Q104 128 86 128H-20Z', '#fff1d6', { w: 6, sw: 0 }) + vol('M-20-20H1020V60Q1010 34 960 34H40Q-10 34-20 60Z', mint, { w: 8 }) +
-    vol('M-20 352H1020V452H-20Z', mint, { w: 8, tex: line(Array.from({ length: 21 }, (_, i) => `M${i * 50} 352V452`).join(''), '#4fa896', 3, 0.5) }) + vol(box(-20, 342, 1040, 14, 4), '#ffffff', { w: 3, sw: 4 }) +
-    `<rect y="446" width="1000" height="200" fill="${lin('#d9a06a', '#f0c48c', null, 'v')}"/>` + line([0, 1, 2, 3].map((k) => `M0 ${450 + k * k * 11 + k * 28}H1000`).join(''), '#a86a3d', 3, 0.5) + vol(box(-20, 440, 1040, 13, 4), wood, { w: 3, sw: 4 }) +
-    shine('M330 104L300 200V270L390 104ZM440 104L354 278H384L470 104Z') + rim(wide) + rim(front) +
-    // záclonky a tyč
-    line('M262 84H738', INK, 13) + line('M262 84H738', '#ffcf3a', 6) + [0, 1].map((k) => `<g ${k ? 'transform="translate(1000 0) scale(-1 1)"' : ''}>${vol('M268 86H344Q340 170 306 210Q312 260 302 304Q284 312 266 302Z', '#ff9ccb', { w: 7, tex: [[290, 116], [318, 134], [284, 160], [300, 190], [282, 226], [290, 268], [322, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".9"/>`).join('') })}${vol(box(266, 204, 44, 13, 6), '#ffcf3a', { w: 3, sw: 4 })}</g>`).join('') +
-    // palubní deska u předního okna
-    vol('M-20 330H150Q176 332 176 360V452H-20Z', '#6c95d8', { w: 9 }) + vol(box(14, 356, 66, 34, 8), '#fff6e6', { w: 4, sw: 4 }) + line('M28 382A20 20 0 0 1 66 382M47 382L58 368', '#f0564c', 4) + [106, 134].map((x, i) => vol(el(x, 372, 9), ['#ffcf3a', '#7ed06a'][i], { w: 3, sw: 4 })).join('') +
-    // výklopný stolek, police, kobereček
-    line('M500 402V520', INK, 18) + line('M500 402V520', '#d5dcec', 9) + shadow(500, 524, 70, 9) + vol(box(458, 512, 84, 12, 6), '#b9c4da', { w: 3, sw: 4 }) + vol(box(338, 392, 324, 18, 9), wood, { w: 5 }) +
-    line('M790 266v24l22-24M930 266v24l-22-24', INK, 5) + vol(box(758, 252, 204, 14, 5), wood, { w: 4, sw: 4 }) +
-    shadow(500, 604, 230, 36, 0.25) + vol(el(500, 590, 210, 36), '#7cc8f0', { w: 8 }) + vol(el(500, 588, 160, 25), '#fff6e6', { w: 5, sw: 4 }) + vol(el(500, 587, 104, 15), '#ff9ccb', { w: 4, sw: 4 }), 'class="room-bg" preserveAspectRatio="none"');
-}
+// Stěna karavanu má místo oken díry, za nimi jede krajina: stejné díly vedle sebe na sebe navazují (css .land).
+export const vanSvg = () => `<div class="outside"><div class="land">${'<img src="img/les/karavan-krajina.webp" alt="" draggable="false">'.repeat(4)}</div></div><img class="room-bg" alt="" draggable="false" src="img/les/pokoj-karavan.webp">`;
 function vanArt(x, y) { // Karavan na mapě
   return shadow(x + 6, y + 10, 172, 22, 0.5) + vol(`M${x - 150} ${y - 26}V${y - 150}Q${x - 148} ${y - 196} ${x - 98} ${y - 196}H${x + 86}Q${x + 124} ${y - 194} ${x + 138} ${y - 140}L${x + 156} ${y - 84}V${y - 26}Q${x + 154} ${y - 14} ${x + 142} ${y - 14}H${x - 138}Q${x - 150} ${y - 14} ${x - 150} ${y - 26}Z`, '#fff6e6', { w: 13, tex: `<path d="M${x - 160} ${y - 84}H${x + 170}V${y}H${x - 160}Z" fill="#7fd3c0"/>` + line(`M${x - 160} ${y - 84}H${x + 170}`, INK, 5) }) +
     vol(`M${x + 78} ${y - 166}H${x + 100}Q${x + 112} ${y - 160} ${x + 128} ${y - 98}H${x + 78}Z`, '#bfeaff', { w: 5 }) + [-118, -44].map((d) => vol(box(x + d, y - 160, 56, 48, 9), '#ffe9a0', { w: 5 }) + vol(`M${x + d} ${y - 160}h56v12q-7 9-14 0q-7 9-14 0q-7 9-14 0q-7 9-14 0Z`, '#ff8fc4', { w: 2, sw: 3.5 })).join('') + vol(box(x + 26, y - 152, 42, 134, 8), '#ff9ccb', { w: 6 }) + `<circle cx="${x + 58}" cy="${y - 82}" r="4.5" fill="${INK}"/>` +
