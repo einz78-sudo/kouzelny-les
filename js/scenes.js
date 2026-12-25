@@ -87,7 +87,7 @@ export const PLACES = {
 // Podzimní mapa je malovaný obrázek (img/les/mapa-podzim.webp) a domky na ní stojí jinde.
 // x, y = střed místa u země, lx, ly = cedule, w, h = kam se dá ťuknout, me = kde stojí hráčka, who = [kdo, x, y, velikost].
 const AUTUMN = {
-  reading: { x: 262, y: 662, lx: 250, ly: 712, w: 400, h: 370, me: [596, 640], who: ['posypka', 446, 690, 150] },
+  reading: { x: 262, y: 662, lx: 250, ly: 712, w: 400, h: 370, me: [462, 905], who: ['posypka', 446, 690, 150] },
   writing: { x: 640, y: 402, lx: 560, ly: 448, w: 470, h: 300, me: [770, 520] },
   math: { x: 1254, y: 590, lx: 1226, ly: 624, w: 520, h: 380, me: [1090, 690], who: ['kumula', 962, 566, 160] },
   house: { x: 640, y: 905, lx: 640, ly: 938, w: 390, h: 330, me: [400, 900] },

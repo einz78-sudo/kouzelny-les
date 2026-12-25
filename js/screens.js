@@ -59,7 +59,7 @@ function areaProgress(id) {
 }
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
-  skritek: [96, 800, 1], zmatlik: [320, 930, 1], chobotnicka: [905, 700, 1], brucoun: [1130, 850, 1],
+  skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [905, 700, 1], brucoun: [1130, 850, 1],
   prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
