@@ -33,7 +33,7 @@ export function mixLesson(id) {
   async function say(t, pose) { last = t; text.textContent = t; if (pose) doll.pose(pose); doll.talk(true); const ok = await speak(t, 'muchomurka'); if (last === t) doll.talk(false); return ok; }
 
   const locked = () => !!b.el.dataset.locked;
-  const b = bowl({ onReady: ready, onChange: (n) => { wash.disabled = !Object.values(n).some(Boolean); }, onFull: () => { if (!locked()) say('Miska je plná. Umyj ji a můžeš míchat znovu.'); } });
+  const b = bowl({ onReady: ready, onChange: (n) => { wash.disabled = !Object.values(n).some(Boolean); }, onFull: () => { const t = 'Miska je plná. Umyj ji a můžeš míchat znovu.'; if (!locked() && last !== t) say(t); } });
   const jars = pots(b, [...L.jars, ...(L.extra || '')], () => !locked()); for (const k of L.extra || '') jars.pot(k).classList.add('extra');
   const wash = h('button.mx-wash', { disabled: true, onclick: () => { if (locked()) return; sfx.pop(); b.wash(); } }, '💧 Umýt');
   const cards = L.cards.map((r) => h('div.mx-card', { 'data-id': r }, ...[...r].flatMap((k, i) => [i ? '+' : null, h('i', { style: `background:${color(k)}` })]), '=', h('i.res')));
