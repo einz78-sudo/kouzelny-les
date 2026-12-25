@@ -19,10 +19,10 @@ const TALK = [
   ['maluje', 'Zkus přes žlutou pastelku přejet modrou. Co vznikne?'],
 ];
 const FLAGS = ['#f29bb8', '#f7d27a', '#9fd3a0', '#9cc7ee', '#c3a8ea'];
-// Obrázky od Muchomůrky: zdobí stěnu, dokud Bibi nemá dost svých. [soubor, co na něm je, pozadí, poměr stran, oválný rám]
+// Obrázky od Muchomůrky: zdobí stěnu, dokud Bibi nemá dost svých, a ukazují, co v editoru jde. Namalované jsou jeho pastelkou a štětcem (tools/muchomurka-maluje.js).
 const HERS = [
-  ['postavy/posypka', 'Posypka', '#cdeaf6', 0.86, 1], ['ostrov', 'Kouzelný ostrov', '#bfe6ee', 1.34], ['postavy/kumula', 'Kumula', '#fbe6b8', 1], ['technika/slunce', 'sluníčko', '#d6eefb', 1, 1],
-  ['muchomurka/odpociva', 'můj odpočinek', '#e9dcf5', 1.2], ['technika/vlocka', 'vločka', '#cfe0f7', 1], ['akademie', 'moje akademie', '#f9dfe2', 0.86], ['technika/mirror', 'motýl', '#fdf0cf', 1.15, 1],
+  ['duha', 'Duhu jsem malovala štětcem, barvu po barvě.'], ['motyl', 'Motýla jsem vybarvila pastelkou.'], ['houba', 'Tahle houba má klobouk jako já. Puntíky jsem vygumovala.'], ['kytka', 'Kytky jsou pastelkou a váza štětcem.'],
+  ['snek', 'Šnečí ulita je žlutá a přes ni růžová pastelka.'], ['zmrzlina', 'Zmrzlinu jsem malovala štětcem a kornout pastelkou.'], ['noc', 'Noční oblohu jsem celou malovala štětcem.'], ['strom', 'Nejdřív strom a jablíčka až nakonec.'],
 ];
 const FULL = 9; // tolik obrázků visí na stěně vždycky
 const STYLES = ['paint', 'gold', 'mat', 'beads', 'wood', 'tape', 'dots'];
@@ -87,13 +87,13 @@ export async function galleryScreen(fresh = null) {
   const swing = (f) => { if (!calmMotion()) f.animate([0, -3.2, 2.4, -1.4, 0.6, 0].map((a) => ({ rotate: `${a}deg` })), { duration: 1500, easing: 'ease-in-out' }); };
   const own = pics.map((p, k) => {
     const n = pics.length - k; const f = h(`button.gal-frame.f-${STYLES[n % STYLES.length]}`, { 'aria-label': 'Obrázek', style: `--f:${FRAMES[n % FRAMES.length]};--r:${[-1.4, 0.9, -0.6, 1.6, 0.3][n % 5]}deg`, onclick: () => { sfx.tap(); open(p); } }, h('img', { src: url(p.thumb), alt: '', draggable: 'false' }));
-    f.ratio = 4 / 3; if (p.id === fresh) f.classList.add('fresh'); return f;
+    if (p.id === fresh) f.classList.add('fresh'); return f;
   });
-  if (!own.length) { const f = h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek')); f.ratio = 4 / 3; own.push(f); }
+  if (!own.length) { const f = h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek')); own.push(f); }
   const slots = []; for (let g = 0, x = 0; slots.length < Math.max(FULL, own.length); g++) { const { w, at } = GROUPS[g % GROUPS.length]; for (const [cx, top, ht] of at) slots.push({ x: x + cx, top, ht, end: x + w }); x += w + 0.05; }
-  const hers = HERS.slice(0, slots.length - own.length).map(([src, name, bg, ratio, round], i) => {
-    const f = h(`button.gal-frame.hers.f-${STYLES[(i * 3 + 1) % STYLES.length]}${round ? '.round' : ''}`, { 'aria-label': `Obrázek od Muchomůrky: ${name}`, style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg;--bg:${bg}`, onclick: () => { sfx.pop(); swing(f); say('maluje', `Tohle jsem malovala já. Je to ${name}.`); } }, h('img', { src: `img/${src}.webp`, alt: '', draggable: 'false' }));
-    f.ratio = ratio; return f;
+  const hers = HERS.slice(0, slots.length - own.length).map(([name, words], i) => {
+    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => { sfx.pop(); swing(f); say('maluje', words); } }, h('img', { src: `img/od-muchomurky/${name}.webp`, alt: '', draggable: 'false' }));
+    return f;
   });
   // Dokud je obrázků málo, dostane Bibi ta největší místa a Muchomůrka zbytek.
   const big = new Set((hers.length ? [...slots].sort((a, b) => (b.ht >= 0.5) - (a.ht >= 0.5)) : slots).slice(0, own.length)); const mine = [...own]; const rest = [...hers];
@@ -101,7 +101,7 @@ export async function galleryScreen(fresh = null) {
   const strip = h('div.gal-strip', ...hung.map(([, f]) => f)); const wall = h('div.gal-wall', strip);
   function hang() {
     const room = wall.clientHeight - 14; const H = Math.min(room, wall.clientWidth * 1.1); if (H < 40) return; strip.style.width = `${Math.max(...hung.map(([q]) => q.end)) * H}px`; strip.style.height = `${H}px`;
-    for (const [q, f] of hung) { const ht = q.ht * H; const pad = Math.max(5, ht * 0.065); const wd = (ht - 2 * pad) * f.ratio + 2 * pad; Object.assign(f.style, { height: `${ht}px`, width: `${wd}px`, left: `${q.x * H - wd / 2}px`, top: `${q.top * H}px`, padding: `${pad}px` }); f.style.setProperty('--p', `${pad}px`); }
+    for (const [q, f] of hung) { const ht = q.ht * H; const pad = Math.max(5, ht * 0.065); const wd = (ht - 2 * pad) * (4 / 3) + 2 * pad; Object.assign(f.style, { height: `${ht}px`, width: `${wd}px`, left: `${q.x * H - wd / 2}px`, top: `${q.top * H}px`, padding: `${pad}px` }); f.style.setProperty('--p', `${pad}px`); }
   }
   const sway = setInterval(() => { if (!screen.isConnected) return clearInterval(sway); const seen = hung.map(([, f]) => f).filter((f) => { const r = f.getBoundingClientRect(); return r.left > 0 && r.right < innerWidth; }); if (seen.length && !screen.querySelector('.gal-view, .gal-pick')) swing(seen[Math.floor(Math.random() * seen.length)]); }, 5200);
 
