@@ -1,0 +1,72 @@
+// Hudební altán: volné hraní s Tónikem a cesta do Hudební akademie. Hraje se bez bodů a bez limitu.
+// Nástroje přibývají podle dokončených lekcí (opens v js/data/music.js), xylofon je otevřený vždycky.
+import { h, show, cheer, setRich, wait } from './ui.js';
+import { S, save, personalize } from './state.js';
+import { speak, sfx, stop } from './speech.js';
+import { nav } from './nav.js';
+import { puppet } from './puppet.js';
+import { academyScreen } from './academy.js';
+import { STEPS } from './data/music.js';
+import { musicPic } from './music-art.js';
+import { fan } from './xylophone.js';
+import { drum, triangle } from './tones.js';
+
+const POSE = { postoj: 'tonik', maluje: 'tonik-hraje', napad: 'tonik-troubi', premysli: 'tonik-posloucha', odpociva: 'tonik-spi' };
+export function music() { const s = S(); return (s.music ||= { seen: {}, prog: {}, done: {}, facts: {}, song: null }); }
+export const MUSIC = {
+  steps: STEPS, me: music, finished: (id) => { const m = music(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Tónik', who: 'tonik', pose: (p) => POSE[p] || p, icon: musicPic, open: () => nav.musicAcademy(), lesson: (id) => nav.musicLesson(id),
+  title: '🎓 Hudební akademie', back: ['Zpět do altánu', () => nav.music()], cls: '.mu-hall',
+  hello: 'Vítej v Hudební akademii! Tady spolu zjistíme, jak hudba funguje. Začneme tichem.', soon: 'Tuhle lekci teprve chystám.',
+};
+export const musicAcademy = () => academyScreen(MUSIC);
+
+const TALK = [
+  ['maluje', 'Zahraj si na můj ocas! Každý kámen zní jinak.'],
+  ['napad', 'Zkus po kamenech přejet prstem. Tónů se rozezní celá řada!'],
+  ['premysli', 'Který kámen zní nejhlouběji? Podívej se, jak je dlouhý.'],
+  ['postoj', 'Zkus zahrát, jak padá déšť. A potom, jak dupe medvěd.'],
+];
+const MAX = 90; // nejdelší nahrávka v sekundách
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function musicScreen() {
+  stop(); const me = music(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]);
+  const doll = puppet('tonik', 'Tónik'); const text = h('span'); let last = ''; let turn = 0;
+  async function say(pose, t) { last = t; text.textContent = personalize(t); doll.pose(POSE[pose]); doll.react(); doll.talk(true); await speak(t, 'tonik'); if (last === t) doll.talk(false); }
+  const leave = (go) => () => { halt(); stop(); sfx.tap(); go(); };
+
+  // ---- Nahrávání: zapíše se, co a kdy Bibi zahrála, takže se to přehraje přesně stejně ----
+  let rec = null; let playing = 0;
+  const heard = (what) => { floatNote(what); if (!rec) return; const t = (performance.now() - rec.from) / 1000; if (t > MAX) return finish(); rec.list.push([Math.round(t * 1000) / 1000, what]); };
+  const recBtn = h('button.btn.mu-rec', { onclick: () => { if (rec) finish(); else { halt(); stop(); rec = { from: performance.now(), list: [] }; labels(); } } });
+  const playBtn = h('button.btn.mu-play', { onclick: () => (playing ? halt() : replay()) });
+  function labels() { setRich(recBtn, rec ? '⏹️ Hotovo' : '● Nahrát'); recBtn.classList.toggle('on', !!rec); setRich(playBtn, playing ? '⏹️ Zastavit' : '▶ Přehrát'); playBtn.hidden = !!rec || !me.song?.length; }
+  function finish() { if (!rec) return; const list = rec.list; rec = null; if (list.length) { const from = list[0][0]; me.song = list.map(([t, w]) => [Math.round((t - from) * 1000) / 1000, w]); save(); say('napad', 'Mám to! Chceš si to poslechnout?'); } labels(); }
+  function halt() { playing = 0; if (rec) finish(); else labels(); }
+  async function replay() {
+    const run = (playing = Date.now()); stop(); labels(); doll.pose('tonik-posloucha'); const from = performance.now();
+    for (const [t, what] of me.song) { await wait(Math.max(0, t * 1000 - (performance.now() - from))); if (playing !== run || !screen.isConnected) return; play(what); }
+    await wait(700); if (playing === run) { playing = 0; labels(); doll.react(); }
+  }
+  const play = (what) => { if (what === 'b') { drum(); cheer(tools.buben, false); } else if (what === 't') { triangle(); cheer(tools.triangl, false); } else xylo.hit(what); floatNote(what); };
+
+  // ---- Nástroje ----
+  const xylo = fan(heard);
+  // Nástroj, který teprve otevře lekce, je vidět jen slabě a po ťuknutí řekne, kde ho Bibi získá.
+  function tool(what, name, sound, code) {
+    const open = has(what); const step = STEPS.find((t) => t.opens === what);
+    const b = h(`button.mu-tool.${what}${open ? '' : '.later'}`, { 'aria-label': name }, h('img', { src: `img/hudba/${what}.webp`, alt: '', draggable: 'false' }));
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!open) { sfx.pop(); return void say('premysli', `${name} ti otevře lekce ${step.name}.`); } sound(); cheer(b, false); heard(code); }); return b;
+  }
+  const tools = { triangl: tool('triangl', 'Triangl', triangle, 't'), buben: tool('buben', 'Bubínek', drum, 'b') };
+  function floatNote(what) { // nad altánem vyletí nota, vysoké tóny letí výš
+    if (calm()) return; const n = h('i.mu-float', '🎵'); n.style.left = `${typeof what === 'number' ? 30 + what * 6 : what === 'b' ? 86 : 16}%`; screen.append(n);
+    n.animate([{ transform: 'translateY(0) scale(.5)', opacity: 0 }, { transform: 'translateY(-60px) scale(1)', opacity: 1, offset: 0.25 }, { transform: `translate(${Math.random() * 60 - 30}px, ${-170 - (typeof what === 'number' ? what * 16 : 0)}px) rotate(${Math.random() * 40 - 20}deg)`, opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => n.remove();
+  }
+
+  const boy = h('button.mu-boy', { 'aria-label': 'Tónik', onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
+  const screen = h('div.screen.mus', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🎵 Hudební altán'), h('div.spacer'), has('nahravani') ? h('div.mu-tape', recBtn, playBtn) : null, h('button.btn.green.mu-school', { onclick: leave(() => nav.musicAcademy()) }, '🎓 Hudební akademie')),
+    h('div.mu-stage', tools.triangl, xylo.el, tools.buben), h('div.mu-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
+  show(screen); labels();
+  if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Tónik. Můj ocas je xylofon. Zahraj si na něj!'); } else say(...TALK[Math.floor(Math.random() * TALK.length)]);
+}

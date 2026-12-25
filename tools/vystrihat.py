@@ -29,6 +29,8 @@ SHEETS = {
     'srub-veci-2': (f'{G}/veci-2.jpg', None, 440),
     'kolo': (f'{G}/kola.jpg', None, 440),
     'strazci-les': (f'{G}/strazci-les.jpg', None, 440),
+    'tonik': (f'{G}/hudba.jpg', None, 640),
+    'nastroje': (f'{G}/hudba-nastroje.jpg', None, 460),
 }
 # postavy stojí v archu volně: rámeček [x0, y0, x1, y1] v podílech archu
 BOXES = {
@@ -44,15 +46,19 @@ BOXES = {
     'srub-veci-2': {'kytara': [.06, .055, .335, .345], 'sova': [.37, .065, .635, .335], 'ohen': [.72, .69, .91, .94]},
     'kolo': {'kolo': [.08, .08, .92, .92]},
     'strazci-les': {'skritek-podzim': [.08, .08, .3, .53], 'zmatlik-listi': [.39, .05, .65, .53], 'vydra': [.672, .12, .955, .52], 'trpaslik': [.08, .53, .335, .97], 'mlsalek-sala': [.38, .54, .61, .97], 'mostnik-cepice': [.69, .52, .94, .97]},
+    'tonik': {'stoji': [.028, .17, .53, .84], 'hraje': [.495, .055, .737, .395], 'troubi': [.71, .362, .972, .68], 'posloucha': [.508, .53, .72, .835], 'spi': [.728, .71, .972, .945]},
+    'nastroje': {'buben': [.11, .12, .48, .62], 'triangl': [.56, .06, .89, .6], 'palicka': [.11, .66, .48, .9], 'tycka': [.55, .67, .9, .9]},
 }
-FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
+FOLDER = {'nastroje': 'hudba', 'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
 MANY = {'bublifuk', 'chobotnicka', 'vydra', 'ohen'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
 GLOW = {'zmatlik': [.68, .04, 1, .46], 'zmatlik-listi': [.68, .04, 1, .4], 'trpaslik': [0, .4, .28, .9], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
-THIN = {'radio', 'lucerna'} # tenká anténa a drátěné ucho
+THIN = {'triangl', 'tycka', 'radio', 'lucerna'} # tenká anténa a drátěné ucho
 FLIP = {'vlacek'} # ve hře jezdí doprava
 TALL = {'krb': [.055, .26, 2]} # rovný kus komína [od, do] v podílech výšky se nahoru přidá ještě n×, ať komín dosáhne ke stropu
 # otvory: [x, y] v podílech výřezu
 HOLES = {
+    'hudba/triangl': [[.502, .131]], 'hudba/tycka': [[.865, .245]],
+    'tonik/hraje': [[.156, .497]], 'tonik/troubi': [[.186, .594], [.864, .663]], 'tonik/posloucha': [[.182, .44], [.153, .571], [.164, .698], [.358, .827], [.8, .529]], 'tonik/spi': [[.648, .158], [.731, .18], [.806, .236]],
     'palanda': [[.843, .322], [.143, .317], [.227, .32], [.42, .372], [.259, .391], [.423, .642], [.843, .598], [.146, .593], [.245, .604], [.245, .68]], 'kakao': [[.795, .626]], 'svicka': [[.82, .611]],
     'kreslo': [[.409, .16], [.485, .16], [.332, .171], [.252, .18], [.179, .186], [.624, .406], [.719, .414], [.255, .437], [.328, .434], [.719, .62], [.325, .634], [.518, .674], [.599, .674], [.398, .694], [.752, .72], [.387, .78]],
     'kolo': [[.409, .281], [.591, .281], [.279, .41], [.72, .41], [.499, .501], [.278, .592], [.721, .593], [.409, .721], [.591, .722]],

@@ -15,38 +15,46 @@ export function academy() {
 }
 export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] = 1; save(); }
 
-export function academyScreen() {
-  stop(); const me = academy(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
+// Akademie = průvodce, seznam lekcí a uložený postup. Hudební akademie (js/music.js) má vlastní, obrazovka i základ lekcí (js/parts.js) jsou společné.
+export const ART = {
+  steps: STEPS, me: academy, finished, name: 'Muchomůrka', who: 'muchomurka', pose: (p) => p, icon: (id) => `img/technika/${id}.webp`, open: () => nav.academy(), lesson: (id) => nav.lesson(id),
+  title: '🎓 Akademie umění', back: ['Zpět do galerie', () => nav.gallery()],
+  hello: 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.', soon: 'Tuhle lekci teprve chystám.',
+};
+
+export function academyScreen(school = ART) {
+  const { steps: STEPS, icon } = school; const first = STEPS[0].id;
+  stop(); const me = school.me(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
   const next = STEPS.find((t) => open(t) && !known(t.id));
-  const doll = puppet('postoj', 'Muchomůrka'); const text = h('span'); let last = '';
-  async function say(t, pose = 'postoj') { last = t; text.textContent = t; doll.pose(pose); doll.react(); doll.talk(true); await speak(t, 'muchomurka'); if (last === t) doll.talk(false); }
+  const doll = puppet(school.pose('postoj'), school.name); const text = h('span'); let last = '';
+  async function say(t, pose = 'postoj') { last = t; text.textContent = t; doll.pose(school.pose(pose)); doll.react(); doll.talk(true); await speak(t, school.who); if (last === t) doll.talk(false); }
   const leave = (go) => { stop(); sfx.tap(); go(); };
 
-  const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${open(t) && begun(t.id) ? '.part' : ''}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i]};--p:${Math.max(0.08, me.prog[t.id] || 0)}`, onclick: () => {
-    if (open(t)) return leave(() => nav.lesson(t.id)); sfx.pop();
-    say(t.lesson ? `Nejdřív dokonči lekci ${STEPS.find((q) => q.id === t.need).name}.` : `${t.name}. Tuhle lekci teprve chystám.`, 'premysli');
-  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'hotovo' }, '✓') : !t.lesson ? h('small', 'chystá se') : open(t) && begun(t.id) ? h('small', 'rozdělané') : null));
+  const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${open(t) && begun(t.id) ? '.part' : ''}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i % PAINT.length]};--p:${Math.max(0.08, me.prog[t.id] || 0)}`, onclick: () => {
+    if (open(t)) return leave(() => school.lesson(t.id)); sfx.pop();
+    say(t.lesson ? `Nejdřív dokonči lekci ${STEPS.find((q) => q.id === t.need).name}.` : `${t.name}. ${school.soon}`, 'premysli');
+  } }, h('span.ac-tray', h('img', { src: icon(t.id), alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'hotovo' }, '✓') : !t.lesson ? h('small', 'chystá se') : open(t) && begun(t.id) ? h('small', 'rozdělané') : null));
   const line = h('div.ac-line'); const path = h('div.ac-path', line, ...steps);
   // Cesta se vine tam a zpátky; kolik je zastávek v řadě, záleží na tvaru displeje.
   function lay() {
-    const w = path.clientWidth; const ht = path.clientHeight; if (!w || !ht) return; const cols = w > ht * 1.15 ? 5 : 3; const rows = Math.ceil(STEPS.length / cols);
+    const w = path.clientWidth; const ht = path.clientHeight; if (!w || !ht) return; const cols = w > ht * 1.15 ? Math.ceil(STEPS.length / 2) : 3; const rows = Math.ceil(STEPS.length / cols);
     const at = STEPS.map((_, i) => { const r = (i / cols) | 0; const c = i % cols; return [((r % 2 ? cols - 1 - c : c) + 0.5) * (w / cols), (r + 0.44) * (ht / rows) + (c % 2 ? 1 : -1) * Math.min(14, ht / rows / 14)]; });
     const size = Math.min((w / cols) * 0.62, (ht / rows) * 0.62, 150); path.style.setProperty('--s', `${size}px`);
     steps.forEach((b, i) => { b.style.left = `${at[i][0]}px`; b.style.top = `${at[i][1]}px`; });
     const seg = (i) => { const [a, b] = at[i]; const [c, d] = at[i + 1]; const turn = Math.abs(a - c) < 5; const k = turn ? (a > w / 2 ? 1 : -1) * (w / cols) * 0.42 : 0; return turn ? `M${a} ${b}C${a + k} ${b + (d - b) * 0.2} ${c + k} ${d - (d - b) * 0.2} ${c} ${d}` : `M${a} ${b}Q${(a + c) / 2} ${(b + d) / 2 + (i % 2 ? 16 : -16)} ${c} ${d}`; };
-    line.innerHTML = `<svg width="${w}" height="${ht}" fill="none" stroke-linecap="round">${at.slice(1).map((_, i) => `<path d="${seg(i)}" stroke="#fff" stroke-width="${size * 0.2}" opacity=".85"/>`).join('')}${at.slice(1).map((_, i) => (known(STEPS[i].id) ? `<path d="${seg(i)}" stroke="${PAINT[i]}" stroke-width="${size * 0.14}"/>` : `<path d="${seg(i)}" stroke="#c9b6c4" stroke-width="5" stroke-dasharray="2 14"/>`)).join('')}</svg>`;
+    line.innerHTML = `<svg width="${w}" height="${ht}" fill="none" stroke-linecap="round">${at.slice(1).map((_, i) => `<path d="${seg(i)}" stroke="#fff" stroke-width="${size * 0.2}" opacity=".85"/>`).join('')}${at.slice(1).map((_, i) => (known(STEPS[i].id) ? `<path d="${seg(i)}" stroke="${PAINT[i % PAINT.length]}" stroke-width="${size * 0.14}"/>` : `<path d="${seg(i)}" stroke="#c9b6c4" stroke-width="5" stroke-dasharray="2 14"/>`)).join('')}</svg>`;
   }
 
   // Zajímavosti: každá lekce jednu přinese, dají se kdykoli znovu přečíst a poslechnout.
   function facts() {
     sfx.tap(); if (screen.querySelector('.ac-facts')) return; const mine = STEPS.filter((t) => t.fact);
     const panel = h('div.ac-facts', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Zajímavosti')),
-      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, 'muchomurka'); } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
+      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, school.who); } }, h('span.ac-tray', h('img', { src: icon(t.id), alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
     screen.append(panel);
   }
 
-  const screen = h('div.screen.ac', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do galerie', onclick: () => leave(() => nav.gallery()) }, '⬅️'), h('div.chip', '🎓 Akademie umění'), h('div.spacer'), h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
+  const screen = h(`div.screen.ac${school.cls || ''}`, h('div.topbar', h('button.icon-btn', { 'aria-label': school.back[0], onclick: () => leave(school.back[1]) }, '⬅️'), h('div.chip', school.title), h('div.spacer'), h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
     path, h('div.ac-foot', h('div.ac-girl', doll.el), h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say(last); } }, '🔊'), text)));
   show(screen); lay(); const ro = new ResizeObserver(() => { if (screen.isConnected) lay(); else ro.disconnect(); }); ro.observe(path);
-  say(known('mix') ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.');
+  say(known(first) ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : school.hello);
 }
