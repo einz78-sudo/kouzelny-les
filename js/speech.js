@@ -31,6 +31,7 @@ export async function initSpeech() {
     const r = await fetch('audio/manifest.json');
     if (r.ok) manifest = await r.json();
     setTimeout(saveVoices, 8000);
+    navigator.serviceWorker?.addEventListener('controllerchange', () => setTimeout(saveVoices, 3000)); // při prvním spuštění se hra ukládá až po chvíli
   } catch (e) { /* bez nahrávek */ }
   const load = () => { voices = (window.speechSynthesis?.getVoices() || []).filter((v) => v.lang && v.lang.toLowerCase().startsWith('cs')); };
   load();
@@ -38,20 +39,26 @@ export async function initSpeech() {
 }
 
 // Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 15 MB, jen jednou).
+let saving = false;
 async function saveVoices() {
-  if (FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
+  if (saving || FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
+  saving = true;
   try {
     const cache = await caches.open(VOICES); let failed = 0;
     const have = new Set((await cache.keys()).map((r) => r.url));
-    for (const file of new Set(Object.values(manifest))) {
-      const url = new URL(`audio/${file}`, location.href).href;
-      if (have.has(url)) continue;
-      try {
-        const r = await fetch(url, { priority: 'low' });
-        if (r.status === 200) await cache.put(url, r);
-      } catch (e) { if (++failed > 4) return; } // jeden výpadek nevadí, bez internetu se zkusí příště
-    }
+    const list = [...new Set(Object.values(manifest))].map((f) => new URL(`audio/${f}`, location.href).href).filter((u) => !have.has(u));
+    const lane = async () => {
+      while (list.length && failed < 5) {
+        const url = list.shift();
+        try {
+          const r = await fetch(url, { priority: 'low' });
+          if (r.status === 200) await cache.put(url, r);
+        } catch (e) { failed++; } // jeden výpadek nevadí, bez internetu se zkusí příště
+      }
+    };
+    await Promise.all([lane(), lane(), lane()]);
   } catch (e) { /* málo místa: zkusí se příště */ }
+  saving = false;
 }
 
 export function czechVoices() { return voices; }
