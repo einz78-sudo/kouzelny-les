@@ -218,6 +218,8 @@ export const BADGES = [
 
 // Kolik věcí se do pokoje vejde, aby v něm zůstalo místo na hraní; ostatní čekají v krabici a dají se vyměnit.
 // first = co zůstane venku, když je věcí moc (v tomhle pořadí).
+// Věci se stejným místem: vyndaná vystřídá tu, která tam stojí (když ji dítě samo nepřestavělo).
+export const TURNS = [['stojan', 'klavir', 'zidlicka'], ['vlacek', 'kocicka']];
 export const ROOM = {
   dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
   srub: { max: 7, first: ['krb', 'palanda', 'kreslo', 'stromecek', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
@@ -273,13 +275,13 @@ export const ITEMS = [
   { id: 'medvidek', e: '🧸', name: 'Medvídek', kind: 'small', x: 152, y: 382, size: 66 },
   { id: 'susenky', e: '🍪', name: 'Sušenky', kind: 'small', x: 178, y: 382, size: 56 },
   { id: 'lucerna', e: '🏮', name: 'Lucernička', kind: 'wall', x: 760, y: 170, size: 60 },
-  { id: 'zidlicka', e: '🪑', name: 'Židlička', kind: 'floor', x: 432, y: 560, size: 146 },
+  { id: 'zidlicka', e: '🪑', name: 'Židlička', kind: 'floor', x: 312, y: 552, size: 146 },
   { id: 'gauc', e: '🛋️', name: 'Gauč', kind: 'floor', x: 168, y: 632, size: 250 },
   { id: 'dort', e: '🎂', name: 'Dort', kind: 'small', x: 930, y: 200, size: 64 },
   { id: 'muffin', e: '🧁', name: 'Muffin pro Posypku', kind: 'small', x: 126, y: 382, size: 46 },
   { id: 'akvarium', e: '🐠', name: 'Akvárium', kind: 'small', x: 560, y: 402, size: 78 },
   { id: 'stojan', e: '🎨', name: 'Malířský stojan', kind: 'floor', x: 300, y: 548, size: 196 },
-  { id: 'klavir', e: '🎹', name: 'Klavír', kind: 'floor', x: 690, y: 536, size: 188 },
+  { id: 'klavir', e: '🎹', name: 'Klavír', kind: 'floor', x: 300, y: 536, size: 188 },
   { id: 'postel', e: '🛏️', name: 'Postel s nebesy', kind: 'floor', x: 850, y: 634, size: 300 },
   { id: 'radio', e: '📻', name: 'Rádio', kind: 'small', x: 126, y: 212, size: 80 },
   { id: 'bublifuk', e: '🫧', name: 'Bublifuk', kind: 'small', x: 794, y: 292, size: 60 },
@@ -287,7 +289,7 @@ export const ITEMS = [
   { id: 'divadlo', e: '🎭', name: 'Divadlo', kind: 'small', x: 458, y: 402, size: 118 },
   { id: 'kostky', e: '🧱', name: 'Kostky', kind: 'small', x: 150, y: 307, size: 66 },
   { id: 'vlacek', e: '🚂', name: 'Vláček', kind: 'small', x: 548, y: 633, size: 76 },
-  { id: 'kocicka', e: '🐱', name: 'Kočička', kind: 'small', x: 322, y: 631, size: 64 },
+  { id: 'kocicka', e: '🐱', name: 'Kočička', kind: 'small', x: 548, y: 633, size: 64 },
   // Starší věci jen na ozdobu. Nově se nevyrábějí; kdo je má, najde je v krabici a může si je vyndat.
   { id: 'kyticka', e: '🌸', name: 'Kytička', kind: 'small', x: 502, y: 402, size: 60, old: true },
   { id: 'kvetinac', e: '🪴', name: 'Květináč', kind: 'small', x: 84, y: 212, size: 64, old: true },

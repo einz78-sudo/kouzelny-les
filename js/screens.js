@@ -1,7 +1,7 @@
 import { puppet, doll } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
-import { S, save, playedToday, limitReached, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
-import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
+import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
+import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
@@ -274,13 +274,15 @@ export function houseScreen(tab = null, id = homeId) {
   s.away ||= []; // věci uklizené v krabici
   // V pokoji zůstane jen tolik věcí, aby bylo kde si hrát. fresh = právě vyrobená věc, ta zůstane vždycky.
   const { max, first } = ROOM[id]; const inRoom = () => home.items.map((i) => i.id).filter((i) => s.items.includes(i) && !s.away.includes(i));
+  const inWay = (i) => inRoom().filter((x) => x !== i && !s.itemPos2[i] && !s.itemPos2[x] && TURNS.some((t) => t.includes(i) && t.includes(x)));
   const tidyUp = (fresh) => {
     const rank = (i) => (i === fresh ? -1 : first.includes(i) ? first.indexOf(i) : 99);
+    for (const i of inRoom().sort((a, b) => rank(a) - rank(b))) if (!s.away.includes(i)) s.away.push(...inWay(i));
     s.away.push(...inRoom().sort((a, b) => rank(a) - rank(b)).slice(max));
   };
   // Jednou: přebytečné věci do krabice a velký nábytek na nová místa.
   s.airy ||= {};
-  if (!s.airy[id]) { s.airy[id] = 1; tidyUp(); for (const i of home.items) delete s.itemPos2[i.id]; save(); }
+  if (!s.airy[id]) { s.airy[id] = 1; for (const i of home.items) delete s.itemPos2[i.id]; tidyUp(); save(); }
   // Postavička hráčky měla dřív jiný klíč: její místo v pokoji se převezme.
   for (const k of Object.keys(s.itemPos2)) {
     if (k.startsWith('char:') && !['char:posypka', 'char:kumula', 'char:holka'].includes(k)) { s.itemPos2['char:holka'] ||= s.itemPos2[k]; delete s.itemPos2[k]; }
@@ -381,8 +383,9 @@ export function houseScreen(tab = null, id = homeId) {
   };
   // Hotová věc: ťuknutím dole se uklidí do krabice, dalším ťuknutím se zase vyndá.
   const putAway = (id) => {
-    if (s.away.includes(id) && inRoom().length >= max) { sfx.pop(); g.say('V pokoji už je plno. Nejdřív něco ukliď do krabice, ať máme kde si hrát.'); return; }
-    s.away = s.away.includes(id) ? s.away.filter((x) => x !== id) : [...s.away, id];
+    const swap = s.away.includes(id) ? inWay(id) : [];
+    if (s.away.includes(id) && inRoom().length - swap.length >= max) { sfx.pop(); g.say('V pokoji už je plno. Nejdřív něco ukliď do krabice, ať máme kde si hrát.'); return; }
+    s.away = s.away.includes(id) ? [...s.away.filter((x) => x !== id), ...swap] : [...s.away, id];
     save(); sfx.pop(); const left = tray.scrollLeft; houseScreen('shop'); document.querySelector('.tray-content').scrollLeft = left;
   };
   const how = () => h('div.price', s.gifts > 0 ? '🎁 Vzít si' : '🔨 Vyrobit');
