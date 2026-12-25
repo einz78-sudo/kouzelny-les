@@ -871,6 +871,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .mx-wash { position: absolute; right: -14px; bottom: 0; background: var(--cream); border: 4px solid var(--ink); border-radius: 20px; padding: 10px 16px; font-size: 21px; font-weight: 800; } .mx-wash:disabled { opacity: 0; pointer-events: none; }
 .mx-pots { display: flex; gap: 14px; justify-content: center; } .mx-pot { width: min(104px, 13vh); line-height: 0; transition: transform .2s; } .mx-pot img { width: 100%; } .mx-pot:active { transform: scale(.92); }
 .mx-pot.named { transform: translateY(-14px) scale(1.16); } .mx-pot.new { animation: mx-in .6s ease-out; } @keyframes mx-in { from { transform: translateY(40px); opacity: 0; } }
+.mx:not(.demo) .mx-pot.extra { display: none; }
 .demo .mx-wash { opacity: 0; } .demo .mx-pot { pointer-events: none; }
 .mx-drop { position: fixed; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 3px solid var(--ink); z-index: 60; pointer-events: none; }
 .mx-cards { display: flex; flex-direction: column; gap: 14px; justify-content: center; align-items: center; min-height: 0; }

@@ -14,11 +14,11 @@ const ICONS = {
   // miska, ve které se žlutá a modrá mění v zelenou
   mix: () => shadow(150, 252, 112, 16) + vol(el(150, 164, 122, 100), '#ffffff', { w: 14 }) + `<ellipse cx="150" cy="158" rx="98" ry="76" fill="#eef1f9" stroke="#b9c3dc" stroke-width="4"/>` +
     vol('M72 160Q70 104 142 98Q214 96 228 150Q210 124 166 134Q124 146 128 176Q96 200 72 160Z', '#ffd428', { w: 9 }) + vol('M228 150Q236 212 164 224Q92 228 72 160Q96 190 134 182Q176 172 172 140Q210 124 228 150Z', '#3f8be8', { w: 9 }) +
-    vol('M172 138Q196 160 172 184Q144 200 126 178Q118 152 142 140Q160 130 172 138Z', '#6cc04a', { w: 7 }) + shine('M92 138Q104 116 134 112') + shine('M190 206Q208 196 214 178', 5, 0.5) + turn(158, 168, 34, 0.86, brush('#6cc04a')) + drop(48, 62, 0.8, '#e8483a'),
-  // tři tuby a na talířku hnědá
-  more: () => shadow(150, 266, 112, 14) + vol(el(150, 212, 128, 62), '#ffffff', { w: 12 }) + `<ellipse cx="150" cy="206" rx="106" ry="46" fill="#eef1f9" stroke="#b9c3dc" stroke-width="4"/>` + vol(el(150, 206, 84, 34), '#8a5c3c', { w: 8 }) + shine('M88 200Q104 184 130 180', 5) +
-    `<path d="M92 140Q96 176 112 196" stroke="#e8483a" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M150 128V190" stroke="#ffd428" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M208 140Q204 176 188 196" stroke="#3f8be8" stroke-width="15" fill="none" stroke-linecap="round"/>` +
-    turn(90, 140, -20, 1.04, tube('#e8483a')) + turn(150, 126, 0, 1.04, tube('#ffd428')) + turn(210, 140, 20, 1.04, tube('#3f8be8')),
+    vol('M172 138Q196 160 172 184Q144 200 126 178Q118 152 142 140Q160 130 172 138Z', '#e8483a', { w: 7 }) + shine('M92 138Q104 116 134 112') + shine('M190 206Q208 196 214 178', 5, 0.5) + turn(158, 168, 34, 0.86, brush('#e8483a')) + drop(48, 62, 0.8, '#ffd428'),
+  // dvě žluté tuby, jedna modrá a na talířku žlutozelená, stejně jako v předvedení
+  more: () => shadow(150, 266, 112, 14) + vol(el(150, 212, 128, 62), '#ffffff', { w: 12 }) + `<ellipse cx="150" cy="206" rx="106" ry="46" fill="#eef1f9" stroke="#b9c3dc" stroke-width="4"/>` + vol(el(150, 206, 84, 34), '#a9cf45', { w: 8 }) + shine('M88 200Q104 184 130 180', 5) +
+    `<path d="M92 140Q96 176 112 196" stroke="#ffd428" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M150 128V190" stroke="#ffd428" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M208 140Q204 176 188 196" stroke="#3f8be8" stroke-width="15" fill="none" stroke-linecap="round"/>` +
+    turn(90, 140, -20, 1.04, tube('#ffd428')) + turn(150, 126, 0, 1.04, tube('#ffd428')) + turn(210, 140, 20, 1.04, tube('#3f8be8')),
   // vějíř destiček od tmavé ke světlé
   shade: () => at(150, 250, 0.84, shadow(0, 6, 90, 12) + ['#1f3a70', '#2c62b4', '#3f8be8', '#8fc0f6', '#dcecfd'].map((c, i) => turn(0, 0, -48 + i * 24, 1, vol(box(-31, -214, 62, 190, 12), '#fff6e4', { w: 6 }) + vol(box(-22, -204, 44, 138, 7), c, { w: 7 }) + shine('M-13-194V-120', 4, 0.45))).join('') + vol(el(0, -12, 17), '#f2c84e', { w: 5 })),
   // půl slunce, půl sněhová vločka

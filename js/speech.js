@@ -137,6 +137,11 @@ function playFile(file, rate = 1) {
   });
 }
 
+// Cizí jména čte český hlas po písmenkách, proto dostane jejich výslovnost. Na displeji zůstává správný pravopis.
+// Každé nové cizí jméno v textech patří i sem, v tom pádu, ve kterém ve větě je. Totéž platí při generování nahrávek.
+const SAID = { 'Claude Monet': 'Klód Mone' };
+export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.replaceAll(name, how), t);
+
 // Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
 export async function speak(text, who = 'narrator', slow) {
   stop();
@@ -158,7 +163,7 @@ function tts(text, who) {
   const synth = window.speechSynthesis;
   if (!synth) return Promise.resolve();
   return new Promise((res) => {
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(said(text));
     u.lang = 'cs-CZ';
     const v = pickVoice();
     if (v) u.voice = v;

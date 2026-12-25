@@ -9,14 +9,15 @@ import { academy } from '../academy.js';
 import { STEPS } from '../data/academy.js';
 import { bowl, pots, fling, POTS, mixColor, mixName } from '../bowl.js';
 
-// jars = kelímky, name = které se na začátku pojmenují, demo = [kapky, co Muchomůrka řekne], cards = recepty k objevení, row = řada odstínů
+// jars = kelímky Bibi, name = které se na začátku pojmenují, demo = [kapky, co Muchomůrka řekne], cards = recepty k objevení, row = řada odstínů
+// Pravidlo: co Muchomůrka předvede (demo), nesmí být mezi cards ani v dalších lekcích, Bibi objevuje jen nové věci. extra = kelímky jen pro předvedení.
 const LESSONS = {
-  mix: { jars: 'ryb', intro: 'Mám tři barvy.', name: 'ryb', demo: [['yb', 'Žlutá a modrá. Vznikla zelená.']], cards: ['yb', 'ry', 'rb'],
-    start: 'Teď ty. Ťukni na dvě barvy a zamíchej je v misce.', all: 'Ze tří barev vznikly další tři.' },
-  more: { jars: 'ryb', intro: 'Dvě barvy už míchat umíš. Co když jich bude víc?', name: '', demo: [['ryb', 'Červená, žlutá a modrá dohromady. Vznikla hnědá.'], ['yyb', 'Dvě kapky žluté a jedna modré. Vznikla žlutozelená.']], cards: ['ryb', 'yyb', 'ryy', 'rbb'],
-    start: 'Teď ty. Zkus tři kapky. Záleží na tom, které barvy je v misce víc.', all: 'Stačí jedna kapka navíc a barva se změní.' },
-  shade: { jars: 'rybwk', intro: 'Dnes přidáme bílou a černou.', name: 'wk', demo: [['bw', 'Modrá a bílá. Vznikla světle modrá.'], ['bk', 'Modrá a černá. Vznikla tmavě modrá.']], cards: ['bw', 'bk', 'rw', 'rk'], row: true,
-    start: 'Teď ty. Vyber si barvu a udělej ji světlejší nebo tmavší.', all: 'Bílá barvu zesvětlí, černá ztmaví. Zkus celou řadu od tmavé ke světlé.' },
+  mix: { jars: 'ryb', extra: 'wk', intro: 'Ukážu ti, jak se míchají barvy.', name: '', demo: [['wk', 'Bílá a černá. Vznikla šedá.']], cards: ['yb', 'ry', 'rb'],
+    start: 'Teď ty. Máš červenou, žlutou a modrou. Vyber dvě a zjisti, co vznikne.', all: 'Ze tří barev vznikly další tři.' },
+  more: { jars: 'ryb', intro: 'Dvě barvy už míchat umíš. Co když jich bude víc?', name: '', demo: [['yyb', 'Dvě kapky žluté a jedna modré. Vznikla žlutozelená.']], cards: ['ryb', 'rry', 'rbb', 'ybb'],
+    start: 'Teď ty. Zkus jiné tři kapky. Záleží na tom, které barvy je v misce víc.', all: 'Stačí jedna kapka navíc a barva se změní.' },
+  shade: { jars: 'rybwk', intro: 'Dnes přidáme bílou a černou.', name: 'wk', demo: [['bw', 'Modrá a bílá. Vznikla světle modrá.'], ['bk', 'Modrá a černá. Vznikla tmavě modrá.']], cards: ['rw', 'rk', 'yw', 'yk'], row: true,
+    start: 'Teď ty. Zkus červenou nebo žlutou. Udělej ji světlejší nebo tmavší.', all: 'Bílá barvu zesvětlí, černá ztmaví. Zkus celou řadu od tmavé ke světlé.' },
 };
 const color = (k) => POTS.find((p) => p[0] === k)[1];
 const key = (n) => { // recept v nejmenším tvaru: dvě žluté a dvě modré je totéž co jedna a jedna
@@ -33,7 +34,7 @@ export function mixLesson(id) {
 
   const locked = () => !!b.el.dataset.locked;
   const b = bowl({ onReady: ready, onChange: (n) => { wash.disabled = !Object.values(n).some(Boolean); }, onFull: () => { if (!locked()) say('Miska je plná. Umyj ji a můžeš míchat znovu.'); } });
-  const jars = pots(b, [...L.jars], () => !locked());
+  const jars = pots(b, [...L.jars, ...(L.extra || '')], () => !locked()); for (const k of L.extra || '') jars.pot(k).classList.add('extra');
   const wash = h('button.mx-wash', { disabled: true, onclick: () => { if (locked()) return; sfx.pop(); b.wash(); } }, '💧 Umýt');
   const cards = L.cards.map((r) => h('div.mx-card', { 'data-id': r }, ...[...r].flatMap((k, i) => [i ? '+' : null, h('i', { style: `background:${color(k)}` })]), '=', h('i.res')));
   const fill = () => cards.forEach((c) => { const made = me.made[c.dataset.id]; const r = c.querySelector('.res'); r.textContent = made ? '' : '?'; r.style.background = made || ''; });
