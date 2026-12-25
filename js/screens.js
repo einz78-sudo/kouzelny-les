@@ -9,7 +9,6 @@ import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked }
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
-import { CURSIVE } from './data/cursive.js';
 import { speak, sfx, stop, czechVoices, loadOwn, OWN } from './speech.js';
 import { nav } from './nav.js';
 import { pic, badgePic } from './pics.js';
@@ -471,11 +470,18 @@ export async function parentScreen() {
   const screen = h('div.screen.parent', h('div.topbar', back, h('div.spacer'), h('div', { style: 'font-size:20px;font-weight:800' }, 'Rodičovský koutek')), content);
   show(screen);
 
-  // Přehled
+  // Co jde samo, co se plete a co dlouho odpočívá (js/overview.js), a pracovní listy (js/sheet-screen.js). Načítá se až tady.
+  const [ov, sheets] = await Promise.all([import('./overview.js'), import('./sheet-screen.js')]).catch(() => []); // bez internetu před uložením hry: zbytek koutku jede dál
+  if (!screen.isConnected) return;
+  const print = (id, items) => { sfx.tap(); sheets.sheetScreen([{ id, focus: items }]); };
+  if (ov) content.append(h('h2', 'Jak jde učení'), h('p.ov-note', 'Není to známka, jen podklad pro rodiče. Všechno zůstává v tomhle iPadu.'), ...ov.overviewPanels(print), ov.details(),
+    h('h3', 'Pracovní listy k vytištění'), sheets.sheetPanel());
+
+  // Kde v lese je
   const doneNodes = Object.values(s.nodes).filter((n) => n.stars).length;
   const totalNodes = Object.values(AREAS).reduce((a, x) => a + x.nodes.length, 0);
-  content.append(h('h2', 'Přehled'), h('div.panel',
-    h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnes hrála ${fmt(playedToday())}`),
+  content.append(h('h3', 'Cesta lesem'), h('div.panel',
+    h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnešní hraní ${fmt(playedToday())}`),
     h('div', `Zachránění mazlíčci: ${Object.keys(s.pets || {}).length} z ${PETS.length} · Strážci: ${s.bosses.length}`),
     h('div', ...Object.values(AREAS).map((a) => h('div', `${a.name} (${a.subject.toLowerCase()}): ${areaProgress(a.id)}`)))));
 
@@ -491,29 +497,6 @@ export async function parentScreen() {
     const days = [...(s.planLog || []), ...(p.begun ? [{ date: p.date, done: [...p.done, ...p.todo.filter((c) => c?.did)].map((c) => c.k), left: p.todo.filter((c) => c && !c.did).map((c) => c.k), fun: p.fun }] : [])].slice(-7).reverse();
     content.append(h('h3', 'Plány dne'), h('div.panel', ...(days.length ? days.map((d) => h('div', h('b', `${Number(d.date.slice(8))}. ${Number(d.date.slice(5, 7))}. `), [d.done.length && `hotovo: ${names(d.done)}`, d.left.length && `zbylo: ${names(d.left)}`, d.fun && `nejvíc bavilo: ${CARDS[d.fun].name}`].filter(Boolean).join(' · '))) : [h('div', 'Zatím žádný plán.')])));
   }
-
-  // Co teď procvičovat
-  const rate = Object.entries(s.stats).filter(([, v]) => v.ok + v.err >= 2).map(([k, v]) => [k, v.err / (v.ok + v.err)]).filter(([, r]) => r > 0.3).sort((a, b) => b[1] - a[1]);
-  const weak = (...pre) => rate.filter(([k]) => pre.some((p) => k.startsWith(p))).slice(0, 6).map(([k]) => k.slice(k.indexOf(':') + 1).replace(/^10-(\d+)$/, 'doplnit $1 do 10').replace('-', ' − ').replace('+', ' + '));
-  const tips = [
-    ['Písmena a slabiky', weak('r:', 's:'), 'Hledejte spolu doma věci, které na ně začínají.'],
-    ['Slova', weak('wd:', 'wb:', 'ph:'), 'Napište je na lístečky a přiřaďte k věcem nebo obrázkům.'],
-    ['Psaní', weak('w:', 'd:'), 'Zkuste je prstem do mouky nebo krupice.'],
-    ['Příklady', weak('ex:', 'sp:'), 'Vyložte je z fazolí nebo knoflíků, po pěti v řadě.'],
-  ].filter(([, items]) => items.length);
-  content.append(h('h3', 'Co si teď zopakovat'), h('div.panel', ...(tips.length
-    ? tips.map(([t, items, tip]) => h('p', { style: 'margin:6px 0' }, h('b', `${t}: `), `${items.join(', ')}. ${tip}`))
-    : [h('div', 'Zatím nic zvláštního. Objeví se tu, co se {jmeno} plete, a nápad, jak to zkusit i bez iPadu.')])));
-
-  // Písmena
-  const cell = (key, label) => {
-    const st = s.stats[key]; const tot = st ? st.ok + st.err : 0;
-    const cls = !tot ? '' : st.err / tot > 0.3 ? '.bad' : '.good';
-    return h('div' + cls, label, h('small', tot ? `${st.ok}✓ ${st.err}✗` : '–'));
-  };
-  content.append(h('h3', 'Čtení – malá písmena (zelená = jde, červená = chybuje)'), h('div.panel', h('div.letter-grid', ...ALL_LETTERS.map((l) => cell(`r:${l}`, l)))));
-  content.append(h('h3', 'Psaní – psací písmena'), h('div.panel', h('div.letter-grid', ...Object.keys(CURSIVE).map((l) => cell(`w:${l}`, l)))));
-  content.append(h('h3', 'Počítání – čísla'), h('div.panel', h('div.letter-grid', ...Array.from({ length: 21 }, (_, n) => cell(`m:${n}`, n)))));
 
   // Hlásky vlastním hlasem: když Posypčina nezní dobře, namluví ji někdo doma.
   const ownBox = h('div.letter-grid.sounds');
