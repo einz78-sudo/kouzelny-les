@@ -34,6 +34,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   const next = h('button.btn.green.wc-next', { hidden: true, onclick: () => { sfx.tap(); next.act(); } });
   // Tlačítko dál: bez act vede na další část, v poslední části lekci dokončí
   L.offer = (label, act) => { next.replaceChildren(label); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
+  L.finish = () => finish();
   L.hideNext = () => { next.hidden = true; };
   async function finish() {
     next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin');
