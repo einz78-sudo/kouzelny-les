@@ -1,6 +1,8 @@
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
-import { S, addTime, giveBadge, limitReached } from './state.js';
+import { S, addTime, giveBadge, limitReached, today } from './state.js';
+import { planOn, playState } from './plan.js';
+import { planScreen } from './planner.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
 import { meadowScreen } from './modules/meadow.js';
 import { worldScreen } from './world.js';
@@ -17,17 +19,20 @@ nav.paint = (id) => { inParent = false; paintScreen(typeof id === 'string' ? id 
 nav.map = (ch) => { inParent = false; if (limitReached()) return enoughScreen(); mapScreen(typeof ch === 'number' ? ch : undefined); };
 nav.area = (id) => { inParent = false; if (limitReached()) return enoughScreen(); areaScreen(id); };
 nav.node = (id, n) => { inParent = false; letterDone(); openNode(id, n); };
-nav.house = (id = 'dum') => { inParent = false; houseScreen('shop', id); };
+nav.plan = (o) => { inParent = false; planScreen(o); };
+// Domeček a Palouček se otevírají podle plánu dne; když na ně není řada, ukáže se tabulka.
+nav.house = (id = 'dum') => { inParent = false; const st = playState('house'); if (st === 'open') houseScreen('shop', id); else planScreen({ why: st, k: 'house', id }); };
 nav.parent = () => { inParent = true; parentScreen(); };
 nav.enough = () => { inParent = false; enoughScreen(); };
-nav.meadow = (id) => { inParent = false; meadowScreen(id); };
+nav.meadow = (id) => { inParent = false; const st = playState('meadow'); if (st === 'open') meadowScreen(id); else planScreen({ why: st, k: 'meadow' }); };
 
 // Počítání času hraní (jen když je hra vidět a nejsme v rodičovském koutku)
 // a jen když si dítě v poslední minutě hrálo, takže otevřená a opuštěná hra se nepočítá.
 let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
-  const resting = document.querySelector('.screen.enough, .screen.worldscr, .screen.gal, .screen.ptscr');
+  // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;
@@ -40,6 +45,7 @@ setInterval(() => {
 // Jakmile je zase čas na hraní, vrátíme se na začátek.
 const wakeUp = () => {
   if (document.visibilityState === 'visible' && document.querySelector('.screen.enough') && !limitReached()) nav.start();
+  const board = document.querySelector('.screen.planscr'); if (board && board.dataset.day !== today()) nav.start(); // nový den, nová tabulka
 };
 document.addEventListener('visibilitychange', wakeUp);
 addEventListener('pageshow', wakeUp);

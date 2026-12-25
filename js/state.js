@@ -7,7 +7,9 @@ const fresh = () => ({
   nodes: {},          // id -> { stars, plays, firstAt }
   basket: null,       // košík s materiálem na vyrábění (js/basket.js), naplní se při prvním otevření
   gifts: 0,           // věci do domečku, které si dítě může vzít bez vyrábění
-  playLeft: null,     // kolik sekund hraní v domečku a na Paloučku zbývá (js/playtime.js)
+  plan: null,         // dnešní plán (js/plan.js)
+  planLog: [],        // minulé plány pro rodičovský koutek
+  bonus: 0,           // minuty hraní nasbírané ještě před plánováním, nabídnou se jednou navíc
   album: [],          // emoji zvířátek, která v lese ožila
   badges: [],
   items: [],          // věci v domečku
