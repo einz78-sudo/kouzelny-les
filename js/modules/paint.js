@@ -9,6 +9,7 @@ import { bowl, pots, mixColor } from '../bowl.js';
 import { sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { draw, vol, line, box } from '../art.js';
+import { shapeBoard, pale, pathOf, place } from '../shapes.js';
 import { savePic, getPic } from '../pictures.js';
 import { overpaint, putAway } from '../mixing.js';
 
@@ -177,6 +178,19 @@ export async function paintScreen(id = null, page = null, open = false) {
   const tools = kinds.map((t) => btn(TOOLS[t].name, '', () => { mine.tool = t; sfx.tap(); paintUi(); }, '.pt-tool'));
   const sizes = [0, 1, 2].map((n) => btn(['Tenká', 'Střední', 'Silná'][n], '<i></i>', () => { mine.size = n; sfx.tap(); paintUi(); }, '.pt-size'));
   const inks = COLORS.map((_, k) => h('button.pt-ink', { onclick: () => { mine.color = SETS[mine.set][k][0]; if (!inked()) mine.tool = lastInk; sfx.tap(); paintUi(); } }));
+  // ---- Pomocné tvary: otevře je lekce Kreslení z tvarů. Leží nad papírem, do obrázku se neotisknou. ----
+  const helps = !!learned.shapes; let guide = null; let guideB = null; let guideBar = null;
+  function guideMode(mode) { // edit = tvary se skládají, draw = kreslí se podle nich, off = schované
+    pic.guideOff = mode === 'off'; guide.el.className = `shb pt-guide ${mode}`; guideBar.hidden = mode !== 'edit'; guideB.classList.toggle('on', mode === 'edit'); if (mode !== 'edit') guide.select(null);
+  }
+  if (helps) {
+    pic.guide ||= []; if (open === 'tvary' && !pic.guide.length) for (const s of academy().shapes?.made || []) pic.guide.push({ ...s, x: W / 2 + (s.x - 240) * 3.5, y: H / 2 + (s.y - 200) * 3.5, w: s.w * 3.5, h: s.h * 3.5 }); // skládačka z lekce
+    guide = shapeBoard({ w: W, h: H, size: 420, items: pic.guide, art: (s) => pale(s, 9), onChange: () => { guideMoved = true; } }); sheet.append(guide.el);
+    guideB = btn('Pomocné tvary', draw('-50 -50 100 100', () => place({ x: -14, y: 14 }, vol(pathOf({ k: 'kruh', w: 56, h: 56 }), '#8fc4ee', { w: 5, ink: '#5b3a52' })) + place({ x: 16, y: -12 }, vol(pathOf({ k: 'troj', w: 58, h: 52 }), '#ffd45e', { w: 5, ink: '#5b3a52' }))), () => { sfx.tap(); guideMode(guideBar.hidden ? 'edit' : 'draw'); });
+    const go = (label, mode) => h(`button.btn${mode === 'draw' ? '.green' : ''}`, { onclick: () => { sfx.tap(); guideMode(mode); } }, label);
+    guideBar = h('div.pt-guidebar', guide.tiles, guide.acts, h('div.pt-guidego', go('Kreslit podle nich', 'draw'), go('Schovat', 'off'))); desk.append(guideBar);
+  }
+  let guideMoved = false;
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
   // ---- Míchací paleta: otevře se, až Bibi dokončí lekci Míchání barev; bílá a černá přibudou s lekcí Světlejší a tmavší ----
@@ -283,7 +297,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   let closing = false;
   async function close() {
     if (closing) return; closing = true; if (stroke) commit(); sfx.tap();
-    const touched = dirty > 0; const ok = await store();
+    if (guideMoved && old) dirty++; const touched = dirty > 0; const ok = await store();
     if (!ok && !note.dataset.seen) { note.dataset.seen = 1; closing = false; return; } // podruhé už pustí ven i bez uložení
     document.removeEventListener('visibilitychange', hidden); ro.disconnect();
     for (const cv of [paper, wet, shown, mixed]) cv.width = cv.height = 0; putAway(); // Safari jinak paměť pláten drží
@@ -291,12 +305,12 @@ export async function paintScreen(id = null, page = null, open = false) {
   }
 
   const screen = h('div.screen.ptscr',
-    h(`div.pt-bar.pt-left${kinds.length > 3 ? '.four' : ''}`, done, h('div.pt-gap'), ...tools, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
+    h(`div.pt-bar.pt-left${kinds.length + helps > 4 ? '.five' : kinds.length + helps > 3 ? '.four' : ''}`, done, h('div.pt-gap'), ...tools, guideB, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
     desk, h(`div.pt-bar.pt-right${known ? '.more' : ''}${setB ? '.sets' : ''}`, palB, setB, ...inks), note);
   // Dlaň při malování nesmí omylem zmáčknout tlačítko na kraji.
   screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);
   const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
   const ro = new ResizeObserver(fit); ro.observe(desk);
-  paintUi(); show(screen); fit(); if (open === true && known) mixer();
+  paintUi(); show(screen); fit(); if (helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (open === 'tvary' && helps && !pic.guide.length) guideMode('edit'); if (open === true && known) mixer();
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }

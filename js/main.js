@@ -12,6 +12,7 @@ import { paintScreen } from './modules/paint.js';
 import { academyScreen } from './academy.js';
 import { mixLesson } from './modules/mixlesson.js';
 import { hatchLesson } from './modules/hatchlesson.js';
+import { shapesLesson } from './modules/shapeslesson.js';
 import { warmLesson } from './modules/warmlesson.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
@@ -23,7 +24,7 @@ nav.world = () => { inParent = false; worldScreen(); };
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
 nav.academy = () => { inParent = false; academyScreen(); };
-nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson }[id] || mixLesson)(id); };
+nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson }[id] || mixLesson)(id); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
