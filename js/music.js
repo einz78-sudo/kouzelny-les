@@ -60,11 +60,11 @@ export function musicScreen() {
 
   // ---- Nástroje ----
   const xylo = fan(heard);
-  // Nástroj, který teprve otevře lekce, je vidět jen slabě a po ťuknutí řekne, kde ho Bibi získá.
+  // Nástroje visí pod oponou. Dokud je neotevře lekce, mají zámek a Hraník po ťuknutí řekne, kde je Bibi získá.
   function tool(what, name, sound, code) {
     const open = has(what); const step = STEPS.find((t) => t.opens === what);
-    const b = h(`button.mu-tool.${what}${open ? '' : '.later'}`, { 'aria-label': name }, h('img', { src: `img/hudba/${what}.webp`, alt: '', draggable: 'false' }));
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!open) { sfx.pop(); return void say('premysli', `${name} ti otevře lekce ${step.name}.`); } sound(); cheer(b, false); heard(code); }); return b;
+    const b = h(`button.mu-tool.${what}${open ? '' : '.later'}`, { 'aria-label': name }, h('img', { src: `img/hudba/${what}.webp`, alt: '', draggable: 'false' }), open ? null : h('i.mu-lock', '🔒'));
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!open) { cheer(b, false); sfx.pop(); return void say('premysli', `${name} ti otevře lekce ${step.name}.`); } sound(); cheer(b, false); heard(code); }); return b;
   }
   const tools = { triangl: tool('triangl', 'Triangl', triangle, 't'), buben: tool('buben', 'Bubínek', drum, 'b') };
   function floatNote(what) { // nad altánem vyletí nota, vysoké tóny letí výš
@@ -80,5 +80,17 @@ export function musicScreen() {
   const screen = h('div.screen.mus', garland(), school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🎵 Hudební altán'), h('div.spacer')),
     h('div.mu-stage', h('div.mu-show', tools.triangl, xylo.el, tools.buben)), h('div.mu-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), stand));
   show(screen); labels();
-  if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Hraník. Můj ocas je xylofon. Zahraj si na něj!'); } else say(...TALK[Math.floor(Math.random() * TALK.length)]);
+  // Co přibylo po dokončené lekci, Hraník jednou představí a sám na to zahraje.
+  const NEW = { triangl: ['Podívej, triangl je tvůj! Poslouchej, jak dlouho cinká.', ['t'], 1900], buben: ['Bubínek je tvůj! Poslouchej, jak drží rytmus.', ['b', 'b', 'b'], 420], nahravani: ['Teď si můžeš nahrát vlastní písničku. Uvidíš ji na stojanu jako noty.', [], 0] };
+  const fresh = Object.keys(NEW).filter((w) => has(w) && !(me.shown ||= {})[w]);
+  async function present() {
+    const run = (playing = -1);
+    for (const w of fresh) {
+      const [t, beats, gap] = NEW[w]; const el = tools[w] || stand; me.shown[w] = 1; save(); el.classList.add('new'); await say('napad', t);
+      for (const b of beats) { if (playing !== run || !screen.isConnected) break; play(b); await wait(gap); }
+      el.classList.remove('new'); if (playing !== run || !screen.isConnected) return;
+    }
+    playing = 0; labels();
+  }
+  if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Hraník. Můj ocas je xylofon. Zahraj si na něj!'); } else if (fresh.length) present(); else say(...TALK[Math.floor(Math.random() * TALK.length)]);
 }
