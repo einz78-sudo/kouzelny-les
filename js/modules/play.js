@@ -114,7 +114,7 @@ export function hopRound(stage, api, { max, from, goal, hops = 0, key, ask, top,
       });
       return s;
     });
-    const here = h('button.btn.big.pink', 'Tady zůstaň ✔');
+    const here = h('button.btn.big.pink.stay', 'Tady zůstaň ✔');
     here.addEventListener('click', async () => {
       if (busy) return;
       if (pos === goal) {
