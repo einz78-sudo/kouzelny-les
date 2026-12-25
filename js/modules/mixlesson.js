@@ -5,7 +5,7 @@ import { save } from '../state.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { puppet } from '../puppet.js';
-import { academy } from '../academy.js';
+import { academy, finished } from '../academy.js';
 import { STEPS } from '../data/academy.js';
 import { bowl, pots, fling, POTS, mixColor, mixName } from '../bowl.js';
 
@@ -13,11 +13,11 @@ import { bowl, pots, fling, POTS, mixColor, mixName } from '../bowl.js';
 // Pravidlo: co Muchomůrka předvede (demo), nesmí být mezi cards ani v dalších lekcích, Bibi objevuje jen nové věci. extra = kelímky jen pro předvedení.
 const LESSONS = {
   mix: { jars: 'ryb', extra: 'wk', intro: 'Ukážu ti, jak se míchají barvy.', name: '', demo: [['wk', 'Bílá a černá. Vznikla šedá.']], cards: ['yb', 'ry', 'rb'],
-    start: 'Teď ty. Máš červenou, žlutou a modrou. Vyber dvě a zjisti, co vznikne.', all: 'Ze tří barev vznikly další tři.' },
+    start: 'Teď ty. Máš červenou, žlutou a modrou. Vyber dvě a zjisti, co vznikne.', all: 'Ze tří barev vznikly další tři.', tool: 'V editoru teď najdeš míchací paletu.' },
   more: { jars: 'ryb', intro: 'Dvě barvy už míchat umíš. Co když jich bude víc?', name: '', demo: [['yyb', 'Dvě kapky žluté a jedna modré. Vznikla žlutozelená.']], cards: ['ryb', 'rry', 'rbb', 'ybb'],
     start: 'Teď ty. Zkus jiné tři kapky. Záleží na tom, které barvy je v misce víc.', all: 'Stačí jedna kapka navíc a barva se změní.' },
   shade: { jars: 'rybwk', intro: 'Dnes přidáme bílou a černou.', name: 'wk', demo: [['bw', 'Modrá a bílá. Vznikla světle modrá.'], ['bk', 'Modrá a černá. Vznikla tmavě modrá.']], cards: ['rw', 'rk', 'yw', 'yk'], row: true,
-    start: 'Teď ty. Zkus červenou nebo žlutou. Udělej ji světlejší nebo tmavší.', all: 'Bílá barvu zesvětlí, černá ztmaví. Zkus celou řadu od tmavé ke světlé.' },
+    start: 'Teď ty. Zkus červenou nebo žlutou. Udělej ji světlejší nebo tmavší.', all: 'Bílá barvu zesvětlí, černá ztmaví. Zkus celou řadu od tmavé ke světlé.', tool: 'Obě teď najdeš i v míchací paletě.' },
 };
 const color = (k) => POTS.find((p) => p[0] === k)[1];
 const key = (n) => { // recept v nejmenším tvaru: dvě žluté a dvě modré je totéž co jedna a jedna
@@ -41,16 +41,16 @@ export function mixLesson(id) {
   // Řada odstínů od nejtmavšího po nejsvětlejší, jako barevné destičky v Montessori.
   const row = L.row ? h('div.mx-row', { 'aria-label': 'Od tmavé ke světlé' }) : null; const tones = [];
   const lineUp = () => row?.replaceChildren(...[...tones].sort((a, c) => light(a) - light(c)).map((c) => h('i', { style: `background:${c}` })), ...Array.from({ length: Math.max(0, 7 - tones.length) }, () => h('i.none')));
-  const go = h('button.btn.green.mx-go', { onclick: () => { run++; stop(); sfx.tap(); nav.paint(null, null, true); } }, '🎨 Malovat s paletou');
+  const go = h('button.btn.green.mx-go', { hidden: !me.done.mix, onclick: () => { run++; stop(); sfx.tap(); nav.paint(null, null, true); } }, '🎨 Malovat s paletou');
   const again = h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); demo(); } }, '🔁');
-  const skip = h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); mine(); } }, 'Už to znám ➜');
+  const skip = h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); mine(); } }, 'Přeskočit ukázku ➜');
 
   async function ready(n) {
     if (locked()) return; const c = mixColor(n); const r = key(n); doll.react(); const had = L.cards.every((q) => me.made[q]); const first = L.cards.includes(r) && !me.made[r];
-    if (first) { me.made[r] = c; save(); fill(); }
+    if (first) { me.made[r] = c; me.prog[id] = L.cards.filter((q) => me.made[q]).length / L.cards.length; save(); fill(); }
     if (row && !tones.includes(c)) { tones.push(c); if (tones.length > 7) tones.shift(); lineUp(); }
     const t = `Vznikla ${mixName(n).name}.`;
-    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; save(); if (await say(`${t} ${L.all}`, 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
+    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; finished(id); go.hidden = !me.done.mix; if (await say([t, L.all, L.tool].filter(Boolean).join(' '), 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
   }
 
   // ---- Předvedení ----
@@ -75,5 +75,5 @@ export function mixLesson(id) {
       h('div.mx-mid', h('div.mx-bowl', b.el, wash), jars.el),
       h('div.mx-cards', ...cards, row, go, skip)));
   fill(); lineUp(); show(screen);
-  if (me.seen[id]) say('Miska je připravená. Co dnes namícháš?', 'postoj'); else demo();
+  if (!me.seen[id]) demo(); else say(me.done[id] ? 'Miska je připravená. Co dnes namícháš?' : 'Miska je připravená. Které kartičky ještě čekají na barvu?', 'postoj');
 }

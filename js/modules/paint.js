@@ -4,6 +4,7 @@
 // (schová se jen kousek papíru pod tahem) a dlaň, která se dotkla dřív než tužka, nic nepokazí.
 import { h, show } from '../ui.js';
 import { S, save } from '../state.js';
+import { academy } from '../academy.js';
 import { bowl, pots, mixColor } from '../bowl.js';
 import { sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
@@ -146,7 +147,7 @@ let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1, set: 'all' }; // co
 export async function paintScreen(id = null, page = null, open = false) {
   stop();
   const old = id ? await getPic(id).catch(() => null) : null;
-  if (SETS[open]) { mine.set = open; mine.color = SETS[open][open === 'warm' ? 1 : 2][0]; if (mine.tool === 'guma') mine.tool = 'pastelka'; }
+  if (SETS[open] && academy().done.warm) { mine.set = open; mine.color = SETS[open][open === 'warm' ? 1 : 2][0]; if (mine.tool === 'guma') mine.tool = 'pastelka'; }
   const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
 
   const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
@@ -172,9 +173,9 @@ export async function paintScreen(id = null, page = null, open = false) {
   const inks = COLORS.map((_, k) => h('button.pt-ink', { onclick: () => { mine.color = SETS[mine.set][k][0]; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
-  // ---- Míchací paleta: otevře se, až Muchomůrka míchání předvede; bílá a černá přibudou s lekcí Světlejší a tmavší ----
-  const known = S().academy?.seen.mix; const own = () => !Object.values(SETS).flat().some(([c]) => c === mine.color);
-  const setB = S().academy?.seen.warm ? h('button.pt-ink.pt-set', { onclick: () => { mine.set = SET_NEXT[mine.set][0]; sfx.tap(); paintUi(); } }, h('img', { alt: '', draggable: 'false' })) : null; if (!setB) mine.set = 'all';
+  // ---- Míchací paleta: otevře se, až Bibi dokončí lekci Míchání barev; bílá a černá přibudou s lekcí Světlejší a tmavší ----
+  const { done: learned } = academy(); const known = learned.mix; const own = () => !Object.values(SETS).flat().some(([c]) => c === mine.color);
+  const setB = learned.warm ? h('button.pt-ink.pt-set', { onclick: () => { mine.set = SET_NEXT[mine.set][0]; sfx.tap(); paintUi(); } }, h('img', { alt: '', draggable: 'false' })) : null; if (!setB) mine.set = 'all';
   const palB = known ? h('button.pt-ink.pt-palb', { 'aria-label': 'Míchací paleta', title: 'Míchací paleta', onclick: () => { sfx.tap(); mixer(); } }) : null;
   function mixer() {
     if (screen.querySelector('.pt-pal')) return; const s = S(); s.mixes ||= [];
@@ -183,7 +184,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     const b = bowl({ onChange: (n) => { const any = Object.values(n).some(Boolean); use.disabled = wash.disabled = !any; use.style.setProperty('--c', any ? mixColor(n) : 'transparent'); }, onFull: () => sfx.pop() });
     const wash = h('button.mx-wash', { disabled: true, onclick: () => { sfx.pop(); b.wash(); } }, '💧 Umýt');
     const panel = h('div.pt-pal', { onclick: (e) => { if (e.target === panel) panel.remove(); } }, h('div.pt-palbox', h('button.icon-btn.pt-palx', { 'aria-label': 'Zavřít', onclick: () => { sfx.tap(); panel.remove(); } }, '✕'),
-      h('div.mx-bowl', b.el, wash), pots(b, s.academy.seen.shade ? ['r', 'y', 'b', 'w', 'k'] : ['r', 'y', 'b']).el,
+      h('div.mx-bowl', b.el, wash), pots(b, learned.shade ? ['r', 'y', 'b', 'w', 'k'] : ['r', 'y', 'b']).el,
       s.mixes.length ? h('div.pt-mine', ...s.mixes.map((c) => h('button.pt-ink', { 'aria-label': 'Moje barva', style: `--c:${c}`, onclick: () => take(c) }))) : null, use));
     screen.append(panel);
   }

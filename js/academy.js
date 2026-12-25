@@ -1,25 +1,31 @@
-// Akademie umění: barevná cesta technik. Co Muchomůrka předvedla, je vybarvené, další kroky čekají. Vybírá si Bibi, nic se neboduje.
+// Akademie umění: barevná cesta technik. Co Bibi dokončila, je vybarvené, rozdělaná lekce jen zčásti, další kroky čekají. Vybírá si Bibi, nic se neboduje.
 import { h, show } from './ui.js';
-import { S } from './state.js';
+import { S, save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { STEPS } from './data/academy.js';
 
 const PAINT = ['#e8584a', '#f29a3c', '#f2c84e', '#8cc152', '#4bb58f', '#64aee6', '#6a7fe0', '#a070e0', '#e07ac0', '#e8584a'];
-export const academy = () => { const s = S(); s.academy ||= { seen: {}, made: {}, facts: {} }; return s.academy; };
+// seen = předvedeno, prog = jak velký kus lekce je hotový (0 až 1), done = dokončeno. Fajfka a nový nástroj patří k done.
+export function academy() {
+  const s = S(); const a = s.academy ||= { seen: {}, made: {}, facts: {} }; a.prog ||= {};
+  if (!a.done) { a.done = {}; for (const id of ['mix', 'more', 'shade']) if (a.facts[id]) a.done[id] = 1; } // starší postup: zajímavost se dávala za všechny kartičky
+  return a;
+}
+export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] = 1; save(); }
 
 export function academyScreen() {
-  stop(); const me = academy(); const known = (id) => !!me.seen[id]; const open = (t) => t.lesson && (!t.need || known(t.need));
+  stop(); const me = academy(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
   const next = STEPS.find((t) => open(t) && !known(t.id));
   const doll = puppet('postoj', 'Muchomůrka'); const text = h('span'); let last = '';
   async function say(t, pose = 'postoj') { last = t; text.textContent = t; doll.pose(pose); doll.react(); doll.talk(true); await speak(t, 'muchomurka'); if (last === t) doll.talk(false); }
   const leave = (go) => { stop(); sfx.tap(); go(); };
 
-  const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i]}`, onclick: () => {
+  const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${open(t) && begun(t.id) ? '.part' : ''}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i]};--p:${Math.max(0.08, me.prog[t.id] || 0)}`, onclick: () => {
     if (open(t)) return leave(() => nav.lesson(t.id)); sfx.pop();
-    say(t.lesson ? `Nejdřív ti ukážu ${STEPS.find((q) => q.id === t.need).name.toLowerCase()}.` : `${t.name}. Tuhle lekci teprve chystám.`, 'premysli');
-  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'už znám' }, '✓') : !t.lesson ? h('small', 'chystá se') : null));
+    say(t.lesson ? `Nejdřív dokonči lekci ${STEPS.find((q) => q.id === t.need).name}.` : `${t.name}. Tuhle lekci teprve chystám.`, 'premysli');
+  } }, h('span.ac-tray', h('img', { src: `img/technika/${t.id}.webp`, alt: '', draggable: 'false' })), h('b', t.name), known(t.id) ? h('i.ac-mark', { 'aria-label': 'hotovo' }, '✓') : !t.lesson ? h('small', 'chystá se') : open(t) && begun(t.id) ? h('small', 'rozdělané') : null));
   const line = h('div.ac-line'); const path = h('div.ac-path', line, ...steps);
   // Cesta se vine tam a zpátky; kolik je zastávek v řadě, záleží na tvaru displeje.
   function lay() {
