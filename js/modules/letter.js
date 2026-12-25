@@ -102,7 +102,7 @@ function playTick(screen, speed) {
   yawn(screen, 'Písek už se přesypal. Podíváme se, co je dál v plánu?');
   setTimeout(() => { letterDone(); if (screen.isConnected && !secondsLeft(k)) nav.map(undefined, { why: 'back' }); }, 5500);
 }
-const yawnMark = () => { const m = h('span.yawn', '🥱'); setTimeout(() => m.remove(), 2600); return m; };
+const yawnMark = () => { const m = h('span.yawn.emoji', '🥱'); setTimeout(() => m.remove(), 2600); return m; };
 
 export function initLetter({ speed = 1 } = {}) {
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { touched = Date.now(); }, true);
