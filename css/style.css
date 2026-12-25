@@ -925,6 +925,24 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @media (max-width: 500px) { .mx-card:has(i:nth-of-type(4)) { font-size: 14px; gap: 3px; padding: 5px 7px; } .mx-card:has(i:nth-of-type(4)) i { width: 19px; height: 19px; } .mx-card:has(i:nth-of-type(4)) .res { width: 25px; height: 25px; } .mx-bowl .bowl { width: min(66vw, 34vh); } .mx-girl { height: 16vh; } .mx .chip { font-size: 20px; } .mx-pot { width: 15vw; } .mx-card { font-size: 16px; padding: 5px 7px; border-width: 3px; } .mx-card i { width: 20px; height: 20px; border-width: 2px; } .mx-card .res { width: 26px; height: 26px; font-size: 14px; } .mx-side .bubble { font-size: 17px; } .gal .chip { font-size: 18px; } }
 @media (orientation: landscape) and (max-height: 500px) { .mx .mx-card { padding: 1px 10px; font-size: 16px; } .mx .mx-card i { width: 22px; height: 22px; } .mx .mx-card .res { width: 27px; height: 27px; } .mx-cards { gap: 5px; } .mx-go { padding: 7px 14px; white-space: nowrap; } .mx-side .bubble { font-size: 15px; padding: 6px 10px; } .mx-bowl .bowl { width: 54vh; } .mx-go, .mx-skip { font-size: 15px; } .mx-wash { font-size: 15px; padding: 5px 9px; } .pt-palbox { flex-flow: row wrap; justify-content: center; max-width: 90%; padding: 10px 60px; } }
 
+/* ---------- Lekce Teplé a studené (js/modules/warmlesson.js) ---------- */
+.wc-room { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 18px; padding: 0 26px 16px; }
+.wc-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; min-height: 0; } .wc-pics { display: flex; gap: 22px; justify-content: center; width: 100%; }
+.wc-pic { position: relative; flex: 0 1 min(400px, 62vh); aspect-ratio: 320 / 260; background: #fffdf8; border-radius: 18px; padding: 10px; box-sizing: border-box; box-shadow: 0 6px 14px rgba(91, 58, 82, .35); } .wc-art { width: 100%; height: 100%; } .wc-art svg { display: block; }
+.wc-sign { position: absolute; left: -14px; top: -16px; width: 74px; pointer-events: none; }
+.wc-bank { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .wc-tile { width: 72px; height: 72px; border-radius: 20px; background: var(--c); border: 5px solid #fff6e4; box-shadow: 0 0 0 4px var(--ink); touch-action: none; transition: transform .2s, opacity .2s; }
+.wc-tile.on { transform: translateY(-8px) scale(1.12); } .wc-tile.used, .wc-tile.gone { opacity: .16; } .wc-tile.used { pointer-events: none; }
+.wc-ghost { position: fixed; width: 72px; height: 72px; margin: -36px; box-sizing: border-box; border-radius: 20px; background: var(--c); border: 5px solid #fff6e4; box-shadow: 0 0 0 4px var(--ink), 0 12px 18px rgba(60, 40, 70, .4); z-index: 60; pointer-events: none; }
+.wc-go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .wc-go .btn { margin: 0; display: flex; align-items: center; gap: 8px; } .wc-go .btn img { width: 38px; } .wc.demo .wc-go .mx-go { display: none; } .wc.demo .wc-bank { opacity: .45; }
+.pt-right .pt-set { padding: 0; background: #fffdf8; overflow: hidden; } .pt-set img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pt-right.sets .pt-ink { width: min(50px, 5.6vh); height: min(50px, 5.6vh); }
+@media (orientation: portrait) {
+  .wc-room { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 0 18px 16px; } .wc-pic { flex: 0 1 50%; } .wc-pics { gap: 18px; } .wc-main { gap: 3vh; }
+  .pt-right.sets .pt-ink { width: min(50px, 5.4vw); height: min(50px, 5.4vw); }
+}
+@media (max-width: 500px) { .wc-sign { width: 46px; left: -9px; top: -10px; } .wc-pic { padding: 5px; } .wc-bank { max-width: 270px; } .wc-tile, .wc-ghost { width: 54px; height: 54px; border-width: 4px; } .wc-ghost { margin: -27px; } .wc-go .btn { font-size: 16px; } .wc-go .btn img { width: 28px; } }
+@media (orientation: landscape) and (max-height: 500px) { .wc-main { gap: 8px; } .wc-pic { flex-basis: 56vh; } .wc-pic { padding: 5px; } .wc-sign { width: 46px; } .wc-bank { flex-wrap: nowrap; } .wc-tile, .wc-ghost { width: 44px; height: 44px; border-width: 3px; } .wc-ghost { margin: -22px; } .wc-go .btn img { width: 24px; } }
+
 /* ---------- Rozhýbaná postavička (js/puppet.js) ---------- */
 .pup { position: relative; display: inline-block; line-height: 0; }
 .pup canvas { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; pointer-events: none; display: none; }

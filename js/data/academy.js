@@ -4,7 +4,7 @@ export const STEPS = [
   { id: 'mix', name: 'Míchání barev', lesson: 1, fact: 'Dřív si malíři vyráběli barvy sami, třeba z hlíny, kamínků a rostlin.' },
   { id: 'more', name: 'Víc barev', lesson: 1, need: 'mix', fact: 'Hnědou v duze nenajdeš. Vznikne, až když se barvy smíchají.' },
   { id: 'shade', name: 'Světlejší a tmavší', lesson: 1, need: 'mix', fact: 'Malíř Claude Monet maloval stejné stohy sena mnohokrát, pokaždé v jiném světle.' },
-  { id: 'warm', name: 'Teplé a studené' },
+  { id: 'warm', name: 'Teplé a studené', lesson: 1, need: 'mix', fact: 'Malíř Pablo Picasso maloval několik let skoro jen modře.' },
   { id: 'hatch', name: 'Stínování' },
   { id: 'shapes', name: 'Kreslení z tvarů' },
   { id: 'water', name: 'Vodovky' },
