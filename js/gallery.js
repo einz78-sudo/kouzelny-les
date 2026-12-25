@@ -19,6 +19,19 @@ const TALK = [
   ['maluje', 'Zkus přes žlutou pastelku přejet modrou. Co vznikne?'],
 ];
 const FLAGS = ['#f29bb8', '#f7d27a', '#9fd3a0', '#9cc7ee', '#c3a8ea'];
+// Obrázky od Muchomůrky: zdobí stěnu, dokud Bibi nemá dost svých, a ukazují, co v editoru jde. Namalované jsou jeho pastelkou a štětcem (tools/muchomurka-maluje.js).
+const HERS = [
+  ['duha', 'Duhu jsem malovala štětcem, barvu po barvě.'], ['motyl', 'Motýla jsem vybarvila pastelkou.'], ['houba', 'Tahle houba má klobouk jako já. Puntíky jsem vygumovala.'], ['kytka', 'Kytky jsou pastelkou a váza štětcem.'],
+  ['snek', 'Šnečí ulita je žlutá a přes ni růžová pastelka.'], ['zmrzlina', 'Zmrzlinu jsem malovala štětcem a kornout pastelkou.'], ['noc', 'Noční oblohu jsem celou malovala štětcem.'], ['strom', 'Nejdřív strom a jablíčka až nakonec.'],
+];
+const FULL = 9; // tolik obrázků visí na stěně vždycky
+const STYLES = ['paint', 'gold', 'mat', 'beads', 'wood', 'tape', 'dots'];
+// Skupiny obrázků na stěně, vše v násobcích výšky stěny: [střed x, horní okraj, výška]. Největší je vždy první.
+const GROUPS = [
+  { w: 0.92, at: [[0.45, 0, 0.6], [0.22, 0.67, 0.31], [0.68, 0.655, 0.33]] }, { w: 0.72, at: [[0.35, 0.44, 0.54], [0.4, 0.02, 0.37]] },
+  { w: 0.94, at: [[0.49, 0.39, 0.6], [0.24, 0, 0.33], [0.71, 0.02, 0.31]] }, { w: 1.02, at: [[0.5, 0.1, 0.78]] }, { w: 0.68, at: [[0.34, 0.02, 0.5], [0.3, 0.58, 0.4]] },
+];
+
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Vlaječky, každá se houpe po svém.
@@ -70,10 +83,27 @@ export async function galleryScreen(fresh = null) {
   const LIFE = ['maluje', 'postoj', 'premysli', 'maluje', 'odpociva']; let step = 0;
   const life = setInterval(() => { if (!screen.isConnected) return clearInterval(life); if (Date.now() > busyTill && !screen.querySelector('.gal-view, .gal-pick')) doll.pose(LIFE[step++ % LIFE.length]); }, 9000);
 
-  const wall = h('div.gal-wall', ...(pics.length ? pics.map((p, k) => {
-    const f = h('button.gal-frame', { 'aria-label': 'Obrázek', style: `--f:${FRAMES[(pics.length - k) % FRAMES.length]};--r:${[-1.2, 0.8, -0.5, 1.3][(pics.length - k) % 4]}deg`, onclick: () => { sfx.tap(); open(p); } }, h('img', { src: url(p.thumb), alt: '', draggable: 'false' }));
+  // ---- Stěna: různě velké obrázky v různých rámech. Rám patří k obrázku, takže se nemění, když přibude další. ----
+  const swing = (f) => { if (!calmMotion()) f.animate([0, -3.2, 2.4, -1.4, 0.6, 0].map((a) => ({ rotate: `${a}deg` })), { duration: 1500, easing: 'ease-in-out' }); };
+  const own = pics.map((p, k) => {
+    const n = pics.length - k; const f = h(`button.gal-frame.f-${STYLES[n % STYLES.length]}`, { 'aria-label': 'Obrázek', style: `--f:${FRAMES[n % FRAMES.length]};--r:${[-1.4, 0.9, -0.6, 1.6, 0.3][n % 5]}deg`, onclick: () => { sfx.tap(); open(p); } }, h('img', { src: url(p.thumb), alt: '', draggable: 'false' }));
     if (p.id === fresh) f.classList.add('fresh'); return f;
-  }) : [h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek'))]));
+  });
+  if (!own.length) { const f = h('div.gal-frame.none', h('span', 'Tady bude viset tvůj první obrázek')); own.push(f); }
+  const slots = []; for (let g = 0, x = 0; slots.length < Math.max(FULL, own.length); g++) { const { w, at } = GROUPS[g % GROUPS.length]; for (const [cx, top, ht] of at) slots.push({ x: x + cx, top, ht, end: x + w }); x += w + 0.05; }
+  const hers = HERS.slice(0, slots.length - own.length).map(([name, words], i) => {
+    const f = h(`button.gal-frame.f-${STYLES[(i * 3 + 1) % STYLES.length]}`, { 'aria-label': 'Obrázek od Muchomůrky', style: `--f:${FRAMES[(i * 5 + 2) % FRAMES.length]};--r:${[1.1, -0.8, 0.5][i % 3]}deg`, onclick: () => { sfx.pop(); swing(f); say('maluje', words); } }, h('img', { src: `img/od-muchomurky/${name}.webp`, alt: '', draggable: 'false' }));
+    return f;
+  });
+  // Dokud je obrázků málo, dostane Bibi ta největší místa a Muchomůrka zbytek.
+  const big = new Set((hers.length ? [...slots].sort((a, b) => (b.ht >= 0.5) - (a.ht >= 0.5)) : slots).slice(0, own.length)); const mine = [...own]; const rest = [...hers];
+  const hung = slots.map((q) => [q, big.has(q) ? mine.shift() : rest.shift()]).filter(([, f]) => f);
+  const strip = h('div.gal-strip', ...hung.map(([, f]) => f)); const wall = h('div.gal-wall', strip);
+  function hang() {
+    const room = wall.clientHeight - 14; const H = Math.min(room, wall.clientWidth * 1.1); if (H < 40) return; strip.style.width = `${Math.max(...hung.map(([q]) => q.end)) * H}px`; strip.style.height = `${H}px`;
+    for (const [q, f] of hung) { const ht = q.ht * H; const pad = Math.max(5, ht * 0.065); const wd = (ht - 2 * pad) * (4 / 3) + 2 * pad; Object.assign(f.style, { height: `${ht}px`, width: `${wd}px`, left: `${q.x * H - wd / 2}px`, top: `${q.top * H}px`, padding: `${pad}px` }); f.style.setProperty('--p', `${pad}px`); }
+  }
+  const sway = setInterval(() => { if (!screen.isConnected) return clearInterval(sway); const seen = hung.map(([, f]) => f).filter((f) => { const r = f.getBoundingClientRect(); return r.left > 0 && r.right < innerWidth; }); if (seen.length && !screen.querySelector('.gal-view, .gal-pick')) swing(seen[Math.floor(Math.random() * seen.length)]); }, 5200);
 
   // Věci kolem: na ťuknutí se rozhoupou a tiše zazní.
   const thing = (cls, name, label, tune) => { const d = puppet(name); return h(`button.gal-thing.${cls}`, { 'aria-label': label, onclick: () => { d.react(); tune.forEach((f, i) => note(f, i * 0.09, 0.22, 'sine', 0.07)); } }, d.el); };
@@ -82,7 +112,7 @@ export async function galleryScreen(fresh = null) {
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
     wall, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
-  show(screen); butterfly(screen);
+  show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 
   // Na co se bude malovat: čistý papír je vždy první, omalovánky jsou nabídka.
   function choose() {
