@@ -119,11 +119,12 @@ export const hatchLesson = () => partsLesson({
   function tones(again) {
     const cells = [0, 1, 2, 3, 4].map((i) => box(8 + i * 128, 8, 112, 144, 14)); const frame = (list, w) => `<svg viewBox="0 0 ${w} 160" width="100%" height="100%">${list.map((d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6"/>`).join('')}</svg>`;
     const own = () => { // pět políček pro Bibi a nad nimi vzorník
-      const p = pad(640, 160, cells, frame(cells, 640), { locked: () => L.locked, onStroke: () => later(check, 1300) }); const levels = () => cells.map((_, i) => p.dark((x) => x > 14 + i * 128 && x < 114 + i * 128)); let asked = '';
+      const p = pad(640, 160, cells, frame(cells, 640), { locked: () => L.locked, onStroke: () => later(check, 1300) }); const levels = () => cells.map((_, i) => p.dark((x) => x > 14 + i * 128 && x < 114 + i * 128)); let asked = ''; let tries = 0;
       function check() {
-        const d = levels(); const done = d.filter((v) => v > 0.04).length; if (!st.part || st.part < 2) keep(Math.min(0.9, done / 6)); if (done < 5) return; const steps = d.every((v, i) => !i || v > d[i - 1] + 0.015);
+        const d = levels(); const done = d.filter((v) => v > 0.04).length; if (!st.part || st.part < 2) keep(Math.min(0.9, done / 6)); if (done < 5) return; const steps = d.every((v, i) => !i || v > d[i - 1] + 0.01);
         if (steps) { if (asked === 'ok') return; asked = 'ok'; passed(2); offer('Další část ➜'); return void say('Z jedné tužky je pět odstínů, od světlého po tmavý.', 'napad'); }
-        L.hideNext(); if (asked !== 'more') say('Porovnej políčka se vzorníkem. Je každé o kousek tmavší než to před ním? Kde není, přidej vrstvu.', 'premysli'); asked = 'more';
+        L.hideNext(); asked = 'more'; const full = d.findIndex((v, i) => i && v <= d[i - 1] + 0.01 && d[i - 1] > 0.38); // tmavší už to být nemůže, pomůže jen guma
+        if (tries++ % 3 === 0 || full > 0) say(full > 0 ? 'Některé políčko před koncem už je moc tmavé. Vygumuj ho a vybarvi znovu, lehčeji.' : 'Porovnej políčka se vzorníkem. Je každé o kousek tmavší než to před ním? Kde není, přidej vrstvu.', 'premysli');
       }
       room.replaceChildren(h('div.hl-sample', { 'aria-label': 'Vzorník' }, ...['#e6e3e8', '#c4bfc9', '#9d97a4', '#746d7d', '#4b4453'].map((c) => h('i', { style: `background:${c}` }))), h('div.hl-strip', p.el), p.tools, L.foot);
       say('Teď ty. Vybarvi pět políček. První lehce a každé další o kousek tmavší.', 'postoj');
