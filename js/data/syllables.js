@@ -46,6 +46,8 @@ export const LONG_WORDS = {
   ],
 };
 
+// Další možnosti do nabídky, aby se nedalo hádat ze dvou.
+export const PHONO_MORE = { 1: ['dě', 'tě', 'ně', 'de', 'te', 'ne'], 2: ['bě', 'pě', 'vě', 'mě'], 3: ['ni', 'di', 'ti', 'ny', 'dy', 'ty'] };
 // Těžší slabiky: [slovo, obrázek, správně, špatně]. Ve slově se správná slabika nahradí okénkem.
 export const PHONO = {
   1: [['děti', '🧒', 'dě', 'de'], ['dědeček', '👴', 'dě', 'de'], ['kotě', '🐱', 'tě', 'te'], ['štěně', '🐶', 'tě', 'te'], ['dýně', '🎃', 'ně', 'ne'], ['koně', '🐴', 'ně', 'ne']],

@@ -4,6 +4,7 @@
 import { h, shuffle, pick, pickNew, wait, wiggle } from '../ui.js';
 import { SENTENCES, BOARD, COMMANDS, STORIES } from '../data/stories.js';
 import { runExercise } from '../engine.js';
+import { stat } from '../state.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
 import { tale } from './tale.js';
@@ -11,15 +12,19 @@ import { tale } from './tale.js';
 const say = (t) => speak(t, 'posypka');
 const readCard = (text, big = 58, audio = true) => h('div.card.readcard', { style: `font-size:${big}px` }, h('span.letter', text), audio ? h('button.icon-btn.mini', { onclick: (e) => { e.stopPropagation(); say(text); } }, '🔊') : null);
 
+// Větu si dítě nejdřív zkusí přečíst samo: reproduktor se u ní objeví až po první chybě.
+const laterAudio = (card, text) => () => { if (!card.querySelector('.mini')) card.append(h('button.icon-btn.mini.pop', { onclick: (e) => { e.stopPropagation(); say(text); } }, '🔊')); };
+
 // --- Přečti větu a ukaž obrázek ---
 export function sentenceRound(stage, api, level = 1) {
   const [text, pic, others] = pickNew(SENTENCES[level], ([t]) => `se:${t}`);
   api.say('Přečti větu a ukaž obrázek, který k ní patří.');
-  stage.append(readCard(text, level === 1 ? 64 : 52));
+  const card = readCard(text, level === 1 ? 64 : 52, false); const help = laterAudio(card, text);
+  stage.append(card);
   stage.append(h('div.row', ...shuffle([pic, ...others]).map((o) => {
     const c = h('button.card.emoji.scenecard', o);
     c.addEventListener('click', () => {
-      if (o === pic) { c.classList.add('ok'); api.ok(`se:${text}`, ['Ano!', text], text); } else { wiggle(c); api.miss(null, 'Přečti větu ještě jednou, slovo po slovu.', { help: ['Poslouchej:', text], slow: text }); }
+      if (o === pic) { c.classList.add('ok'); api.ok(`se:${text}`, ['Ano!', text], text); } else { wiggle(c); help(); api.miss(null, 'Přečti větu ještě jednou, slovo po slovu.', { help: ['Poslouchej:', text], slow: text }); }
     });
     return c;
   })));
@@ -85,18 +90,19 @@ export function orderRound(stage, api) {
   });
 }
 export function order(node) {
-  runExercise({ area: node.area, node, rounds: 4, intro: 'Prrr. Věta začíná velkým písmenem a končí tečkou. Poskládáme ji!', round: (s, i, api) => orderRound(s, api) });
+  runExercise({ area: node.area, node, rounds: 5, intro: 'Prrr. Věta začíná velkým písmenem a končí tečkou. Poskládáme ji!', round: (s, i, api) => orderRound(s, api) });
 }
 
 // --- Pohádka a otázky ---
 function questionRound(stage, api, st, qi, showText = false) {
   const [q, answers] = st.q[qi];
   if (showText) stage.append(h('div.storytext.small', ...st.text.map((t) => h('span', t + ' '))));
-  stage.append(readCard(q, 48));
+  const card = readCard(q, 48, false); const help = laterAudio(card, q);
+  stage.append(card);
   const options = shuffle(answers); const buttons = options.map((a) => {
     const c = h('button.card.wordcard', h('span.letter', a));
     c.addEventListener('click', () => {
-      if (a === answers[0]) { c.classList.add('ok'); api.ok(null); } else { wiggle(c); api.miss(null, 'Najdi to v pohádce. Je to tam napsané.', { hint: () => shine(buttons[options.indexOf(answers[0])]) }); }
+      if (a === answers[0]) { c.classList.add('ok'); api.ok(null); } else { wiggle(c); help(); api.miss(null, 'Najdi to v pohádce. Je to tam napsané.', { hint: () => shine(buttons[options.indexOf(answers[0])]) }); }
     });
     return c;
   });
@@ -106,14 +112,15 @@ function questionRound(stage, api, st, qi, showText = false) {
 export function story(node) {
   const st = STORIES[node.story];
   runExercise({
-    area: node.area, node, rounds: 3,
+    area: node.area, node, rounds: 1 + st.q.length,
     intro: ['Mňau! Pohádka', `${st.title}.`, 'Přečti si ji sama. Když budeš chtít, ťukni na reproduktor.'],
     round: (stage, i, api) => {
       if (i === 0) {
         return new Promise((resolve) => {
+          let alone = true; // bez reproduktoru; vidí to rodič v koutku
           const done = h('button.btn.big.pink', '📖 Přečetla jsem');
-          stage.append(h('div.pic.storypic', st.pic), h('div.storytext', ...st.text.map((t) => h('span', t + ' '))), h('div.storyrow', h('button.icon-btn', { onclick: () => say(st.text) }, '🔊'), done));
-          done.addEventListener('click', async () => { sfx.tap(); await api.ok(null, 'Prrr, krásně! Teď ti položím otázky.'); resolve(); });
+          stage.append(h('div.pic.storypic', st.pic), h('div.storytext', ...st.text.map((t) => h('span', t + ' '))), h('div.storyrow', h('button.icon-btn', { onclick: () => { alone = false; say(st.text); } }, '🔊'), done));
+          done.addEventListener('click', async () => { sfx.tap(); stat(`st:${st.title}`, alone); await api.ok(null, 'Prrr, krásně! Teď ti položím otázky.'); resolve(); });
         });
       }
       return questionRound(stage, api, st, i - 1, true);
@@ -125,7 +132,7 @@ const KINDS = {
   sentence: (s, a) => sentenceRound(s, a, pick([1, 2])),
   command: (s, a) => commandRound(s, a, pick([1, 2])),
   order: (s, a) => orderRound(s, a),
-  storyq: (s, a) => { const st = pick(STORIES); return questionRound(s, a, st, pick([0, 1]), true); },
+  storyq: (s, a) => { const st = pick(STORIES); return questionRound(s, a, st, pick(st.q.map((_, k) => k)), true); },
 };
 export const castleBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api);
 export const CASTLE = { sentence, command, order, story, tale };

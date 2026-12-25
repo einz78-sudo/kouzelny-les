@@ -12,7 +12,7 @@ const DONE = 'A teď ty. Dostaneš jiné příklady.';
 
 const SHOWS = {
   // ---------- Houbový kopec ----------
-  split: ({ total }) => ({ tape: [2], id: `sp:${total}-2`, async play(d) {
+  split: ({ total: t }, total = [t].flat()[0]) => ({ tape: [2], id: `sp:${total}-2`, async play(d) {
     await d.asked; await d.say('Spočítám modré korálky.'); await d.count(lit(d, '.bead.blue')); await d.tap(at(d, total - 2, 0));
   } }),
   compare: () => ({ tape: [false, [6, 4]], id: 'cp:6,4', async play(d) {

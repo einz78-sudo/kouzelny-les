@@ -98,7 +98,11 @@ function castleNodes() {
     { ...rescue('c-rescue-2'), kinds: ['sentence', 'order', 'storyq'] },
     { id: 'c-story-3', type: 'story', icon: '📖', name: 'Pohádka 3', story: 2 },
     { id: 'c-story-4', type: 'story', icon: '📖', name: 'Pohádka 4', story: 3 },
+    { id: 'c-story-5', type: 'story', icon: '📖', name: 'Pohádka 5', story: 4 },
+    { id: 'c-story-6', type: 'story', icon: '📖', name: 'Pohádka 6', story: 5 },
     { id: 'c-tale-2', type: 'tale', icon: '🪄', name: 'Vlastní pohádka 2', level: 2 },
+    { id: 'c-story-7', type: 'story', icon: '📖', name: 'Pohádka 7', story: 6 },
+    { id: 'c-story-8', type: 'story', icon: '📖', name: 'Pohádka 8', story: 7 },
     { id: 'c-boss', type: 'boss', boss: 'drak', icon: '🐲', name: 'Drak Zapomněnec', kinds: ['sentence', 'order', 'storyq', 'command'] },
   ];
 }
@@ -158,7 +162,9 @@ export const AREAS = {
       { id: 'm-more-5', type: 'more', icon: '⚖️', name: 'Kde je víc?', max: 5 },
       { id: 'm-count-10', type: 'count', icon: '10', name: 'Korálky do 10', max: 10 },
       { id: 'm-split-5', type: 'split', icon: '✂️', name: 'Rozlož pětku', total: 5 },
+      { id: 'm-split-67', type: 'split', icon: '✂️', name: 'Rozlož 6 a 7', total: [6, 7] },
       { id: 'm-compare-10', type: 'compare', icon: '<>', name: 'Větší, menší, rovná se', max: 10 },
+      { id: 'm-split-89', type: 'split', icon: '✂️', name: 'Rozlož 8 a 9', total: [8, 9] },
       { id: 'm-add-10', type: 'add', icon: '+', name: 'Sčítání do 10', max: 10 },
       { id: 'm-sub-10', type: 'sub', icon: '−', name: 'Odčítání do 10', max: 10 },
       { ...rescue('m-rescue-3'), max: 10, kinds: ['compare', 'add', 'sub'] },
