@@ -27,23 +27,24 @@ export function galleryArt(x, y) {
     at(x, y - 336, 1, line('M34 4L62-46', INK, 11) + line('M34 4L62-46', '#c98a55', 5) + vol('M58-40Q52-62 72-72Q76-52 66-37Z', '#4aa3f0', { w: 4, sw: 4 }) + vol('M-58 4Q-60-34-8-36Q48-36 52-4Q52 14 34 12Q18 10 18 22Q14 34-8 32Q-54 32-58 4Z', '#e9bd84', { w: 9 }) + [['#f0463c', -36, -8], ['#ffcf3a', -14, -21], ['#4aa3f0', 12, -20], ['#58b85c', 32, -7], ['#a070e0', -34, 13]].map(([c, a, b]) => vol(el(a, b, 9, 7.5), c, { w: 3, sw: 3 })).join(''));
 }
 
-const who = (n, x, y, h, r) => `<image href="/img/${n}.webp" x="${x - (h * r) / 2}" y="${y - h}" width="${h * r}" height="${h}"/>`;
 const forestIsle = (x, y) => isle(x, y, 330, 178) +
   at(x - 236, y - 56, 0.86, tree('#f0995a', 3)) + at(x - 128, y - 100, 0.92, pine('#4f9e72')) + at(x + 122, y - 96, 0.98, pine('#468f68')) + at(x + 232, y - 52, 0.9, tree('#f0c25a', 6)) +
   at(x, y + 18, 0.86, cottageArt(0, 0)) + at(x - 214, y + 58, 0.8, mushroom('#e8584a')) + at(x - 262, y + 34, 0.5, mushroom('#f0b04e')) +
   flower(x + 216, y + 30, '#f7a3cb') + flower(x + 256, y + 8, '#f7d86a', 0.8) + grass(x - 60, y + 116) + grass(x + 40, y + 122) +
-  shadow(x - 120, y + 110, 58, 12) + who('postavy/posypka', x - 118, y + 114, 132, 0.86) + shadow(x + 124, y + 110, 62, 12) + who('postavy/kumula', x + 124, y + 116, 142, 0.82);
+  shadow(x - 120, y + 110, 58, 12) + shadow(x + 124, y + 110, 62, 12);
 const galleryIsle = (x, y) => isle(x, y, 330, 178, '#c9df8c') +
   at(x - 250, y - 30, 0.82, tree('#f6bcd6', 4)) + at(x + 256, y - 34, 0.8, tree('#cbb2f2', 8)) + at(x, y + 14, 0.92, galleryArt(0, 0)) +
   pencilPost(x - 226, y + 66, '#e8584a') + pencilPost(x - 190, y + 88, '#f2c84e', 0.9) + pencilPost(x + 206, y + 88, '#6bb56e', 0.9) + pencilPost(x + 242, y + 66, '#64aee6') +
-  shadow(x + 104, y + 118, 60, 12) + who('muchomurka/postoj', x + 104, y + 124, 178, 0.795);
+  shadow(x + 104, y + 118, 60, 12);
 const foggyIsle = (x, y, body) => isle(x, y, 178, 92, '#b9d8a0') + body(x, y) + [[-120, -10, 120], [110, -20, 125], [0, -70, 130], [-40, 20, 120], [60, 24, 118]].map(([a, b, r]) => glow(x + a, y + b - 14, r, '#f4f6ff', 0.95)).join('');
 const ART = { map: forestIsle, gallery: galleryIsle, fog1: (x, y) => foggyIsle(x, y, (a, b) => at(a - 50, b, 0.6, tree('#8fd062', 5)) + at(a + 70, b, 0.6, pine())), fog2: (x, y) => foggyIsle(x, y, (a, b) => at(a, b + 10, 0.5, cottageArt(0, 0))) };
 
+// Mráčky plují zvlášť, proto nejsou v krajině. Postavičky přidává js/world.js, aby se mohly hýbat.
+export const cloudArt = () => draw('-40 -110 250 130', () => cloud(0, 0, 1, 0));
+export { cottageArt };
 export function worldArt(tall, [X, Y, W, H]) {
   const waves = []; for (let y = Y, r = 0; y < Y + H; y += 74, r++) for (let x = X + (r % 2) * 110; x < X + W; x += 220) waves.push(`M${x} ${y}q18-13 36 0t36 0`);
   return draw(`${X} ${Y} ${W} ${H}`, () => `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#7fcfdd"/>${glow(X + W / 2, Y + H * 0.45, H * 0.8, '#d9f7f6', 0.8)}${line(waves.join(''), '#e9fdff', 4, 0.6)}` +
     line(tall ? 'M620 930Q700 975 620 1020' : 'M786 668Q800 676 814 668', '#fff6d8', 12, 0.95) +
-    ISLES.map((s) => ART[s.id](...s[tall ? 'tall' : 'wide'])).join('') +
-    cloud(tall ? 30 : 1290, tall ? 420 : 170, 0.9, 0) + cloud(tall ? 800 : 10, tall ? 480 : 440, 0.7, 0));
+    ISLES.map((s) => ART[s.id](...s[tall ? 'tall' : 'wide'])).join(''));
 }

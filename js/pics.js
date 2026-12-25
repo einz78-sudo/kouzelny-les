@@ -182,6 +182,7 @@ const PART = {
   boty: () => [80, 120].map((x) => vol(box(x - 9, 30, 18, 46, 7), '#7d8fc4', { w: 4 }) + vol(`M${x - 15} 96q-2-26 15-26q17 0 15 26Z`, '#8a5732', { w: 4 })).join(''),
 };
 
+export const PETS_ART = PET; // pro omalovánky (tools/bake.js)
 const SETS = { pet: PET, boss: BOSS, item: ITEM, hat: HAT, food: FOOD, part: PART };
 const cache = {};
 // Obrázek jako adresa: picUrl('pet', 'leo'). Kreslí se až ve chvíli, kdy je potřeba.
