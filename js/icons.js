@@ -111,6 +111,7 @@ const CESTA = [
   ['pocitadlo', 'Slovní úlohy', () => P('M12 10V90M88 10V90M12 14H88M12 86H88', '#c98f62', 5) + [[32, '#f0604d', [28, 44, 72]], [51, '#ffcf3a', [28, 56, 72]], [70, '#5aa2f5', [28, 44, 60]]].map(([y, c, xs]) => line(`M14 ${y}H86`, INK, 3.5) + xs.map((x) => V(el(x, y, 8, 8.5), c, { w: 3, sw: 4 })).join('')).join('')],
   ['houba', 'Houby', () => V('M38 50H62Q62 74 70 88Q50 96 30 88Q38 74 38 50Z', '#fff0d6') + V('M6 54Q8 12 50 10Q92 12 94 54Q50 66 6 54Z', '#f0604d', { w: 8, tex: [[30, 34, 8], [56, 24, 7], [74, 42, 8], [48, 48, 5]].map(([x, y, r]) => dot(x, y, r, '#fffaf0')).join('') })],
   ['zarovka', 'Zajímavosti', () => V('M34 66Q34 58 26 50Q16 36 24 22Q34 8 50 8Q66 8 76 22Q84 36 74 50Q66 58 66 66Z', '#ffe27a', { w: 7 }) + line('M42 62L38 42L50 50L62 42L58 62', '#c98a1e', 4) + V(box(34, 66, 32, 24, 7), '#a9b4d6', { w: 3 }) + line('M36 76H64', INK, 3.5)],
+  ['vlajka', 'Plán vede sem', () => P('M26 10V92', '#c98f62', 4) + V('M30 12Q50 2 62 14Q74 24 90 16V54Q74 62 62 52Q50 40 30 50Z', '#ffcf3a')],
   ['akademie', 'Akademie', () => P('M80 42V70', '#ffcf3a', 4) + V('M26 46H74V72Q50 88 26 72Z', '#7a5cd0', { w: 4 }) + V('M50 14L96 38L50 62L4 38Z', '#9a78e6') + V(el(80, 76, 7), '#ffcf3a', { w: 2, sw: 4 })],
   ['motyl', 'Motýl', () => V('M48 50Q24 6 10 20Q2 40 20 54Q8 64 18 80Q34 88 48 56Z', '#ff9ccb') + V('M52 50Q76 6 90 20Q98 40 80 54Q92 64 82 80Q66 88 52 56Z', '#ff9ccb') + line('M48 30Q44 16 36 12M52 30Q56 16 64 12', INK, 4) + V(el(50, 54, 6, 26), '#7a5cd0', { w: 2, sw: 4 })],
 ];
@@ -128,7 +129,7 @@ const ZNAK = {
   '✏': 'upravit', '✍': 'upravit', '➕': 'pridat', '🗑': 'kos', '🧽': 'smazat', '🧹': 'smazat', '💾': 'ulozit', '👍': 'ano', '📖': 'kniha', '📚': 'knizky', '🔨': 'dilna', '🎨': 'malovani', '🧺': 'obchod', '🛒': 'obchod', '🏅': 'odznak', '🎁': 'darek', '📦': 'krabice', '✉': 'dopis', '💌': 'dopis',
   '🍂': 'podzim', '❄': 'zima', '🌸': 'jaro', '☀': 'leto', '🌙': 'noc', '💤': 'spi', '💗': 'srdicko', '💛': 'srdicko', '❤': 'srdicko', '🤍': 'srdickoprazdne', '⭐': 'hvezda', '✨': 'jiskry', '🌱': 'sazenice', '🌷': 'pupen', '🌼': 'kvitek', '🐾': 'tlapka', '💧': 'kapka', '🌲': 'stromek', '🍃': 'zvadlylist',
   '🪵': 'drevo', '🏡': 'domecek', '🛖': 'srub', '🚐': 'karavan', '⛺': 'stan', '🍎': 'jablko', '🎀': 'masle', '🍼': 'lahvicka', '🌿': 'procvicit', '🥄': 'varecka', '🎵': 'noty', '🎶': 'noty', '🎼': 'noty', '🍥': 'dortik', '🎉': 'oslava', '🧵': 'nit',
-  '👀': 'oci', '🧩': 'skladacka', '⚖': 'vahy', '✂': 'nuzky', '🖼': 'obrazek', '🧱': 'cihly', '📜': 'svitek', '🧪': 'lektvar', '🟡': 'koralky', '📏': 'pravitko', '🌉': 'most', '💬': 'veta', '👉': 'prikaz', '🔀': 'prehazet', '🪄': 'hulka', '📝': 'opis', '👂': 'ucho', '🪙': 'mince', '🔺': 'tvary', '🟦': 'tvary', '🧮': 'pocitadlo', '🍄': 'houba', '💡': 'zarovka', '🎓': 'akademie', '🦋': 'motyl',
+  '👀': 'oci', '🧩': 'skladacka', '⚖': 'vahy', '✂': 'nuzky', '🖼': 'obrazek', '🧱': 'cihly', '📜': 'svitek', '🧪': 'lektvar', '🟡': 'koralky', '📏': 'pravitko', '🌉': 'most', '💬': 'veta', '👉': 'prikaz', '🔀': 'prehazet', '🪄': 'hulka', '📝': 'opis', '👂': 'ucho', '🪙': 'mince', '🔺': 'tvary', '🟦': 'tvary', '🧮': 'pocitadlo', '🍄': 'houba', '💡': 'zarovka', '🎓': 'akademie', '🚩': 'vlajka', '🦋': 'motyl',
 };
 const HLEDEJ = new RegExp(`(${Object.keys(ZNAK).join('|')})\\uFE0F?`, 'gu');
 // Text se znaky rozdělí na kousky textu a obrázky ikon.
