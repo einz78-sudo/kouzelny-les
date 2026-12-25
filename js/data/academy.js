@@ -5,7 +5,7 @@ export const STEPS = [
   { id: 'more', name: 'Víc barev', lesson: 1, need: 'mix', fact: 'Hnědou v duze nenajdeš. Vznikne, až když se barvy smíchají.' },
   { id: 'shade', name: 'Světlejší a tmavší', lesson: 1, need: 'mix', fact: 'Malíř Claude Monet maloval stejné stohy sena mnohokrát, pokaždé v jiném světle.' },
   { id: 'warm', name: 'Teplé a studené', lesson: 1, need: 'mix', fact: 'Malíř Pablo Picasso maloval několik let skoro jen modře.' },
-  { id: 'hatch', name: 'Stínování' },
+  { id: 'hatch', name: 'Stínování', lesson: 1, need: 'mix', fact: 'Leonardo da Vinci stínoval tak jemně, že přechody skoro nejsou vidět.' },
   { id: 'shapes', name: 'Kreslení z tvarů' },
   { id: 'water', name: 'Vodovky' },
   { id: 'dots', name: 'Tečkování' },
