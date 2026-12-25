@@ -1,12 +1,12 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v61';
+const CACHE = 'kouzelny-les-v63';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
   'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/face.js', 'js/photo/demo.js',
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
   'js/art.js', 'js/calm.js', 'js/show.js', 'js/words-num.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
-  'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/practice.js', 'js/instruments.js', 'js/diploma.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
+  'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/practice.js', 'js/instruments.js', 'js/diploma.js', 'js/gallery.js', 'js/main.js', 'js/overview.js', 'js/sheets.js', 'js/sheet-screen.js', 'js/pdf.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
   'js/modules/meadow.js', 'js/modules/paint.js', 'js/modules/planks.js', 'js/modules/play.js', 'js/modules/post.js', 'js/modules/potion.js', 'js/modules/reading.js', 'js/modules/rescue.js', 'js/modules/tale.js', 'js/modules/workshop.js', 'js/modules/writing.js', 'js/nav.js',
   'js/island.js', 'img/ostrov.webp', 'js/words.js', 'js/words/zvirata.js', 'js/words/priroda.js', 'js/words/veci.js', 'js/icons.js', 'js/tiles.js', 'js/shapes.js', 'js/faces.js', 'js/modules/facelesson.js', 'img/technika/faces.webp', 'img/skicak/kapky.webp', 'js/pan.js', 'js/preload.js', 'js/brushwork.js', 'js/watercolor.js', 'js/modules/waterlesson.js', 'js/sketchbook.js', 'js/data/sketches.js', 'img/skicak/duha.webp', 'img/skicak/motyl.webp', 'img/skicak/houba.webp', 'img/skicak/robot.webp', 'img/skicak/snek.webp', 'img/skicak/zmrzlina.webp', 'img/skicak/zapad.webp', 'img/skicak/maky.webp', 'img/skicak/ovoce.webp', 'img/skicak/nocni-les.webp', 'img/skicak/drak.webp', 'img/skicak/vesnice.webp', 'img/skicak/strom.webp', 'js/modules/shapeslesson.js', 'js/pics.js', 'js/pictures.js', 'js/plan-art.js', 'js/plan-strip.js', 'js/plan.js', 'js/planner.js', 'js/progress.js', 'js/puppet.js', 'js/mixing.js', 'js/bowl.js', 'js/academy.js', 'js/data/academy.js', 'js/modules/mixlesson.js', 'js/modules/warmlesson.js', 'js/modules/hatchlesson.js', 'js/parts.js', 'js/rec.js', 'js/scenes.js', 'js/screens.js', 'js/speech.js',

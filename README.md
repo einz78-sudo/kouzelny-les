@@ -10,7 +10,8 @@ Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na ploch
 - **Kouzelná galerie** – malování s Muchomůrkou: pastelka, štětec, guma, krok zpět; obrázky visí na stěně a zůstávají jen v iPadu
 - **Omalovánka z fotky** – Bibi něco vyfotí, ťukne na to, ukáže, kde má oči a čumák, a hra z toho udělá obrysy; převod běží celý v iPadu a fotka se nikam neposílá ani neukládá
 - **Plán dne** – dítě si vybere a seřadí tři kartičky (dvě pracovní), hotové samo odkládá; domeček a Palouček jsou na čas, který si předem zvolí
-- **Rodičovský koutek** – podržet ⚙️ na mapě 3 vteřiny
+- **Rodičovský koutek** – podržet ⚙️ na mapě 3 vteřiny; přehled ukazuje, co jde samo, co se plete a co dlouho odpočívá (`js/overview.js`)
+- **Pracovní listy** – psaní, čtení a počítání na A4 (`js/sheets.js`); PDF vzniká přímo v iPadu
 
 Postup se ukládá jen v zařízení. Žádné účty, reklamy ani nákupy.
 
@@ -24,6 +25,6 @@ Převod fotky (`js/photo/`) používá dvě hotové malé sítě: Informative Dr
 
 ## Načítání
 
-- `index.html` vyjmenovává všechny moduly (`modulepreload`); nový soubor v `js/` se přidává tam i do `FILES` v `sw.js`.
+- `index.html` vyjmenovává všechny moduly (`modulepreload`); nový soubor v `js/` se přidává tam i do `FILES` v `sw.js`. Přehled a pracovní listy se načítají až v Rodičovském koutku, jsou jen ve `FILES`.
 - `js/preload.js` po prvním zobrazení tiše stáhne obrázky dalších míst, teprve potom se hra uloží do iPadu (`sw.js`).
 - Uložené obrázky se berou rovnou z iPadu. **Změněný obrázek proto potřebuje nové jméno souboru**, jinak se při prvním otevření nové verze ukáže starý.
