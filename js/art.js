@@ -1,6 +1,6 @@
 // Kreslicí nástroje a postavičky. Malovaný styl s objemem: stejné tvary a obrysy jako dosud, navíc světlo zleva shora, stín, textura a vrstvy.
 const INK = '#2a2233';
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const hex = (c) => (c.length === 4 ? [1, 2, 3].map((i) => parseInt(c[i] + c[i], 16)) : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))); // i zkrácený zápis #fff
 const mix = (a, b, k) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 export const lite = (c, k = 0.35) => mix(c, '#fff6d8', k);
 export const dark = (c, k = 0.35) => mix(c, '#2b1a5a', k);
