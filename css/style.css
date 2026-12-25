@@ -999,12 +999,21 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Obrázky pozadí a stojanu kreslí tools/bake.js; 62 % = kde končí stěna. */
 .gal { overflow: hidden; background: #d9a77c url(../img/galerie-sirka.webp) 50% 62% / cover; }
 .gal .chip { font-size: 26px; }
-.gal-wall { height: 45%; flex: none; display: flex; align-items: center; gap: 34px; padding: 0 34px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gal-wall { height: 45%; flex: none; display: flex; align-items: center; padding: 0 26px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+@media (orientation: landscape) and (max-height: 500px) { .gal .gal-wall { margin-left: 23%; } }
 .gal-wall::-webkit-scrollbar { display: none; }
-.gal-wall::before, .gal-wall::after { content: ""; margin: auto; }
-.gal-frame { flex: none; height: min(74%, 300px); aspect-ratio: 4 / 3; box-sizing: content-box; padding: 14px; background: var(--f); border: 4px solid var(--ink); border-radius: 10px; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .35), 0 10px 14px rgba(60, 30, 40, .28); transform: rotate(var(--r, 0deg)); }
-.gal-frame img { width: 100%; height: 100%; display: block; border: 3px solid var(--ink); border-radius: 3px; background: #fffdf8; }
-.gal-frame.none { background: none; border-style: dashed; box-shadow: none; display: grid; place-items: center; text-align: center; font-size: 26px; font-weight: 800; opacity: .75; }
+.gal-strip { position: relative; flex: none; margin: auto; }
+.gal-frame { --edge: 4px; position: absolute; box-sizing: border-box; background: var(--f); border-radius: 9px; box-shadow: 0 0 0 var(--edge) var(--ink), inset 0 0 0 calc(var(--p) * .35) rgba(255, 255, 255, .35), 0 9px 13px 3px rgba(60, 30, 40, .28); transform: rotate(var(--r, 0deg)); transform-origin: 50% 0; }
+.gal-frame img { width: 100%; height: 100%; display: block; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 3px; background: #fffdf8; object-fit: cover; }
+.gal-frame.hers img { background: var(--bg); object-fit: contain; } .gal-frame.hers[aria-label$="ostrov"] img { object-fit: cover; }
+.f-gold { background: repeating-linear-gradient(135deg, #ffe08a 0 7px, #e9ad36 7px 14px); border-radius: 4px; } .f-gold::before, .f-gold::after { content: ""; position: absolute; width: calc(var(--p) * 1.5); aspect-ratio: 1; border-radius: 50%; background: #ffd45e; border: 3px solid var(--ink); top: calc(var(--p) * -.5); box-sizing: border-box; } .f-gold::before { left: calc(var(--p) * -.5); } .f-gold::after { right: calc(var(--p) * -.5); }
+.f-mat { background: #fff8ea; box-shadow: 0 0 0 calc(var(--p) * .55) var(--f), 0 0 0 calc(var(--p) * .55 + 4px) var(--ink), 0 10px 13px 6px rgba(60, 30, 40, .26); border-radius: 3px; }
+.f-beads { --d: calc(var(--p) * 1.15); background: radial-gradient(circle, var(--f) 52%, var(--ink) 56% 68%, transparent 71%) 0 0 / var(--d) var(--d) round; box-shadow: none; filter: drop-shadow(0 7px 5px rgba(60, 30, 40, .28)); } .f-beads img { border-width: 4px; }
+.f-wood { background: repeating-linear-gradient(92deg, #c98a55 0 9px, #b97844 9px 12px, #d39a66 12px 23px, #b97844 23px 25px); border-radius: 5px; }
+.f-tape { background: #fffdf8; border-radius: 2px; --edge: 2px; } .f-tape img { border: none; } .f-tape::before, .f-tape::after { content: ""; position: absolute; top: calc(var(--p) * -.8); width: 26%; height: calc(var(--p) * 1.7); background: repeating-linear-gradient(90deg, var(--f) 0 6px, rgba(255, 255, 255, .55) 6px 9px), var(--f); opacity: .9; } .f-tape::before { left: -5%; transform: rotate(-24deg); } .f-tape::after { right: -5%; transform: rotate(24deg); }
+.f-dots { background: radial-gradient(circle, #fff 34%, transparent 38%) 0 0 / calc(var(--p) * .9) calc(var(--p) * .9), var(--f); border-radius: 16px; } .f-dots img { border-radius: 9px; }
+.gal-frame.round, .gal-frame.round img { border-radius: 50%; } .gal-frame.round::before, .gal-frame.round::after { display: none; } .gal-frame.round img { padding: 9%; }
+.gal-frame.none { background: none; border: 4px dashed var(--ink); box-shadow: none; display: grid; place-items: center; text-align: center; font-size: 26px; font-weight: 800; opacity: .75; }
 .gal-frame.none span { max-width: 240px; }
 .gal-frame.fresh { animation: pop .6s .2s backwards; }
 .gal-floor { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 22px; padding: 0 28px 14px; }
@@ -1062,13 +1071,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @media (orientation: portrait) {
   .gal-wall { height: 40%; } .gal { background-image: url(../img/galerie-vyska.webp); }
   .gal-floor { flex-wrap: wrap; align-content: center; justify-content: space-evenly; padding-bottom: 30px; } .gal-floor .bubble { order: -1; max-width: 92%; } .gal-girl { height: min(62%, 54vw); margin: 0; } .gal-girl img { max-width: 42vw; } .gal-easel { height: auto; width: min(44vw, 400px); } .gal-floor .bubble::before { display: none; }
-  .gal-frame { height: min(62%, 30vw); }
   .ptscr { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; --b: min(66px, 8.2vw); }
   .pt-bar { flex-direction: row; gap: 1vw; } .pt-gap { width: 1vw; } .pt-ink { width: min(56px, 6.6vw); height: min(56px, 6.6vw); border-width: 3px; } .pt-btn { border-radius: 28%; }
 }
 @media (max-width: 640px), (max-height: 500px) {
   .pt-btn { border-width: 3px; } .pt-ink { border-width: 3px; } .pt-bar { padding: 4px 6px; } .pt-desk { margin: 4px; }
-  .wm-title { font-size: 22px; } .gal-frame { padding: 8px; } .gal-frame.none { font-size: 17px; } .gal .chip { font-size: 18px; }
+  .wm-title { font-size: 22px; } .gal-frame.none { font-size: 15px; line-height: 1.15; } .gal .chip { font-size: 18px; }
   .gal-floor { gap: 10px; padding: 0 10px 8px; } .gal-floor .bubble { font-size: 17px; padding: 8px 12px; } .gal-sheet { font-size: 14px; } .gal-sheet b { font-size: 44px; } .gal-view .btn { font-size: 17px; padding: 10px 14px; } .gal-view .row { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .gal-frame.fresh, .gal-flag, .gal-wing, .wm-cloud { animation: none; } .wm-cloud { left: 40%; } }
