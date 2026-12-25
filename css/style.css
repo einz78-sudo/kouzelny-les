@@ -1508,3 +1508,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @media (max-width: 500px) { .mn-legend { grid-template-columns: 1fr 1fr; gap: 8px; } .mn-mean { font-size: 16px; padding: 6px; } .mn-mean b { font-size: 18px; } .mn-mean .mn-pic { width: 74px; } } @media (orientation: landscape) and (max-height: 500px) { .mn-mean { font-size: 14px; gap: 3px; padding: 5px; } .mn-mean b { font-size: 16px; } .mn-sheet2 { gap: 8px; padding: 8px 16px; } .mn-sheet2 h2 { font-size: 20px; } }
 .mu-hall .mn-book { background: var(--cream); color: var(--ink); padding: 8px 18px; margin: 0; } .wc-go:has(.wc-next:not([hidden])) .mn-book { display: none; }
 @media (max-width: 500px), (orientation: landscape) and (max-height: 500px) { .mu-hall .mn-book { position: absolute; z-index: 6; top: 10px; right: 138px; width: 48px; height: 48px; min-height: 0; padding: 0 !important; border-radius: 50%; font-size: 0 !important; place-items: center; } .mu-hall .mn-book { display: grid; } .mu-hall.demo .mn-book, .mu-hall.fin .mn-book, .mu-hall .wc-go:has(.wc-next:not([hidden])) .mn-book { display: none; } .mu-hall .mn-book img { width: 28px; height: 28px; margin: 0; } .mu-hall .mn-book span { display: none; } }
+/* Záloha a obrázky v Rodičovském koutku */
+.bk-note { font-size: 15px; opacity: .75; margin: 10px 0; }
+.parent .bk-file { flex-wrap: wrap; } .bk-file input { max-width: 100%; box-sizing: border-box; }
+.bk-found { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; max-height: 420px; overflow-y: auto; }
+.bk-pics button { position: relative; padding: 0; border: 4px solid #ddd6e6; border-radius: 12px; overflow: hidden; background: #fff; aspect-ratio: 4 / 3; }
+.bk-pics img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bk-pics [aria-pressed=true] { border-color: #4bb58f; }
+.bk-pics [aria-pressed=true]::after { content: '✓'; position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: #2f8a5a; color: #fff; font: bold 20px/30px sans-serif; }

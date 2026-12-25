@@ -1,6 +1,6 @@
 import { puppet, doll, petDoll, guardMoves } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
-import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
+import { S, save, playedToday, resetAll, today, giveBadge } from './state.js';
 import { diploma } from './diploma.js';
 import { cardUrl } from './plan-art.js';
 import { startPractice, practisedToday, canPractise } from './practice.js';
@@ -572,21 +572,9 @@ export async function parentScreen() {
     if (!armed) { armed = true; reset.textContent = 'Opravdu smazat? Ťukni znovu'; setTimeout(() => { armed = false; reset.textContent = 'Smazat celý postup'; }, 4000); return; }
     resetAll(); nav.start();
   });
-  // Záloha: soubor zůstane u rodiče, nikam se neposílá.
-  const file = h('input', { type: 'file', accept: '.json,application/json' });
-  const restore = h('div');
-  file.addEventListener('change', async () => {
-    const data = file.files[0] && parseBackup(await file.files[0].text());
-    if (!data) { restore.replaceChildren('Tenhle soubor není záloha hry.'); return; }
-    const n = Object.values(data.nodes).filter((x) => x.stars).length;
-    restore.replaceChildren(h('button.btn', { style: 'background:#ffd9d9', onclick: () => { restoreState(data); nav.start(); } }, `Přepsat postup zálohou (${n} splněných úkolů)`));
-  });
-  const backup = h('button.btn', { onclick: async () => {
-    const f = new File([exportState()], `kouzelny-les-${today()}.json`, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { /* zrušeno */ } return; }
-    const a = h('a', { href: URL.createObjectURL(f), download: f.name }); a.click();
-  } }, '💾 Uložit zálohu postupu');
-  content.append(h('h3', 'Záloha'), h('div.panel', backup, h('label', 'Obnovit ze souboru:', file), restore, h('div', { style: 'font-size:15px;opacity:.7' }, 'Nahrávky a diktáty v záloze nejsou, jen postup ve hře.')));
+  // Záloha postupu a obrázků (js/backup.js). Načítá se až tady.
+  const kept = await import('./backup.js').then((m) => m.backupPanel()).catch(() => []); if (!screen.isConnected) return;
+  content.append(...kept);
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
     h('label', 'Denní limit hraní v Kouzelném lese:', lim, extra, zero),

@@ -24,7 +24,9 @@ async function run(mode, ask, spare) {
   });
 }
 
-export const savePic = (pic) => run('readwrite', (s) => s.put(pic), () => { memory.set(pic.id, pic); });
+let asked = false; // jednou požádá, aby prohlížeč obrázky sám nemazal, když dochází místo
+const persist = () => { if (!asked) { asked = true; navigator.storage?.persist?.().catch(() => {}); } };
+export const savePic = (pic) => { persist(); return run('readwrite', (s) => s.put(pic), () => { memory.set(pic.id, pic); }); };
 export const getPic = (id) => run('readonly', (s) => s.get(id), () => memory.get(id));
 export const deletePic = (id) => run('readwrite', (s) => s.delete(id), () => { memory.delete(id); });
 // Od nejnovějšího. Pořadí drží den vzniku, aby se obrázky na stěně nestěhovaly, když se domalují.
