@@ -17,6 +17,7 @@ const cloud = (x, y) => [...ring(x - 110, y, 95, 80, 3.6, 6.6), ...ring(x, y - 7
 const s = (k, x, y, w, h = w, r = 0) => ({ k, x, y, w, h, r });
 const BOT = { body: s('obd', 1024, 900, 560, 500), head: s('obd', 1024, 450, 420, 300), arms: [s('obd', 640, 870, 130, 420, 16), s('obd', 1408, 870, 130, 420, -16)], legs: [s('obd', 890, 1290, 150, 240), s('obd', 1158, 1290, 150, 240)], hat: s('troj', 1024, 220, 130, 120), eyes: [s('kruh', 930, 430, 96), s('kruh', 1118, 430, 96)] };
 const BOTS = [BOT.body, BOT.head, ...BOT.arms, ...BOT.legs, BOT.hat, ...BOT.eyes]; const ROCK = [[1420, 1010], [1500, 760], [1610, 640], [1720, 660], [1830, 470], [2020, 420], [2020, 1010], [1420, 1010]];
+const POPPY = [[560, 560, 270, 800], [1120, 380, 300, 1010], [1580, 720, 250, 1230]]; const spiral = (x, y, r) => Array.from({ length: 60 }, (_, i) => { const a = i * 0.42; const q = (r * (i + 4)) / 64; return [x + Math.cos(a) * q, y + Math.sin(a) * q * 0.86]; });
 const SAIL = [[640, 560], [640, 890], [410, 890], [640, 560]]; const HULL = [[380, 950], [860, 950], [780, 1060], [470, 1060], [380, 950]];
 
 export const SKETCHES = [
@@ -69,6 +70,15 @@ export const SKETCHES = [
     { kit: 'stetec', size: 1, say: 'Ruce a nohy namaluju štětcem.', draw: (P) => { for (const q of [...BOT.arms, ...BOT.legs]) P.fill('stetec', 'oranzova', 26, rim(q, 32), { gap: 40, turn: 0.2 }); P.fill('stetec', 'cervena', 26, rim(BOT.hat, 32), { gap: 34, turn: 0 }); } },
     { kit: 'stetec', size: 1, say: 'Tečkami přidám knoflíky a oči.', ms: 2500, draw: (P) => { for (const q of BOT.eyes) { P.fill('stetec', 'zluta', 26, ring(q.x, q.y, 50), { gap: 30 }); dot(P, 'stetec', 'cerna', 12, q.x, q.y); } ['cervena', 'zluta', 'zelena'].forEach((c, i) => dot(P, 'stetec', c, 54, 870 + i * 154, 850)); } },
     { kit: 'pastelka', size: 0, say: 'Pusu nakreslím tenkou pastelkou.', ms: 1800, draw: (P) => { P.stroke('pastelka', 'cerna', 6, [[920, 540], [1130, 540]]); for (let x = 940; x < 1130; x += 42) P.stroke('pastelka', 'cerna', 6, [[x, 522], [x, 558]]); } },
+  ] },
+  { id: 'maky', name: 'Vlčí máky', level: 2, idea: 'Zkus třeba polární záři nad horami.', steps: [
+    { kit: 'cista', say: 'Papír nejdřív namočím čistou vodou, tam, kde budou květy.', ms: 3500, draw: (P) => { for (const [x, y, r] of POPPY) P.water(null, 0, 74, spiral(x, y, r * 0.8)); } },
+    { kit: 'voda', size: 1, say: 'Do mokrého kápnu červenou a oranžovou. Rozpijí se samy.', ms: 5500, draw: (P) => { for (const [x, y, r] of POPPY) { P.water('cervena', 0, 74, spiral(x, y + r * 0.1, r * 0.55)); P.water('oranzova', 0, 38, ring(x - r * 0.1, y - r * 0.45, r * 0.4, r * 0.16)); } P.dry(170); } },
+    { kit: 'voda', size: 0, say: 'Květy uschly. Stonky a listy udělám zelenou.', draw: (P) => { for (const [x, y, r, b] of POPPY) { P.water('zelena', 0, 18, [[x, y + r * 0.8], [(x + b) / 2 + 30, y + (1500 - y) * 0.5], [b, 1500]]); } for (const [x, y, d] of [[760, 1300, -1], [1010, 1220, 1], [1330, 1330, 1], [880, 1420, 1]]) P.water('svetlezelena', 1, 38, [[x, y + 90], [x + d * 90, y], [x + d * 190, y - 70]]); } },
+    { kit: 'voda', size: 2, say: 'Dolů přidám hodně zředěnou zelenou, to je tráva v dálce.', ms: 3000, draw: (P) => { P.water('svetlezelena', 3, 74, [[40, 1400], [700, 1380], [1300, 1400], [2010, 1380], [2010, 1490], [40, 1490]]); } },
+    { kit: 'sucho', say: 'Přisvítím sluníčkem. Na suchém bude další vrstva ostrá.', ms: 2500, draw: (P) => P.dry(10) },
+    { kit: 'voda', size: 1, say: 'Druhá vrstva červené udělá okvětní lístky.', draw: (P) => { for (const [x, y, r] of POPPY) { P.water('cervena', 1, 38, ring(x - r * 0.35, y + r * 0.1, r * 0.4, r * 0.5, 2.4, 5.4)); P.water('cervena', 1, 38, ring(x + r * 0.35, y + r * 0.1, r * 0.4, r * 0.5, 0.9, 3.9)); } P.dry(10); } },
+    { kit: 'pastelka', size: 0, say: 'Tenkou pastelkou nakreslím černé středy.', ms: 2500, draw: (P) => { for (const [x, y, r] of POPPY) { P.fill('pastelka', 'cerna', 11, ring(x, y + r * 0.12, r * 0.2), { gap: 12, miss: 2 }); for (let a = 0; a < 6.2; a += 0.55) P.stroke('pastelka', 'cerna', 6, [[x + Math.cos(a) * r * 0.24, y + r * 0.12 + Math.sin(a) * r * 0.24], [x + Math.cos(a) * r * 0.4, y + r * 0.12 + Math.sin(a) * r * 0.4]], { shake: 2 }); } } },
   ] },
   { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť, nebo ledové království.', steps: [
     { kit: 'warm', say: 'Slunce zapadá, proto si vyberu teplou sadu barev.', ms: 900 },
