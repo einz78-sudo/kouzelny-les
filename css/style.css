@@ -667,12 +667,14 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .mood { position: absolute; inset: 0; }
 .tale-pic.rano .mood { background: radial-gradient(circle at 16% 18%, #fffbe0 0 7%, rgba(255, 214, 120, .75) 8%, rgba(255, 170, 110, .2) 48%, transparent); }
 .tale-pic.noc .mood { background: radial-gradient(circle at 84% 17%, #fff6c8 0 6%, rgba(255, 246, 200, .3) 7%, transparent 18%), rgba(24, 22, 84, .56); }
+.tale-pic.mesic.noc .mood { background: rgba(24, 22, 84, .5); } /* na Měsíci žádný druhý měsíc */
 .tale-pic.dest .mood { background: rgba(70, 90, 130, .38); }
 .rain i { position: absolute; top: -12%; width: 3px; height: 11%; background: #d8f0ff; border-radius: 3px; animation: rain .7s linear infinite; }
 @keyframes rain { to { top: 105%; } }
 .actor { position: absolute; bottom: 5%; width: 33cqw; left: 33.5cqw; animation-duration: 1.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 .tale-pic:has(.two) .one { left: 14cqw; } .actor.two { left: 53cqw; animation-delay: -.5s; }
 .actor img { width: 100%; max-height: 40cqw; object-fit: contain; object-position: bottom; display: block; }
+/* kdo létá nebo skáče, nesmí vyletět z obrázku */ .actor.leta img { max-height: 29cqw; } .actor.skace img { max-height: 37cqw; }
 .actor .prop { position: absolute; right: -8%; top: 2%; font-size: 9cqw; line-height: 1; }
 .actor.ji .prop { top: auto; bottom: 0; right: -14%; font-size: 12cqw; }
 .actor.lies img { transform: rotate(-78deg) translate(-12%, 4%); } .actor.spi { animation-name: breathe; animation-duration: 3s; }

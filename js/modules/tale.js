@@ -8,19 +8,13 @@ import { nav } from '../nav.js';
 import { picUrl, petUrl } from '../pics.js';
 import { WHO, DOES, WHERE, WHEN, ORDER, ASK } from '../data/tales.js';
 import { charUrl } from '../puppet.js';
-import { draw, still, vol, line, el, lin, at, stone } from '../art.js';
+import { draw, still, lin } from '../art.js';
 
 // ---------- Obrázek ----------
 const sky = (a, b, c) => `<rect width="640" height="360" fill="${lin(a, b, c, 'v')}"/>`;
-const PLACE = {
-  mesic: () => sky('#1d1f5c', '#46378a', '#7a56a8') + Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 97) % 640}" cy="${(i * 53) % 220}" r="${1.5 + (i % 3)}" fill="#fff" opacity="${0.5 + (i % 3) * 0.2}"/>`).join('') +
-    vol(el(540, 78, 42), '#5ab4f0', { w: 10, sw: 4.5, tex: `<path d="M505 62q20-22 36-6t-10 26q-22 4-26-20ZM552 88q18-12 26 6q-8 22-22 14Z" fill="#7cd06a"/>` }) + vol('M-20 380V286Q150 232 330 254T660 278V380Z', '#e8e2d0', { w: 14, sw: 5 }) + [[110, 312, 38], [520, 326, 46], [300, 344, 28]].map(([x, y, r]) => vol(el(x, y, r, r * 0.34), '#c4bca8', { w: 4, sw: 3.5 })).join(''),
-  voda: () => sky('#58c8f0', '#2f8fd8', '#1f5fae') + [90, 260, 450].map((x) => `<path d="M${x} 0h60l90 300h-190Z" fill="#fff" opacity=".12"/>`).join('') + [[60, 320, 1], [580, 326, 1.2], [500, 334, 0.8]].map(([x, y, s]) => at(x, y, s, line('M-20 20Q-40-30-18-70T-26-130', '#2f7a3a', 13) + line('M-20 20Q-40-30-18-70T-26-130', '#5cc26a', 7) + line('M14 20Q34-20 14-50T24-100', '#2f7a3a', 13) + line('M14 20Q34-20 14-50T24-100', '#7cd67a', 7))).join('') +
-    vol('M-20 380V306Q160 274 330 300T660 296V380Z', '#f2dca0', { w: 10, sw: 4.5 }) + at(150, 322, 0.6, stone('#ff9cb8', false)) + [[120, 90, 9], [140, 60, 6], [420, 110, 10], [440, 70, 7], [330, 50, 6], [560, 130, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2.5"/>`).join(''),
-};
-const cache = {};
-const PAINTING = { les: 'paloucek-lesik', hrad: 'castle', led: 'paloucek-zima' }; // hotové malované krajiny, zbytek se kreslí
-const placeUrl = (k) => (PAINTING[k] ? `img/les/${PAINTING[k]}.webp` : cache[k] ||= still(draw('0 0 640 360', PLACE[k], 'width="1280" height="720"')));
+const PLACE = { les: 'paloucek-lesik', hrad: 'castle', led: 'paloucek-zima', mesic: 'pohadka-mesic', voda: 'pohadka-voda' };
+const placeUrl = (k) => `img/les/${PLACE[k]}.webp`;
+let blank; // prázdný papír, než dítě vybere místo
 const EMPTY = () => sky('#fffaf0', '#fff6e4', '#fdeed6');
 // Kdo má malované pózy, ten opravdu spí a skáče; ostatní se při spaní jen položí (.lies).
 const MOODS = { spi: 'spi', skace: 'raduje', tanci: 'raduje', leta: 'raduje' };
@@ -31,7 +25,7 @@ const PROP = { spi: '💤', tanci: '🎵', kouzli: '✨', ji: '🎂', skace: '',
 export function scenePic(p) {
   const actor = (k, side) => (k ? h(`div.actor${side}${p.does ? '.' + p.does : ''}${lies(k, p.does) ? '.lies' : ''}`, h('img', { src: actorUrl(k, p.does), alt: '', draggable: 'false' }), PROP[p.does] ? h('span.prop.emoji', PROP[p.does]) : null) : null);
   return h(`div.tale-pic${p.where ? '.' + p.where : ''}${p.when ? '.' + p.when : ''}`,
-    h('img.bg', { src: p.where ? placeUrl(p.where) : (cache.none ||= still(draw('0 0 640 360', EMPTY, 'width="1280" height="720"'))), alt: '', draggable: 'false' }),
+    h('img.bg', { src: p.where ? placeUrl(p.where) : (blank ||= still(draw('0 0 640 360', EMPTY, 'width="1280" height="720"'))), alt: '', draggable: 'false' }),
     h('div.mood'), actor(p.who, '.one'), actor(p.with, '.two'),
     p.when === 'dest' ? h('div.rain', ...Array.from({ length: 26 }, (_, i) => h('i', { style: `left:${(i * 37) % 100}%;animation-delay:-${((i * 7) % 10) / 10}s` }))) : null);
 }
