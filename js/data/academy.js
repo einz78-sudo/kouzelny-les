@@ -1,0 +1,14 @@
+// Akademie umění: technika po technice. Obrázek je img/technika/<id>.webp (kreslí ho tools/art-icons.js). Pořadí = cesta v akademii (js/academy.js).
+// need = kterou lekci má Muchomůrka předvést dřív, bez lesson = lekce se teprve chystá, fact = zajímavost, kterou lekce přinese.
+export const STEPS = [
+  { id: 'mix', name: 'Míchání barev', lesson: 1, fact: 'Dřív si malíři vyráběli barvy sami, třeba z hlíny, kamínků a rostlin.' },
+  { id: 'more', name: 'Víc barev', lesson: 1, need: 'mix', fact: 'Hnědou v duze nenajdeš. Vznikne, až když se barvy smíchají.' },
+  { id: 'shade', name: 'Světlejší a tmavší', lesson: 1, need: 'mix', fact: 'Malíř Claude Monet maloval stejné stohy sena mnohokrát, pokaždé v jiném světle.' },
+  { id: 'warm', name: 'Teplé a studené' },
+  { id: 'hatch', name: 'Stínování' },
+  { id: 'shapes', name: 'Kreslení z tvarů' },
+  { id: 'water', name: 'Vodovky' },
+  { id: 'dots', name: 'Tečkování' },
+  { id: 'print', name: 'Otisky' },
+  { id: 'mirror', name: 'Souměrnost' },
+];

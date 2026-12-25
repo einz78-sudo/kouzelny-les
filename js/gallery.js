@@ -15,6 +15,7 @@ const TALK = [
   ['premysli', 'Co dnes namaluješ? Třeba někoho, koho máš ráda.'],
   ['napad', 'Mám nápad! Zkus namalovat zvíře, které neexistuje.'],
   ['postoj', 'Když pastelku položíš na bok, udělá širokou jemnou stopu.'],
+  ['napad', 'Víš, co dokážou tři barvy? Přijď za mnou do Akademie umění.'],
   ['maluje', 'Zkus přes žlutou pastelku přejet modrou. Co vznikne?'],
 ];
 const FLAGS = ['#f29bb8', '#f7d27a', '#9fd3a0', '#9cc7ee', '#c3a8ea'];
@@ -77,7 +78,8 @@ export async function galleryScreen(fresh = null) {
   // Věci kolem: na ťuknutí se rozhoupou a tiše zazní.
   const thing = (cls, name, label, tune) => { const d = puppet(name); return h(`button.gal-thing.${cls}`, { 'aria-label': label, onclick: () => { d.react(); tune.forEach((f, i) => note(f, i * 0.09, 0.22, 'sine', 0.07)); } }, d.el); };
   const easel = h('button.gal-easel', { onclick: () => choose() }, h('span.gal-sheet', h('b', '+'), 'Nový obrázek'));
-  const screen = h('div.screen.gal', garland(), thing('left', 'rostlina1', 'Kytka', [523, 659, 784]), thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
+  const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
+  const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => leave(nav.world) }, '🌍'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
     wall, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); butterfly(screen);
@@ -104,7 +106,7 @@ export async function galleryScreen(fresh = null) {
     screen.append(view);
   }
 
-  if (!s.galleryMet) { s.galleryMet = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Muchomůrka a tohle je moje galerie. Ťukni na stojan a namaluj, co chceš.'); }
+  if (!s.galleryMet) { s.galleryMet = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Muchomůrka. Maluj, co chceš, nebo pojď do Akademie umění.'); }
   else if (fresh) say('napad', 'Tvůj obrázek už visí na stěně. Pojď si ho prohlédnout!');
   else say('postoj', 'Vítej v galerii, {jmeno}! Co dnes namaluješ?');
 }
