@@ -124,18 +124,32 @@ function relax(p, s, closed) { // Gaussovo vyhlazení, konce zůstanou na míst�
   const n = p.length; const r = Math.min(Math.ceil(s * 2.5), (n - 1) >> 1);
   return p.map((c, i) => { const m = closed ? r : Math.min(r, i, n - 1 - i); let x = 0; let y = 0; let k = 0; for (let j = -m; j <= m; j++) { const g = Math.exp((-j * j) / (2 * s * s)); const q = p[(i + j + n) % n]; x += q[0] * g; y += q[1] * g; k += g; } return [x / k, y / k]; });
 }
+// Malé tmavé kulaté věci (oči hračky, knoflík) se vrátí zvlášť jako ovály { x, y, a, b }, tahy by z nich udělaly klikyháky.
+function dots(D, rim, W, H, skip) {
+  const A = boxBlur(boxBlur(D, W, H, 5), W, H, 5); const p = parts(Uint8Array.from(A, (v, i) => (v > 0.3 && rim[i] > 0.97 ? 1 : 0)), W, H); const n = p.size.length; const b = Array.from({ length: n }, () => [W, H, 0, 0]);
+  for (let i = 0; i < A.length; i++) { const l = p.lab[i]; if (!l) continue; const x = i % W; const y = (i / W) | 0; const q = b[l]; if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (x > q[2]) q[2] = x; if (y > q[3]) q[3] = y; }
+  const spot = new Uint8Array(W * H); const spots = [];
+  for (let l = 1; l < n; l++) { const [x0, y0, x1, y1] = b[l]; const bw = x1 - x0 + 1; const bh = y1 - y0 + 1; if (p.size[l] < 400 || p.size[l] > 2600 || Math.max(bw, bh) > 1.8 * Math.min(bw, bh) || p.size[l] < 0.6 * bw * bh || skip((x0 + x1) / 2, (y0 + y1) / 2)) continue;
+    spots.push({ x: (x0 + x1 + 1) / 2, y: (y0 + y1 + 1) / 2, a: bw / 2, b: bh / 2 });
+    for (let y = Math.max(0, y0 - 8); y <= Math.min(H - 1, y1 + 8); y++) for (let x = Math.max(0, x0 - 8); x <= Math.min(W - 1, x1 + 8); x++) spot[y * W + x] = 1; }
+  return { spots, spot };
+}
 // zones = místa očí a čumáku [x, y, r] v bodech vstupu; tam se nekreslí nic, přijde tam čistá kresba.
-export function simple(paper, mask, w, h, k, { loose = false, zones = [], most = 14 } = {}) {
-  let d = Float32Array.from(paper, (v) => clamp(0.98 - v)); const mean = boxBlur(boxBlur(d, w, h, 5), w, h, 5); d = d.map((v, i) => clamp(v - clamp(mean[i] - 0.05)));
+export function simple(paper, mask, w, h, k, { loose = false, zones = [], most = 14, min = 0.06, loop = 0.1, soft = 4.5, shade = 1, near = 0.86, gap = 20 } = {}) {
+  const raw = Float32Array.from(paper, (v) => clamp(0.98 - v)); const mean = boxBlur(boxBlur(raw, w, h, 5), w, h, 5); const d = raw.map((v, i) => clamp(v - shade * clamp(mean[i] - 0.05)));
   const S = 900; const f = S / Math.max(w, h); const g = grow(d, w, h, f); const { W, H } = g; const r = Math.max(1, Math.round(f * 0.45)); const D = boxBlur(boxBlur(g.B, W, H, r), W, H, r);
-  const M = cleanMask(grow(mask, w, h, f).B, W, H); const deep = boxBlur(M, W, H, 26); // tah těsně podél obrysu by ho jen zdvojil
-  const on = Uint8Array.from(D, (v, i) => (v > 0.055 && deep[i] > (loose ? 0.6 : 0.86) ? 1 : 0)); const p = parts(on, W, H); const top = new Float32Array(p.size.length);
+  const M = cleanMask(grow(mask, w, h, f).B, W, H); const deep = boxBlur(boxBlur(M, W, H, 16), W, H, 16); const rim = boxBlur(M, W, H, 5);
+  const Z = zones.map((z) => z.map((v) => v * f)); const inZone = (x, y) => Z.some((z) => Math.hypot(x - z[0], y - z[1]) < z[2]);
+  const { spots, spot } = dots(grow(raw, w, h, f).B, rim, W, H, inZone);
+  const on = Uint8Array.from(D, (v, i) => (v > 0.055 && rim[i] > (loose ? 0.6 : 0.97) && !spot[i] ? 1 : 0)); const p = parts(on, W, H); const top = new Float32Array(p.size.length);
   for (let i = 0; i < on.length; i++) if (on[i]) top[p.lab[i]] = Math.max(top[p.lab[i]], D[i]); for (let i = 0; i < on.length; i++) if (on[i] && top[p.lab[i]] < 0.18) on[i] = 0;
-  const Z = zones.map((z) => z.map((v) => v * f)); const runs = [];
-  for (const { pts } of join(trace(thin(on, W, H), W, H).map((q) => ({ pts: q })), 20)) { let run = []; for (const a of pts) if (Z.some((z) => Math.hypot(a[0] - z[0], a[1] - z[1]) < z[2])) { if (run.length) runs.push(run); run = []; } else run.push(a); if (run.length) runs.push(run); }
+  // Tah těsně podél obrysu by ho jen zdvojil, tah napříč (třeba pruh) zůstává.
+  const along = (a, b, c) => { const i = Math.round(a[1]) * W + Math.round(a[0]); if (loose || deep[i] > near) return false; const gx = deep[i + 6] - deep[i - 6]; const gy = deep[i + 6 * W] - deep[i - 6 * W]; const dx = c[0] - b[0]; const dy = c[1] - b[1]; return Math.abs(gx * dx + gy * dy) < 0.6 * (Math.hypot(gx, gy) * Math.hypot(dx, dy) || 1); };
+  const runs = [];
+  for (const { pts } of join(trace(thin(on, W, H), W, H).map((q) => ({ pts: q })), gap)) { let run = []; for (let i = 0; i < pts.length; i++) { const a = pts[i]; if (inZone(a[0], a[1]) || along(a, pts[Math.max(0, i - 6)], pts[Math.min(pts.length - 1, i + 6)])) { if (run.length) runs.push(run); run = []; } else run.push(a); } if (run.length) runs.push(run); }
   const out = [];
-  for (const q of runs) { const l = long(q); const a = q[0]; const b = q[q.length - 1]; const closed = l > S * 0.05 && Math.hypot(a[0] - b[0], a[1] - b[1]) < S * 0.012; if (l < S * (closed ? 0.1 : 0.06)) continue;
-    let s = 0; for (const [x, y] of q) s += D[y * W + x]; const e = even(q, 4); if (closed) e.pop(); out.push({ pts: relax(e, closed ? 2 : Math.min(4.5, 2 + e.length / 14), closed), closed, power: l * Math.min(0.2, s / q.length) * (closed ? 1.6 : 1) }); }
+  for (const q of runs) { const l = long(q); const a = q[0]; const b = q[q.length - 1]; const closed = l > S * 0.05 && Math.hypot(a[0] - b[0], a[1] - b[1]) < S * 0.012; if (l < S * (closed ? loop : min)) continue;
+    let s = 0; for (const [x, y] of q) s += D[y * W + x]; const e = even(q, 4); if (closed) e.pop(); out.push({ pts: relax(e, closed ? 2 : Math.min(soft, 1.5 + e.length / 14), closed), closed, power: l * Math.min(0.2, s / q.length) * (closed ? 1.6 : 1) }); }
   const big = (q) => ({ closed: q.closed, pts: q.pts.map(([x, y]) => [((x + 0.5) / f) * k, ((y + 0.5) / f) * k]) });
-  return { lines: out.sort((a, b) => b.power - a.power).slice(0, most).map(big), edge: outlineOf(M, W, H).map((q) => big({ pts: relax(even(q.pts, 4), loose ? 9 : 4, true), closed: true })) };
+  return { spots: spots.map((q) => ({ x: (q.x / f) * k, y: (q.y / f) * k, a: (q.a / f) * k, b: (q.b / f) * k })), lines: out.sort((a, b) => b.power - a.power).slice(0, most).map(big), edge: outlineOf(M, W, H).map((q) => big({ pts: relax(even(q.pts, 4), loose ? 9 : 4, true), closed: true })) };
 }

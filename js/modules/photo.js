@@ -1,4 +1,4 @@
-// Omalovánka z fotky: vyfotit věc, ťuknout na ni (nebo ji obtáhnout), vybrat, kolik má mít čar, a malovat.
+// Omalovánka z fotky: vyfotit věc, ťuknout na ni (nebo ji obtáhnout), vybrat z náhledů styl a malovat.
 // Fotka zůstává jen v paměti téhle obrazovky: nikam se neposílá a ani neukládá, uloží se jen čáry.
 import { h, show } from '../ui.js';
 import { speak, sfx, stop } from '../speech.js';
@@ -9,7 +9,7 @@ import { INK, drawFace } from '../photo/face.js';
 import { loadPicker, pickAt, pickInside } from '../photo/pick.js';
 
 const W = 2048; const H = 1536; const EDGE = 80; // papír a volný okraj
-const LEVELS = [['Málo čar', 'M20 70Q50 20 80 70'], ['Víc čar', 'M20 70Q50 20 80 70M34 72Q50 44 66 72'], ['Hodně čar', 'M20 70Q50 20 80 70M34 72Q50 44 66 72M12 46Q50 -6 88 46M45 76L50 66L55 76']];
+const STYLES = ['Omalovánka', 'Kresba', 'Skica'];
 const canvas = (w, ht) => h('canvas', { width: w, height: ht });
 
 // Převod běží ve workeru; kde to nejde, spočítá se přímo tady.
@@ -96,7 +96,7 @@ export function photoScreen() {
     choose.mask = sum; say('postoj', picks.length ? 'Můžeš výběr ještě změnit.' : 'Ťukni na to, co chceš malovat. Nebo to obtáhni dokola.');
   }
 
-  // ---- 3. Kolik čar ----
+  // ---- 3. Styl: tři náhledy vlastní fotky ----
   async function lines() {
     const r = ++round; goBack = choose; conv ||= converter();
     const m = choose.mask(); const w = small.width; const ht = small.height; let x0 = w; let y0 = ht; let x1 = 0; let y1 = 0;
@@ -107,36 +107,41 @@ export function photoScreen() {
     x0 = Math.max(0, x0 - 16); y0 = Math.max(0, y0 - 16); x1 = Math.min(w, x1 + 16); y1 = Math.min(ht, y1 + 16);
     const cw = x1 - x0; const ch = y1 - y0; const f = photo.width / w; const fit = Math.min((W - 2 * EDGE) / cw, (H - 2 * EDGE) / ch);
     const maskC = canvas(w, ht); const md = maskC.getContext('2d').createImageData(w, ht); for (let i = 0; i < m.length; i++) md.data[i * 4 + 3] = m[i] * 255; maskC.getContext('2d').putImageData(md, 0, 0);
-    const done = []; let level = 0; const loose = picks.some((p) => p.loose);
+    const done = []; const ready = []; let dots = []; let level = 0; // dots = tmavé oči hračky, najde je kresba a použije je i omalovánka
+    const loose = picks.some((p) => p.loose);
     const sheet = canvas(W, H); sheet.className = 'ph-photo ph-paper'; const c = sheet.getContext('2d');
     const make = (l) => (done[l] ||= (async () => {
       const a = SIDE[l] / Math.max(cw, ch); const tw = Math.max(64, Math.floor((cw * a) / 8) * 8); const th = Math.max(64, Math.floor((ch * a) / 8) * 8);
       const t = canvas(tw, th); const q = t.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high';
       q.drawImage(photo, x0 * f, y0 * f, cw * f, ch * f, 0, 0, tw, th); const rgba = q.getImageData(0, 0, tw, th).data;
       q.clearRect(0, 0, tw, th); q.drawImage(maskC, x0, y0, cw, ch, 0, 0, tw, th); const al = q.getImageData(0, 0, tw, th).data; const mask = new Float32Array(tw * th); for (let i = 0; i < mask.length; i++) mask[i] = al[i * 4 + 3] / 255;
-      const k = (cw * fit) / tw; const zones = face.map((q) => [((q.x - x0) * tw) / cw, ((q.y - y0) * th) / ch, ((q.r * tw) / cw) * 1.4]);
-      const { ink, lines: strokes, edge } = await conv.run({ rgba, mask, w: tw, h: th, k, level: l, loose, zones });
-      const out = canvas(W, H); const o = out.getContext('2d'); const X = Math.round((W - tw * k) / 2); const Y = Math.round((H - th * k) / 2);
+      const k = (cw * fit) / tw; const zones = face.map((q) => [((q.x - x0) * tw) / cw, ((q.y - y0) * th) / ch, ((q.r * tw) / cw) * 1.4]); if (!l) for (const q of dots) zones.push([q.x / k, q.y / k, (Math.max(q.a, q.b) * 1.35) / k]);
+      const { ink, lines: strokes, spots, edge } = await conv.run({ rgba, mask, w: tw, h: th, k, level: l, loose, zones });
+      if (l === 1) dots = spots; const out = canvas(W, H); const o = out.getContext('2d'); const X = Math.round((W - tw * k) / 2); const Y = Math.round((H - th * k) / 2);
       if (ink) { const d = o.createImageData(ink.W, ink.H); for (let i = 0; i < ink.a.length; i++) { d.data[i * 4] = 74; d.data[i * 4 + 1] = 48; d.data[i * 4 + 2] = 66; d.data[i * 4 + 3] = ink.a[i]; } o.putImageData(d, X, Y); }
       const onPaper = face.map((q) => ({ kind: q.kind, x: (q.x - x0) * fit + X, y: (q.y - y0) * fit + Y, r: q.r * fit }));
       o.globalCompositeOperation = 'destination-out'; for (const q of onPaper) { o.beginPath(); o.arc(q.x, q.y, q.r * 1.3, 0, 7); o.fill(); } o.globalCompositeOperation = 'source-over';
       o.strokeStyle = INK; o.lineJoin = o.lineCap = 'round'; for (const [set, wide] of [[strokes || [], 9], [edge, ink ? 10 : 12]]) { o.lineWidth = wide; for (const p of set) { o.beginPath(); p.pts.forEach(([a1, b1], i) => o[i ? 'lineTo' : 'moveTo'](a1 + X, b1 + Y)); if (p.closed) o.closePath(); o.stroke(); } }
+      if (l < 2) for (const q of dots) { o.fillStyle = INK; o.beginPath(); o.ellipse(X + q.x, Y + q.y, q.a, q.b, 0, 0, 7); o.fill(); o.fillStyle = '#fff'; o.beginPath(); o.arc(X + q.x - q.a * 0.3, Y + q.y - q.b * 0.35, Math.min(q.a, q.b) * 0.3, 0, 7); o.fill(); }
       for (const q of onPaper) drawFace(o, q);
       return out;
     })());
-    const btns = LEVELS.map(([name, d], l) => h('button.ph-level', { 'aria-label': name, onclick: () => { if (level !== l) { sfx.tap(); pick(l); } } }, h('span', { html: `<svg viewBox="0 0 100 84"><path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>` }), h('b', name)));
+    const small3 = STYLES.map(() => canvas(480, 360));
+    const btns = STYLES.map((name, l) => h('button.ph-style.wait', { 'aria-label': name, disabled: true, onclick: () => { sfx.tap(); pick(l); } }, small3[l], h('b', name)));
     const go = h('button.btn.green', { onclick: async () => {
-      if (go.disabled) return; go.disabled = true; sfx.tap(); const out = await done[level]; const blob = await new Promise((res) => { out.toBlob(res, 'image/png'); });
+      if (go.disabled) return; go.disabled = true; sfx.tap(); const out = ready[level]; const blob = await new Promise((res) => { out.toBlob(res, 'image/png'); });
       if (!alive(r)) return; if (!blob) { go.disabled = false; return; } leave(() => nav.paint(null, { lines: blob, photo: Date.now() }));
     } }, '🎨 Malovat');
-    async function pick(l) {
-      level = l; btns.forEach((b, i) => b.classList.toggle('on', i === l)); go.disabled = true; const slow = setTimeout(() => { if (alive(r)) sheet.classList.add('busy'); }, 120);
-      try { const out = await make(l); if (!alive(r) || level !== l) return; c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H); c.drawImage(out, 0, 0); go.disabled = false; return true; } catch (e) {
-        done[l] = null; if (alive(r)) say('premysli', 'Tohle se mi nepovedlo nakreslit. Zkus jinou fotku.');
-      } finally { clearTimeout(slow); if (level === l) sheet.classList.remove('busy'); }
+    const blank = (x) => { x.fillStyle = '#fffdf8'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); };
+    function pick(l) { level = l; btns.forEach((b, i) => b.classList.toggle('on', i === l)); blank(c); c.drawImage(ready[l], 0, 0); sheet.classList.remove('busy'); go.disabled = false; }
+    blank(c); sheet.classList.add('busy'); go.disabled = true; stage.replaceChildren(h('div.ph-pick', sheet, h('div.ph-styles', ...btns))); tools.replaceChildren(go);
+    say('maluje', 'Kreslím ti tři obrázky.');
+    for (const l of [1, 0, 2]) { // kresba první, najde oči i pro omalovánku
+      try { const out = await make(l); if (!alive(r)) return; ready[l] = out; const x = small3[l].getContext('2d'); blank(x); x.imageSmoothingQuality = 'high'; for (const [dx, dy] of [[0, 0], [1.4, 0], [0, 1.4], [1.4, 1.4]]) x.drawImage(out, dx, dy, 480, 360); btns[l].disabled = false; btns[l].classList.remove('wait'); if (!l) pick(0); } catch (e) { if (!alive(r)) return; btns[l].hidden = true; }
     }
-    c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H); stage.replaceChildren(sheet); tools.replaceChildren(h('div.ph-levels', ...btns), go);
-    say('maluje', 'Kreslím obrysy.'); if (await pick(0) && alive(r)) say('napad', 'Hotovo! Kolik čar se ti líbí?');
+    if (!ready.some(Boolean)) { sheet.classList.remove('busy'); say('premysli', 'Tohle se mi nepovedlo nakreslit. Zkus jinou fotku.'); return; }
+    if (!ready[level]) pick(ready.findIndex(Boolean));
+    say('napad', 'Hotovo! Který se ti líbí? Ťukni na něj.');
   }
 
   show(screen); first();
