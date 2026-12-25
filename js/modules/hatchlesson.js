@@ -89,7 +89,7 @@ export const hatchLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš měkkou tužku.', again: 'Kde je světlo, tam zůstává papír. Kde je stín, tam tužka přidá.',
   exits: [['tuzka', 'hatch', 'Malovat tužkou']],
 }, (L) => {
-  const { st, doll, room, say, keep, present, offer, passed } = L; let timer = 0; const later = (f, ms) => { clearTimeout(timer); const run = L.run; timer = setTimeout(() => { if (L.alive(run)) f(); }, ms); };
+  const { st, doll, room, say, hint, keep, present, offer, passed } = L; let timer = 0; const later = (f, ms) => { clearTimeout(timer); const run = L.run; timer = setTimeout(() => { if (L.alive(run)) f(); }, ms); };
 
   // ---- 1. Odkud svítí světlo? ----
   function light(again) {
@@ -99,7 +99,7 @@ export const hatchLesson = () => partsLesson({
     function explore() { name = 'domecek'; mode = 'sun'; t = -0.5; seen = {}; rays = false; paint(); say('Teď ty. Posouvej sluníčko. Kam uhýbá stín?', 'postoj'); }
     function deal() { [name, t] = FOUR[k]; tip = X; rays = false; mode = 'place'; paint(); tally(k); say(k ? 'Kam dopadne stín teď?' : 'Teď udělej stín ty. Táhni po zemi na stranu, kam dopadne.', 'postoj'); }
     async function judge() {
-      rays = true; paint(); if (Math.abs(tip - tipOf(name, t)) > 38) return void say('Podívej, kam dopadl paprsek. Přitáhni stín až k němu.', 'premysli');
+      rays = true; paint(); if (Math.abs(tip - tipOf(name, t)) > 38) return void hint('Podívej, kam dopadl paprsek. Přitáhni stín až k němu.', 'premysli');
       mode = 'done'; tip = tipOf(name, t); paint(); const run = ++L.run; k++; if (st.part < 1) st.thing = Math.max(st.thing, k); if (k >= FOUR.length) passed(1); else keep(st.part ? 0 : k / FOUR.length); tally(k); doll.react(); sfx.pop();
       await say('Stín sahá tam, kam dopadl paprsek.', 'napad'); await wait(600); if (!L.alive(run)) return;
       if (k < FOUR.length) deal(); else { offer('Další část ➜'); say('Stín je vždycky na opačné straně než světlo.', 'postoj'); }
@@ -130,7 +130,7 @@ export const hatchLesson = () => partsLesson({
         const d = levels(); const done = d.filter((v) => v > 0.04).length; if (!st.part || st.part < 2) keep(Math.min(0.9, done / 6)); if (done < 5) return; const steps = d.every((v, i) => !i || v > d[i - 1] + 0.01);
         if (steps) { if (asked === 'ok') return; asked = 'ok'; passed(2); offer('Další část ➜'); return void say('Z jedné tužky je pět odstínů, od světlého po tmavý.', 'napad'); }
         L.hideNext(); asked = 'more'; const full = d.findIndex((v, i) => i && v <= d[i - 1] + 0.01 && d[i - 1] > 0.38); // tmavší už to být nemůže, pomůže jen guma
-        if (tries++ % 3 === 0 || full > 0) say(full > 0 ? 'Některé políčko před koncem už je moc tmavé. Vygumuj ho a vybarvi znovu, lehčeji.' : 'Porovnej políčka se vzorníkem. Je každé o kousek tmavší než to před ním? Kde není, přidej vrstvu.', 'premysli');
+        if (tries++ % 3 === 0 || full > 0) hint(full > 0 ? 'Některé políčko před koncem už je moc tmavé. Vygumuj ho a vybarvi znovu, lehčeji.' : 'Porovnej políčka se vzorníkem. Je každé o kousek tmavší než to před ním? Kde není, přidej vrstvu.', 'premysli');
       }
       room.replaceChildren(h('div.hl-sample', { 'aria-label': 'Vzorník' }, ...['#e6e3e8', '#c4bfc9', '#9d97a4', '#746d7d', '#4b4453'].map((c) => h('i', { style: `background:${c}` }))), h('div.hl-strip', p.el), p.tools, L.foot);
       say('Teď ty. Vybarvi pět políček. První lehce a každé další o kousek tmavší.', 'postoj');
@@ -150,7 +150,7 @@ export const hatchLesson = () => partsLesson({
       function check() {
         const shadow = p.dark((x, y) => side(x, y) < -0.3); const lit = p.dark((x, y) => side(x, y) > 0.3);
         if (shadow > 0.13 && shadow > lit + 0.06) { if (said === 'ok') return; said = 'ok'; offer(k + 1 < ORDER.length ? 'Další předmět ➜' : 'Mám hotovo', close); return void say('Teď je vidět, odkud svítí sluníčko. Můžeš ještě přidat, nebo jít dál.', 'napad'); }
-        if (lit > 0.1 && lit >= shadow) { L.hideNext(); if (said !== 'side') say('Kde je sluníčko? Tam nech papír světlý. Stín patří na druhou stranu.', 'premysli'); said = 'side'; }
+        if (lit > 0.1 && lit >= shadow) { L.hideNext(); if (said !== 'side') hint('Kde je sluníčko? Tam nech papír světlý. Stín patří na druhou stranu.', 'premysli'); said = 'side'; }
       }
       function close() { clearTimeout(timer); k++; if (st.part < 3) st.shape = Math.min(ORDER.length - 1, Math.max(st.shape, k)); L.hideNext(); keep(Math.min(0.95, k / ORDER.length)); tally(k); if (k < ORDER.length) deal(); else { k = 0; L.offer('Mám hotovo'); room.querySelector('.wc-next').click(); } }
       const model = h('div.hl-model', { hidden: true, html: finishedArt(q) }); const peek = h('button.btn.hl-peek', { onclick: () => { sfx.tap(); model.hidden = !model.hidden; peek.textContent = model.hidden ? 'Ukázat hotový' : 'Schovat hotový'; } }, 'Ukázat hotový');

@@ -15,6 +15,10 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
   const doll = puppet('postoj', 'Muchomůrka'); const text = h('span'); const room = h('div.wc-main'); let last = ''; let now = 0; let cleanUp = () => {};
   const L = { me, st, doll, room, locked: false, run: 0 }; // run = číslo běžícího děje, změnou se zastaví
   L.say = async (t, pose) => { last = t; text.textContent = t; if (pose) doll.pose(pose); doll.talk(true); const ok = await speak(t, 'muchomurka'); if (last === t) doll.talk(false); return ok; };
+  // Rada po tahu: text se v bublině ukáže vždy, nahlas zazní jen jednou za čas a nikdy neskočí do rozmluvené věty
+  const heard = new Map(); let talking = 0;
+  const speakUp = L.say; L.say = async (t, pose) => { talking++; try { return await speakUp(t, pose); } finally { talking--; } };
+  L.hint = (t, pose) => { if (t === last) return; const now = Date.now(); if (talking || now - (heard.get(t) || 0) < 45000) { last = t; text.textContent = t; doll.pose(pose); return; } heard.set(t, now); L.say(t, pose); };
   L.alive = (run) => run === L.run && L.screen.isConnected;
   L.keep = (share) => { me.prog[id] = Math.max(me.prog[id] || 0, Math.min(0.97, (st.part + share) / names.length)); save(); }; // share = jak velký kus rozdělané části je hotový
   L.passed = (n) => { st.part = Math.max(st.part, n); L.keep(0); dots(); };

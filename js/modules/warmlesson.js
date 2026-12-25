@@ -39,7 +39,7 @@ export const warmLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš teplé a studené barvy.', again: 'Jedna krajina hřeje a druhá chladí.',
   exits: [['warm', 'slunce', 'Malovat teplými'], ['cold', 'vlocka', 'Malovat studenými']],
 }, (L) => {
-  const { me, st, doll, room, say, keep, present, offer, passed } = L;
+  const { me, st, doll, room, say, hint, keep, present, offer, passed } = L;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- Barva, kterou jde přetáhnout, nebo na ni ťuknout a pak ťuknout na místo ----
@@ -80,7 +80,7 @@ export const warmLesson = () => partsLesson({
     }
     function check() {
       if (!TILES.every(([q]) => used().includes(q))) return;
-      if (!HOUSE.slice(1).every((p) => WARM.has(fill.warm[p]) && !WARM.has(fill.cold[p]))) return void say('Podívej se na oba obrázky. Nevyčnívá v některém nějaká barva? Ťukni na ni a dej ji jinam.', 'premysli');
+      if (!HOUSE.slice(1).every((p) => WARM.has(fill.warm[p]) && !WARM.has(fill.cold[p]))) return void hint('Podívej se na oba obrázky. Nevyčnívá v některém nějaká barva? Ťukni na ni a dej ji jinam.', 'premysli');
       passed(1); offer('Další část ➜'); say('Jeden obrázek hřeje a druhý chladí.', 'napad');
     }
     for (const s of SIDES) {
@@ -106,7 +106,7 @@ export const warmLesson = () => partsLesson({
       on[s] = c; pick(null); sfx.pop(); refresh(); doll.react(); const full = on.warm && on.cold; drawSpots(full); if (full) judge();
     }
     async function judge() {
-      if (on.warm !== pair[1]) return void say('V každé barvě se skrývá kapka. Modrá kapka chladí. Je na správné straně? Barvy můžeš prohodit.', 'premysli');
+      if (on.warm !== pair[1]) return void hint('V každé barvě se skrývá kapka. Modrá kapka chladí. Je na správné straně? Barvy můžeš prohodit.', 'premysli');
       L.locked = true; const run = ++L.run; if (k + 1 > st.pair && st.part < 2) st.pair = k + 1; if (st.pair >= PAIRS.length) passed(2); else keep(st.part > 1 ? 0 : st.pair / PAIRS.length); tally(k + 1);
       await say(pair[3] === R ? 'V teplejší je kapka červené, v chladnější kapka modré.' : 'V teplejší je kapka žluté, v chladnější kapka modré.', 'napad'); await wait(500); if (!L.alive(run)) return;
       k++; if (k >= PAIRS.length) { offer('Další část ➜'); return void say('I dvě podobné barvy můžou být jedna teplejší a druhá chladnější.', 'postoj'); }

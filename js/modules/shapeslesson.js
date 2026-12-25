@@ -40,7 +40,7 @@ export const shapesLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš pomocné tvary.', again: 'Skoro všechno kolem tebe se dá začít kreslit z jednoduchých tvarů.',
   exits: [['tvary', 'shapes', 'Kreslit podle tvarů']],
 }, (L) => {
-  const { st, doll, room, say, keep, present, offer, passed } = L;
+  const { st, doll, room, say, hint, keep, present, offer, passed } = L;
   const counter = (all) => { const box2 = h('div.wc-count'); return [box2, (n) => box2.replaceChildren(...Array.from({ length: all }, (_, i) => h(`i${i < n ? '.on' : ''}`)))]; };
 
   // ---- 1. Které tvary v tom jsou? ----
@@ -52,7 +52,7 @@ export const shapesLesson = () => partsLesson({
     async function lay(x, y) {
       const p = pic.parts.findLast((q) => inside(q, x, y)) || pic.parts.findLast((q) => Math.hypot(q.x - x, q.y - y) < Math.max(q.w, q.h) / 2 + 12); if (!p) return;
       if (!pick) return void say('Nejdřív si vyber tvar.', 'postoj'); if (found.has(p)) return void sfx.tap(); const run = ++L.run;
-      if (p.k !== pick) { trial = [p, pick]; paint(); sfx.tap(); say(misses++ % 2 ? 'Tady obrys nesedí. Který tvar by seděl?' : 'Podívej na okraje. Sedí tenhle tvar přesně?', 'premysli'); await wait(2200); if (L.alive(run)) { trial = null; paint(); } return; }
+      if (p.k !== pick) { trial = [p, pick]; paint(); sfx.tap(); hint(misses++ % 2 ? 'Tady obrys nesedí. Který tvar by seděl?' : 'Podívej na okraje. Sedí tenhle tvar přesně?', 'premysli'); await wait(2200); if (L.alive(run)) { trial = null; paint(); } return; }
       trial = null; found.add(p); paint(); sfx.pop(); tally(found.size); const left = pic.parts.length - found.size;
       if (left) return void say(`${KINDS[p.k].name[0].toUpperCase()}${KINDS[p.k].name.slice(1)}.`, 'postoj');
       k++; if (!st.part) st.pic = Math.max(st.pic, k); if (k >= FIND.length) passed(1); else keep(st.part ? 0 : k / FIND.length); choose(null); doll.react(); L.locked = true;
@@ -98,7 +98,7 @@ export const shapesLesson = () => partsLesson({
     const over = (g) => `<svg class="sl-guide" viewBox="0 0 360 320" width="100%" height="100%">${g.parts.map((p) => pale(p, 3)).join('')}</svg>`; const page = [box(0, 0, 360, 320, 12)];
     function deal() {
       const g = GUIDES[DRAW[k]]; const edge = g.parts.flatMap((p) => rim(p, 24)); let hidden = false; let strokes = 0; let told = false;
-      const p = pad(360, 320, page, over(g), { size: 8, locked: () => L.locked, onStroke: () => { strokes++; if (hidden) return; if (p.near(edge, 13) >= 0.5) { if (!told) { told = true; say('Kresba drží tvar. Můžeš něco dokreslit, nebo tvary schovat.', 'napad'); } offer('Schovat tvary', hide); } else if (strokes % 14 === 0) say('Kresli podle všech bledých tvarů. Ještě některé čekají.', 'premysli'); } });
+      const p = pad(360, 320, page, over(g), { size: 8, locked: () => L.locked, onStroke: () => { strokes++; if (hidden) return; if (p.near(edge, 13) >= 0.5) { if (!told) { told = true; say('Kresba drží tvar. Můžeš něco dokreslit, nebo tvary schovat.', 'napad'); } offer('Schovat tvary', hide); } else if (strokes % 14 === 0) hint('Kresli podle všech bledých tvarů. Ještě některé čekají.', 'premysli'); } });
       function hide() { hidden = true; p.el.classList.add('sl-bare'); sfx.pop(); say('Tvary jsou pryč a zůstala tvoje kresba. Dokresli, co ještě chybí.', 'napad'); offer(k + 1 < DRAW.length ? 'Další kresba ➜' : 'Mám hotovo', close); }
       function close() { k++; if (st.part < 3) st.guide = Math.min(DRAW.length - 1, Math.max(st.guide, k)); L.hideNext(); keep(Math.min(0.95, k / DRAW.length)); tally(k); if (k < DRAW.length) deal(); else { k = 0; L.offer('Mám hotovo'); room.querySelector('.wc-next').click(); } }
       room.replaceChildren(h('div.hl-round', h('div.hl-side', p.tools), h('div.hl-card', p.el)), count, L.foot); tally(k);

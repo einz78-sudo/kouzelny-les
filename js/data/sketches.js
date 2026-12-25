@@ -17,7 +17,7 @@ const cloud = (x, y) => [...ring(x - 110, y, 95, 80, 3.6, 6.6), ...ring(x, y - 7
 const s = (k, x, y, w, h = w, r = 0) => ({ k, x, y, w, h, r });
 const BOT = { body: s('obd', 1024, 900, 560, 500), head: s('obd', 1024, 450, 420, 300), arms: [s('obd', 640, 870, 130, 420, 16), s('obd', 1408, 870, 130, 420, -16)], legs: [s('obd', 890, 1290, 150, 240), s('obd', 1158, 1290, 150, 240)], hat: s('troj', 1024, 220, 130, 120), eyes: [s('kruh', 930, 430, 96), s('kruh', 1118, 430, 96)] };
 const BOTS = [BOT.body, BOT.head, ...BOT.arms, ...BOT.legs, BOT.hat, ...BOT.eyes]; const ROCK = [[1420, 1010], [1500, 760], [1610, 640], [1720, 660], [1830, 470], [2020, 420], [2020, 1010], [1420, 1010]];
-const SPINE = [[1024, 620], [1030, 900], [1018, 1180], [1040, 1480]]; const POPPY = [[560, 560, 270, 800], [1120, 380, 300, 1010], [1580, 720, 250, 1230]]; const spiral = (x, y, r) => Array.from({ length: 60 }, (_, i) => { const a = i * 0.42; const q = (r * (i + 4)) / 64; return [x + Math.cos(a) * q, y + Math.sin(a) * q * 0.86]; });
+const POPPY = [[560, 560, 270, 800], [1120, 380, 300, 1010], [1580, 720, 250, 1230]]; const spiral = (x, y, r) => Array.from({ length: 60 }, (_, i) => { const a = i * 0.42; const q = (r * (i + 4)) / 64; return [x + Math.cos(a) * q, y + Math.sin(a) * q * 0.86]; });
 const SAIL = [[640, 560], [640, 890], [410, 890], [640, 560]]; const HULL = [[380, 950], [860, 950], [780, 1060], [470, 1060], [380, 950]];
 
 // ---- Hruška s jablkem, noční les, drak a zimní vesnice ----
@@ -85,13 +85,6 @@ export const SKETCHES = [
     { kit: 'tuzka', size: 2, say: 'Světlo svítí zprava. Vlevo přidám měkkou tužkou stín.', ms: 5000, draw: (P) => { for (const k of [0, 22, 44, 66]) { P.stroke('tuzka', 'cerna', 15, [[640 + k * 0.4, 470], [500 + k, 720], [430 + k, 900], [470 + k, 1100], [600 + k, 1200]], { flat: 0.6 }); P.stroke('tuzka', 'cerna', 15, ring(1390 + k * 0.6, 930, 290 - k * 0.4, 262 - k * 0.4, 3.5, 5.6), { flat: 0.6 }); } } },
     { kit: 'tuzka', size: 2, say: 'Tužku položím na bok a nakreslím stíny na stole.', draw: (P) => { for (let i = 0; i < 4; i++) { P.stroke('tuzka', 'cerna', 15, [[330, 1262 + i * 16], [860, 1256 + i * 16]], { flat: 0.9 }); P.stroke('tuzka', 'cerna', 15, [[1000, 1262 + i * 16], [1560, 1256 + i * 16]], { flat: 0.9 }); } } },
     { kit: 'guma', size: 0, say: 'Gumou udělám malý lesk, tam, kam svítí světlo.', ms: 2000, draw: (P) => { P.stroke('guma', 'cerna', 18, [[850, 800], [890, 900]], { shake: 2 }); P.stroke('guma', 'cerna', 18, [[1540, 770], [1590, 860]], { shake: 2 }); } },
-  ] },
-  { id: 'pero', name: 'Paví pero', level: 2, idea: 'Zkus třeba ohňostroj na noční obloze.', steps: [
-    { kit: 'pastelka', size: 1, say: 'Nejdřív pastelkou tenká čára, na ní bude pero držet.', ms: 1800, draw: (P) => P.stroke('pastelka', 'hneda', 11, SPINE) },
-    { kit: 'tecky', size: 1, say: 'Tečkovacím štětcem dělám řady od stonku ven. Zelená se střídá s modrou.', ms: 7000, draw: (P) => { for (let i = 0; i < 11; i++) for (const d of [-1, 1]) { const y = 1290 - i * 62; const long = 230 + Math.sin((i / 10) * 2.6) * 230; P.stroke('tecky', 'zelena', 17, Array.from({ length: 9 }, (_, k) => [1024 + d * (30 + (long * k) / 8), y - (long * 0.75 * k) / 8 - (k * k * 3)]), { second: i % 2 ? 'svetlemodra' : 'svetlezelena', shake: 3 }); } } },
-    { kit: 'tecky', size: 2, say: 'Nahoře kladu tečky dokola. Každý kruh má jinou dvojici barev.', ms: 6500, draw: (P) => { for (const [r, a, b] of [[330, 'svetlezelena', 'zelena'], [272, 'zluta', 'svetlezelena'], [214, 'oranzova', 'zluta'], [156, 'svetlemodra', 'modra']]) P.stroke('tecky', a, 30, ring(1024, 470, r * 0.84, r), { second: b, shake: 2 }); } },
-    { kit: 'tecky', size: 2, say: 'Doprostřed dám tečky hustě a tmavě.', draw: (P) => { for (const r of [100, 55, 15]) P.stroke('tecky', 'fialova', 30, ring(1024, 490, r * 0.9, r), { second: 'modra', shake: 2 }); } },
-    { kit: 'tecky', size: 0, say: 'A tenkým štětcem pár drobných teček okolo.', ms: 2600, draw: (P) => { for (const r of [395, 440]) P.stroke('tecky', 'zelena', 9, ring(1024, 470, r * 0.84, r, -2.1, 2.1), { second: 'zluta', shake: 4 }); } },
   ] },
   { id: 'maky', name: 'Vlčí máky', level: 2, idea: 'Zkus třeba polární záři nad horami.', steps: [
     { kit: 'cista', say: 'Papír nejdřív namočím čistou vodou, tam, kde budou květy.', ms: 3500, draw: (P) => { for (const [x, y, r] of POPPY) P.water(null, 0, 74, spiral(x, y, r * 0.8)); } },
