@@ -43,7 +43,7 @@ export const instrumentLesson = () => partsLesson(lesson({
       L.locked = true; if (!await show(of(w), w, run)) return; if (w !== QUIZ[r.k]) { L.locked = false; return void say(`${WHO[w][0]} zní takhle. Ťukni na ucho a porovnej.`, 'premysli'); }
       const more = r.won(); await say('Poznala jsi ho.', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return ask(); L.locked = true; offer('Další část ➜'); say('Každý nástroj má svou barvu zvuku, i když hraje stejný tón.', 'postoj');
     }
-    const ask = () => { ear.classList.remove('wait'); L.write('Kdo hraje?', 'postoj'); hear(); };
+    const ask = () => { ear.classList.remove('wait'); L.tips(['Fouká se do něj, má struny, nebo se do něj bije?', 'Ťukni na ucho a poslechni si ho ještě jednou.', () => ['Zkus tenhle nástroj.', of(QUIZ[r.k])]]); L.write('Kdo hraje?', 'postoj'); hear(); };
     const start = () => { if (r.k) { quiz = true; return ask(); } ear.classList.add('wait'); say('Teď ty. Ťukni postupně na všechny nástroje a poslechni si je.', 'postoj'); };
     if (st.met1 && !again) return start(); ear.classList.add('wait');
     present([() => L.say('Každý nástroj má jiný hlas. Můj ocas je xylofon.', 'postoj'), () => wait(sample('xylofon') * 1000), () => L.say('Poznáš ho, protože zní jako dřevo a zvonek dohromady.', 'napad')], () => { st.met1 = 1; save(); start(); });
@@ -60,7 +60,7 @@ export const instrumentLesson = () => partsLesson(lesson({
       if (off.length) { sample(off[0].dataset.w); return void say('Něco se do rodiny nehodí. Jak se na to hraje: fouká se, drnká, nebo bije?', 'premysli'); }
       if (!open) return; L.locked = true; r.won(); await say('Každý je ve své rodině.', 'napad'); await wait(300); if (!L.alive(run)) return; offer('Další část ➜'); say('Klavír je zvláštní. Má struny, ale tlučou do nich malá kladívka.', 'postoj');
     }
-    const deal = () => { open = false; Object.values(basket).forEach((b) => b.lastChild.replaceChildren()); bank.replaceChildren(); queue = [...SORT]; hand(); say('Teď ty. Jak se na tenhle nástroj hraje? Dej ho k jeho rodině.', 'postoj'); };
+    const deal = () => { open = false; Object.values(basket).forEach((b) => b.lastChild.replaceChildren()); bank.replaceChildren(); queue = [...SORT]; hand(); L.tips(['Ťukni na nástroj a poslechni si ho.', 'Představ si, že na něj hraješ. Foukáš, drnkáš, nebo do něj ťukáš?', () => { const el = room.querySelector('.mn-item.off') || bank.firstChild; return el ? ['Patří sem.', el, basket[WHO[el.dataset.w][2]]] : 'Zkus to.'; }]); say('Teď ty. Jak se na tenhle nástroj hraje? Dej ho k jeho rodině.', 'postoj'); };
     if (st.met2 && !again) return deal();
     const v = item('housle'); bank.append(v); present([() => L.say('Nástroje mají rodiny podle toho, jak se na ně hraje.', 'postoj'), () => wait(sample('housle') * 1000), () => L.say('Housle mají struny a hraje se na ně smyčcem.', 'maluje'), () => { basket.struny.lastChild.append(v); sfx.pop(); return wait(700); }], () => { st.met2 = 1; save(); deal(); });
   }
@@ -75,7 +75,7 @@ export const instrumentLesson = () => partsLesson(lesson({
       const run = ++L.run; L.locked = true; if (!await show(of(w), w, run)) return; if (w !== GONE[r.k]) { L.locked = false; await say(`${WHO[w][0]} hrál${w === 'buben' ? '' : 'a'} pořád. Poslechni si kapelu znovu.`.replace('Housle hrála', 'Housle hrály'), 'premysli'); return; }
       const next = r.won(); await say('Máš ucho jako dirigent.', 'napad'); await wait(400); if (!L.alive(run)) return; L.locked = false; if (next) return deal(); L.locked = true; more.hidden = true; offer('Mám hotovo'); say('Dirigent slyší každý nástroj zvlášť, i když jich hraje celý orchestr.', 'postoj');
     }
-    async function deal() { const run = L.run; await say(r.k ? 'Kapela hraje znovu.' : 'Teď ty. Zavři oči a poslouchej.', 'premysli'); if (L.alive(run)) concert(GONE[r.k]); }
+    async function deal() { L.tips(['Pusť si kapelu ještě jednou a sleduj jen jeden nástroj.', 'V druhé půlce je hudba prázdnější. Co v ní chybí?', () => ['Zkus tenhle.', of(GONE[r.k])]]); const run = L.run; await say(r.k ? 'Kapela hraje znovu.' : 'Teď ty. Zavři oči a poslouchej.', 'premysli'); if (L.alive(run)) concert(GONE[r.k]); }
     if (st.met3 && !again) return deal();
     present([() => L.say('Tahle kapela hraje dohromady. V půlce přestane trubka.', 'postoj'), async () => { await concert('trubka', true); L.locked = true; }, () => L.say('Slyšela jsi, jak bez ní hudba prořídla?', 'napad')], () => { st.met3 = 1; save(); deal(); });
   }

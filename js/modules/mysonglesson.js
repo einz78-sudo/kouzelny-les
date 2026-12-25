@@ -31,7 +31,7 @@ export const mySongLesson = () => partsLesson(lesson({
       if (l[7] % 7) { L.locked = false; return void say('Melodie zůstala viset ve vzduchu. Zkus ji na konci vrátit domů, na tón C.', 'premysli'); }
       st[r.k ? 'b' : 'a'] = l; save(); const more = r.won(); await say('Slyšíš? Melodie došla domů.', 'napad'); await wait(400); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Další část ➜'); say('Máš dva díly. V hudbě se střídají otázky a odpovědi jako při povídání.', 'postoj');
     }
-    const deal = () => { lay(ASK[r.k]); say(r.k ? 'Tohle je jiná otázka. Jak odpovíš?' : 'Teď ty. Napiš na prázdná místa odpověď. Skončit má na tónu C.', 'postoj'); };
+    const deal = () => { lay(ASK[r.k]); L.tips(['Ťukni na prázdné místo na osnově a nota se objeví.', 'Noty můžeš posouvat prstem nahoru a dolů.', 'Poslední notu dej dolů na malou linku. Tam je C.']); say(r.k ? 'Tohle je jiná otázka. Jak odpovíš?' : 'Teď ty. Napiš na prázdná místa odpověď. Skončit má na tónu C.', 'postoj'); };
     if (st.met1 && !again) return deal();
     lay(ASK_DEMO[0]); present([() => L.say('Tahle melodie se ptá. Slyšíš, že ještě nekončí?', 'postoj'), () => playNotes(L, L.run, notes(ASK_DEMO[0]), { beat: 0.46, on: (i) => p.paint({ on: i }) }), () => { ASK_DEMO[1].forEach((n, i) => { p.list[4 + i] = [n, 1]; }); p.paint(); sfx.pop(); return wait(600); }, () => L.say('A tohle je odpověď.', 'maluje'), () => playNotes(L, L.run, notes(ASK_DEMO[1]), { beat: 0.46, on: (i) => p.paint({ on: i < 0 ? -1 : 4 + i }) }), () => L.say('Skončila na tónu C. Tam je melodie doma.', 'napad')], () => { st.met1 = 1; save(); deal(); });
   }
@@ -47,7 +47,7 @@ export const mySongLesson = () => partsLesson(lesson({
       const run = ++L.run; L.locked = true; carry.clear(); if (!await sing(run)) return; L.locked = false; const key = order.join(''); if (new Set(order).size < 2) return void say('Tady se jeden díl pořád opakuje. Zkus použít oba.', 'premysli'); if (r.k === 1 && key === first) return void say('Tohle pořadí už známe. Zkus nějaké díly prohodit.', 'premysli');
       first ||= key; st.order = [...order]; save(); if (r.k < 2) { const more = r.won(); if (more) return void say('Hezké! Teď zkus jiné pořadí a poslouchej, které se ti líbí víc.', 'napad'); } offer('Další část ➜'); say('Uloží se to, co jsi zahrála naposledy. Můžeš ještě přehazovat, nebo jít dál.', 'postoj');
     }
-    const deal = () => { order = []; paint(); say('Teď ty. Slož písničku ze čtyř míst. Něco zopakuj, ať si ji každý zapamatuje.', 'postoj'); };
+    const deal = () => { order = []; paint(); L.tips(['Ťukni na díl a poslechni si ho.', 'Přetáhni díl nahoru na prázdné místo. Každý můžeš použít víckrát.', 'Zkus třeba dvakrát první, pak druhý a zase první.']); say('Teď ty. Slož písničku ze čtyř míst. Něco zopakuj, ať si ji každý zapamatuje.', 'postoj'); };
     if (st.met2 && !again) return deal();
     order = ['A', 'B']; paint(); present([() => L.say('Máš dva díly, první a druhý.', 'postoj'), () => sing(L.run), () => L.say('Písničky části opakují. Díky tomu si je pamatujeme.', 'napad')], () => { st.met2 = 1; save(); deal(); });
   }

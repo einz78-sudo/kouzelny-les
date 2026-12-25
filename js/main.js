@@ -35,7 +35,7 @@ nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, ba
 nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, water: waterLesson }[id] || mixLesson)(id); };
 // Hudební altán je jako galerie: volné hraní bez limitu a vedle něj akademie.
 nav.music = () => { away = true; inParent = false; musicScreen(); };
-nav.musicAcademy = () => { inParent = false; musicAcademy(); };
+nav.musicAcademy = (paper) => { inParent = false; musicAcademy(paper); };
 nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;

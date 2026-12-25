@@ -36,7 +36,7 @@ export const notesLesson = () => partsLesson(lesson({
       if (!set.every((l, i) => l.join() === on[i].dataset.c)) return void say('Podívej se na stužky pod notami. Která není stejná jako nahoře?', 'premysli');
       L.locked = true; const more = r.won(); await say('Ano, zní stejně dlouho.', 'napad'); await wait(500); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Dlouhá nota má prázdnou hlavičku. Vejdou se do ní dva kroky.', 'postoj');
     }
-    const deal = () => { room.classList.remove('mn-told'); const s = shuffle(PAIR[r.k]); let o = shuffle(s); if (o.join() === s.join()) o = o.reverse(); lay(s, o, r.k > 0); say(['Teď ty. Dej každou notu pod stejně dlouhou stužku.', 'Teď stužky nevidíš. Ťukni na ucho a najdi notu, která zní stejně.', 'A teď po dvou notách.'][r.k], 'postoj'); };
+    const deal = () => { room.classList.remove('mn-told'); const s = shuffle(PAIR[r.k]); let o = shuffle(s); if (o.join() === s.join()) o = o.reverse(); const own = lay(s, o, r.k > 0).own; L.tips(['Poslouchej, jak dlouho to zní a kolikrát se to ozve.', 'Prázdná hlavička je dlouhá nota. Dvě spojené noty jsou běh.', () => ['Tahle dvojice patří k sobě.', own.find((q) => q.dataset.c === s[0].join()), boxes[0]]]); say(['Teď ty. Dej každou notu pod stejně dlouhou stužku.', 'Teď stužky nevidíš. Ťukni na ucho a najdi notu, která zní stejně.', 'A teď po dvou notách.'][r.k], 'postoj'); };
     if (st.met1 && !again) return deal();
     const { spots, own } = lay([['krok']], [['krok']]); room.classList.add('mn-told');
     present([() => L.say('Krok už znáš z rytmu. Trvá jednu dobu.', 'postoj'), () => { hear(boxes[0], ['krok']); return wait(1100); }, () => L.say('Hudebníci ho píšou takhle: hlavička a nožička.', 'napad'), () => { spots[0].append(own[0]); sfx.pop(); return wait(700); }], () => { st.met1 = 1; save(); deal(); });
@@ -58,7 +58,7 @@ export const notesLesson = () => partsLesson(lesson({
     }
     const help = h('button.btn.mu-more', { onclick: async () => { if (L.locked) return; clearTimeout(timer); taps = []; mine.replaceChildren(); const run = ++L.run; await beat(run); } }, '👂 Poslechnout');
     room.replaceChildren(h('div.mn-sheet', row, mine), btn, help, r.count, L.foot);
-    const deal = () => { lay(READ[r.k]); say(['Teď ty. Zaťukej na bubínek, co je napsané. U dlouhé noty počkej.', 'Tady jsou dva běhy.', 'Tahle začíná dlouhou notou.', 'Pozor na ticho. Tam neťukej.'][r.k], 'postoj'); };
+    const deal = () => { lay(READ[r.k]); L.tips(['Krok je jeden úder, běh jsou dva rychlé za sebou.', 'U dlouhé noty a u ticha počkej, než ťukneš dál.', () => ['Poslechni si, jak to má znít.', help]]); say(['Teď ty. Zaťukej na bubínek, co je napsané. U dlouhé noty počkej.', 'Tady jsou dva běhy.', 'Tahle začíná dlouhou notou.', 'Pozor na ticho. Tam neťukej.'][r.k], 'postoj'); };
     if (st.met2 && !again) return deal();
     lay(DEMO); present([() => L.say('Přečtu tyhle noty na bubínek. Krok, běh a dlouhá.', 'maluje'), () => beat(L.run), () => wait(300), () => beat(L.run)], () => { st.met2 = 1; save(); deal(); });
   }
@@ -75,7 +75,7 @@ export const notesLesson = () => partsLesson(lesson({
       if (JSON.stringify(onsets(list)) !== JSON.stringify(onsets(WRITE[r.k]))) { await say('Takhle zní, co jsi napsala. Teď zahraju svůj rytmus.', 'premysli'); if (!L.alive(run)) return; ear.classList.add('on'); const k = await sing(WRITE[r.k], run); ear.classList.remove('on'); if (!k) return; L.locked = false; return void say('Kde se liší? Vyměň noty. Notu odložíš zpátky dolů.', 'postoj'); }
       const more = r.won(); await say('Zní to úplně stejně.', 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Mám hotovo'); say('Napsala jsi hudbu, kterou jsi slyšela. Tak pracují skladatelé.', 'napad');
     }
-    async function deal() { m.clear(); const run = L.run; await say(r.k ? 'Poslouchej další rytmus a napiš ho.' : 'Teď ty. Poslouchej a napiš rytmus. Čtyři doby se vejdou přesně.', 'postoj'); if (L.alive(run)) hear(); }
+    async function deal() { m.clear(); L.tips(['Kolik úderů jsi slyšela? Byl některý dlouhý?', 'Najdi nejdřív první notu a pak další.', () => ['Začíná to takhle.', m.bank.querySelector(`[data-c=${WRITE[r.k][0]}]`)]]); const run = L.run; await say(r.k ? 'Poslouchej další rytmus a napiš ho.' : 'Teď ty. Poslouchej a napiš rytmus. Čtyři doby se vejdou přesně.', 'postoj'); if (L.alive(run)) hear(); }
     if (st.met3 && !again) return deal();
     const put = (c) => () => { m.box[0].append(m.make(c)); sfx.pop(); return wait(450); };
     present([() => L.say('Zahraju rytmus a potom ho napíšu.', 'postoj'), () => sing(WRITE_DEMO, L.run), ...WRITE_DEMO.map(put), () => sing(WRITE_DEMO, L.run, true), () => L.say('Je to ono.', 'napad')], () => { st.met3 = 1; save(); deal(); });

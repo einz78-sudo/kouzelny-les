@@ -32,7 +32,7 @@ export const dynamicsLesson = () => partsLesson(lesson({
       const more = r.won(); await say('Ano, zní to stejně.', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Další část ➜'); say('Byla to pořád ta samá melodie. Měnila se jen síla a rychlost. Rychlosti se říká tempo.', 'postoj');
     }
     room.replaceChildren(ear, h('div.mu-cards', ...cards), r.count, L.foot);
-    async function deal() { const run = L.run; await say(r.k ? 'Kdo jde teď?' : 'Teď ty. Poslouchej a řekni, kdo takhle chodí.', 'postoj'); if (L.alive(run)) hear(); }
+    async function deal() { L.tips(['Bylo to potichu, nebo nahlas? A pomalu, nebo rychle?', 'Velké zvíře dupe nahlas, malé našlapuje potichu.', () => ['Zkus tohle zvíře.', card(GUESS[r.k])]]); const run = L.run; await say(r.k ? 'Kdo jde teď?' : 'Teď ty. Poslouchej a řekni, kdo takhle chodí.', 'postoj'); if (L.alive(run)) hear(); }
     if (st.met1 && !again) return deal();
     present([() => L.say('Stejnou melodii zahraju dvakrát. Poprvé potichu, tomu se říká piano.', 'postoj'), () => tune(0, 1, L.run), () => L.say('A teď nahlas. To je forte.', 'napad'), () => tune(2, 1, L.run)], () => { st.met1 = 1; save(); deal(); });
   }
@@ -49,7 +49,7 @@ export const dynamicsLesson = () => partsLesson(lesson({
       if (v !== wv || t !== wt) { L.locked = false; return void say(v !== wv && t !== wt ? 'Zkus jinou sílu i tempo.' : v !== wv ? 'Tempo už se hodí. A co síla?' : 'Síla už se hodí. A co tempo?', 'premysli'); }
       const more = r.won(); await say('To je přesně ono!', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Další část ➜'); say('Silou a tempem dokáže hudba vyprávět, i když v ní nejsou slova.', 'postoj');
     }
-    const scene = (e) => { pet.replaceChildren(h('span.emoji', e)); pet.classList.toggle('turn', ['🐌', '🐴'].includes(e)); place(0); }; const deal = () => { v = t = 1; paint(); scene(SET[r.k][0]); say(SET[r.k][1], 'postoj'); };
+    const scene = (e) => { pet.replaceChildren(h('span.emoji', e)); pet.classList.toggle('turn', ['🐌', '🐴'].includes(e)); place(0); }; const deal = () => { v = t = 1; paint(); scene(SET[r.k][0]); L.tips(['Představ si to. Bylo by to slyšet daleko?', 'Vyber nejdřív sílu, potom tempo.', () => ['Zkus tohle.', force.bs[SET[r.k][2]], tempo.bs[SET[r.k][3]]]]); say(SET[r.k][1], 'postoj'); };
     if (st.met2 && !again) return deal();
     scene('🐸'); v = 1; t = 1; paint(); present([() => L.say('Žabka si skáče na procházce. Není tichá ani hlučná a nespěchá.', 'postoj'), () => L.say('Nastavím střední sílu a střední tempo.', 'maluje'), () => walk(L.run)], () => { st.met2 = 1; save(); deal(); });
   }
@@ -60,7 +60,7 @@ export const dynamicsLesson = () => partsLesson(lesson({
     const go = h('button.btn.green.mu-more', { onclick: () => { if (!L.locked) test(); } }, '▶ Zahrát celé'); room.replaceChildren(h('div.mn-vols', ...cols), go, r.count, L.foot);
     async function sing(run) { for (const [i, p] of PHRASE.entries()) { cols.forEach((c, k) => c.classList.toggle('now', k === i)); if (!await playNotes(L, run, p, { beat: 0.38, hit: (n, at) => bar(n, at, VOL[l[i]]), tail: 0 })) return false; } cols.forEach((c) => c.classList.remove('now')); await wait(400); return L.alive(run); }
     async function test() { const run = ++L.run; L.locked = true; if (!await sing(run)) return; if (!HILL[r.k][1](l)) { L.locked = false; return void say(HILL[r.k][2], 'premysli'); } const more = r.won(); await say('To bylo slyšet!', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Mám hotovo'); say('Když hudba postupně sílí, říká se tomu krešendo.', 'postoj'); }
-    const deal = () => { l = [1, 1, 1, 1]; paint(); say(HILL[r.k][0], 'postoj'); };
+    const deal = () => { l = [1, 1, 1, 1]; paint(); L.tips(['Víc barevných políček znamená větší sílu.', HILL[r.k][2], ['První kousek dej na nejslabší a poslední na nejsilnější.', 'První kousek dej na nejsilnější a poslední na nejslabší.', 'Silně, slabě, silně, slabě.'][r.k]]); say(HILL[r.k][0], 'postoj'); };
     if (st.met3 && !again) return deal();
     l = [1, 1, 1, 1]; paint(); present([() => L.say('Tahle melodie má čtyři kousky a každý může být jinak silný.', 'postoj'), () => { l[1] = 2; l[2] = 2; paint(); sfx.pop(); return wait(500); }, () => sing(L.run), () => L.say('Uprostřed to bylo nejsilnější.', 'napad')], () => { st.met3 = 1; save(); deal(); });
   }

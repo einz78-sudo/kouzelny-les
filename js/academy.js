@@ -4,6 +4,7 @@ import { S, save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
+import { diploma } from './diploma.js';
 import { STEPS } from './data/academy.js';
 
 const PAINT = ['#e8584a', '#f29a3c', '#f2c84e', '#8cc152', '#4bb58f', '#64aee6', '#6a7fe0', '#a070e0', '#e07ac0', '#e8584a'];
@@ -17,12 +18,15 @@ export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] =
 
 // Akademie = průvodce, seznam lekcí a uložený postup. Hudební akademie (js/music.js) má vlastní, obrazovka i základ lekcí (js/parts.js) jsou společné.
 export const ART = {
-  steps: STEPS, me: academy, finished, name: 'Muchomůrka', who: 'muchomurka', pose: (p) => p, icon: (id) => `img/technika/${id}.webp`, open: () => nav.academy(), lesson: (id) => nav.lesson(id),
+  steps: STEPS, me: academy, finished, name: 'Muchomůrka', who: 'muchomurka', pose: (p) => p, icon: (id) => `img/technika/${STEPS.find((t) => t.id === id).img || id}.webp`, open: (paper) => nav.academy(paper), lesson: (id) => nav.lesson(id),
   title: '🎓 Akademie umění', back: ['Zpět do galerie', () => nav.gallery()],
+  diploma: { id: 'umeni', title: 'Diplom z Akademie umění', text: 'umí míchat barvy, stínovat, malovat vodovkami, tisknout i kreslit v zrcadle.', sign: 'Muchomůrka', pose: 'napad', img: 'img/muchomurka/maluje.webp', say: 'Prošla jsi celou akademii. Tenhle diplom je tvůj. Všechny nástroje na tebe čekají v editoru.' }, // ukáže se za celou cestu
   hello: 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.', soon: 'Tuhle lekci teprve chystám.',
 };
 
-export function academyScreen(school = ART) {
+export const wholeWay = (school) => !!school.diploma && school.steps.every((t) => school.me().done[t.id]);
+
+export function academyScreen(school = ART, paper = false) {
   const { steps: STEPS, icon } = school; const first = STEPS[0].id;
   stop(); const me = school.me(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
   const next = STEPS.find((t) => open(t) && !known(t.id));
@@ -53,8 +57,17 @@ export function academyScreen(school = ART) {
     screen.append(panel);
   }
 
-  const screen = h(`div.screen.ac${school.cls || ''}`, h('div.topbar', h('button.icon-btn', { 'aria-label': school.back[0], onclick: () => leave(school.back[1]) }, '⬅️'), h('div.chip', school.title), h('div.spacer'), h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
+  const hello = () => say(known(first) ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : school.hello); const whole = wholeWay(school);
+  // Diplom za celou cestu: poprvé se ukáže sám, pak čeká pod tlačítkem
+  function award() {
+    if (screen.querySelector('.ac-award')) return; stop(); const { pose, img, say: words, ...d } = school.diploma;
+    const panel = h('div.ac-facts.ac-award', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); if (!last) hello(); } }, '⬅️'), h('h2', 'Diplom')), h('div.ac-paper', diploma({ ...d, who: [puppet(school.pose(pose), school.name).el, h('img', { src: img, alt: '' })] })));
+    screen.append(panel); speak(words, school.who);
+  }
+
+  const screen = h(`div.screen.ac${whole ? '.whole' : ''}${school.cls || ''}`, h('div.topbar', h('button.icon-btn', { 'aria-label': school.back[0], onclick: () => leave(school.back[1]) }, '⬅️'), h('div.chip', school.title), h('div.spacer'), whole ? h('button.gal-lesson.ac-book.ac-dip', { onclick: () => { sfx.tap(); award(); } }, '🎓 Diplom') : null, h('button.gal-lesson.ac-book', { onclick: facts }, '💡 Zajímavosti')),
     path, h('div.ac-foot', h('div.ac-girl', doll.el), h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say(last); } }, '🔊'), text)));
   show(screen); lay(); const ro = new ResizeObserver(() => { if (screen.isConnected) lay(); else ro.disconnect(); }); ro.observe(path);
-  say(known(first) ? 'Co tě dnes láká? Můžeš zkusit něco nového, nebo se vrátit k tomu, co už znáš.' : school.hello);
+  if (whole && (paper || !S().diplomas?.[school.diploma.id])) return award();
+  hello();
 }

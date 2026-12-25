@@ -88,7 +88,7 @@ export async function playNotes(L, run, list, { beat = 0.5, on = () => {}, hit =
 export function follower(kb, mark, help = () => {}) {
   let list = []; let i = 0; let miss = 0; let done = null;
   return {
-    start(l, fn) { list = l; i = 0; miss = 0; done = fn; kb.glow(null); mark(0); }, stop() { done = null; kb.glow(null); },
+    start(l, fn) { list = l; i = 0; miss = 0; done = fn; kb.glow(null); mark(0); }, stop() { done = null; kb.glow(null); }, get next() { return list[i]; },
     hit(n) { if (!done) return; if (n === list[i]) { miss = 0; kb.glow(null); mark(++i); if (i === list.length) { const f = done; done = null; f(); } } else if (++miss >= 3) { kb.glow(list[i]); help(list[i]); } },
   };
 }

@@ -36,7 +36,7 @@ export const moodLesson = () => partsLesson(lesson({
       if (!good) return void say('Poslechni si je ještě jednou těsně za sebou. Která zní smutněji?', 'premysli');
       L.locked = true; room.classList.add('mn-told'); const more = r.won(); await say('Slyšíš to dobře.', 'napad'); for (const i of [0, 1]) if (!await hear(i, run)) return; if (more) { await wait(700); if (!L.alive(run)) return; L.locked = false; return deal(); } offer('Další část ➜'); say('Podívej se na kameny. Smutná melodie má jeden o kousek delší, nic víc.', 'postoj');
     }
-    const deal = () => { set = shuffle(PAIR[r.k]); lay(); say(r.k ? 'A tyhle dvě?' : 'Teď ty. Jedna melodie zní vesele a druhá smutně. Dej ke každé obličej.', 'postoj'); };
+    const deal = () => { set = shuffle(PAIR[r.k]); lay(); L.tips(['Pusť si obě melodie hned po sobě.', 'Která by se hodila k dešti a která ke sluníčku?', () => ['Tahle je smutnější.', boxes[set.indexOf(PAIR[r.k][1])]]]); say(r.k ? 'A tyhle dvě?' : 'Teď ty. Jedna melodie zní vesele a druhá smutně. Dej ke každé obličej.', 'postoj'); };
     if (st.met1 && !again) return deal();
     set = [[7, 11, 14, 11, 7], [7, 10, 14, 10, 7]]; const { spots, own } = lay(); present([() => L.say('Hudba umí být veselá i smutná. Poslouchej.', 'postoj'), () => hear(0, L.run), () => { spots[0].append(own[0]); sfx.pop(); return wait(600); }, () => L.say('A tahle?', 'premysli'), () => hear(1, L.run), () => { spots[1].append(own[1]); sfx.pop(); return wait(600); }], () => { st.met1 = 1; save(); deal(); });
   }
@@ -53,7 +53,7 @@ export const moodLesson = () => partsLesson(lesson({
       const run = ++L.run; if (!on[0]) return; const k = +on[0].dataset.k; if (!await sing(melody(), run, show)) return; if (k !== want) return void say(CHANGE[r.k][1] === k ? 'To je zase ta původní nálada.' : 'Zní to zvláštně, ale tuhle náladu nehledáme. Zkus jiný kámen.', 'premysli');
       L.locked = true; const more = r.won(); await say(CHANGE[r.k - 1][4] === 'smutna' ? 'Teď je smutná.' : 'A je z ní veselá!', 'napad'); await wait(500); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Změnila jsi jen jeden tón z celé melodie. Veselé náladě se říká dur a smutné moll.', 'postoj');
     }
-    async function deal() { const c = CHANGE[r.k]; lay(c, c[4]); const run = L.run; await say(['Teď ty. Tahle zní vesele. Vyměň kámen v rámečku, ať zní smutně.', 'Tahle je smutná. Udělej z ní veselou.', 'A z téhle veselé zase smutnou.'][r.k], 'postoj'); if (L.alive(run)) sing(melody(), run, show); }
+    async function deal() { const c = CHANGE[r.k]; lay(c, c[4]); L.tips(['Vyzkoušej postupně všechny kameny.', 'Rozdíl je malý, jen jeden schůdek.', () => ['Zkus tenhle kámen.', bank.querySelector(`[data-k="${want}"]`)]]); const run = L.run; await say(['Teď ty. Tahle zní vesele. Vyměň kámen v rámečku, ať zní smutně.', 'Tahle je smutná. Udělej z ní veselou.', 'A z téhle veselé zase smutnou.'][r.k], 'postoj'); if (L.alive(run)) sing(melody(), run, show); }
     if (st.met2 && !again) return deal();
     const own = lay(CHANGE_DEMO); present([() => L.say('Tahle melodie zní smutně.', 'postoj'), () => sing(melody(), L.run, show), () => L.say('Vyměním prostřední kámen za o kousek kratší.', 'premysli'), () => { bank.append(spot.firstChild); spot.append(own[0]); sfx.pop(); return wait(600); }, () => sing(melody(), L.run, show), () => L.say('A je veselá.', 'napad')], () => { st.met2 = 1; save(); deal(); });
   }
@@ -68,7 +68,7 @@ export const moodLesson = () => partsLesson(lesson({
       if (got.slice(1).join() !== need.join()) { L.locked = false; pick = [base]; paint(); return void say('Tyhle tóny se spolu trochu přetahují. Mezi kameny akordu je vždycky jeden vynechaný.', 'premysli'); }
       const more = r.won(); await say(word, 'napad'); await wait(500); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } for (const [i, l] of CHORD) { await strike([i, ...l]); if (!L.alive(run)) return; } offer('Mám hotovo'); say('Akordy doprovázejí písničky. Hrají je třeba kytara a klavír.', 'postoj');
     }
-    const deal = () => { base = CHORD[r.k][0]; pick = [base]; paint(); say(CHORD[r.k][3], 'postoj'); };
+    const deal = () => { base = CHORD[r.k][0]; pick = [base]; paint(); L.tips(['Od prvního kamene jeden přeskoč a další vyber.', 'Potom zase jeden přeskoč.', () => ['Jsou to tyhle kameny.', ...CHORD[r.k][1].map((i) => stones[i])]]); say(CHORD[r.k][3], 'postoj'); };
     if (st.met3 && !again) return deal();
     base = 0; pick = [0]; paint(); const add = (i) => () => { pick.push(i); paint(); stones[i].ring(); return wait(700); };
     present([() => L.say('Když zazní víc tónů najednou, je to akord.', 'postoj'), () => { stones[0].ring(); return wait(700); }, () => L.say('Jeden kámen vynechám a další přidám.', 'maluje'), add(2), add(4), () => strike([0, 2, 4]), () => L.say('Tóny C, E a G k sobě patří.', 'napad')], () => { st.met3 = 1; save(); deal(); });

@@ -30,7 +30,7 @@ export const staffLesson = () => partsLesson(lesson({
       if (off >= 0) { L.locked = true; stones[off].ring(); await wait(500); if (!L.alive(run)) return; if (!await playNotes(L, run, [[p.list[off][0], 1]], { tail: 0.3 })) return; L.locked = false; return void (++bad > 2 ? L.say(`${NOTES[set[off]].name} patří ${PLACE[set[off]]}.`, 'postoj') : say('Tenhle kámen a jeho nota zní každý jinak. Posuň notu.', 'premysli')); }
       bad = 0; L.locked = true; if (!await playNotes(L, run, p.list, { beat: 0.4, hit: (n, t, d, i) => stones[i].ring(t), on: (i) => p.paint({ on: i }) })) return; const more = r.won(); await say(['Tyhle tři noty leží na linkách.', 'A tyhle bydlí v mezerách.', 'I nízké a vysoké C má svoje místo.'][r.k - 1], 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Noty lezou po osnově jako po žebříku: linka, mezera, linka, mezera.', 'postoj');
     }
-    const deal = () => { lay(CLIMB[r.k]); say(['Teď ty. Ťukni nad kámen a posouvej notu, až bude znít stejně.', 'Další tři kameny. Poslouchej je a napiš.', 'Tady je i C. To nejnižší už se na osnovu nevejde a má svou malou linku.'][r.k], 'postoj'); };
+    const deal = () => { lay(CLIMB[r.k]); L.tips(['Ťukni na kámen a potom na notu nad ním. Zní stejně?', 'Když nota zní moc hluboko, posuň ji výš. Pomůže ti i barva.', () => { const c = CLIMB[r.k]; const i = Math.max(0, c.findIndex((n, k) => p.list[k]?.[0] !== n)); return [`Nota k tomuhle kameni patří ${PLACE[c[i]]}.`, stones[i]]; }]); say(['Teď ty. Ťukni nad kámen a posouvej notu, až bude znít stejně.', 'Další tři kameny. Poslouchej je a napiš.', 'Tady je i C. To nejnižší už se na osnovu nevejde a má svou malou linku.'][r.k], 'postoj'); };
     if (st.met1 && !again) return deal();
     lay([4]); present([() => L.say('Tohle je notová osnova. Má pět linek a píšou se na ni noty.', 'postoj'), () => { stones[0].ring(); return wait(900); }, () => { p.list[0] = [1, 1]; p.paint(); return playNotes(L, L.run, [[1, 1]]); }, () => L.say('Moc nízko.', 'premysli'), () => { p.list[0] = [4, 1]; p.paint(); return playNotes(L, L.run, [[4, 1]]); }, () => L.say('Teď zní stejně a má i stejnou barvu.', 'napad')], () => { st.met1 = 1; save(); deal(); });
   }
@@ -46,7 +46,7 @@ export const staffLesson = () => partsLesson(lesson({
       L.locked = true; kb.glow(null); paint([null, [w, 1, { color: true }]]); want.shift(); await wait(750); if (!L.alive(run)) return; L.locked = false; if (want.length) return ask();
       const more = r.won(); L.locked = true; await say(more ? 'Přečetla jsi všechny.' : 'Čteš noty!', 'napad'); await wait(300); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Nemusíš si je pamatovat všechny. Vždycky můžeš počítat schody od té, kterou znáš.', 'postoj');
     }
-    const deal = () => { want = shuffle(READ[r.k]); ask(); say(['Teď ty. Který kámen zahraje tuhle notu? Tyhle leží na linkách.', 'Teď budou noty v mezerách.', 'A teď všechny dohromady.'][r.k], 'postoj'); };
+    const deal = () => { want = shuffle(READ[r.k]); ask(); L.tips(['Na první lince odspodu leží E.', 'Od ní počítej schody nahoru, nebo dolů. Linka, mezera, linka.', () => (want.length ? ['Zkus tenhle kámen.', kb.by[want[0]]] : 'Zkus to.')]); say(['Teď ty. Který kámen zahraje tuhle notu? Tyhle leží na linkách.', 'Teď budou noty v mezerách.', 'A teď všechny dohromady.'][r.k], 'postoj'); };
     if (st.met2 && !again) return deal();
     paint([null, [1, 1]]); present([() => L.say('Tahle nota je hned pod první linkou. To je tón D.', 'postoj'), () => { kb.glow(1); return wait(500); }, () => { kb.ring(1); paint([null, [1, 1, { color: true }]]); return wait(1000); }], () => { st.met2 = 1; save(); deal(); });
   }
@@ -62,7 +62,7 @@ export const staffLesson = () => partsLesson(lesson({
       if (r.k === DRAW.length - 1) { st.mine = p.list.map(([n]) => n); save(); } const more = r.won(); await say(more ? 'Přesně tudy melodie šla.' : 'To je tvoje melodie, od začátku do konce.', 'napad'); await wait(400); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); offer('Mám hotovo'); say('Můžeš noty ještě posouvat a poslouchat, co se změní.', 'postoj');
       r.k = DRAW.length - 1;
     }
-    const deal = () => { lay(DRAW[r.k][0]); say(DRAW[r.k][1], 'postoj'); };
+    const deal = () => { lay(DRAW[r.k][0]); L.tips(['Ťukni na osnovu a nota se objeví. Prstem ji můžeš posouvat.', 'Vyplň všechna místa a potom ťukni na zahrát.', ['Začni dole, uprostřed buď nejvýš a skonči zase dole.', 'Začni nahoře. Každou další notu dej o jeden schod níž.', 'Zkus třeba nízko, vysoko a zase nízko.'][r.k]]); say(DRAW[r.k][1], 'postoj'); };
     if (st.met3 && !again) return deal();
     lay(4); present([() => L.say('Napíšu melodii, která jde nahoru.', 'postoj'), ...DEMO.map((n, i) => () => { p.list[i] = [n, 1]; p.paint(); sfx.pop(); return wait(350); }), () => playNotes(L, L.run, p.list, { beat: 0.45, on: (i) => p.paint({ on: i }) })], () => { st.met3 = 1; save(); deal(); });
   }
