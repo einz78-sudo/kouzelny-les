@@ -59,7 +59,7 @@ function areaProgress(id) {
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
   skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [985, 742, 1], brucoun: [1130, 850, 1],
-  prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
+  prehazal: [250, 846, 2], mlsalek: [640, 566, 2], mostnik: [1050, 704, 2],
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
 
@@ -80,7 +80,7 @@ export function mapScreen(chapter, hint) {
   const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
   const scene = h('div.scene', { html: forest });
   scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
-  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112 };
+  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112, mlsalek: 112, mostnik: 140 };
   scene.querySelector('.forest-folk').prepend(...friends.filter(([b]) => guardMoves(b)).map(([b, x, y]) => { const d = petDoll(b); d.style.cssText = `left:${x / 16}%;top:${(y + 10) / 10}%;width:${BIG[b] / 16}%`; return d; }));
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
@@ -240,7 +240,7 @@ const HOMES = {
   },
   srub: {
     title: '🛖 Srub', items: CABIN_ITEMS, svg: () => cabinSvg(), surfaces: CABIN_SURFACES, key: 'srub:', done: 'je ve srubu!',
-    spots: { posypka: [462, 606], holka: [672, 606], kumula: [566, 622] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
+    spots: { posypka: [286, 604], holka: [536, 622], kumula: [378, 618] }, empty: 'Mňau! To je náš zimní srub! Vyrobíme si do něj krb a palandu?', full: 'Mňau! Ve srubu je teplíčko. Ťukni na věci a uvidíš, co umí.',
   },
   karavan: {
     title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
@@ -271,6 +271,11 @@ export function houseScreen(tab = null, id = homeId) {
   if (!s.room2) {
     s.room2 = 1;
     for (const w of ['posypka', 'holka', 'kumula']) if (s.itemPos2[`char:${w}`]) s.itemPos2[`char:${w}`] = fromOldRoom(s.itemPos2[`char:${w}`], 'small');
+    save();
+  }
+  // Totéž pro malovaný srub: nábytek i postavičky začnou jednou na nových místech.
+  if (!s.cabin2) {
+    s.cabin2 = 1; for (const k of [...CABIN_ITEMS.map((i) => i.id), 'srub:posypka', 'srub:holka', 'srub:kumula']) delete s.itemPos2[k];
     save();
   }
   s.away ||= []; // věci uklizené v krabici

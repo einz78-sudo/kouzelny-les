@@ -19,7 +19,7 @@ const SPOT = {
 };
 Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
-  palanda: { parts: true, grow: 1, anchor: HEAD, slots: { posypka: [48, 22, 0.17], holka: [48, 88, 0.2], kumula: [48, 150, 0.15] }, mood: 'asleep', heads: true },
+  palanda: { grow: 1, anchor: HEAD, slots: { posypka: [150, 20, 0.16], holka: [150, 80, 0.19], kumula: [150, 138, 0.15] }, mood: 'asleep', heads: true },
   hamaka: { parts: true, grow: 1.3, clip: 142, anchor: HEAD, slots: { posypka: [60, 100, 0.2], holka: [101, 98, 0.27], kumula: [142, 102, 0.18] }, mood: 'asleep', move: 'swing' },
   kreslo: { grow: 1.07, anchor: SEAT, slots: { posypka: [58, 142, 0.22], holka: [100, 134, 0.42], kumula: [144, 142, 0.22] }, mood: 'sitting', move: 'rock' },
 });
@@ -90,7 +90,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   let busy = false; let dancing = false; let visit = 0; // busy = hostina, během ní se nic jiného nespouští
   const night = h('div.night'); const sky = h('div.sky', ...Array.from({ length: 26 }, (_, k) => { const i = h('i'); i.style.cssText = `left:${(k * 61.8 + 4) % 97}%;top:${(k * k * 7.3 + k * 17 + 4) % 60}%;animation-delay:${(k % 7) * 0.35}s;scale:${0.6 + (k % 4) * 0.3}`; return i; }));
   stage.append(night, sky);
-  const shift = homeId === 'srub' ? 70 : 0; // kde je střed koberce
+  const shift = homeId === 'srub' ? -40 : 0; // kde je střed koberce
   const inside = (id) => ALL.filter((w) => where[w] === id);
   const spots = {};
 
@@ -370,7 +370,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     things.krb.onTap = () => {
       if (busy) return true;
       endDance(); fire(!glowing.krb); if (!glowing.krb) { home(); return true; }
-      stop(); hush(); gather({ posypka: [385, 606], holka: [605, 606], kumula: [490, 624] }); // ať je vidět oheň
+      stop(); hush(); gather({ posypka: [300, 606], holka: [640, 612], kumula: [390, 624] }); // ať je vidět oheň
       ALL.forEach((w, k) => setTimeout(() => { if (stage.isConnected) puffs(['💗'], people[w]); }, 700 + k * 250));
       speak('Vrrr, to je teplíčko! Pojďte se ohřát.', 'kumula'); return true;
     };
@@ -394,12 +394,12 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   }
   const tree = (on) => { glowing.stromecek = on; things.stromecek.classList.toggle('lit', on); stage.classList.toggle('xmas', on); };
   if (things.stromecek) {
-    things.stromecek.append(h('div.bulbs', ...[[66, 84], [100, 92], [138, 76], [50, 124], [100, 136], [156, 116], [36, 164], [80, 174], [124, 170], [166, 154]].map(([x, y], k) => { const i = h('i'); i.style.cssText = `left:${x / 2}%;top:${(y + 8) / 2}%;--c:${['#ff5f6f', '#ffe066', '#6cc7ff', '#8ff08a', '#ff8fe0'][k % 5]};animation-delay:${(k % 5) * 0.24}s`; return i; })));
+    things.stromecek.append(h('div.bulbs', ...[[88, 52], [114, 68], [80, 78], [125, 96], [72, 114], [134, 125], [91, 120], [58, 150], [115, 137], [145, 152]].map(([x, y], k) => { const i = h('i'); i.style.cssText = `left:${x / 2}%;top:${y / 2}%;--c:${['#ff5f6f', '#ffe066', '#6cc7ff', '#8ff08a', '#ff8fe0'][k % 5]};animation-delay:${(k % 5) * 0.24}s`; return i; })));
     things.stromecek.classList.add('spot');
     things.stromecek.onTap = () => {
       if (busy) return true;
       endDance(); tree(!glowing.stromecek); hush(); stop(); if (!glowing.stromecek) { home(); return true; }
-      gather({ posypka: [330, 606], holka: [480, 618], kumula: [630, 606] });
+      gather({ posypka: [270, 606], holka: [545, 618], kumula: [405, 624] });
       play(SILENT, { beat: 430, vol: 0.09, type: 'sine', bass: false, stage }).then((done) => { if (done) home(); }); return true;
     };
     if (glowing.stromecek) tree(true);
