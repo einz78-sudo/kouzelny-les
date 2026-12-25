@@ -65,6 +65,12 @@ export const WORDS = [
   ['balon', '🎈'], ['dárek', '🎁'], ['klíč', '🔑'], ['kniha', '📖'], ['srdce', '❤️'], ['koruna', '👑'],
   ['jahoda', '🍓'], ['meloun', '🍉'], ['mrkev', '🥕'], ['vejce', '🥚'], ['hrad', '🏰'], ['panda', '🐼'],
   ['tele', '🐮'], ['motýl', '🦋'], ['ježek', '🦔'], ['včela', '🐝'], ['medvěd', '🐻'], ['dýně', '🎃'],
+  ['pila', '🪚'], ['lupa', '🔍'], ['seno', '🌾'], ['nit', '🧵'], ['luk', '🏹'], ['ruka', '✋'], ['váza', '🏺'],
+  ['noha', '🦵'], ['bota', '👢'], ['houba', '🍄'], ['duha', '🌈'], ['husa', '🪿'], ['zub', '🦷'], ['buben', '🥁'],
+  ['robot', '🤖'], ['zajíc', '🐇'], ['raketa', '🚀'], ['stan', '⛺'], ['drak', '🐲'], ['cesta', '🛤️'],
+  ['gorila', '🦍'], ['telefon', '☎️'], ['gauč', '🛋️'], ['žirafa', '🦒'], ['růže', '🌹'], ['kuře', '🐥'],
+  ['řeka', '🏞️'], ['talíř', '🍽️'], ['čepice', '🧢'], ['měsíc', '🌙'], ['město', '🏙️'], ['pěna', '🫧'],
+  ['květina', '🌷'], ['sukně', '👗'], ['síť', '🥅'], ['chuť', '😋'], ['zeď', '🧱'],
 ];
 
 const LONG = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ů': 'u', 'ý': 'y' };
@@ -81,9 +87,21 @@ export function tokenize(word) {
 // Základní písmeno (dlouhé samohlásky se počítají jako krátké, protože čárka je jen „natahování“).
 export const base = (t) => LONG[t] || t;
 
-export function wordsFor(known) {
-  const set = new Set(known);
-  return WORDS.filter(([w]) => tokenize(w).every((t) => set.has(base(t))));
+// Obtížnost slova: 1 = hlásky se střídají (lama, pes), 2 = dvě souhlásky u sebe (vlak) nebo delší slovo (jahoda), 3 = ostatní (strom, medvěd).
+export function levelOf(word) {
+  const toks = tokenize(word).map(base); let pairs = 0; let run = 0; let longest = 0;
+  for (const t of toks) { run = 'aeiouyě'.includes(t) ? 0 : run + 1; if (run > 1) pairs++; longest = Math.max(longest, run); }
+  if (!pairs && toks.length <= 5) return 1;
+  return longest <= 2 && (pairs ? pairs === 1 && toks.length <= 5 : toks.length <= 7) ? 2 : 3;
 }
+// Nejtěžší slovo, které se při tomhle počtu známých písmen objeví: první čtyři skupinky 1, další dvě 2, pak všechna.
+const hardest = (known) => (known.length <= GROUPS.slice(0, 4).flat().length ? 1 : known.length <= GROUPS.slice(0, 6).flat().length ? 2 : 3);
+
+export function wordsFor(known) {
+  const set = new Set(known); const max = hardest(known);
+  return WORDS.filter(([w]) => levelOf(w) <= max && tokenize(w).every((t) => set.has(base(t))));
+}
+// Slova, ve kterých je aspoň jedno z právě probíraných písmen.
+export const withLetters = (words, letters) => words.filter(([w]) => tokenize(w).some((t) => letters.includes(base(t))));
 
 export const ALL_LETTERS = GROUPS.flat();

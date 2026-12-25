@@ -5,6 +5,7 @@ import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot } from './plan.js';
 import { cardUrl, glassSvg } from './plan-art.js';
+import { canPractise } from './practice.js';
 
 const SAY = {
   hello: 'Mňau! Co dnes budeme dělat? Vyber si tři kartičky a seřaď je, jak chceš.',
@@ -66,7 +67,8 @@ export function planScreen() {
       drop: (el) => { const i2 = slotOf(el); if (i2 !== undefined) place(c.k, Number(i2)); else if (el?.closest('.pln-shelf') && takeOut(c.k)) { sfx.tap(); draw(); } },
     }) : h('span', String(p.done.length + i + 1))));
     slots.forEach((el, i) => { if (p.todo[i]) el.firstChild.dataset.k = p.todo[i].k; });
-    const shelf = h('div.pln-shelf', ...Object.keys(CARDS).map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
+    const all = Object.keys(CARDS).filter((k) => k !== 'practice' || canPractise() || inPlan(k));
+    const shelf = h('div.pln-shelf', { style: `--n:${all.length}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
       tap: () => place(k), drop: (el) => { const i = slotOf(el); if (i !== undefined) place(k, Number(i)); }, extra: p.old.includes(k) && !p.done.some((c) => c.k === k) ? h('i.pln-leaf', '🍃') : null,
     }))));
     board.replaceChildren(h('div.pln-main', h('div.pln-row', ...slots), shelf), ...(p.done.length ? [doneSide(p)] : []));

@@ -16,8 +16,8 @@ function readingNodes() {
     const label = grp.join(' ');
     n.push({ id: `r-intro-${g}`, type: 'intro', icon: grp[0], name: `Nová písmenka: ${label}`, letters: grp, known: upTo(g) });
     n.push({ id: `r-pairs-${g}`, type: 'pairs', icon: `${grp[0].toUpperCase()}${grp[0]}`, name: 'Velké a malé', letters: grp, known: upTo(g) });
-    if (g >= 1) n.push({ id: `r-read-${g}`, type: 'read', icon: '👀', name: 'Přečti a ukaž', known: upTo(g) });
-    if (g >= 1) n.push({ id: `r-build-${g}`, type: 'build', icon: '🧩', name: 'Pohyblivá abeceda', known: upTo(g) });
+    if (g >= 1) n.push({ id: `r-read-${g}`, type: 'read', icon: '👀', name: 'Přečti a ukaž', letters: grp, known: upTo(g) });
+    if (g >= 1) n.push({ id: `r-build-${g}`, type: 'build', icon: '🧩', name: 'Pohyblivá abeceda', letters: grp, known: upTo(g) });
     if (READING_RESCUES[g]) n.push({ ...rescue(READING_RESCUES[g]), letters: grp, known: upTo(g) });
     if (g === 3) n.push({ id: 'r-boss-1', type: 'boss', boss: 'skritek', icon: '🧝', name: 'Popletený skřítek', known: upTo(g) });
     if (g === 7) n.push({ id: 'r-boss-2', type: 'boss', boss: 'zmatlik', icon: '🧙', name: 'Kouzelník Zmatlík', known: upTo(g) });

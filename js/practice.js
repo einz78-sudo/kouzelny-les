@@ -1,8 +1,9 @@
-// Procvičování na dnešní den: čtyři krátké úkoly namíchané z toho, co už dítě prošlo. Začíná se v tábořišti a je dobrovolné.
+// Opakování na dnešní den: čtyři krátké úkoly namíchané z toho, co už dítě prošlo. Začíná se na mapě lesa, v každém domečku nebo kartičkou v plánu a je dobrovolné.
 // Přednost má to, co se pletlo, a to, co už dlouho nebylo, zbytek rozhodne náhoda.
 import { S, save, today } from './state.js';
 import { AREAS } from './data/curriculum.js';
 import { nav } from './nav.js';
+import { workDone } from './plan.js';
 import { speak, sfx } from './speech.js';
 import { confetti } from './ui.js';
 
@@ -11,7 +12,7 @@ const TASKS = 4; const ROUNDS = 2; // úkolů celkem, kol v jednom
 const SHORT = ['pairs', 'read', 'build', 'write', 'syl', 'sylpic', 'sylbuild', 'long', 'phono', 'count', 'collect', 'more', 'compare', 'split', 'add', 'sub', 'teen', 'teenbuild', 'line', 'compare20', 'add20', 'sub20', 'make10', 'cross', 'crosssub', 'sentence', 'command', 'order', 'word', 'copy', 'dictate', 'coins', 'pay', 'wordprob', 'shapes'];
 const DAY = 86400000;
 
-let task = null; // rozehrané procvičování: { list, at }
+let task = null; // rozehrané procvičování: { list, at, from }, from = id domečku, nebo číslo části lesa na mapě
 
 function need({ n, rec, kind }) {
   const days = Math.min(30, (Date.now() - (S().practice?.at?.[n.id] || rec?.firstAt || 0)) / DAY);
@@ -30,21 +31,25 @@ function choose() {
 }
 
 export const practisedToday = () => S().practice?.day === today();
-export function startPractice() { task = { list: choose(), at: -1 }; step(); }
+// Opakovat jde, až je co: aspoň tři hotové úkoly.
+export const canPractise = () => Object.values(AREAS).flatMap((a) => a.nodes).filter((n) => SHORT.includes(n.type) && S().nodes[n.id]?.stars).length >= 3;
+export function startPractice(from) { task = { list: choose(), at: -1, from }; step(); }
+const back = (from, why) => (typeof from === 'number' ? nav.map(from, why && { why }) : nav.house(from));
 function step() {
   task.at++; const x = task.list[task.at]; if (!x) return done();
   task.armed = true; nav.node(x.area, x.n);
 }
 function done() {
   const s = S(); const p = (s.practice ||= {}); p.at ||= {}; for (const x of task.list) p.at[x.n.id] = Date.now();
-  p.day = today(); save(); task = null; nav.house('tabor');
-  const camp = document.querySelector('.housescr[data-home="tabor"]'); if (!camp) return;
+  p.day = today(); const { from } = task; task = null; const planned = workDone('practice'); save(); back(from, planned && 'back');
   sfx.win(); confetti(['⭐', '🌸', '✨']);
-  const log = [...camp.querySelectorAll('.item')].find((i) => i.dataset.id === 'klada'); // kdo má kládu, sedne si s kamarády k ohni a poslechne příběh
+  if (planned && typeof from === 'number') return; // na mapě mluví proužek s plánem
+  const camp = document.querySelector('.housescr[data-home="tabor"]');
+  const log = [...(camp?.querySelectorAll('.item') || [])].find((i) => i.dataset.id === 'klada'); // kdo má kládu, sedne si s kamarády k ohni a poslechne příběh
   speak(['Mňau, procvičování je hotové!', ...(log ? ['Pojď k ohni, povím ti příběh.'] : [])], 'posypka').then((said) => { if (said && log?.isConnected) log.onTap(); });
 }
 // Rámec cvičení (js/engine.js) se sem zeptá, jestli je tohle cvičení součást procvičování, a podle toho ho zkrátí.
 export function shorten(spec) {
-  if (!task?.armed) return spec; task.armed = false; const { at, list } = task;
-  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ze ${list.length}`, exit: () => { task = null; nav.house('tabor'); } };
+  if (!task?.armed) return spec; task.armed = false; const { at, list, from } = task;
+  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ze ${list.length}`, exit: () => { task = null; back(from); } };
 }

@@ -2,7 +2,8 @@ import { puppet, doll, petDoll, guardMoves } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { diploma } from './diploma.js';
-import { startPractice, practisedToday } from './practice.js';
+import { cardUrl } from './plan-art.js';
+import { startPractice, practisedToday, canPractise } from './practice.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
@@ -114,6 +115,9 @@ export function mapScreen(chapter, hint) {
   const screen = h('div.screen.map', scene,
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), planOn() && h('button.icon-btn', { 'aria-label': 'Můj plán', onclick: () => { sfx.tap(); nav.plan(); } }, '🗓️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
     gear);
+  // Opakování: konvička v rohu mapy, v plánu má praporek s pořadím jako ostatní místa.
+  const water = planFlags().practice;
+  if (canPractise()) screen.append(h('button.opak' + (water?.now ? '.now' : ''), { 'data-go': 'practice', 'aria-label': 'Opakování', onclick: () => { stop(); sfx.tap(); startPractice(chapter); } }, h('img', { src: cardUrl('practice'), alt: '', draggable: 'false' }), h('b', 'Opakování'), water && h('i' + (water.did ? '.did' : ''), water.did ? '✓' : String(water.n))));
   const strip = planStrip(screen, chapter); if (strip) screen.append(strip.el);
   show(screen);
   // Na výšku se les posouvá prstem do stran; začneme u hráčka
@@ -378,7 +382,7 @@ export function houseScreen(tab = null, id = homeId) {
   const tabs = { shop: '🔨 Dílna', box: '📦 Krabice', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
   const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)),
-    id === 'tabor' && h('button.btn.green.practice', { onclick: () => { stop(); sfx.tap(); startPractice(); } }, practisedToday() ? '🌿 Procvičit ještě něco' : '🌿 Procvičování na dnešní den'));
+    canPractise() && h('button.btn.green.practice', { onclick: () => { stop(); sfx.tap(); startPractice(id); } }, practisedToday() ? '🌿 Procvičit ještě něco' : '🌿 Procvičování na dnešní den'));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
   const make = (what, take, name) => {
     const done = () => {

@@ -1,7 +1,7 @@
 // Poštovní věž – 3. kapitola psaní (průvodkyně Posypka).
 // Spojování písmen do slov, opis slova a diktát. Montessori: kontrola chyby dělá dítě samo –
 // po diktátu se ukáže vzor a hráčka sama porovná, jestli napsala slovo stejně.
-import { h, pickNew, chance, wait } from '../ui.js';
+import { h, pickNew, pick, wait } from '../ui.js';
 import { WORDS } from '../data/letters.js';
 import { CURSIVE } from '../data/cursive.js';
 import { runExercise } from '../engine.js';
@@ -133,9 +133,10 @@ export function dictate(node) {
   });
 }
 
+export const BOSS_MODES = ['dictate', 'copy'];
 export const towerBossRound = async (stage, api, node) => {
   const w = pickNew(node.words.filter((x) => [...x].every((c) => CURSIVE[c] || c === 'h')), (x) => `d:${x}`);
-  if (node.type === 'boss' && chance(0.5)) {
+  if (node.type === 'boss' && pick(node.modes || BOSS_MODES) === 'dictate') {
     stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, picOf(w)), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
     api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.'], { hide: `${w}.` });
     await freeWrite(stage, w, api);
