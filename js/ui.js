@@ -90,7 +90,8 @@ const drawn = (f) => { if (replay?.length) return replay.shift(); const v = f();
 export const pick = (a) => drawn(() => a[Math.floor(Math.random() * a.length)]);
 export const rand = (lo, hi) => drawn(() => lo + Math.floor(Math.random() * (hi - lo + 1)));
 export const chance = (p) => drawn(() => Math.random() < p);
-export const newSession = () => { used = new Set(); };
+// not = úlohy, které se v tomhle cvičení nemají objevit (třeba příklad, který předvedl průvodce)
+export const newSession = (not = []) => { used = new Set(not); };
 // Vybere úlohu, která v tomhle cvičení ještě nebyla. Častěji to, co se plete nebo co dlouho nebylo.
 // key = klíč do statistik (podle něj se úlohy i poznají), id = jiné rozlišení, když má víc úloh stejný klíč.
 export const pickNew = (list, key, id = key) => drawn(() => {

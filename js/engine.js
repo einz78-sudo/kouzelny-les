@@ -8,7 +8,8 @@ import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { count, gather } from './basket.js';
 import { workDone, playState, CARDS } from './plan.js';
-import { calm } from './calm.js';
+import { calm, calmMath } from './calm.js';
+import { present, showsFor } from './show.js';
 import { rescueScene } from './modules/rescue.js';
 import { icon } from './icons.js';
 
@@ -26,12 +27,15 @@ export function runExercise(spec) {
   const total = spec.rounds;
   const dots = h('div.dots', ...Array.from({ length: total }, () => h('i')));
   const stage = h('div.stage');
+  // Nové postupy průvodce poprvé předvede na jiném příkladu, potom kdykoli na ťuknutí.
+  const shows = spec.onDone ? [] : showsFor(spec.node);
+  const look = shows.length ? h('button.icon-btn.look', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); replay(); } }, '👀') : null;
   const home = h('button.icon-btn', { onclick: () => { stop(); nav.area(spec.area); } }, '⬅️');
   const screen = h('div.screen.area.' + spec.area,
-    h('div.topbar', home, h('div.spacer'), dots, h('div.spacer'), h('div.topbar-pad')),
+    h('div.topbar', home, h('div.spacer'), dots, h('div.spacer'), look || h('div.topbar-pad')),
     stage, g.el);
   show(screen);
-  newSession();
+  newSession(shows.map((x) => x.id));
 
   // Rozdělané cvičení pokračuje tam, kde skončilo.
   s.resume ||= {};
@@ -46,7 +50,7 @@ export function runExercise(spec) {
   let cur = null; let busy = false; let extra = 0; let anyMiss = false;
   const api = {
     guide: g, stage, who,
-    say: (t) => g.say(t),
+    say: (t) => { asked = t; return g.say(t); },
     // label = popis pro závěrečnou obrazovku; když chybí, vezme se z odpovědi
     async ok(key, text, label) {
       if (busy) return; busy = true;
@@ -79,7 +83,10 @@ export function runExercise(spec) {
     },
   };
 
-  const quiet = area.kind === 'reading' ? calm(stage) : null;
+  const quiet = area.kind === 'reading' ? calm(stage) : area.kind === 'math' ? calmMath(stage) : null;
+  let asked = null; let playing = false;
+  const showing = async () => { if (playing) return; playing = true; await present(shows, { screen, stage, guide: g, who, round: spec.round }); playing = false; };
+  async function replay() { if (busy || playing || !cur) return; stop(); await showing(); if (asked) g.say(asked); }
   let shown = i;
   async function next() {
     const redo = i >= total ? again.shift() : null;
@@ -102,6 +109,7 @@ export function runExercise(spec) {
       await Promise.race([g.say(spec.intro), tapped]);
       if (!screen.isConnected) return;
     }
+    if (shows.length && !s.nodes[spec.node.id] && !i) { stage.replaceChildren(); await showing(); if (!screen.isConnected) return; }
     next();
   })();
 }

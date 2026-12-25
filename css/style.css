@@ -170,7 +170,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .card:active { transform: translateY(4px); box-shadow: none; }
 /* Po chybě u čtení tlačítka na chvilku usnou (js/calm.js); nápověda = správné tlačítko září. */
 .stage button.card, .hideout, .firefly { transition: opacity .25s, filter .25s; }
-.napping button.card, .napping .hideout, .napping .firefly { opacity: .5; filter: grayscale(.7); cursor: default; }
+.napping button.card, .napping .hideout, .napping .firefly, .napping .group, .napping .row > .coinbtn, .napping .step, .napping .stay { opacity: .5; filter: grayscale(.7); cursor: default; }
 .napping button.card:active { transform: none; box-shadow: var(--shadow); }
 .card.shining { background: var(--sun); animation: shining 1s ease-in-out infinite alternate; }
 @keyframes shining { to { box-shadow: 0 0 0 10px rgba(255, 207, 58, .55); } }
@@ -1095,3 +1095,13 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .forest .place.shown { animation: placeShow 1s 2; } @keyframes placeShow { 30% { transform: scale(1.07); } 60% { transform: scale(1); } }
 @media (max-width: 640px), (max-height: 500px) { .pls { left: 6px; bottom: 6px; --w: min(62px, 17vh); max-width: calc(100% - 76px); gap: 6px; } .pls-row { gap: 6px; padding: 9px; border-width: 3px; border-radius: 16px; } .pls-say { top: 134px; font-size: 16px; padding: 4px 14px 4px 8px; border-width: 3px; } .pls-say img { height: 38px; } .pls-enough { font-size: 14px; padding: 6px 10px; bottom: calc(100% + 15px); } }
 @media (prefers-reduced-motion: reduce) { .flag-glow, .flag-cloth, .flag-pole.now, .flag-pole.now .flag-cloth, .flag-ring, .pls-card.did, .forest .place.shown { animation: none; } }
+
+/* Předvedení nového postupu v lese: tlapka průvodce ťuká na skutečnou úlohu (js/show.js) */
+.showing .stage { pointer-events: none; } .showing > .stage:has(+ .stage) { display: none; } .showing .dots, .showing .look { visibility: hidden; }
+.paw { position: fixed; z-index: 50; width: 74px; margin-left: -37px; pointer-events: none; opacity: 0; transition: left .55s ease-in-out, top .55s ease-in-out, opacity .2s; filter: drop-shadow(0 6px 5px rgba(42, 34, 51, .3)); --fur: #fff6e4; }
+.paw.posypka { --fur: #4a4458; } .paw svg { display: block; transition: transform .15s; transform-origin: 50% 0; } .paw.press svg { transform: scale(.82); }
+.told { outline: 4px solid #ffcf3a; outline-offset: 2px; }
+.show-skip { position: absolute; z-index: 51; right: 24px; bottom: 24px; }
+@media (max-width: 500px), (orientation: landscape) and (max-height: 500px) { .show-skip { right: 12px; bottom: auto; top: 18px; font-size: 16px; padding: 10px 14px; } }
+@media (max-width: 500px) { .paw { width: 56px; margin-left: -28px; } }
+@media (orientation: landscape) and (max-height: 500px) { .paw { width: 50px; margin-left: -25px; } }
