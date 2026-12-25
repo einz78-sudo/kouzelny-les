@@ -7,8 +7,8 @@ import { AREAS } from '../data/curriculum.js';
 import { maxChapter, festivalOpen } from '../progress.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
-import { asleep, atLeast } from '../playtime.js';
-import { tuckIn } from './letter.js';
+import { atLeast } from '../plan.js';
+import { planGlass } from './letter.js';
 import { pic } from '../pics.js';
 import { MEADOW, MEADOW_W, meadowPicture } from '../scenes.js';
 import { workshop } from './workshop.js';
@@ -63,7 +63,6 @@ export function meadowScreen(focusId = null, tab = 'food') {
   // Zvířátka se sama procházejí, ale jen kousek kolem svého místa, takže se nepřekrývají.
   const wander = setInterval(() => {
     if (!document.body.contains(field)) return clearInterval(wander);
-    if (asleep()) return;
     const ids = Object.keys(els); if (!ids.length) return;
     const id = pick(ids); const home = HOME[id];
     els[id].style.left = `${home.x + (Math.random() * 60 - 30) / (MEADOW_W / 100)}%`;
@@ -115,7 +114,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
           };
           if (owned) return wear();
           sfx.tap();
-          workshop({ name: hat.name, e: () => pic('hat', hat.id), tiles: [() => pic('hat', hat.id), '✨', '🧵'], beads: false, word: hat.name.split(' ')[0].toLowerCase(), cta: 'Nasadit ➜' }, () => { s.hats.push(hat.id); atLeast(60); wear(); }, () => meadowScreen(p.id, 'hats'));
+          workshop({ name: hat.name, e: () => pic('hat', hat.id), tiles: [() => pic('hat', hat.id), '✨', '🧵'], beads: false, word: hat.name.split(' ')[0].toLowerCase(), cta: 'Nasadit ➜' }, () => { s.hats.push(hat.id); atLeast('meadow', 60); wear(); }, () => meadowScreen(p.id, 'hats'));
         });
         tray.append(card);
       }
@@ -140,11 +139,10 @@ export function meadowScreen(focusId = null, tab = 'food') {
   };
   field.addEventListener('scroll', mark, { passive: true });
 
-  const top = h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '🐾 Palouček'), h('div.spacer'), placeBar, h('div.spacer'));
+  const top = h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '🐾 Palouček'), h('div.spacer'), placeBar, h('div.spacer'), planGlass('meadow'));
   const screen = h('div.screen.housescr.meadowscr', top, field, h('div.tray', tabBar, tray), g.el);
   show(screen);
   const start = HOME[selected]; goTo(start?.place || MEADOW[1], false, start && (start.x / 100) * MEADOW_W); mark();
-  if (tuckIn(screen)) return;
   setTimeout(() => g.el.classList.add('hide'), 6000);
   g.say(mine.length ? 'Mňau! Tady bydlí tvoji kamarádi! Pohlaď je a dej jim něco dobrého.' : 'Mrrr. Tady budou bydlet zvířátka, která zachráníš z trní. Podívej se, kdo na tebe čeká!');
 }

@@ -5,6 +5,8 @@ import { puppet } from './puppet.js';
 import { stop, speak, sfx } from './speech.js';
 import { nav } from './nav.js';
 import { parentGear } from './screens.js';
+import { planOn, plan } from './plan.js';
+import { planBoard } from './plan-art.js';
 
 const PLUM = '#5b3a52';
 
@@ -27,6 +29,8 @@ const ABOUT = {
 // [x, y, šířka, výška] viditelné části a celého obrázku; přesah vyplní okraje na jinak širokých displejích
 export const VIEWS = { wide: { box: [0, 0, 1600, 960], art: [-400, -150, 2400, 1260], src: 'img/svet-sirka.webp' }, tall: { box: [0, 0, 1000, 1500], art: [-150, -300, 1300, 2100], src: 'img/svet-vyska.webp' } };
 
+const PLAN_AT = { wide: [1330, 176], tall: [500, 48] }; // kde na mapě leží plánovací tabulka
+
 const board = (x, y, t, sub) => `<g class="wm-sign"><rect x="${x - 160}" y="${y - 38}" width="320" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
 const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y - 44}" r="36" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y - 28}" font-size="46" font-weight="900">?</text></g>`;
 
@@ -34,7 +38,7 @@ function worldSvg(k) {
   const { box, art, src } = VIEWS[k]; const [X, Y, W, H] = art;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wm" viewBox="${box.join(' ')}" fill="${PLUM}" text-anchor="middle"><image href="${src}" x="${X}" y="${Y}" width="${W}" height="${H}"/>` + ISLES.map((s) => { const [x, y] = s[k];
     return s.go ? `<g class="wm-place" data-id="${s.id}" data-go="${s.go}" role="button" aria-label="${s.title}">${board(x, y + 214, s.title, s.sub)}<rect x="${x - 350}" y="${y - 350}" width="700" height="620" fill-opacity="0"/></g>`
-      : `<g class="wm-place" data-id="${s.id}" data-fog="1">${riddle(x, y)}<rect x="${x - 190}" y="${y - 150}" width="380" height="260" fill-opacity="0"/></g>`; }).join('') + '</svg>';
+      : `<g class="wm-place" data-id="${s.id}" data-fog="1">${riddle(x, y)}<rect x="${x - 190}" y="${y - 150}" width="380" height="260" fill-opacity="0"/></g>`; }).join('') + (planOn() ? planBoard(...PLAN_AT[k], plan().todo, plan().done) : '') + '</svg>';
 }
 
 export function worldScreen() {
@@ -63,9 +67,10 @@ export function worldScreen() {
   }
   sea.addEventListener('click', (e) => {
     const p = e.target.closest('.wm-place'); if (!p) { shown = ''; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); return; }
+    if (!p.dataset.id) { if (!p.classList.contains('tapped')) { sfx.tap(); p.classList.add('tapped'); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 280); } return; } // plánovací tabulka vysvětlivku nemá
     clearTimeout(timer); if (shown === p.dataset.id) { enter(shown); return; } if (p.dataset.fog) cheer(p.querySelector('.wm-sign')); sfx.tap(); tell(p.dataset.id);
   });
-  sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
+  sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
   show(h('div.screen.worldscr', sea, h('div.wm-title', 'Kam se vydáme?'), card, parentGear()));
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
 }
