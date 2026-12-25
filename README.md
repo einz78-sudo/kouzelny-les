@@ -16,4 +16,4 @@ Postup se ukládá jen v zařízení. Žádné účty, reklamy ani nákupy.
 
 Malovaná pozadí mapy světa a galerie vznikají z předloh v `tools/`: `node tools/bake.js` (Playwright) je znovu vykreslí do `img/`.
 
-Převod fotky (`js/photo/`) používá dvě hotové malé sítě: TEED na obrysy (MIT) a MediaPipe magic_touch na výběr věci (Apache 2.0, `vendor/`). MediaPipe zůstává na verzi 0.10.21, protože novější verze odesílají statistiky.
+Převod fotky (`js/photo/`) používá dvě hotové malé sítě: Informative Drawings na kresbu (MIT, běží přes ONNX Runtime Web) a MediaPipe magic_touch na výběr věci (Apache 2.0, `vendor/`). MediaPipe zůstává na verzi 0.10.21, protože novější verze odesílají statistiky.

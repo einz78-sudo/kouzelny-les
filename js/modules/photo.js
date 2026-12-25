@@ -4,7 +4,7 @@ import { h, show } from '../ui.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { puppet } from '../puppet.js';
-import { AREA, convert } from '../photo/convert.js';
+import { SIDE, convert } from '../photo/convert.js';
 import { loadPicker, pickAt, pickInside } from '../photo/pick.js';
 
 const W = 2048; const H = 1536; const EDGE = 80; // papír a volný okraj
@@ -18,7 +18,7 @@ function converter() {
   const here = async (job) => convert(job);
   const fail = () => { w = null; for (const [, [job, res, rej]] of wait) here(job).then(res, rej); wait.clear(); };
   try { w = new Worker(new URL('../photo/worker.js', import.meta.url), { type: 'module' }); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.n); if (!q) return; wait.delete(e.data.n); if (e.data.error) q[2](new Error(e.data.error)); else q[1](e.data.r); }; } catch (e) { w = null; }
-  return { run: (job) => (w ? new Promise((res, rej) => { job.n = ++n; wait.set(n, [job, res, rej]); w.postMessage(job); }) : here(job)), stop: () => { w?.terminate(); w = null; wait.clear(); } };
+  return { run: (job) => (w ? new Promise((res, rej) => { job.n = ++n; wait.set(n, [job, res, rej]); w.postMessage(job); }) : here(job)), warm: () => w?.postMessage({ warm: true }), stop: () => { w?.terminate(); w = null; wait.clear(); } };
 }
 
 export function photoScreen() {
@@ -56,7 +56,7 @@ export function photoScreen() {
 
   // ---- 2. Co se má malovat: ťuknutí přidá celou věc, obtažení to, co je uvnitř ----
   function choose() {
-    const r = ++round; busy = false; goBack = first; loadPicker().catch(() => {});
+    const r = ++round; busy = false; goBack = first; loadPicker().catch(() => {}); (conv ||= converter()).warm();
     const w = small.width; const ht = small.height; const view = canvas(w, ht); const c = view.getContext('2d'); view.className = 'ph-photo'; let loop = null; let id = null;
     const undo = h('button.btn', { onclick: () => { if (busy) return; sfx.pop(); picks.pop(); paint(); } }, '↩️ Zpět');
     const next = h('button.btn.green', { onclick: () => { if (busy || !picks.length) return; sfx.tap(); lines(); } }, '✏️ Udělat obrysy');
@@ -101,17 +101,17 @@ export function photoScreen() {
     x0 = Math.max(0, x0 - 16); y0 = Math.max(0, y0 - 16); x1 = Math.min(w, x1 + 16); y1 = Math.min(ht, y1 + 16);
     const cw = x1 - x0; const ch = y1 - y0; const f = photo.width / w; const fit = Math.min((W - 2 * EDGE) / cw, (H - 2 * EDGE) / ch);
     const maskC = canvas(w, ht); const md = maskC.getContext('2d').createImageData(w, ht); for (let i = 0; i < m.length; i++) md.data[i * 4 + 3] = m[i] * 255; maskC.getContext('2d').putImageData(md, 0, 0);
-    const done = []; let level = 0;
+    const done = []; let level = 0; const loose = picks.some((p) => p.loose);
     const sheet = canvas(W, H); sheet.className = 'ph-photo ph-paper'; const c = sheet.getContext('2d');
     const make = (l) => (done[l] ||= (async () => {
-      const a = Math.min(Math.sqrt(AREA[l] / (cw * ch)), 1100 / Math.max(cw, ch)); const tw = Math.max(64, Math.floor((cw * a) / 8) * 8); const th = Math.max(64, Math.floor((ch * a) / 8) * 8);
+      const a = SIDE[l] / Math.max(cw, ch); const tw = Math.max(64, Math.floor((cw * a) / 8) * 8); const th = Math.max(64, Math.floor((ch * a) / 8) * 8);
       const t = canvas(tw, th); const q = t.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high';
       q.drawImage(photo, x0 * f, y0 * f, cw * f, ch * f, 0, 0, tw, th); const rgba = q.getImageData(0, 0, tw, th).data;
       q.clearRect(0, 0, tw, th); q.drawImage(maskC, x0, y0, cw, ch, 0, 0, tw, th); const al = q.getImageData(0, 0, tw, th).data; const mask = new Float32Array(tw * th); for (let i = 0; i < mask.length; i++) mask[i] = al[i * 4 + 3] / 255;
-      const k = (cw * fit) / tw; const { ink, edge } = await conv.run({ rgba, mask, w: tw, h: th, k, level: l });
+      const k = (cw * fit) / tw; const { ink, edge } = await conv.run({ rgba, mask, w: tw, h: th, k, level: l, loose });
       const out = canvas(W, H); const o = out.getContext('2d'); const X = Math.round((W - ink.W) / 2); const Y = Math.round((H - ink.H) / 2);
       const d = o.createImageData(ink.W, ink.H); for (let i = 0; i < ink.a.length; i++) { d.data[i * 4] = 74; d.data[i * 4 + 1] = 48; d.data[i * 4 + 2] = 66; d.data[i * 4 + 3] = ink.a[i]; } o.putImageData(d, X, Y);
-      o.strokeStyle = INK; o.lineWidth = 10; o.lineJoin = 'round'; for (const p of edge) { o.beginPath(); p.forEach(([a1, b1], i) => o[i ? 'lineTo' : 'moveTo'](a1 + X, b1 + Y)); o.closePath(); o.stroke(); }
+      o.strokeStyle = INK; o.lineWidth = 10; o.lineJoin = 'round'; o.lineCap = 'round'; for (const p of edge) { o.beginPath(); p.pts.forEach(([a1, b1], i) => o[i ? 'lineTo' : 'moveTo'](a1 + X, b1 + Y)); if (p.closed) o.closePath(); o.stroke(); }
       return out;
     })());
     const btns = LEVELS.map(([name, d], l) => h('button.ph-level', { 'aria-label': name, onclick: () => { if (level !== l) { sfx.tap(); pick(l); } } }, h('span', { html: `<svg viewBox="0 0 100 84"><path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>` }), h('b', name)));

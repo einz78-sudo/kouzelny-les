@@ -26,7 +26,8 @@ export async function pickInside(canvas, loop) {
   x.beginPath(); loop.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * w, b * h)); x.closePath(); x.fill();
   const d = x.getImageData(0, 0, w, h).data; const L = new Uint8Array(w * h); let cx = 0; let cy = 0; for (let i = 0; i < L.length; i++) if (d[i * 4 + 3] > 127) { L[i] = 1; cx += i % w; cy += (i / w) | 0; }
   const n = area(L); if (n < w * h * 0.003) return null; cx /= n; cy /= n;
-  const seg = await loadPicker().catch(() => null); if (!seg) return L;
+  const seg = await loadPicker().catch(() => null); L.loose = true; // obrys je jen tak přesný, jak se obtáhl
+  if (!seg) return L;
   const U = new Uint8Array(w * h);
   const seeds = [[cx, cy], ...[0.125, 0.375, 0.625, 0.875].map((t) => { const p = loop[Math.floor(t * loop.length)]; return [(p[0] * w + cx) / 2, (p[1] * h + cy) / 2]; })];
   for (const [a, b] of seeds) { const q = Math.round(b) * w + Math.round(a); if (!L[q] || U[q]) continue; const m = at(seg, canvas, a / w, b / h); if (!m) continue; let out = 0; let all = 0; for (let i = 0; i < m.length; i++) if (m[i]) { all++; if (!L[i]) out++; } if (out < all * 0.2) for (let i = 0; i < m.length; i++) U[i] |= m[i]; }
