@@ -159,8 +159,12 @@ const fog = (x, y, title) => `<g class="fog">${[[-170, -20, 170], [150, -40, 180
 const hit = (x, y, w, h) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#fff" fill-opacity="0"/>`;
 
 // Praporek z plánu dne (js/plan-strip.js) u cedule: číslo v pořadí, hotové má fajfku, to na řadě svítí.
-const planFlag = (x, y, { n, did, now }) => at(x - 128, y - 24, 1, (now ? `<g class="flag-glow">${glow(16, -44, 92, '#ffe25a', 1)}</g>` : '') + line('M0 14V-88', INK, 11) + line('M0 12V-86', '#c98f62', 5) +
-  `<g class="flag-cloth">${vol('M2-88Q30-100 58-86Q68-82 80-86L70-60L80-34Q66-30 56-34Q30-46 2-36Z', did ? '#6bb56e' : now ? '#ffcf3a' : '#ff8bbd', { w: 6, sw: 4.5 })}` + (did ? line('M24-62l10 12l20-24', '#fff', 8) : `<text x="36" y="-46" text-anchor="middle" font-size="40" font-weight="900" fill="${INK}" ${FONT}>${n}</text>`) + '</g>');
+// Praporek na řadě je největší, poskakuje a rozbíhají se od něj kruhy; ostatní se jen vlní, aby oči táhl jediný.
+const FLAG = 'M2-88Q30-100 58-86Q68-82 80-86L70-60L80-34Q66-30 56-34Q30-46 2-36Z';
+const planFlag = (x, y, { n, did, now }) => at(x - (now ? 140 : 128), y - (now ? 42 : 30), now ? 1.5 : did ? 1.05 : 1.2,
+  (now ? `<g class="flag-glow">${glow(30, -50, 84, '#ffe25a', 0.65)}</g>` + ['', ' late'].map((c) => `<ellipse class="flag-ring${c}" cx="0" cy="14" rx="62" ry="22" fill="none" stroke="#fff6b8" stroke-width="7"/>`).join('') : '') +
+  `<g class="flag-pole${now ? ' now' : ''}">` + line('M0 14V-88', '#fff', 19) + `<path d="${FLAG}" fill="#fff" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>` + line('M0 14V-88', INK, 11) + line('M0 12V-86', '#c98f62', 5) +
+  `<g class="flag-cloth">${vol(FLAG, did ? '#6bb56e' : now ? '#ffcf3a' : '#ff8bbd', { w: 6, sw: 4.5 })}` + (did ? line('M24-62l10 12l20-24', '#fff', 8) : `<text x="36" y="-46" text-anchor="middle" font-size="40" font-weight="900" fill="${INK}" ${FONT}>${n}</text>`) + '</g></g>');
 
 // places: [{ id, title, sub, locked, lockText }]
 export function forestHtml({ season = 'autumn', places, pets, friends, holkaAt, napping = {}, flags = {} }) {
