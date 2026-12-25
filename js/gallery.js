@@ -51,6 +51,6 @@ export async function galleryScreen(fresh = null) {
   }
 
   if (!s.galleryMet) { s.galleryMet = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Muchomůrka a tohle je moje galerie. Ťukni na stojan a namaluj, co chceš.'); }
-  else if (fresh) { sfx.win(); say('napad', 'Tvůj obrázek už visí na stěně. Pojď si ho prohlédnout!'); }
+  else if (fresh) { say('napad', 'Tvůj obrázek už visí na stěně. Pojď si ho prohlédnout!'); }
   else say('postoj', 'Vítej v galerii, {jmeno}! Co dnes namaluješ?');
 }
