@@ -1,6 +1,6 @@
 # Kouzelný ostrov
 
-Webová hra pro prvňáčky. Na jednom ostrově je Kouzelný les (čtení, psaní a počítání s Posypkou a Kumulou), Kouzelná galerie (malování s Muchomůrkou), Hudební altán (hraní a základy hudby s Tónikem) a na náměstíčku tabule s plánem dne; další místa zatím drží mlha.
+Webová hra pro prvňáčky. Na jednom ostrově je Kouzelný les (čtení, psaní a počítání s Posypkou a Kumulou), Kouzelná galerie (malování s Muchomůrkou), Hudební altán (hraní a základy hudby s Hraníkem) a na náměstíčku tabule s plánem dne; další místa zatím drží mlha.
 Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na plochu), funguje i offline.
 
 - **Světlinka písmen** – malá tiskací písmena, párování s velkými, čtení slov, pohyblivá abeceda
@@ -8,7 +8,7 @@ Montessori přístup, hraje se na iPadu (Safari → Sdílet → Přidat na ploch
 - **Houbový kopec čísel** – korálky, porovnávání, rozklad čísel, sčítání a odčítání do 10
 - **Strážci lesa**, zvířátka, odznaky a **dílna**, kde si dítě samo vyrobí věci do domečku
 - **Kouzelná galerie** – malování s Muchomůrkou: pastelka, štětec, guma, krok zpět; obrázky visí na stěně a zůstávají jen v iPadu
-- **Hudební altán** – hraní na paví xylofon s Tónikem a Hudební akademie: zatím lekce Ticho a zvuky, Rytmus, Vysoké a hluboké tóny; zvuky počítá `js/tones.js` (Web Audio), nejsou to nahrávky. Triangl, bubínek a nahrávání se otevírají dokončenými lekcemi. Obrázky kamenů vystřihuje `tools/xylofon.py`
+- **Hudební altán** – hraní na paví xylofon s Hraníkem a Hudební akademie: zatím lekce Ticho a zvuky, Rytmus, Vysoké a hluboké tóny; zvuky počítá `js/tones.js` (Web Audio), nejsou to nahrávky. Triangl, bubínek a nahrávání se otevírají dokončenými lekcemi. Sál, pódium, stojan na noty a domek akademie kreslí `tools/art-music.js`, jen je vykreslí `node tools/bake.js hudba/`. Obrázky kamenů vystřihuje `tools/xylofon.py`
 - **Omalovánka z fotky** – Bibi něco vyfotí, ťukne na to, ukáže, kde má oči a čumák, a hra z toho udělá obrysy; převod běží celý v iPadu a fotka se nikam neposílá ani neukládá
 - **Plán dne** – dítě si vybere a seřadí tři kartičky (dvě pracovní), hotové samo odkládá; domeček a Palouček jsou na čas, který si předem zvolí
 - **Rodičovský koutek** – podržet ⚙️ na mapě 3 vteřiny

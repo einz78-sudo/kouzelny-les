@@ -9,14 +9,15 @@ const plant = (x, y, s, c) => at(x, y, s, shadow(4, 4, 62, 12) + line('M0-60Q-10
   vol('M-46-64H46L34 0Q0 8-34 0Z', c, { w: 10 }) + vol(box(-52, -78, 104, 22, 8), c, { w: 6 }));
 const jar = (x, y, s) => at(x, y, s, shadow(4, 2, 46, 9) + [['#e8584a', -20, -9], ['#64aee6', 0, 2], ['#f2c84e', 20, 11]].map(([c, a, r]) => `<g transform="translate(${a} -40) rotate(${r})">${vol(box(-5, -84, 10, 90, 3), '#c98f62', { w: 3, sw: 3.5 })}${vol('M-8-80Q-14-104 0-124Q14-104 8-80Z', c, { w: 4, sw: 3.5 })}</g>`).join('') + vol('M-38-62H38L34 0Q0 7-34 0Z', '#cfe6f2', { w: 8, tex: `<path d="M-40-30H40V10H-40Z" fill="#a7c4ee"/>` }));
 const splat = (x, y, s, c) => at(x, y, s, `<path d="M-40 0Q-46-24-18-20Q-4-44 16-20Q48-26 40 2Q52 20 18 16Q-4 32-20 14Q-46 18-40 0Z" fill="${c}" opacity=".6"/>`);
-export function roomArt(tall) {
+// Hudební sál (tools/art-music.js) má stejnou místnost v jiných barvách a na podlaze noty místo barevných kapek.
+export function roomArt(tall, { wall = ['#f8dfe6', '#fbeedd'], rug = '#c9b2e6', edge = '#f7eefc', spill = null } = {}) {
   const [W, H] = tall ? [1000, 1500] : [1600, 1112]; const g = H * FLOOR_AT;
-  return draw(`0 0 ${W} ${H}`, () => `<rect width="${W}" height="${H}" fill="${lin('#f8dfe6', '#fbeedd', null, 'v')}"/>` +
+  return draw(`0 0 ${W} ${H}`, () => `<rect width="${W}" height="${H}" fill="${lin(...wall, null, 'v')}"/>` +
     Array.from({ length: Math.ceil(W / 160) }, (_, k) => `<rect x="${k * 160}" width="80" height="${g}" fill="#fff" opacity=".22"/>`).join('') +
     `<path d="M0 ${g}H${W}V${H}H0Z" fill="${lin('#e3b487', '#c98f62', null, 'v')}"/>` + line([0.12, 0.3, 0.54, 0.82].map((t) => `M0 ${g + (H - g) * t}H${W}`).join('') + [0.1, 0.36, 0.7, 0.9, 0.22, 0.56].map((t, k) => { const rows = [0, 0.12, 0.3, 0.54, 0.82, 1]; const r = k % 5; return `M${W * t} ${g + (H - g) * rows[r]}V${g + (H - g) * rows[r + 1]}`; }).join(''), '#a86f49', 3.5, 0.6) +
     vol(box(-20, g - 26, W + 40, 30, 4), '#fff4e2', { w: 7, sw: 4 }) +
-    `<ellipse cx="${W * 0.46}" cy="${g + (H - g) * 0.62}" rx="${W * 0.36}" ry="${(H - g) * 0.27}" fill="#c9b2e6" stroke="${PLUM}" stroke-width="4"/><ellipse cx="${W * 0.46}" cy="${g + (H - g) * 0.62}" rx="${W * 0.32}" ry="${(H - g) * 0.22}" fill="none" stroke="#f7eefc" stroke-width="7" stroke-dasharray="26 18" stroke-linecap="round"/>` +
-    splat(W * 0.86, H * 0.9, 0.9, '#f29bb8') + splat(W * 0.93, H * 0.84, 0.6, '#9cc7ee') + splat(W * 0.1, H * 0.92, 0.7, '#f7d27a'));
+    `<ellipse cx="${W * 0.46}" cy="${g + (H - g) * 0.62}" rx="${W * 0.36}" ry="${(H - g) * 0.27}" fill="${rug}" stroke="${PLUM}" stroke-width="4"/><ellipse cx="${W * 0.46}" cy="${g + (H - g) * 0.62}" rx="${W * 0.32}" ry="${(H - g) * 0.22}" fill="none" stroke="${edge}" stroke-width="7" stroke-dasharray="26 18" stroke-linecap="round"/>` +
+    (spill ? spill(W, H) : splat(W * 0.86, H * 0.9, 0.9, '#f29bb8') + splat(W * 0.93, H * 0.84, 0.6, '#9cc7ee') + splat(W * 0.1, H * 0.92, 0.7, '#f7d27a')));
 }
 // Stojan s čistým papírem. Papír leží na 9–91 % šířky a 9–66 % výšky (stejně v css .gal-sheet).
 export const easelArt = () => draw('0 0 420 500', () => shadow(210, 486, 170, 12) +

@@ -9,7 +9,7 @@ import { tune } from '../music-art.js';
 import { stone } from '../xylophone.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
-// Čísla jsou kameny 0 až 7 (C až horní C). Co předvede Tónik, se v úlohách neopakuje.
+// Čísla jsou kameny 0 až 7 (C až horní C). Co předvede Hraník, se v úlohách neopakuje.
 const PAIR_SHOW = [2, 7]; const PAIRS = [[0, 3, 6], [1, 4, 6, 3], [0, 1, 4, 5]];
 const ROW_SHOW = [1, 6]; const ROWS = [[0, 4, 7], [1, 3, 5, 7], [0, 2, 3, 4, 6]];
 const WAY_SHOW = [2, 5]; // skok nahoru

@@ -8,11 +8,11 @@ import { SOUNDS, shake, horn, now } from '../tones.js';
 import { musicPic, loudness } from '../music-art.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
-// ---- 1. část: kukačku předvede Tónik, proto se mezi úlohami neozve ----
+// ---- 1. část: kukačku předvede Hraník, proto se mezi úlohami neozve ----
 const NAME = { kukacka: 'Kukačka', sova: 'Sova', vcela: 'Včela', hodiny: 'Hodiny', kapky: 'Kapky', zvonek: 'Zvonek', dvere: 'Klepání na dveře', zaba: 'Žába', vitr: 'Vítr' };
 const EMOJI = { kukacka: '🐦', sova: '🦉', vcela: '🐝', kapky: '💧', dvere: '🚪', zaba: '🐸', vitr: '🍃' };
 const HEAR = [[['sova'], ['vcela', 'zvonek']], [['hodiny'], ['zaba', 'vitr']], [['zvonek', 'kapky'], ['sova', 'dvere']], [['zaba', 'vcela'], ['hodiny', 'kapky']], [['vitr', 'dvere', 'sova'], ['zvonek', 'vcela']]]; // [co se ozve, co na kartičkách přebývá]
-// ---- 2. část: hlasitost krabiček; dvě předvede Tónik ----
+// ---- 2. část: hlasitost krabiček; dvě předvede Hraník ----
 const SHOWN = [0.02, 0.95]; const BOXES = [0.06, 0.7, 0.13, 1, 0.03, 0.55]; const loud = (v) => v > 0.35; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
 // ---- 3. část: délky tónů v sekundách ----
 const HOLD = [[2], [0.35], [0.35, 1.7], [1.7, 0.35, 0.35], [0.35, 0.35, 1.7, 0.35]]; const long = (s) => s > 0.8;
@@ -76,9 +76,9 @@ export const silenceLesson = () => partsLesson(lesson({
     present([() => L.say('V krabičkách jsou zrníčka. Zvenku vypadají stejně, ale každá zní jinak.', 'postoj'), () => { rattle(two[0]); return wait(1200); }, () => L.say('Tahle je potichu.', 'premysli'), () => { quietly.querySelector('.mu-in').append(two[0]); sfx.pop(); return wait(600); }, () => { rattle(two[1]); return wait(1200); }, () => L.say('A tahle je nahlas.', 'napad'), () => { loudly.querySelector('.mu-in').append(two[1]); sfx.pop(); return wait(900); }], mine);
   }
 
-  // ---- 3. Dlouhé a krátké tóny: Bibi drží trubku tak dlouho, jak zněl Tónikův tón ----
+  // ---- 3. Dlouhé a krátké tóny: Bibi drží trubku tak dlouho, jak zněl Hraníkův tón ----
   function longs(again) {
-    let k = done(2) ? 0 : st.blown; const count = tally(HOLD.length); const his = h('div.mu-ribbon', { 'aria-label': 'Tónikovy tóny' }); const hers = h('div.mu-ribbon.mine', { 'aria-label': 'Tvoje tóny' }); let list = []; let on = null; let timer = 0;
+    let k = done(2) ? 0 : st.blown; const count = tally(HOLD.length); const his = h('div.mu-ribbon', { 'aria-label': 'Hraníkovy tóny' }); const hers = h('div.mu-ribbon.mine', { 'aria-label': 'Tvoje tóny' }); let list = []; let on = null; let timer = 0;
     const strip = (box, s) => { const i = h('i', { style: `--s:${s}` }); box.append(i); return i; };
     const grow = (box, from) => { const i = strip(box, 0); const step = () => { if (!i.live) return; i.style.setProperty('--s', Math.min(4, (performance.now() - from) / 1000)); requestAnimationFrame(step); }; i.live = true; requestAnimationFrame(step); return i; };
     const blow = h('button.mu-horn', { 'aria-label': 'Trubka, drž prst' }, pic(musicPic('roh')), h('b', 'Drž prst'));

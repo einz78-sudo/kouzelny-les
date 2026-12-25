@@ -1,5 +1,5 @@
 // Lekce Rytmus: pravidelný tep, opakování rytmu podle sluchu a vlastní rytmus z kartiček.
-// Podle Montessori: hra neříká „špatně“, Bibi vidí svoje údery vedle Tónikových a slyší rozdíl. K přesnosti je shovívavá, prst není hodinář.
+// Podle Montessori: hra neříká „špatně“, Bibi vidí svoje údery vedle Hraníkových a slyší rozdíl. K přesnosti je shovívavá, prst není hodinář.
 import { h, wait } from '../ui.js';
 import { save } from '../state.js';
 import { sfx } from '../speech.js';
@@ -8,7 +8,7 @@ import { drum, now, lag, until } from '../tones.js';
 import { musicPic } from '../music-art.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
-// ---- 1. část: koho Bibi doprovází. [zvíře, věta, sekundy na krok]; medvěda předvede Tónik ----
+// ---- 1. část: koho Bibi doprovází. [zvíře, věta, sekundy na krok]; medvěda předvede Hraník ----
 const BEAR = ['🐻', 'Medvěd', 0.85]; const WALK = [['🐌', 'Šnek se plazí pomalu. Ťukej s ním.', 1.25], ['🐴', 'Kůň kluše. Ťukej s ním.', 0.68], ['🐰', 'Zajíc běží rychle. Ťukej s ním.', 0.5]]; const STEPS = 8; const ENOUGH = 6;
 // ---- 2. část: rytmy, 1 = krok, 0.5 = běh ----
 const SHOW = [1, 1, 1]; const ECHO = [[1, 1, 0.5, 0.5], [0.5, 0.5, 1, 1], [1, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 1], [1, 0.5, 0.5, 0.5, 0.5, 1]]; const BEAT = 0.72;
@@ -28,12 +28,12 @@ export const rhythmLesson = () => partsLesson(lesson({
     const drumBtn = skin((t) => { let best = -1; beats.forEach((b, i) => { if (best < 0 || Math.abs(b - t) < Math.abs(beats[best] - t)) best = i; }); if (best >= 0 && Math.abs(beats[best] + lag() - t) < Math.max(0.17, gap * 0.3)) feet[best].classList.add('on'); });
     const stand = (i, ms = 0) => { pet.style.transition = `left ${ms}ms linear`; pet.style.left = `${((i + 0.5) / STEPS) * 100}%`; };
     // Napřed čtyři tiché kroky na místě, aby Bibi tep ucítila, potom osm po stopách.
-    async function walk([emoji, , step], run, tonik) {
-      gap = step; beats = []; feet.forEach((f) => f.classList.remove('on', 'now')); pet.replaceChildren(h('span.emoji', emoji)); pet.classList.toggle('turn', ['🐌', '🐴'].includes(emoji)); stand(-0.5); const from = now() + 0.35; const lead = tonik ? 0 : 4;
+    async function walk([emoji, , step], run, hranik) {
+      gap = step; beats = []; feet.forEach((f) => f.classList.remove('on', 'now')); pet.replaceChildren(h('span.emoji', emoji)); pet.classList.toggle('turn', ['🐌', '🐴'].includes(emoji)); stand(-0.5); const from = now() + 0.35; const lead = hranik ? 0 : 4;
       beats = feet.map((_, i) => from + (lead + i) * step);
       for (let i = 0; i < lead + STEPS; i++) {
-        const t = from + i * step; if (i < lead || tonik) drum(t, i < lead ? 0.28 : 0.8); else drum(t, 0.12); await until(t + lag()); if (!L.alive(run)) return false;
-        pet.classList.remove('step'); void pet.offsetWidth; pet.classList.add('step'); if (i >= lead) { feet.forEach((f, q) => f.classList.toggle('now', q === i - lead)); stand(i - lead, step * 300); if (tonik) { feet[i].classList.add('on'); drumBtn.flash(); } }
+        const t = from + i * step; if (i < lead || hranik) drum(t, i < lead ? 0.28 : 0.8); else drum(t, 0.12); await until(t + lag()); if (!L.alive(run)) return false;
+        pet.classList.remove('step'); void pet.offsetWidth; pet.classList.add('step'); if (i >= lead) { feet.forEach((f, q) => f.classList.toggle('now', q === i - lead)); stand(i - lead, step * 300); if (hranik) { feet[i].classList.add('on'); drumBtn.flash(); } }
       }
       await wait(step * 1000 * 0.6); return L.alive(run);
     }
@@ -50,11 +50,11 @@ export const rhythmLesson = () => partsLesson(lesson({
 
   // ---- 2. Opakování podle sluchu ----
   function echo(again) {
-    let k = done(1) ? 0 : st.echoed; const count = tally(ECHO.length); const his = h('div.mu-beats', { 'aria-label': 'Tónikův rytmus' }); const hers = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let tries = 0;
+    let k = done(1) ? 0 : st.echoed; const count = tally(ECHO.length); const his = h('div.mu-beats', { 'aria-label': 'Hraníkův rytmus' }); const hers = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let tries = 0;
     const dots = (box, times, total) => box.replaceChildren(...times.map((t) => h('i', { style: `left:${4 + (t / total) * 88}%` }))); const starts = (r) => r.map((_, i) => r.slice(0, i).reduce((a, b) => a + b, 0));
     const drumBtn = skin((t) => { clearTimeout(timer); if (taps.length >= ECHO[k].length) taps = []; taps.push(t); const len = ECHO[k].reduce((a, b) => a + b, 0) * BEAT; dots(hers, taps.map((q) => Math.min(len * 1.05, q - taps[0])), len); if (taps.length === ECHO[k].length) { L.run++; timer = setTimeout(judge, 550); } else timer = setTimeout(() => { if (room.isConnected && !L.locked) { say('Těch úderů bylo víc. Poslechni si je ještě jednou.', 'premysli'); taps = []; } }, 3200); });
     async function beat(r, run, see) { const from = now() + 0.15; const at = starts(r); if (see) dots(his, at, r.reduce((a, b) => a + b, 0)); for (const t of at) drum(from + t * BEAT); for (const [i, t] of at.entries()) { await until(from + t * BEAT + lag()); if (!L.alive(run)) return false; drumBtn.flash(); if (see) his.children[i]?.classList.add('on'); } await wait(BEAT * 1000 * 0.9); return L.alive(run); }
-    // Porovnává se poměr mezer, ne rychlost: Bibi může hrát pomaleji i rychleji než Tónik.
+    // Porovnává se poměr mezer, ne rychlost: Bibi může hrát pomaleji i rychleji než Hraník.
     async function judge() {
       if (!room.isConnected || L.locked) return; const want = ECHO[k].slice(0, -1); const got = taps.slice(1).map((t, i) => t - taps[i]); const unit = got.reduce((a, b) => a + b, 0) / want.reduce((a, b) => a + b, 0); const good = want.every((w, i) => Math.abs(got[i] / unit - w) < 0.27);
       const r = ECHO[k]; dots(his, starts(r), r.reduce((a, b) => a + b, 0)); dots(hers, taps.map((t) => (t - taps[0]) / unit), r.reduce((a, b) => a + b, 0));

@@ -14,7 +14,7 @@ const VOICE_STYLE = {
   posypka: { pitch: 1.1, rate: 0.95 },
   kumula: { pitch: 0.95, rate: 0.95 },
   muchomurka: { pitch: 1.25, rate: 0.95 }, // zatím hlas iPadu, vlastní hlas se teprve vybere
-  tonik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
+  hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
   narrator: { pitch: 1.0, rate: 0.95 },
 };
 

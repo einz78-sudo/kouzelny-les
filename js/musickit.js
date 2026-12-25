@@ -4,7 +4,7 @@ import { MUSIC } from './music.js';
 import { nav } from './nav.js';
 
 export const lesson = (o) => ({ school: MUSIC, exits: [[() => nav.music(), 'img/hudba/kamen-3.webp', 'Hrát si v altánu']], ...o });
-// Tónik každou větu řekne v jedné části jen poprvé, podruhé ji jen napíše do bubliny (Zdendacz: opakované pokyny jsou otravné). Reproduktor v bublině ji přečte znovu. Předvedení mluví vždycky (L.say).
+// Hraník každou větu řekne v jedné části jen poprvé, podruhé ji jen napíše do bubliny (Zdendacz: opakované pokyny jsou otravné). Reproduktor v bublině ji přečte znovu. Předvedení mluví vždycky (L.say).
 export function sparing(L) { const heard = new Set(); return async (t, pose) => { if (!heard.has(t)) { heard.add(t); const ok = await L.say(t, pose); if (!ok) heard.delete(t); return ok; } L.write(t, pose); await wait(450); return true; }; }
 export const pic = (src, cls = '') => h(`img${cls}`, { src, alt: '', draggable: 'false' });
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
