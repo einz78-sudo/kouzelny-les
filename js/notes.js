@@ -1,7 +1,7 @@
 // Noty hudebních lekcí: značky not, notová osnova, řada kamenů na hraní a přehrávání podle not.
 // Tón je číslo kamene 0 až 7 (C až horní C), délka je v dobách. Melodie = [[tón, délka], …], tón null = pomlka.
 import { h } from './ui.js';
-import { bar, now, until, NOTES } from './tones.js';
+import { bar, pitch, now, until, NOTES } from './tones.js';
 import { stone } from './xylophone.js';
 import { COLORS } from './music-art.js';
 
@@ -91,6 +91,11 @@ export function follower(kb, mark, help = () => {}) {
     start(l, fn) { list = l; i = 0; miss = 0; done = fn; kb.glow(null); mark(0); }, stop() { done = null; kb.glow(null); },
     hit(n) { if (!done) return; if (n === list[i]) { miss = 0; kb.glow(null); mark(++i); if (i === list.length) { const f = done; done = null; f(); } } else if (++miss >= 3) { kb.glow(list[i]); help(list[i]); } },
   };
+}
+// Kámen o výšce k půltónů: ty mezi barevnými kameny nemají barvu. Délka odpovídá výšce.
+export function halfStone(k) {
+  const i = SEMI.indexOf(k); const img = h('img', { src: `img/hudba/kamen-${i < 0 ? 0 : i + 1}.webp`, alt: '', draggable: 'false' }); const el = h('button.mu-stone', { 'data-k': k, 'aria-label': 'Kámen', style: `--k:${1 - k * 0.044}` }, img);
+  el.ring = (at) => { pitch(k, at); el.classList.remove('rung'); void el.offsetWidth; el.classList.add('rung'); }; return el;
 }
 // Vyťukaný rytmus: porovnává se poměr mezer, ne rychlost. times = údery v sekundách, want = začátky v dobách
 export function sameRhythm(times, want) {
