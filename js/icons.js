@@ -31,6 +31,9 @@ const OVLADANI = [
   ['hotovo', 'Hotovo', () => V(el(50, 50, 40), '#5fb865', { w: 8 }) + line('M30 52l14 15l27-33', '#fff', 11)],
   ['krizek', 'Zavřít', () => P('M24 24L76 76M76 24L24 76', '#f0604d', 13)],
   ['znovu', 'Ještě jednou', () => P('M76 34A32 32 0 1 0 82 54', '#b58ae6', 10) + V('M88 14L86 46L58 36Z', '#b58ae6', { w: 2 })],
+  ['vratit', 'O krok zpět', () => P('M32 34H60A22 22 0 0 1 60 78H34', '#5aa2f5', 10) + V('M36 12V56L8 34Z', '#5aa2f5', { w: 2 })],
+  ['cumak', 'Čumák', () => V('M50 62Q6 54 8 28Q14 10 50 10Q86 10 92 28Q94 54 50 62Z', '#ff9ccb') + line('M50 62V74M16 72Q32 94 50 74Q68 94 84 72', INK, 7) + line('M26 26Q34 20 46 20', '#fff', 6, 0.8)],
+  ['fotak', 'Vyfotit', () => V('M32 28L39 14H61L68 28Z', '#c3cbe0', { w: 3 }) + V(box(8, 26, 84, 58, 12), '#ff8bbd') + V(el(50, 56, 21), '#fffaf0', { w: 3 }) + V(el(50, 56, 13), '#5aa2f5', { w: 2, sw: 4 }) + dot(45, 51, 4, '#fff') + V(el(80, 39, 5), '#ffd84d', { w: 1, sw: 3.5 })],
   ['upravit', 'Upravit, psát', () => rot(45, V('M38 20H62V72L50 94L38 72Z', '#ffcf3a', { w: 4 }) + V('M38 72H62L50 94Z', '#f6d7a8', { w: 2, sw: 4 }) + `<path d="M45 85h10l-5 9Z" fill="${INK}"/>` + V(box(38, 4, 24, 18, 6), '#ff8bbd', { w: 3 }))],
   ['pridat', 'Přidat', () => V('M38 12H62V38H88V62H62V88H38V62H12V38H38Z', '#7ccb6b')],
   ['kos', 'Vyhodit', () => V('M22 34H78L72 90H28Z', '#a9b4d6') + line('M40 46l2 32M60 46l-2 32M50 46V78', INK, 4, 0.6) + P('M40 20V12H60V20', '#a9b4d6', 3) + V(box(14, 20, 72, 14, 6), '#c3cbe0', { w: 3 })],
@@ -126,7 +129,7 @@ export const iconName = (id) => VSE[id].name;
 
 const ZNAK = {
   '⬅': 'zpet', '➜': 'dal', '🔊': 'poslech', '🎤': 'mikrofon', '⏹': 'stop', '🚫': 'bezmikrofonu', '🗺': 'mapa', '🏝': 'ostrov', '🗓': 'plan', '⚙': 'nastaveni', '🔒': 'zamek', '✔': 'hotovo', '✕': 'krizek', '🔁': 'znovu',
-  '✏': 'upravit', '✍': 'upravit', '➕': 'pridat', '🗑': 'kos', '🧽': 'smazat', '🧹': 'smazat', '💾': 'ulozit', '👍': 'ano', '📖': 'kniha', '📚': 'knizky', '🔨': 'dilna', '🎨': 'malovani', '🧺': 'obchod', '🛒': 'obchod', '🏅': 'odznak', '🎁': 'darek', '📦': 'krabice', '✉': 'dopis', '💌': 'dopis',
+  '↩': 'vratit', '📷': 'fotak', '👃': 'cumak', '✏': 'upravit', '✍': 'upravit', '➕': 'pridat', '🗑': 'kos', '🧽': 'smazat', '🧹': 'smazat', '💾': 'ulozit', '👍': 'ano', '📖': 'kniha', '📚': 'knizky', '🔨': 'dilna', '🎨': 'malovani', '🧺': 'obchod', '🛒': 'obchod', '🏅': 'odznak', '🎁': 'darek', '📦': 'krabice', '✉': 'dopis', '💌': 'dopis',
   '🍂': 'podzim', '❄': 'zima', '🌸': 'jaro', '☀': 'leto', '🌙': 'noc', '💤': 'spi', '💗': 'srdicko', '💛': 'srdicko', '❤': 'srdicko', '🤍': 'srdickoprazdne', '⭐': 'hvezda', '✨': 'jiskry', '🌱': 'sazenice', '🌷': 'pupen', '🌼': 'kvitek', '🐾': 'tlapka', '💧': 'kapka', '🌲': 'stromek', '🍃': 'zvadlylist',
   '🪵': 'drevo', '🏡': 'domecek', '🛖': 'srub', '🚐': 'karavan', '⛺': 'stan', '🍎': 'jablko', '🎀': 'masle', '🍼': 'lahvicka', '🌿': 'procvicit', '🥄': 'varecka', '🎵': 'noty', '🎶': 'noty', '🎼': 'noty', '🍥': 'dortik', '🎉': 'oslava', '🧵': 'nit',
   '👀': 'oci', '🧩': 'skladacka', '⚖': 'vahy', '✂': 'nuzky', '🖼': 'obrazek', '🧱': 'cihly', '📜': 'svitek', '🧪': 'lektvar', '🟡': 'koralky', '📏': 'pravitko', '🌉': 'most', '💬': 'veta', '👉': 'prikaz', '🔀': 'prehazet', '🪄': 'hulka', '📝': 'opis', '👂': 'ucho', '🪙': 'mince', '🔺': 'tvary', '🟦': 'tvary', '🧮': 'pocitadlo', '🍄': 'houba', '💡': 'zarovka', '🎓': 'akademie', '🚩': 'vlajka', '🦋': 'motyl',

@@ -9,6 +9,7 @@ import { meadowScreen } from './modules/meadow.js';
 import { worldScreen } from './world.js';
 import { galleryScreen } from './gallery.js';
 import { paintScreen } from './modules/paint.js';
+import { photoScreen } from './modules/photo.js';
 import { academyScreen } from './academy.js';
 import { mixLesson } from './modules/mixlesson.js';
 import { hatchLesson } from './modules/hatchlesson.js';
@@ -23,6 +24,7 @@ let inParent = false;
 nav.start = () => { inParent = false; startScreen(); };
 nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
+nav.photo = () => { inParent = false; photoScreen(); };
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
 nav.academy = () => { inParent = false; academyScreen(); };

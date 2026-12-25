@@ -1,7 +1,9 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v50';
+const CACHE = 'kouzelny-les-v51';
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
+const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
+  'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/face.js', 'js/photo/demo.js',
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
   'js/art.js', 'js/calm.js', 'js/show.js', 'js/words-num.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/gallery.js', 'js/main.js', 'js/modules/boss.js',
@@ -25,12 +27,13 @@ self.addEventListener('install', (e) => {
   e.waitUntil(store().then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== VOICES && k !== PICKER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Nejdřív síť (aby se nové verze hned projevily), bez sítě z cache.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.endsWith('.mp3')) { e.respondWith(voice(e.request)); return; }
+  if (e.request.url.includes('/vendor/')) { e.respondWith(picker(e.request)); return; }
   // Obrázky rovnou z iPadu, na síť se nečeká. Změněný obrázek proto potřebuje nové jméno souboru.
   if (/\.(webp|png)$/.test(new URL(e.request.url).pathname)) { e.respondWith(picture(e.request)); return; }
   e.respondWith(
@@ -57,4 +60,9 @@ async function voice(req) {
   const buf = await hit.arrayBuffer(); const from = Number(range[1]); const to = Math.min(range[2] ? Number(range[2]) : Infinity, buf.byteLength - 1);
   if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buf.byteLength}` } });
   return new Response(buf.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1), 'Content-Range': `bytes ${from}-${to}/${buf.byteLength}` } });
+}
+
+async function picker(req) {
+  const c = await caches.open(PICKER); const hit = await c.match(req.url); if (hit) return hit;
+  const r = await fetch(req); if (r.ok) await c.put(req.url, r.clone()).catch(() => {}); return r;
 }

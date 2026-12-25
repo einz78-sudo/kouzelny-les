@@ -151,13 +151,13 @@ const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="trans
 
 let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1, set: 'all' }; // co měla Bibi naposledy v ruce
 
-// id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
+// id = rozdělaný obrázek, page = omalovánka pro nový: jméno z js/gallery.js (PAGES), nebo obrysy z fotky { lines, photo }
 // open = s čím se přichází z lekce: true otevře míchací paletu, 'warm' nebo 'cold' vybere sadu barev
 export async function paintScreen(id = null, page = null, open = false) {
   stop(); const want = open && typeof open === 'object' ? open : {}; if (open === want) open = false; // ze skicáku: { tool, size, set, mixer, guide, idea }
   const old = id ? await getPic(id).catch(() => null) : null;
   if (SETS[open] && academy().done.warm) { mine.set = open; mine.color = SETS[open][open === 'warm' ? 1 : 2][0]; if (mine.tool !== 'stetec') mine.tool = 'pastelka'; }
-  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
+  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), ...(page?.lines ? page : { page }) };
 
   const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
   const base = paper.getContext('2d'); const live = wet.getContext('2d'); 
@@ -171,7 +171,8 @@ export async function paintScreen(id = null, page = null, open = false) {
     show2.globalCompositeOperation = 'source-in'; show2.drawImage(mixed, x, y, w, ht, x, y, w, ht); show2.restore();
   }
   // Obrysy omalovánky leží navrch, takže je nejde zamalovat ani vygumovat.
-  const outline = pic.page ? h('img.pt-lines', { src: `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
+  const ownLines = pic.lines ? URL.createObjectURL(pic.lines) : '';
+  const outline = pic.page || ownLines ? h('img.pt-lines', { src: ownLines || `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
   base.fillStyle = PAPER; base.fillRect(0, 0, W, H);
   const sheet = h('div.pt-sheet', paper, wet, shown, outline); const desk = h('div.pt-desk', sheet);
 
@@ -334,7 +335,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     if (guideMoved && old) dirty++; const touched = dirty > 0; const ok = await store();
     if (!ok && !note.dataset.seen) { note.dataset.seen = 1; closing = false; return; } // podruhé už pustí ven i bez uložení
     document.removeEventListener('visibilitychange', hidden); ro.disconnect();
-    for (const cv of [paper, wet, shown, mixed, ...(water ? [water.wash.canvas] : [])]) cv.width = cv.height = 0; putAway(); // Safari jinak paměť pláten drží
+    for (const cv of [paper, wet, shown, mixed, ...(water ? [water.wash.canvas] : [])]) cv.width = cv.height = 0; putAway(); if (ownLines) URL.revokeObjectURL(ownLines); // Safari jinak paměť pláten drží
     nav.gallery(touched && ok ? pic.id : null);
   }
 
@@ -347,5 +348,6 @@ export async function paintScreen(id = null, page = null, open = false) {
   const ro = new ResizeObserver(fit); ro.observe(desk);
   paintUi(); show(screen); fit(); if (helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (open === 'tvary' && helps && !pic.guide.length) guideMode('edit'); if ((open === true || want.mixer) && known) mixer(); if (want.guide && helps) guideMode('edit');
   if (want.idea) { const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/muchomurka/napad.webp', alt: '' }), h('span', want.idea)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(want.idea, 'muchomurka'); }
+  if (!old && ownLines) outline.decode().then(() => { if (!closing) changed(); }, () => {}); // omalovánka z fotky se uloží hned, ať o ni Bibi nepřijde
   if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }
