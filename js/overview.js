@@ -98,11 +98,11 @@ export function overviewPanels(print) {
   const rows = (list, cls, more = () => []) => SUBJECTS.map((sub) => { const mine = list.filter((x) => x.skill.subject === sub); return mine.length ? h('div.ov-subject', h('div.ov-label', sub), h('div.ov-skills', ...mine.map((x) => h('div.ov-skill', h('div.ov-text', h('div.ov-line', h('b', x.skill.name), ...x.items.map((t) => chip(t, cls))), more(x)[0]), more(x)[1])))) : null; }).filter(Boolean);
   const box = (cls, title, sub, list, empty, more) => h('div.panel.ov-box' + cls, h('div.ov-title', title), h('div.ov-sub', sub), ...(list.length ? rows(list, cls, more) : [h('div', empty)]));
   const sheetBtn = (x) => (x.skill.sheet ? h('button.btn.ov-print', { onclick: () => print(x.skill.sheet, x.items) }, '📝 Pracovní list') : null);
-  if (none) return [h('div.panel', 'Zatím tu nic není. Přehled se začne plnit, jakmile {jmeno} splní první úkoly.')];
+  if (none) return [h('div.panel', 'Zatím tu nic není. Přehled se začne plnit, jakmile budou v lese hotové první úkoly.')];
   return [
-    box('.sam', '🌼 Jde to samo', 'V posledních pokusech bez pomoci a skoro bez chyb.', o.sam, 'Tady se učivo objeví, až ho {jmeno} několikrát zvládne bez pomoci.'),
+    box('.sam', '🌼 Jde to samo', 'V posledních pokusech bez pomoci a skoro bez chyb.', o.sam, 'Tady se učivo objeví, až se několikrát povede bez pomoci.'),
     box('.plete', '🌷 Ještě se plete', 'Stačí malý kousek denně. Pomůže zkusit to jinak než na iPadu.', o.plete, 'Teď se nic výrazně neplete.', (x) => [h('div.ov-tip', x.skill.tip), sheetBtn(x)]),
-    box('.dlouho', '🌿 Dlouho odpočívá', 'Týden nebo déle bez procvičení. Stojí za připomenutí.', o.dlouho, 'Všechno, co už {jmeno} zná, se v posledním týdnu procvičovalo.', (x) => [h('div.ov-tip', ago(x.days)), sheetBtn(x)]),
+    box('.dlouho', '🌿 Dlouho odpočívá', 'Týden nebo déle bez procvičení. Stojí za připomenutí.', o.dlouho, 'Všechno známé se v posledním týdnu procvičovalo.', (x) => [h('div.ov-tip', ago(x.days)), sheetBtn(x)]),
     o.roste.length ? box('.roste', '🌱 Právě se učí', 'Zatím málo pokusů na to, aby šlo říct, jak to jde.', o.roste, '') : null,
     tales(),
   ].filter(Boolean);

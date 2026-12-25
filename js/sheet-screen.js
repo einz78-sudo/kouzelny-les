@@ -14,7 +14,7 @@ export function sheetPanel() {
   const ready = SHEETS.filter(isReady); const later = SHEETS.filter((s) => !isReady(s));
   return h('div.panel',
     h('div.sh-top', h('button.btn.green', { onclick: () => open(suggest().map((x) => ({ id: x.sheet.id, focus: x.focus }))) }, '📝 Tři listy na míru'), h('span', 'Jeden na psaní, jeden na čtení a jeden na počítání podle toho, co se právě plete.')),
-    ...(ready.length ? group(ready) : [h('div', 'Listy se tu budou objevovat podle toho, co už {jmeno} v lese prošla.')]),
+    ...(ready.length ? group(ready) : [h('div', 'Listy se tu budou objevovat podle toho, co už je v lese hotové.')]),
     later.length ? h('details.sh-later', h('summary', 'Listy na později'), h('div.ov-sub', 'Tohle učivo v lese teprve přijde.'), ...group(later)) : null);
 }
 
