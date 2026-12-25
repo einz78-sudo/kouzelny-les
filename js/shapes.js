@@ -29,6 +29,7 @@ export const pale = (s, w = 4) => place(s, `<path d="${pathOf(s)}" fill="#8fc4ee
 export const tileArt = (k, c = KINDS[k].c) => draw('-50 -50 100 100', () => vol(pathOf({ k, w: KINDS[k].w * 64, h: KINDS[k].h * 64 }), c, { w: 7, ink: INK }));
 
 const SIGN = {
+  copy: ['Kopírovat', `<g fill="#fffdf8" stroke="${INK}" stroke-width="9" stroke-linejoin="round"><path d="${box(-34, -34, 44, 44, 8)}"/><path d="${box(-10, -10, 44, 44, 8)}"/></g>`],
   turn: ['Otočit', line('M30 -8A32 32 0 1 0 26 20', INK, 11) + `<path d="M12 -8H46L32 -38Z" fill="${INK}" transform="rotate(12 30 -20)"/>`], less: ['Menší', line('M-28 0H28', INK, 13)],
   more: ['Větší', line('M-28 0H28M0 -28V28', INK, 13)], away: ['Pryč', line('M-22 -22L22 22M22 -22L-22 22', INK, 13)],
 };
@@ -48,7 +49,12 @@ export function shapeBoard({ w, h: ht, size, items, art, colors, max = 30, locke
   function add(k, x = w / 2 + ((items.length % 5) - 2) * size * 0.25, y = ht / 2 + ((items.length % 3) - 1) * size * 0.25) {
     if (items.length >= max) return null; sel = { k, x, y, w: KINDS[k].w * size, h: KINDS[k].h * size, r: 0, c: KINDS[k].c }; items.push(sel); return sel;
   }
-  const act = { turn: () => { sel.r = ((sel.r || 0) + 15) % 360; }, less: () => scale(sel, 1 / 1.18), more: () => scale(sel, 1.18), away: () => { items.splice(items.indexOf(sel), 1); sel = null; } };
+  // Kopie má stejnou velikost, barvu i natočení a položí se hned vedle, takže nožičky stojí v řadě
+  function copy() {
+    if (items.length >= max) return; const a = ((sel.r || 0) * Math.PI) / 180; const step = (Math.abs(sel.w * Math.cos(a)) + Math.abs(sel.h * Math.sin(a))) * 1.08; const x = [sel.x + step, sel.x - step].find((v) => v > 0 && v < w);
+    sel = { ...sel, x: x ?? sel.x + size * 0.2, y: x ? sel.y : sel.y + size * 0.2 }; keepIn(sel); items.push(sel);
+  }
+  const act = { copy, turn: () => { sel.r = ((sel.r || 0) + 15) % 360; }, less: () => scale(sel, 1 / 1.18), more: () => scale(sel, 1.18), away: () => { items.splice(items.indexOf(sel), 1); sel = null; } };
   const acts = h('div.shb-acts', ...Object.entries(SIGN).map(([id, [name, d]]) => h('button.pt-btn', { 'aria-label': name, title: name, html: draw('-50 -50 100 100', () => d), onclick: () => { if (!sel || locked()) return; sfx.tap(); act[id](); done(); } })));
   host.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); e.preventDefault(); if (e.pointerType === 'pen') penSeen = true; else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
