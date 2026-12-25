@@ -3,35 +3,39 @@
 import { h } from './ui.js';
 import { note } from './speech.js';
 
-export const POTS = [['r', '#e8392f', 'červená'], ['y', '#ffd428', 'žlutá'], ['b', '#3180e4', 'modrá'], ['w', '#fffdf8', 'bílá']];
-const KEYS = ['r', 'y', 'b', 'w'];
+export const POTS = [['r', '#e8392f', 'červená'], ['y', '#ffd428', 'žlutá'], ['b', '#3180e4', 'modrá'], ['w', '#fffdf8', 'bílá'], ['k', '#2a2233', 'černá']];
+const KEYS = ['r', 'y', 'b', 'w', 'k'];
+const none = () => ({ r: 0, y: 0, b: 0, w: 0, k: 0 });
 const N = 120; const R = N / 2 - 3; // mřížka a vnitřní poloměr misky
 export const FULL = 8; // víc kapek se do misky nevejde
 
 // Barvy v rozích krychle červená × žlutá × modrá (malířský kruh), mezi nimi se přechází plynule.
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const CORNER = ['#fffdf8', '#e8392f', '#ffd428', '#f78a24', '#3180e4', '#8a3bb0', '#55b63a', '#75503a'].map(hex); // index = r + 2y + 4b
-const out = [0, 0, 0];
-function blend(r, y, b, w) {
-  const m = Math.max(r, y, b) || 1; const all = r + y + b + w || 1; const p = [r / m, y / m, b / m]; const light = w / all;
+const DARK = hex('#2a2233'); const out = [0, 0, 0];
+function blend(r, y, b, w, k) {
+  const m = Math.max(r, y, b) || 1; const all = r + y + b + w + k || 1; const p = [r / m, y / m, b / m]; const light = w / all; const dark = k / all;
   for (let c = 0; c < 3; c++) {
     let v = 0; for (let i = 0; i < 8; i++) v += CORNER[i][c] * (i & 1 ? p[0] : 1 - p[0]) * (i & 2 ? p[1] : 1 - p[1]) * (i & 4 ? p[2] : 1 - p[2]);
-    out[c] = r + y + b ? v + (CORNER[0][c] - v) * light : CORNER[0][c];
+    out[c] = v * (1 - light - dark) + CORNER[0][c] * light + DARK[c] * dark;
   }
   return out;
 }
-export const mixColor = (n) => `#${blend(n.r || 0, n.y || 0, n.b || 0, n.w || 0).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-// Jak se barva jmenuje. pair = která dvojice základních barev v misce je (pro kartičky v lekci).
+export const mixColor = (n) => `#${blend(n.r || 0, n.y || 0, n.b || 0, n.w || 0, n.k || 0).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+// Jak se barva jmenuje.
+const LEAN = { ry: ['červenooranžová', 'žlutooranžová'], yb: ['žlutozelená', 'modrozelená'], rb: ['červenofialová', 'modrofialová'] };
 export function mixName(n) {
-  const has = ['r', 'y', 'b'].filter((k) => n[k]); const key = has.join('');
-  const name = { '': 'bílá', r: 'červená', y: 'žlutá', b: 'modrá', ry: 'oranžová', yb: 'zelená', rb: 'fialová', ryb: 'hnědá' }[key];
-  return { pair: !n.w && has.length === 2 ? key : '', name: n.w && key ? (key === 'r' ? 'růžová' : `světle ${name}`) : name };
+  const has = ['r', 'y', 'b'].filter((k) => n[k]); const id = has.join(''); const [p, q] = has;
+  if (!id) return { name: n.w && n.k ? 'šedá' : n.k ? 'černá' : 'bílá' };
+  const name = LEAN[id] && n[p] !== n[q] && !n.w && !n.k ? LEAN[id][n[p] > n[q] ? 0 : 1] : { r: 'červená', y: 'žlutá', b: 'modrá', ry: 'oranžová', yb: 'zelená', rb: 'fialová', ryb: 'hnědá' }[id];
+  if (n.w && n.k) return { name: `šedavě ${name}` };
+  return { name: n.w ? (id === 'r' ? 'růžová' : `světle ${name}`) : n.k ? (id === 'y' ? 'olivová' : `tmavě ${name}`) : name };
 }
 
 // onReady(počty kapek): barva je hladce rozmíchaná. onChange(počty): přibyla kapka nebo se miska umyla.
 export function bowl({ onReady = () => {}, onChange = () => {}, onFull = () => {} } = {}) {
-  let cell = KEYS.map(() => new Float32Array(N * N)); let count = { r: 0, y: 0, b: 0, w: 0 }; let total = 0;
-  let settled = true; let settling = 0; let drawing = false; let at = null; let spin = Math.random() * 6; let gone = 0; let heard = 0;
+  let cell = KEYS.map(() => new Float32Array(N * N)); let count = none(); let total = 0;
+  let settled = true; let settling = 0; let drawing = false; let at = null; let spin = Math.random() * 6; let gone = 0; let washes = 0; let heard = 0;
   const cv = h('canvas', { width: N, height: N }); const x = cv.getContext('2d'); const img = x.createImageData(N, N);
   const el = h('div.bowl', { role: 'img', 'aria-label': 'Miska na míchání' }, h('img', { src: 'img/miska.webp', alt: '', draggable: 'false' }), cv);
   const inside = (i, j) => Math.hypot(i - N / 2 + 0.5, j - N / 2 + 0.5) < R;
@@ -39,9 +43,9 @@ export function bowl({ onReady = () => {}, onChange = () => {}, onFull = () => {
   function paint() {
     drawing = false; const d = img.data;
     for (let i = 0; i < N * N; i++) {
-      const [r, y, b, w] = [cell[0][i], cell[1][i], cell[2][i], cell[3][i]]; const sum = r + y + b + w; const a = Math.min(1, Math.max(0, (sum - 0.18) / 0.22));
+      const r = cell[0][i]; const y = cell[1][i]; const b = cell[2][i]; const w = cell[3][i]; const k = cell[4][i]; const sum = r + y + b + w + k; const a = Math.min(1, Math.max(0, (sum - 0.18) / 0.22));
       if (!a) { d[i * 4 + 3] = 0; continue; }
-      const c = blend(r, y, b, w); const rim = sum < 0.62 ? 0.84 + 0.16 * Math.max(0, (sum - 0.3) / 0.32) : 1; // tmavší okraj louže
+      const c = blend(r, y, b, w, k); const rim = sum < 0.62 ? 0.84 + 0.16 * Math.max(0, (sum - 0.3) / 0.32) : 1; // tmavší okraj louže
       d[i * 4] = c[0] * rim; d[i * 4 + 1] = c[1] * rim; d[i * 4 + 2] = c[2] * rim; d[i * 4 + 3] = a * 255;
     }
     x.putImageData(img, 0, 0);
@@ -74,14 +78,14 @@ export function bowl({ onReady = () => {}, onChange = () => {}, onFull = () => {
   // 1 = barvy leží vedle sebe, 0 = úplně splynuly
   function rough() {
     const mean = KEYS.map((k) => count[k] / total); const top = 2 * mean.reduce((s, p) => s + p * (1 - p), 0); if (top < 0.01) return 0; let dev = 0; let mass = 0;
-    for (let i = 0; i < N * N; i++) { const s = cell[0][i] + cell[1][i] + cell[2][i] + cell[3][i]; if (s < 0.1) continue; mass += s; for (let k = 0; k < 4; k++) dev += Math.abs(cell[k][i] - mean[k] * s); }
+    for (let i = 0; i < N * N; i++) { const s = cell[0][i] + cell[1][i] + cell[2][i] + cell[3][i] + cell[4][i]; if (s < 0.1) continue; mass += s; for (let k = 0; k < 5; k++) dev += Math.abs(cell[k][i] - mean[k] * s); }
     return dev / mass / top;
   }
   function settle() {
     const run = (settling = Math.random()); const mean = KEYS.map((k) => count[k] / total); let n = 0;
     const tick = () => {
       if (settling !== run) return; n++;
-      for (let i = 0; i < N * N; i++) { const s = cell[0][i] + cell[1][i] + cell[2][i] + cell[3][i]; if (s) for (let k = 0; k < 4; k++) cell[k][i] += (mean[k] * s - cell[k][i]) * 0.09; }
+      for (let i = 0; i < N * N; i++) { const s = cell[0][i] + cell[1][i] + cell[2][i] + cell[3][i] + cell[4][i]; if (s) for (let k = 0; k < 5; k++) cell[k][i] += (mean[k] * s - cell[k][i]) * 0.09; }
       paint(); if (n < 46) requestAnimationFrame(tick); else { settling = 0; settled = true; onReady({ ...count }); }
     };
     requestAnimationFrame(tick);
@@ -97,7 +101,7 @@ export function bowl({ onReady = () => {}, onChange = () => {}, onFull = () => {
     };
     grow(); note(520 + k * 90, 0, 0.12, 'sine', 0.08); onChange({ ...count }); return true;
   }
-  function wash() { cell = KEYS.map(() => new Float32Array(N * N)); count = { r: 0, y: 0, b: 0, w: 0 }; total = 0; settling = 0; settled = true; at = null; redraw(); onChange({ ...count }); }
+  function wash() { washes++; gone++; cell = KEYS.map(() => new Float32Array(N * N)); count = none(); total = 0; settling = 0; settled = true; at = null; redraw(); onChange({ ...count }); }
 
   const spot = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * N, ((e.clientY - r.top) / r.height) * N]; }; let held = null;
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (held !== null || el.dataset.locked) return; held = e.pointerId; try { el.setPointerCapture(held); } catch (err) { /* už je pryč */ } at = spot(e); });
@@ -117,7 +121,7 @@ export function bowl({ onReady = () => {}, onChange = () => {}, onFull = () => {
     });
     brush.remove(); at = null;
   }
-  return { el, drop, wash, show, count: () => ({ ...count }), total: () => total };
+  return { el, drop, wash, show, washes: () => washes, count: () => ({ ...count }), total: () => total };
 }
 
 // Kelímky s barvami k misce. Kapka z kelímku přeletí do misky.
@@ -126,12 +130,12 @@ export function pots(b, keys, before = () => true) {
     const [, c, name] = POTS.find((p) => p[0] === k);
     return h('button.mx-pot', { 'aria-label': name, 'data-k': k, onclick: (e) => { if (before() !== false) fling(b, e.currentTarget, k, c); } }, h('img', { src: `img/barva-${k}.webp`, alt: '', draggable: 'false' }));
   };
-  row.append(...keys.map(make)); return { el: row, add: (k) => { if (!row.querySelector(`[data-k=${k}]`)) { const p = make(k); p.classList.add('new'); row.append(p); } }, pot: (k) => row.querySelector(`[data-k=${k}]`) };
+  row.append(...keys.map(make)); return { el: row, pot: (k) => row.querySelector(`[data-k=${k}]`) };
 }
 export function fling(b, from, k, color) {
   if (b.total() >= FULL || matchMedia('(prefers-reduced-motion: reduce)').matches) return b.drop(k);
   const a = from.getBoundingClientRect(); const z = b.el.getBoundingClientRect(); const d = h('i.mx-drop', { style: `background:${color};left:${a.left + a.width / 2}px;top:${a.top + 8}px` }); document.body.append(d);
-  const X = z.left + z.width / 2 - a.left - a.width / 2; const Y = z.top + z.height / 2 - a.top - 8;
-  d.animate([{ transform: 'none' }, { transform: `translate(${X / 2}px, ${Math.min(Y, 0) - 50}px)`, offset: 0.55 }, { transform: `translate(${X}px, ${Y}px)` }], { duration: 380, easing: 'ease-in' }).onfinish = () => { d.remove(); if (b.el.isConnected) b.drop(k); };
+  const w = b.washes(); const X = z.left + z.width / 2 - a.left - a.width / 2; const Y = z.top + z.height / 2 - a.top - 8;
+  d.animate([{ transform: 'none' }, { transform: `translate(${X / 2}px, ${Math.min(Y, 0) - 50}px)`, offset: 0.55 }, { transform: `translate(${X}px, ${Y}px)` }], { duration: 380, easing: 'ease-in' }).onfinish = () => { d.remove(); if (b.el.isConnected && w === b.washes()) b.drop(k); }; // umytá miska letící kapku nechce
   return true;
 }

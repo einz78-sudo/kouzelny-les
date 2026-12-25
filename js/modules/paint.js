@@ -164,8 +164,8 @@ export async function paintScreen(id = null, page = null, palette = false) {
   const inks = COLORS.map(([c, name]) => h('button.pt-ink', { 'aria-label': name, title: name, style: `--c:${c}`, onclick: () => { mine.color = c; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
-  // ---- Míchací paleta: otevře se, až Muchomůrka míchání předvede (js/modules/mixlesson.js) ----
-  const known = S().lessonMix?.seen; const own = () => !COLORS.some(([c]) => c === mine.color);
+  // ---- Míchací paleta: otevře se, až Muchomůrka míchání předvede; bílá a černá přibudou s lekcí Světlejší a tmavší ----
+  const known = S().academy?.seen.mix; const own = () => !COLORS.some(([c]) => c === mine.color);
   const palB = known ? h('button.pt-ink.pt-palb', { 'aria-label': 'Míchací paleta', title: 'Míchací paleta', onclick: () => { sfx.tap(); mixer(); } }) : null;
   function mixer() {
     if (screen.querySelector('.pt-pal')) return; const s = S(); s.mixes ||= [];
@@ -174,7 +174,7 @@ export async function paintScreen(id = null, page = null, palette = false) {
     const b = bowl({ onChange: (n) => { const any = Object.values(n).some(Boolean); use.disabled = wash.disabled = !any; use.style.setProperty('--c', any ? mixColor(n) : 'transparent'); }, onFull: () => sfx.pop() });
     const wash = h('button.mx-wash', { disabled: true, onclick: () => { sfx.pop(); b.wash(); } }, '💧 Umýt');
     const panel = h('div.pt-pal', { onclick: (e) => { if (e.target === panel) panel.remove(); } }, h('div.pt-palbox', h('button.icon-btn.pt-palx', { 'aria-label': 'Zavřít', onclick: () => { sfx.tap(); panel.remove(); } }, '✕'),
-      h('div.mx-bowl', b.el, wash), pots(b, s.lessonMix.white ? ['r', 'y', 'b', 'w'] : ['r', 'y', 'b']).el,
+      h('div.mx-bowl', b.el, wash), pots(b, s.academy.seen.shade ? ['r', 'y', 'b', 'w', 'k'] : ['r', 'y', 'b']).el,
       s.mixes.length ? h('div.pt-mine', ...s.mixes.map((c) => h('button.pt-ink', { 'aria-label': 'Moje barva', style: `--c:${c}`, onclick: () => take(c) }))) : null, use));
     screen.append(panel);
   }

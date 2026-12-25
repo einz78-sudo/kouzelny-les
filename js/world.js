@@ -18,6 +18,12 @@ export const ISLES = [
 ];
 // Kdo na ostrově bydlí: [postavička, posun od středu ostrova, výška]. Kreslí se nad krajinou, aby se mohl hýbat.
 const FOLK = { map: [['posypka', -118, 114, 132], ['kumula', 124, 116, 142]], gallery: [['postoj', 104, 124, 178]] };
+// Kdo se na místě představí: dolls = postavičky na kartě, text = co se tam dělá, lines = [kdo, věta] nahlas.
+const ABOUT = {
+  map: { dolls: ['posypka', 'kumula'], text: 'Posypka a Kumula tě vezmou do lesa. Čte se tam, píše a počítá.', lines: [['posypka', 'Mňau! Ahoj {jmeno}! Já jsem Posypka.'], ['kumula', 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.']] },
+  gallery: { dolls: ['postoj'], text: 'U Muchomůrky se maluje a kreslí. V Akademii umění ti ukáže, jak na to.', lines: [['muchomurka', 'Ahoj {jmeno}! Já jsem Muchomůrka. Pojď se mnou malovat. V Akademii umění ti ukážu, jak na to.']] },
+  fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
+};
 // [x, y, šířka, výška] viditelné části a celého obrázku; přesah vyplní okraje na jinak širokých displejích
 export const VIEWS = { wide: { box: [0, 0, 1600, 960], art: [-400, -150, 2400, 1260], src: 'img/svet-sirka.webp' }, tall: { box: [0, 0, 1000, 1500], art: [-150, -300, 1300, 2100], src: 'img/svet-vyska.webp' } };
 
@@ -27,8 +33,8 @@ const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y - 44}" r=
 function worldSvg(k) {
   const { box, art, src } = VIEWS[k]; const [X, Y, W, H] = art;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wm" viewBox="${box.join(' ')}" fill="${PLUM}" text-anchor="middle"><image href="${src}" x="${X}" y="${Y}" width="${W}" height="${H}"/>` + ISLES.map((s) => { const [x, y] = s[k];
-    return s.go ? `<g class="wm-place" data-go="${s.go}" role="button" aria-label="${s.title}">${board(x, y + 214, s.title, s.sub)}<rect x="${x - 350}" y="${y - 350}" width="700" height="620" fill-opacity="0"/></g>`
-      : `<g class="wm-place" data-fog="1">${riddle(x, y)}<rect x="${x - 190}" y="${y - 150}" width="380" height="260" fill-opacity="0"/></g>`; }).join('') + '</svg>';
+    return s.go ? `<g class="wm-place" data-id="${s.id}" data-go="${s.go}" role="button" aria-label="${s.title}">${board(x, y + 214, s.title, s.sub)}<rect x="${x - 350}" y="${y - 350}" width="700" height="620" fill-opacity="0"/></g>`
+      : `<g class="wm-place" data-id="${s.id}" data-fog="1">${riddle(x, y)}<rect x="${x - 190}" y="${y - 150}" width="380" height="260" fill-opacity="0"/></g>`; }).join('') + '</svg>';
 }
 
 export function worldScreen() {
@@ -42,12 +48,24 @@ export function worldScreen() {
     const [, , W, H] = VIEWS[k].box; const z = Math.min(w / W, ht / H); const left = (w - W * z) / 2; const top = (ht - H * z) / 2;
     for (const f of folk) { const [x, y] = ISLES.find((s) => s.id === f.id)[k]; Object.assign(f.doll.el.style, { left: `${left + (x + f.dx) * z}px`, top: `${top + (y + f.dy) * z}px`, height: `${f.height * z}px` }); }
   }
+  // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř.
+  const card = h('div.wm-card'); let shown = ''; let timer = 0;
+  function tell(id) {
+    if (shown === id) return; shown = id; const s = ISLES.find((q) => q.id === id); const who = ABOUT[id] || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
+    sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
+    const lines = who.lines; card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h('p', who.text)), s.go ? h('button.btn.green', { onclick: () => enter(id) }, 'Vejít ▶') : null);
+    card.classList.add('on');
+    (async () => { for (const [k, t] of lines) { const d = dolls[Math.min(lines.findIndex((l) => l[0] === k), dolls.length - 1)]; d.talk(true); const ok = await speak(t, k); d.talk(false); if (!ok || shown !== id) return; } })();
+  }
+  function enter(id) {
+    const p = sea.querySelector(`[data-id=${id}]`); if (!p?.dataset.go || p.classList.contains('tapped')) return;
+    sfx.tap(); p.classList.add('tapped'); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 380);
+  }
   sea.addEventListener('click', (e) => {
-    const p = e.target.closest('.wm-place'); if (!p) return;
-    if (p.dataset.fog) { sfx.oops(); cheer(p.querySelector('.wm-sign')); speak('Tohle místo je zatím v mlze. Časem se otevře.', 'posypka'); return; }
-    if (p.classList.contains('tapped')) return;
-    sfx.tap(); p.classList.add('tapped'); folk.filter((f) => f.id === p.dataset.go).forEach((f) => f.doll.react()); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 420);
+    const p = e.target.closest('.wm-place'); if (!p) { shown = ''; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); return; }
+    clearTimeout(timer); if (shown === p.dataset.id) { enter(shown); return; } if (p.dataset.fog) cheer(p.querySelector('.wm-sign')); sfx.tap(); tell(p.dataset.id);
   });
-  show(h('div.screen.worldscr', sea, h('div.wm-title', 'Kam se vydáme?'), parentGear()));
+  sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
+  show(h('div.screen.worldscr', sea, h('div.wm-title', 'Kam se vydáme?'), card, parentGear()));
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
 }

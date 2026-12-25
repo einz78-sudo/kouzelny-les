@@ -8,7 +8,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
   await new Promise((ok) => { server.listen(0, ok); }); const b = await chromium.launch(); const p = await b.newPage();
   await p.goto(`http://localhost:${server.address().port}/bake`);
   const out = await p.evaluate(async () => {
-    const { worldArt, cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { VIEWS } = await import('/js/world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt } = await import('/tools/art-gallery.js');
+    const { worldArt, cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { VIEWS } = await import('/js/world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt, academyArt } = await import('/tools/art-gallery.js');
     // Linka: švestková místo skoro černé a tenčí. Tvary se lehce rozechvějí a barva dostane skvrny jako akvarel.
     async function soft(svg, scale) {
       svg = svg.replace(/<[^>]*stroke="#2a2233"[^>]*>/g, (t) => t.replace(/stroke-width="([\d.]+)"/, (_, w) => `stroke-width="${+w > 8 ? w - 3 : (w * 0.66).toFixed(1)}"`)).replaceAll('#2a2233', '#5b3a52');
@@ -26,7 +26,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
     return { 'svet-sirka': await soft(worldArt(false, VIEWS.wide.art), 1.3), 'svet-vyska': await soft(worldArt(true, VIEWS.tall.art), 1.4),
       'galerie-sirka': await soft(roomArt(false), 1.35), 'galerie-vyska': await soft(roomArt(true), 1.4), stojan: await soft(easelArt(), 2),
       mrak: await soft(cloudArt(), 1.6), 'rostlina-1': await soft(plantArt('#e58f7a'), 2), 'rostlina-2': await soft(plantArt('#8fb6e6'), 2), kelimek: await soft(jarArt(), 2),
-      stul: await soft(tableArt(), 1.2), miska: await soft(bowlArt(), 1.5), stetec: await soft(brushArt(), 1.3), 'barva-r': await soft(potArt('#e8392f'), 1.6), 'barva-y': await soft(potArt('#ffd428'), 1.6), 'barva-b': await soft(potArt('#3180e4'), 1.6), 'barva-w': await soft(potArt('#fffdf8'), 1.6), ...(await coloring()) };
+      stul: await soft(tableArt(), 1.2), miska: await soft(bowlArt(), 1.5), stetec: await soft(brushArt(), 1.3), 'barva-r': await soft(potArt('#e8392f'), 1.6), 'barva-y': await soft(potArt('#ffd428'), 1.6), 'barva-b': await soft(potArt('#3180e4'), 1.6), 'barva-w': await soft(potArt('#fffdf8'), 1.6), 'barva-k': await soft(potArt('#2a2234'), 1.6), akademie: await soft(academyArt(), 1.3), ...(await coloring()) };
 
     // Omalovánky z kreslených věcí: zůstanou jen obrysy, výplně zbělají. Postavičky z předloh dělá tools/omalovanky.py.
     async function coloring() {

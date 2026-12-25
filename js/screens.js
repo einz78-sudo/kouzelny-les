@@ -1,3 +1,4 @@
+import { puppet } from './puppet.js';
 import { h, show, guide, charSvg, confetti, cheer, wait } from './ui.js';
 import { S, save, playedToday, limitReached, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
@@ -30,17 +31,11 @@ import { GOODS, KIND, MISSING, basket, count, missing, needs, use } from './bask
 export function startScreen() {
   const go = h('button.btn.big.pink', 'Hrát ▶');
   const ask = S().name ? null : h('input', { placeholder: 'Jak se jmenuješ?', style: 'font-size:28px;padding:12px 20px;border-radius:999px;border:4px solid #2a2233;text-align:center;font-family:inherit;width:340px' });
-  const screen = h('div.screen.start',
-    h('h1', 'Kouzelný les'),
-    h('div.trio', h('div', { html: charSvg('posypka').innerHTML }), h('div.holka', { html: charSvg('holka').innerHTML }), h('div', { html: charSvg('kumula').innerHTML })),
-    ask, go);
-  go.addEventListener('click', async () => {
+  const friends = [['posypka', ''], ['postoj', '.mid'], ['kumula', '']].map(([p, c]) => { const d = puppet(p); return h(`button.st-friend${c}`, { 'aria-label': 'Kamarád', onclick: () => { sfx.pop(); d.react(); } }, d.el); });
+  const screen = h('div.screen.start', h('h1', 'Kouzelný svět'), h('div.st-trio', ...friends), ask, go);
+  go.addEventListener('click', () => {
     if (ask && ask.value.trim()) { S().name = ask.value.trim(); save(); }
-    sfx.unlock(); sfx.tap();
-    nav.world();
-    const s = S();
-    const first = !s.nodes || Object.keys(s.nodes).length === 0;
-    if (await speak(first ? 'Mňau! Ahoj {jmeno}! Já jsem Posypka.' : 'Mňau! Ahoj {jmeno}! Vítej zpátky v kouzelném lese.', 'posypka')) speak(first ? 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.' : 'Hop hop! Kam se dneska vydáme?', 'kumula');
+    sfx.unlock(); sfx.tap(); nav.world(); speak('Hop hop! Kam se dneska vydáme?', 'kumula'); // kdo kde bydlí, řeknou kamarádi až na mapě (js/world.js)
   });
   show(screen);
 }
