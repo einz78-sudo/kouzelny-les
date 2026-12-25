@@ -1,5 +1,5 @@
 // Vykreslí krajiny v malovaném stylu předloh postaviček: měkké akvarelové barvy, tenčí švestková linka, zrno papíru.
-// Spuštění z kořene repozitáře: node tools/bake.js   (potřebuje Playwright s Chromiem); node tools/bake.js ostrov vykreslí jen podklad ostrova.
+// Spuštění z kořene repozitáře: node tools/bake.js   (potřebuje Playwright s Chromiem)
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.join(__dirname, '..'); const TYPE = { '.js': 'text/javascript', '.webp': 'image/webp', '.html': 'text/html' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (q.url === '/bake') { r.setHeader('Content-Type', 'text/html'); return r.end('<meta charset=utf-8><body></body>'); } fs.readFile(f, (e, d) => { r.statusCode = e ? 404 : 200; r.setHeader('Content-Type', TYPE[path.extname(f)] || 'application/octet-stream'); r.end(e ? '' : d); }); });
@@ -7,8 +7,8 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
 (async () => {
   await new Promise((ok) => { server.listen(0, ok); }); const b = await chromium.launch(); const p = await b.newPage();
   await p.goto(`http://localhost:${server.address().port}/bake`);
-  const out = await p.evaluate(async (only) => {
-    const { worldArt, cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt, academyArt } = await import('/tools/art-gallery.js'); const { iconArt } = await import('/tools/art-icons.js');
+  const out = await p.evaluate(async () => {
+    const { cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt, academyArt } = await import('/tools/art-gallery.js'); const { iconArt } = await import('/tools/art-icons.js');
     // Linka: švestková místo skoro černé a tenčí. Tvary se lehce rozechvějí a barva dostane skvrny jako akvarel.
     async function soft(svg, scale) {
       svg = svg.replace(/<[^>]*stroke="#2a2233"[^>]*>/g, (t) => t.replace(/stroke-width="([\d.]+)"/, (_, w) => `stroke-width="${+w > 8 ? w - 3 : (w * 0.66).toFixed(1)}"`)).replaceAll('#2a2233', '#5b3a52');
@@ -23,7 +23,6 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
       const img = new Image(); img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); await img.decode();
       const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/webp', 0.84);
     }
-    if (only === 'ostrov') return { ostrov: await soft(worldArt(), 1.3) }; // obrázek z Gemini tím přepíšeš, proto není v běžném běhu
     const icons = {}; for (const [k, art] of Object.entries(iconArt)) icons[`technika/${k}`] = await soft(art(), 1.15);
     return { ...icons,
       'galerie-sirka': await soft(roomArt(false), 1.35), 'galerie-vyska': await soft(roomArt(true), 1.4), stojan: await soft(easelArt(), 2),
@@ -58,7 +57,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
       }
       return out;
     }
-  }, process.argv[2]);
+  });
   for (const [n, d] of Object.entries(out)) { const buf = Buffer.from(d.split(',')[1], 'base64'); fs.writeFileSync(path.join(ROOT, 'img', `${n}.webp`), buf); console.log(n, Math.round(buf.length / 1024), 'kB'); }
   await b.close(); server.close();
 })();

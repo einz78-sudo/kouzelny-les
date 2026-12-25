@@ -2,24 +2,26 @@
 // Souřadnice jsou v mapě 1600 × 1200 (poměr 4 : 3) bez ohledu na skutečnou velikost obrázku. Nové rozměření: tools/ostrov-mrizka.js.
 export const MAP = {
   src: 'img/ostrov.webp', size: [1600, 1200],
-  safe: [20, 50, 1560, 1110], // [x, y, šířka, výška] část, která musí být vždy vidět; zbytek je moře a smí se oříznout
-  sea: '#86d2de', // barva moře na okraji obrázku, pokračuje za ním do krajů displeje
+  safe: [40, 46, 1520, 1084], // [x, y, šířka, výška] část, která musí být vždy vidět; zbytek je moře a smí se oříznout
+  sea: '#90c4c7', // barva moře na okraji obrázku, pokračuje za ním do krajů displeje
 };
 
 // sign = střed cedule, hit = [x, y, šířka, výška] plocha na ťuknutí, go = kam se jde (js/nav.js), bez go je místo v mlze.
 // folk = kdo tu bydlí: [postavička, x, y chodidel, výška]; fog = [x, y, poloměr] chomáče mlhy.
 export const PLACES = [
-  { id: 'observatory', sign: [716, 196], hit: [520, 60, 390, 300], fog: [[590, 262, 120], [716, 170, 150], [836, 262, 122], [716, 286, 140]] },
-  { id: 'lighthouse', sign: [1262, 236], hit: [1090, 90, 350, 300], fog: [[1180, 262, 118], [1268, 172, 140], [1356, 266, 118], [1268, 306, 122]] },
-  { id: 'harbour', sign: [800, 1010], hit: [560, 880, 480, 240], fog: [[640, 1010, 120], [760, 960, 136], [880, 1050, 130], [968, 996, 118]] },
-  { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [340, 838], hit: [110, 330, 480, 550], folk: [['posypka', 236, 776, 122], ['kumula', 468, 780, 130]] },
-  { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1250, 890], hit: [1010, 420, 480, 520], folk: [['postoj', 1440, 846, 168]] },
+  { id: 'gazebo', sign: [492, 316], hit: [296, 170, 384, 280], fog: [[392, 356, 118], [492, 262, 136], [596, 352, 122], [492, 392, 118]] },
+  { id: 'observatory', sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
+  { id: 'lighthouse', sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
+  { id: 'garden', sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },
+  { id: 'harbour', sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
+  { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
+  { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1268, 700], hit: [990, 410, 500, 340], folk: [['postoj', 1062, 672, 156]] },
 ];
-export const PLAN = { at: [800, 560], scale: 0.74 }; // tabule na náměstíčku: střed a zvětšení kartiček
+export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
 
 // Co se na ostrově hýbe a svítí
-export const SMOKE = [[408, 512, 1]]; // komín: [x, y, velikost]
-export const WINDOWS = [[276, 654, 44, 40], [403, 654, 44, 40], [1178, 748, 52, 42], [1322, 748, 52, 42]]; // okna: [x, y, šířka, výška]
-export const LAMPS = [[640, 599], [960, 599]]; // lucerničky na náměstíčku
-export const BEAM = [1268, 142]; // světlo majáku, večer prosvítá mlhou
-export const WAVES = [[120, 250], [330, 120], [1000, 96], [1500, 330], [1530, 640], [1450, 1010], [1180, 1130], [420, 1120], [120, 1000], [60, 620]]; // vlnky v moři
+export const SMOKE = [[334, 540, 0.8]]; // komín: [x, y, velikost]
+export const WINDOWS = [[322, 676, 26, 28], [383, 682, 18, 26], [446, 664, 16, 27], [414, 617, 14, 22], [1320, 566, 24, 32], [1264, 569, 14, 14]]; // okna: [x, y, šířka, výška]
+export const LAMPS = []; // lucerny [x, y]; na tomhle obrázku žádné nejsou
+export const BEAM = [1259, 128]; // světlo majáku, večer prosvítá mlhou
+export const WAVES = [[120, 270], [560, 80], [1080, 56], [1480, 190], [1556, 440], [1550, 850], [1290, 1150], [820, 1160], [240, 1080], [52, 980]]; // vlnky v moři
