@@ -27,7 +27,7 @@ const uniq = (list, key = String) => [...new Map(list.map((x) => [key(x), x])).v
 // n úloh: nejdřív to, co se plete (focus), potom náhodně. Jedna navíc je příklad pro průvodce, ta se v úlohách neobjeví.
 function choose(pool, n, focus = [], label = String) {
   const all = shuffle(uniq(pool, label)); const first = all.filter((x) => focus.includes(label(x)));
-  const rest = all.filter((x) => !first.includes(x)); const sample = rest.pop() || first.pop();
+  const rest = all.filter((x) => !first.includes(x)); const sample = (rest.length ? rest : first).pop();
   return { sample, items: shuffle([...first, ...rest].slice(0, n)) };
 }
 
@@ -84,11 +84,11 @@ function beads(p, x, y, a, b = 0, { r = 2.6, gone = 0, per = 10 } = {}) {
   }
 }
 const tenBar = (p, x, y, r = 2.6) => { p.line(x, y + r, x + r * 20.5, y + r, INK, 0.5); for (let k = 0; k < 10; k++) bead(p, x + r + k * r * 2.05, y + r, r, GOLD); };
-// Příklad „8 + 5 = □“: '_' je políčko na zápis, vyplněné hodnotou z fill (u předvedeného příkladu)
+// Příklad „8 + 5 = □“: 'o' je kolečko na znaménko, '_' políčko na zápis, vyplněné hodnotou z fill (u předvedeného příkladu)
 function sumLine(p, parts, x, y, size = 8, fill = null) {
   let k = 0;
   for (const t of parts) {
-    if (t === '_') { const w = size * 1.5; p.box(x, y - size * 1.02, w, size * 1.32, { r: 1.5, fill: '#fff' }); if (fill) p.text(String(fill[k++]), x + w / 2, y, size, { align: 'center', color: GREEN }); x += w + size * 0.3; } else x += p.text(String(t), x, y, size) + size * 0.3;
+    if (t === 'o') { const q = size * 0.62; p.dot(x + q, y - size * 0.36, q, '#fff', INK, 0.4); x += q * 2 + size * 0.3; } else if (t === '_') { const w = size * 1.5; p.box(x, y - size * 1.02, w, size * 1.32, { r: 1.5, fill: '#fff' }); if (fill) p.text(String(fill[k++]), x + w / 2, y, size, { align: 'center', color: GREEN }); x += w + size * 0.3; } else x += p.text(String(t), x, y, size) + size * 0.3;
   }
   return x;
 }
@@ -109,7 +109,7 @@ function cursive(p, t, x, y0, mode) {
   c.save(); c.translate(x, y0 - 30 * U); c.scale(U, U);
   const first = G.strokes[0].match(/M (-?[\d.]+) (-?[\d.]+)/);
   if (mode !== 'start') for (const s of G.strokes) {
-    c.strokeStyle = mode === 'trace' ? '#9a93a8' : INK; c.fillStyle = c.strokeStyle; c.lineWidth = mode === 'trace' ? 7 : 9; c.setLineDash(mode === 'trace' ? [0.1, 13] : []);
+    c.strokeStyle = mode === 'trace' ? '#9a93a8' : INK; c.fillStyle = c.strokeStyle; c.lineWidth = mode === 'trace' ? 7 : mode === 'model' ? 7 : 9; c.setLineDash(mode === 'trace' ? [0.1, 13] : []);
     if (typeof s === 'string') c.stroke(new Path2D(s)); else { c.beginPath(); c.arc(s.dot[0], s.dot[1], mode === 'trace' ? 5 : 7, 0, 7); c.fill(); }
   }
   c.setLineDash([]);
@@ -117,10 +117,10 @@ function cursive(p, t, x, y0, mode) {
     const e = svgPath(G.strokes[0]); const len = e.getTotalLength();
     for (const q of len > 420 ? [0.12, 0.42, 0.72] : [0.16, 0.62]) { // šipky po směru tahu
       const a = e.getPointAtLength(len * q - 4); const b = e.getPointAtLength(len * q + 4); const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      c.save(); c.translate(b.x, b.y); c.rotate(ang); c.fillStyle = '#e8734a'; c.beginPath(); c.moveTo(15, 0); c.lineTo(-10, -13); c.lineTo(-10, 13); c.closePath(); c.fill(); c.restore();
+      c.save(); c.translate(b.x, b.y); c.rotate(ang); c.fillStyle = '#e8734a'; c.beginPath(); c.moveTo(12, 0); c.lineTo(-7, -9); c.lineTo(-7, 9); c.closePath(); c.fill(); c.restore();
     }
   }
-  if (mode !== 'plain') { c.fillStyle = GREEN; c.beginPath(); c.arc(+first[1], +first[2], mode === 'model' ? 13 : 10, 0, 7); c.fill(); }
+  if (mode !== 'plain') { c.fillStyle = GREEN; c.beginPath(); c.arc(+first[1], +first[2], mode === 'model' ? 8 : 10, 0, 7); c.fill(); }
   c.restore();
 }
 
@@ -162,12 +162,12 @@ export const SHEETS = [
       const known = writtenLetters(); const letters = [...new Set([...focus.filter((l) => CURSIVE[l]), ...shuffle(known)])].slice(0, 3);
       return async (p) => {
         await head(p, 'posypka', letters.every((l) => /\d/.test(l)) ? 'Psaní číslic' : 'Psací písmena', 'Začni u zelené tečky a jeď tužkou po směru šipky.', async (x, y) => { p.text('nejdřív písmenko obtáhni, potom ho zkus napsat samo.', x, y + 1.5, 4.6, { weight: 600 }); });
-        letters.forEach((l, k) => {
-          const w = widthOf(l) + 5; const y = 63 + k * (ROW * 3 + 4);
+        letters.forEach((l, k) => { // vlevo velký vzor se šipkami, vedle obtahování, pod ním psaní zpaměti
+          const w = widthOf(l) + 8; const y = 63 + k * (ROW * 3 + 4); const wide = 44; const c = p.c;
+          c.save(); c.translate(L, y); c.scale(2, 2); ruled(p, 0, 0, wide / 2 - 1); cursive(p, l, (wide / 2 - 1 - widthOf(l)) / 2, 0, 'model'); c.restore();
           for (const r of [0, 1, 2]) {
-            const y0 = y + r * ROW; ruled(p, y0); let x = L + 3;
-            if (!r) { cursive(p, l, x, y0, 'model'); x += w + 3; }
-            for (let n = 0; x + w < R; n++, x += w + (r === 2 ? 5 : 0)) cursive(p, l, x, y0, r === 0 || (r === 1 && n < 3) ? 'trace' : 'start');
+            const y0 = y + r * ROW; const from = r < 2 ? L + wide + 3 : L; ruled(p, y0, from); let x = from + 3;
+            for (let n = 0; x + w - 5 < R; n++, x += w) cursive(p, l, x, y0, r === 0 || (r === 1 && n < 2) ? 'trace' : 'start');
           }
         });
         p.text('Které písmenko se povedlo nejvíc? Namaluj k němu kytičku.', 105, 277, 4.4, { align: 'center', color: SOFT, weight: 600 }); p.text('Kouzelný ostrov', R, 289, 3, { align: 'right', color: SOFT, weight: 600 });
@@ -201,11 +201,12 @@ export const SHEETS = [
     } },
   { id: 'prvni-pismeno', subject: 'Čtení', name: 'Čím slovo začíná', about: 'První hláska podle obrázku.', ready: 'r-intro-1',
     make(focus) {
+      const ALSO = { voda: 'k', les: 's', cesta: 's', 'táta': 'mp', 'dům': 'bch', 'zajíc': 'k', 'ústa': 'p', 'štěně': 'p', 'květina': 't', autobus: 'b', 'růže': 'k', pila: 'n' }; // obrázku se dá říct i jinak: tohle písmeno se nenabídne
       const start = (w, l) => w.startsWith(l) && !(l === 'c' && w.startsWith('ch'));
       const known = knownLetters().length >= 8 ? knownLetters() : GROUPS.slice(0, 3).flat();
       const pool = known.flatMap((l) => [[LETTER_INFO[l].word, LETTER_INFO[l].pic], LETTER_INFO[l].try].filter(([w]) => start(w, l)).slice(-1).map(([w, e]) => [l, w, e]));
-      const { sample, items } = choose(pool, 8, focus, (x) => x[0]); const opts = (l) => shuffle([l, ...shuffle(known.filter((x) => x !== l && !(l + x === 'ií') && !['y', 'ě'].includes(x))).slice(0, 2)]);
-      const rows = items.map((x) => [...x, opts(x[0])]); const so = opts(sample[0]);
+      const { sample, items } = choose(pool, 8, focus, (x) => x[0]); const opts = ([l, w]) => shuffle([l, ...shuffle(known.filter((x) => x !== l && !['y', 'ě'].includes(x) && !ALSO[w]?.includes(x))).slice(0, 2)]);
+      const rows = items.map((x) => [...x, opts(x)]); const so = opts(sample);
       return async (p) => {
         await head(p, 'posypka', 'Čím slovo začíná', 'Řekni nahlas, co je na obrázku. Zakroužkuj první písmenko.', async (x, y) => { await p.pic(sample[2], x + 8, y, 15); so.forEach((l, k) => { p.text(l, x + 36 + k * 22, y + 3, 10, { align: 'center', font: READ }); if (l === sample[0]) loop(p, x + 36 + k * 22, y, 7, 7); }); });
         await grid(rows, 2, TOP, 50, async ([, , e, o], x, y) => { await p.pic(e, x + 44, y + 16, 30); o.forEach((l, k) => p.text(l, x + 20 + k * 24, y + 43, 12, { align: 'center', font: READ })); });
@@ -257,7 +258,7 @@ export const SHEETS = [
 
   { id: 'koralky', subject: 'Počítání', name: 'Korálky a čísla', about: 'Spočítat korálky a dokreslit je podle čísla.', ready: 'm-count-5',
     make(focus) {
-      const big = done('b-teen'); const top = big ? 19 : done('m-count-10') ? 10 : 5; const pool = range(big ? 11 : top === 10 ? 3 : 1, top);
+      const big = done('b-teen'); const top = big ? 19 : done('m-count-10') ? 10 : 5; const pool = range(big ? 11 : 1, top);
       const { sample, items } = choose([...pool, ...focus.filter((n) => +n > 0 && +n <= 20).map(Number)], top === 5 ? 4 : 8, focus); const count = items.slice(0, items.length / 2); const paint = items.slice(items.length / 2);
       const show = (p, n, x, y, r) => { if (n > 10) { tenBar(p, x, y, r); beads(p, x, y + r * 3, n - 10, 0, { r }); } else beads(p, x, y, n, 0, { r, per: 5 }); };
       return async (p) => {
@@ -289,7 +290,7 @@ export const SHEETS = [
     make(focus) {
       const n = parseInt(focus[0], 10) || (done('m-split-10') ? 10 : 5); const { sample, items } = choose(range(0, n), Math.min(8, n - 1));
       return async (p) => {
-        const row = (x, y, a, fill) => { for (let k = 0; k < n; k++) { const cx = x + 3 + k * 6.6 + (k >= 5 ? 2 : 0); bead(p, cx, y, 2.9, k < a ? RED : '#fff'); } sumLine(p, [n, '=', a, '+', '_'], x + (n > 5 ? 82 : 60), y + 3, 9, fill); };
+        const row = (x, y, a, fill) => { for (let k = 0; k < n; k++) { const cx = x + 3 + k * 6.6 + (k >= 5 ? 2 : 0); bead(p, cx, y, 2.9, k < a ? RED : fill ? BLUE : '#fff'); } sumLine(p, [n, '=', a, '+', '_'], x + (n > 5 ? 82 : 60), y + 3, 9, fill); };
         await head(p, 'kumula', `Rozklad čísla ${n}`, 'Růžové korálky už jsou. Vybarvi ostatní a napiš, kolik jich je.', async (x, y) => { row(x, y, sample, [n - sample]); });
         const step = (END - TOP) / items.length; items.forEach((a, k) => row(L + 14, TOP + 12 + k * step, a)); check(p, items.map((a) => `${n} = ${a} + ${n - a}`));
       };
@@ -318,7 +319,7 @@ export const SHEETS = [
       sample: (p, [a, b], x, y) => { beads(p, x, y - 5, 10, a - 10, { r: 2.2, gone: b }); sumLine(p, [a, '−', b, '=', '_'], x + 60, y + 3, 9, [a - b]); }, row: (p, [a, b], x, y) => { beads(p, x + 2, y, 10, a - 10, { r: 3 }); sumLine(p, [a, '−', b, '=', '_'], x + 3, y + 28, 10); sumLine(p, [a, '−', '_', '−', '_', '=', '_'], x + 3, y + 45, 7.6); } }) },
   { id: 'mince', subject: 'Počítání', name: 'Koruny', about: 'Kolik korun je v peněžence.', ready: 'k-coins-1',
     make() {
-      const COINS = [10, 5, 2, 1]; const purse = (max) => { let left = 4 + Math.floor(Math.random() * (max - 3)); const total = left; const out = []; for (const c of COINS) while (left >= c && out.length < 6) { out.push(c); left -= c; } return left ? purse(max) : { total, out }; };
+      const purse = (max) => { const coins = max > 10 ? [1, 2, 2, 5, 5, 10, 10] : [1, 1, 2, 2, 5, 5]; const out = shuffle(coins).slice(0, 2 + Math.floor(Math.random() * 3)).sort((a, b) => b - a); const total = out.reduce((a, b) => a + b, 0); return total > max ? purse(max) : { total, out }; };
       const max = done('k-pay-2') ? 20 : 10; const list = []; while (list.length < 7) { const x = purse(max); if (!list.some((y) => y.total === x.total)) list.push(x); } const [sample, ...items] = shuffle(list);
       const coins = (p, out, x, y, r) => out.reduce((cx, v) => { const q = r * (v >= 10 ? 1.1 : v === 5 ? 1.05 : v === 2 ? 0.95 : 0.88); p.dot(cx + q, y, q, v >= 10 ? '#ffe08a' : '#e6eaf2', INK, 0.45); p.text(String(v), cx + q, y + q * 0.28, q * 1.05, { align: 'center' }); p.text('Kč', cx + q, y + q * 0.75, q * 0.4, { align: 'center' }); return cx + q * 2 + 1.5; }, x);
       return async (p) => {
@@ -332,7 +333,7 @@ export const SHEETS = [
       const items = shuffle(STORIES[done('k-word-2') ? 20 : 10]).slice(0, 4);
       return async (p) => {
         await head(p, 'kumula', 'Slovní úlohy', 'Přečti příběh, nakresli si ho a napiš příklad.', async (x, y) => { p.text('Mám 3 mrkve a najdu 2.', x, y + 1.5, 4.6, { weight: 600 }); beads(p, x + 62, y - 2.4, 3, 2, { r: 2.4 }); sumLine(p, [3, '+', 2, '=', '_'], x + 94, y + 2.6, 7, [5]); });
-        await grid(items, 1, TOP + 6, (END - TOP) / 4, async ([t], x, y, k) => { p.text(`${k + 1}.`, x, y, 6); p.wrap(t, x + 9, y, 168, 6, { font: READ }); p.box(x + 1, y + 13, 104, 27, { r: 4, color: '#a9a2b5', lw: 0.35 }); sumLine(p, ['_', '_', '_', '=', '_'], x + 111, y + 30, 9); });
+        await grid(items, 1, TOP + 6, (END - TOP) / 4, async ([t], x, y, k) => { p.text(`${k + 1}.`, x, y, 6); p.wrap(t, x + 9, y, 168, 6, { font: READ }); p.box(x + 1, y + 13, 104, 27, { r: 4, color: '#a9a2b5', lw: 0.35 }); sumLine(p, ['_', 'o', '_', '=', '_'], x + 110, y + 29, 8.6); });
         check(p, items.map(([, a, b], k) => `${k + 1}. ${a} ${b > 0 ? '+' : '−'} ${Math.abs(b)} = ${a + b}`));
       };
     } },

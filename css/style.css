@@ -344,7 +344,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .ov-chip { padding: 2px 12px; border-radius: 999px; background: #f1eef5; font-weight: 700; }
 .ov-chip.sam { background: #dff3da; } .ov-chip.plete { background: #ffe3ef; } .ov-chip.dlouho { background: #fff0c9; }
 .ov-tip { font-size: 16px; margin-top: 4px; }
-.parent .ov-print { margin-top: 8px; font-size: 16px; }
+.ov-skill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .ov-text { flex: 1; min-width: 200px; }
+.parent .ov-print { font-size: 16px; }
 .ov-details summary, .sh-later summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
 .ov-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 16px; margin: 6px 0; }
 .ov-grid .sam { background: #dff3da; } .ov-grid .plete { background: #ffe3ef; } .ov-grid .roste { background: #eef4e2; }
