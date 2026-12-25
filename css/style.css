@@ -639,7 +639,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .stage:has(.kitchen, .gorge, .tale-view) { gap: 14px; padding-top: 0; padding-bottom: 0; }
 /* Na šířku je tlačítko dole vedle bubliny, aby na hru zbylo místo. */
 @media (min-width: 1000px) and (orientation: landscape) { .make-go { position: absolute; right: 22px; bottom: -100px; z-index: 6; font-size: 31px; padding: 18px 36px; }
-  .screen:has(.kitchen, .gorge, .tale-view) .bubble { max-width: 610px; } } }
+  .screen:has(.kitchen, .gorge, .tale-view) .bubble { max-width: 610px; } }
 @media (max-width: 999px) { .recipe.own { font-size: 21px; padding: 12px; } .recipe.own .recipe-lines { column-gap: 8px; } .recipe.own .recipe-lines > div { white-space: nowrap; } }
 
 /* Šířka jednoho dílku mostu; břehy zaberou zbytek. */
