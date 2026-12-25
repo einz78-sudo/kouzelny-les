@@ -31,19 +31,19 @@ export function sentence(node) {
 // --- Příkazové kartičky: přečti a udělej ---
 export function commandRound(stage, api, level = 1) {
   return new Promise((resolve) => {
-    const [text, targets] = pickNew(COMMANDS[level], ([t]) => `cm:${t}`);
-    let k = 0;
+    const [text, targets, anyOrder] = pickNew(COMMANDS[level], ([t]) => `cm:${t}`);
+    let left = [...targets];
     api.say('Přečti kartičku a udělej, co se v ní píše.');
     stage.append(readCard(text, level === 1 ? 56 : 44, false));
     const items = shuffle(BOARD); const buttons = items.map((o) => {
       const c = h('button.card.emoji', o);
       c.addEventListener('click', async () => {
         if (c.classList.contains('ok')) return;
-        if (o === targets[k]) {
-          c.classList.add('ok'); sfx.pop(); k++;
-          if (k === targets.length) { await api.ok(`cm:${text}`, null, text); resolve(); }
+        if (anyOrder ? left.includes(o) : o === left[0]) {
+          c.classList.add('ok'); sfx.pop(); left = left.filter((x) => x !== o);
+          if (!left.length) { await api.ok(`cm:${text}`, null, text); resolve(); }
         } else { wiggle(c); api.miss(null, 'Mňau, přečti kartičku ještě jednou.', {
-          restart: () => { k = 0; buttons.forEach((b) => b.classList.remove('ok', 'shining')); }, hint: () => shine(buttons[items.indexOf(targets[k])]),
+          restart: () => { left = [...targets]; buttons.forEach((b) => b.classList.remove('ok', 'shining')); }, hint: () => shine(buttons[items.indexOf(left[0])]),
         }); }
       });
       return c;

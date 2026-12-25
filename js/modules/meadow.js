@@ -56,7 +56,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
       selected = p.id; [...field.querySelectorAll('.meadow-pet')].forEach((e) => e.classList.toggle('sel', e === el));
       sfx.tap(); cheer(el.firstChild); floatUp(el, '💗');
       if (rec.petted !== today()) { rec.petted = today(); petLove(p.id, 1); setRich(el.querySelector('.love'), hearts(Math.ceil(rec.love / 3))); }
-      speak([pick(HAPPY), 'Já jsem', `${p.name}.`], 'narrator');
+      speak([pick(/a$/.test(p.name.split(' ')[0]) ? HAPPY.filter((x) => x !== 'Mám tě rád!') : HAPPY), 'Já jsem', `${p.name}.`], 'narrator');
       renderTray();
     });
     if (p.id === selected) el.classList.add('sel');
@@ -103,7 +103,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
         });
         tray.append(card);
       }
-      tray.append(h('div.pet-info', h('b', p.name), h('span', `Láska: ${hearts(Math.ceil((rec.love || 0) / 3))}`), h('span', `Zachráněn ${p.why}`), h('span', grown(p) ? '⭐ Už je velký!' : '🍼 Mládě. Vyroste, až se otevře další kapitola lesa.')));
+      tray.append(h('div.pet-info', h('b', p.name), h('span', `Láska: ${hearts(Math.ceil((rec.love || 0) / 3))}`), h('span', `Odměna ${p.why}`), h('span', grown(p) ? '⭐ Už vyrostlo!' : '🍼 Mládě. Vyroste, až se otevře další kapitola lesa.')));
     } else if (tab === 'hats') {
       if (!p) { tray.append(h('div.empty', 'Až zachráníš první zvířátko, můžeš mu tady vyrobit ozdobu.')); return; }
       s.hats ||= [];

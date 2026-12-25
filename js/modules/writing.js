@@ -137,14 +137,14 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
 
     const ctx = ink.getContext('2d');
     const fit = () => {
-      const r = box.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+      const r = ink.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
       ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     requestAnimationFrame(fit);
 
     // Převod bodu na obrazovce na souřadnice písmene
     const toLetter = (e) => {
-      const r = box.getBoundingClientRect();
+      const r = ink.getBoundingClientRect(); // vnitřek bez rámečku: podle něj se kreslí cestička i inkoust
       const vbWidth = vbW + extra * 2;
       const scale = Math.min(r.width / vbWidth, r.height / vbH);
       const ox = (r.width - vbWidth * scale) / 2; const oy = (r.height - vbH * scale) / 2;
@@ -179,7 +179,7 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
     ink.addEventListener('pointermove', (e) => {
       if (!drawing) return;
       const s = strokes[si];
-      const r = box.getBoundingClientRect();
+      const r = ink.getBoundingClientRect();
       ctx.strokeStyle = 'rgba(63,111,216,.55)'; ctx.lineWidth = mode === 'finger' ? 18 : 8; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(last[0] - r.left, last[1] - r.top); ctx.lineTo(e.clientX - r.left, e.clientY - r.top); ctx.stroke();
       last = [e.clientX, e.clientY];
@@ -201,7 +201,8 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
       }
       if (idx >= s.pts.length - 2) { drawing = false; strokeDone(); }
     });
-    const up = () => { if (drawing) { drawing = false; placeStart(); } };
+    // Kdo zvedne tužku těsně před koncem, má tah dopsaný.
+    const up = () => { if (!drawing) return; drawing = false; const n = strokes[si].pts.length; if (n > 12 && idx >= n - 4) strokeDone(); else placeStart(); };
     ink.addEventListener('pointerup', up);
     ink.addEventListener('pointercancel', up);
 

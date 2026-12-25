@@ -473,7 +473,7 @@ export async function parentScreen() {
   content.append(h('h2', 'Přehled'), h('div.panel',
     h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnes hrála ${fmt(playedToday())}`),
     h('div', `Zachránění mazlíčci: ${Object.keys(s.pets || {}).length} z ${PETS.length} · Strážci: ${s.bosses.length}`),
-    h('div', ...Object.values(AREAS).map((a) => h('div', `${a.subject}: ${areaProgress(a.id)}`)))));
+    h('div', ...Object.values(AREAS).map((a) => h('div', `${a.name} (${a.subject.toLowerCase()}): ${areaProgress(a.id)}`)))));
 
   // Čas po dnech
   const days = [];

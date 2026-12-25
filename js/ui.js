@@ -41,6 +41,7 @@ export function show(screen) {
   a.replaceChildren(screen);
 }
 
+const sentenceCase = (t) => t.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 // Průvodce (Posypka/Kumula) s bublinou. Vrací objekt s metodou say().
 export function guide(who) {
   const avatar = h('div.avatar', doll(who, who === 'posypka' ? 'sedi' : 'stoji'));
@@ -53,8 +54,9 @@ export function guide(who) {
   avatar.addEventListener('click', () => { cheer(avatar); speak(last, who); });
   return {
     el,
-    say(t, { silent = false, show: visible = true, slow } = {}) {
-      last = t; text.textContent = personalize(joinParts(t)); bubble.style.visibility = visible ? 'visible' : 'hidden';
+    // hide = kousek, který se jen řekne a v bublině se neukáže (slovo, které má dítě napsat nebo složit samo)
+    say(t, { silent = false, show: visible = true, slow, hide } = {}) {
+      last = t; text.textContent = sentenceCase(personalize(joinParts(hide ? [t].flat().map((p) => (p === hide ? '…' : p)) : t))); bubble.style.visibility = visible ? 'visible' : 'hidden';
       return silent ? Promise.resolve() : speak(t, who, slow);
     },
     cheer: () => cheer(avatar),
