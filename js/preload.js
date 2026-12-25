@@ -7,7 +7,7 @@ const poses = (re) => Object.keys(POSES).filter((k) => re.test(POSES[k].src)).ma
 // Pořadí, v jakém je dítě nejspíš uvidí.
 const next = () => [...new Set([
   'img/ostrov.webp', ...les('mapa-podzim'), ...poses(/postavy|bibi/), ...les(...['reading', 'writing', 'math'].map((a) => a + wide()), 'pokoj-domecek', 'pokoj-domecek-steny'),
-  ...['postel', 'gauc', 'stojan', 'divadlo', 'medvidek', 'klavir', 'zidlicka'].map((v) => `img/veci/${v}.webp`), ...les('paloucek-louka', 'paloucek-stran', 'paloucek-rybnik', 'paloucek-lesik', 'paloucek-zima'), ...poses(/zviratka/),
+  ...['postel', 'gauc', 'stojan', 'divadlo', 'medvidek', 'klavir', 'zidlicka', 'radio', 'akvarium', 'lampicka', 'vlacek'].map((v) => `img/veci/${v}.webp`), ...les('paloucek-louka', 'paloucek-stran', 'paloucek-rybnik', 'paloucek-lesik', 'paloucek-zima'), ...poses(/zviratka|straznici/),
 ])];
 const kept = []; // ať je prohlížeč hned nezahodí
 const load = (src) => new Promise((ok) => { const i = new Image(); i.fetchPriority = 'low'; i.onload = i.onerror = ok; i.src = src; kept.push(i); });

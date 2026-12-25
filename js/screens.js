@@ -1,4 +1,4 @@
-import { puppet, doll } from './puppet.js';
+import { puppet, doll, petDoll, guardMoves } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
@@ -58,7 +58,7 @@ function areaProgress(id) {
 }
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
-  skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [905, 700, 1], brucoun: [1130, 850, 1],
+  skritek: [70, 905, 1], zmatlik: [262, 955, 1], chobotnicka: [985, 742, 1], brucoun: [1130, 850, 1],
   prehazal: [125, 655, 2], mlsalek: [1010, 760, 2], mostnik: [440, 900, 2],
   drak: [125, 655, 3], ficak: [1010, 760, 3], straka: [1400, 850, 3],
 };
@@ -77,9 +77,11 @@ export function mapScreen(chapter, hint) {
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
   const here = last && last.chapter === chapter ? s.lastArea : 'house';
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends, napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
+  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
   const scene = h('div.scene', { html: forest });
   scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
+  const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112 };
+  scene.querySelector('.forest-folk').prepend(...friends.filter(([b]) => guardMoves(b)).map(([b, x, y]) => { const d = petDoll(b); d.style.cssText = `left:${x / 16}%;top:${(y + 10) / 10}%;width:${BIG[b] / 16}%`; return d; }));
   scene.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-locked]');
     if (lk) {

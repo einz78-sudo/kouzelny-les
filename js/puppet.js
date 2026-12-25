@@ -39,8 +39,8 @@ export const POSES = {
     [0.46, 0.26, 0.46, 0.3, 0.46, 0.5, 2.8, 1, 0, 'head']] },
   'bibi-skace': { src: 'img/bibi/skace.webp', hop: 1, parts: [
     [0.5, 0.18, 0.3, 0.24, 0.5, 0.38, 3.4, 2.2, 0, 'head'], [0.07, 0.17, 0.14, 0.18, 0.26, 0.4, 8, 4, 0, 'arm'], [0.92, 0.24, 0.15, 0.14, 0.7, 0.42, -8, 4, 0, 'arm'], [0.8, 0.75, 0.16, 0.1, 0.62, 0.7, 6, 3, 1]] },
-  'bibi-premysli': { src: 'img/bibi/premysli.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.452, 0.298, 0.064, 0.044], [0.7, 0.25, 0.055, 0.042]], parts: [
-    [0.48, 0.24, 0.46, 0.3, 0.52, 0.5, 2.4, 0.9, 0, 'head']] },
+  'bibi-premysli': { src: 'img/bibi/premysli-stoji.webp', lid: '#f6cfae', lash: '#5a3425', eyes: [[0.476, 0.226, 0.058, 0.03], [0.732, 0.198, 0.05, 0.03]], parts: [
+    [0.52, 0.2, 0.52, 0.24, 0.52, 0.38, 2.4, 0.9, 0, 'head']] },
   'bibi-spi': { src: 'img/bibi/spi.webp', slow: 1, deep: 1, parts: [] },
   rostlina1: { src: 'img/rostlina-1.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.9, 0, 'arm']] },
   rostlina2: { src: 'img/rostlina-2.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.8, 2, 'arm']] },
@@ -70,6 +70,17 @@ const PET = {
   olinka: [[0.357, 0.373, 0.631, 0.379], [0.046, 0.046], [[0.5, 0.28, 0.52, 0.3, 0.5, 0.56, 3, 1, 0, 'head'], [0.09, 0.33, 0.12, 0.09, 0.22, 0.27, 7, 1.7, 0], [0.91, 0.33, 0.12, 0.09, 0.78, 0.27, -7, 1.7, 0]]],
   gabinka: [[0.279, 0.308, 0.595, 0.328], [0.064, 0.05], [[0.42, 0.26, 0.52, 0.32, 0.42, 0.74, 3, 0.9, 0, 'head'], [0.94, 0.72, 0.09, 0.15, 0.86, 0.84, 10, 2.1, 0]]],
 };
+// Strážci: stejný zápis, obrázek je čtverec.
+const GUARD = {
+  skritek: [[0.447, 0.355, 0.595, 0.333], [0.03, 0.036], [[0.5, 0.3, 0.34, 0.34, 0.53, 0.6, 3, 1, 0, 'head'], [0.2, 0.56, 0.16, 0.11, 0.35, 0.64, 7, 1.7, 0, 'arm'], [0.83, 0.5, 0.14, 0.13, 0.69, 0.6, -7, 1.7, 0, 'arm'], [0.17, 0.22, 0.09, 0.09, 0.27, 0.19, 9, 2.1, 1]]],
+  zmatlik: [[0.378, 0.43, 0.5, 0.427], [0.02, 0.026], [[0.43, 0.27, 0.32, 0.32, 0.45, 0.6, 2.8, 0.9, 0, 'head'], [0.76, 0.5, 0.1, 0.5, 0.66, 0.66, 3, 1.4, 0, 'arm']]],
+  chobotnicka: [[0.4, 0.458, 0.612, 0.478], [0.04, 0.046], [[0.56, 0.36, 0.3, 0.32, 0.55, 0.7, 3, 1.1, 0, 'head'], [0.14, 0.5, 0.14, 0.36, 0.32, 0.72, 5, 1.6, 0, 'arm'], [0.93, 0.6, 0.12, 0.28, 0.76, 0.74, -6, 1.6, 1, 'arm'], [0.38, 0.88, 0.12, 0.1, 0.46, 0.78, 5, 1.9, 2]]],
+  brucoun: [[0.387, 0.265, 0.56, 0.25], [0.026, 0.032], [[0.43, 0.2, 0.32, 0.26, 0.45, 0.47, 3, 0.9, 0, 'head'], [0.86, 0.86, 0.12, 0.14, 0.68, 0.9, 5, 1.3, 0]]],
+  prehazal: [[0.342, 0.362, 0.468, 0.365], [0.032, 0.04], [[0.45, 0.24, 0.32, 0.3, 0.46, 0.5, 3.2, 1.2, 0, 'head'], [0.17, 0.42, 0.08, 0.16, 0.3, 0.52, 7, 6, 0, 'arm'], [0.8, 0.46, 0.16, 0.24, 0.6, 0.54, -7, 6, 0, 'arm']]],
+};
+export const guardMoves = (id) => id in GUARD;
+const LID = { skritek: '#eaa88a', zmatlik: '#f0b898', prehazal: '#f7c3a2' }; // u ostatních z kůže nad okem
+for (const [id, [[x1, y1, x2, y2], [rx, ry], parts]] of Object.entries(GUARD)) POSES[id] = { lid: LID[id], src: `img/straznici/${id}.webp`, lash: '#4a3226', eyes: [[x1, y1, rx, ry], [x2, y2, rx, ry]], parts };
 for (const [id, [[x1, y1, x2, y2], [rx, ry], parts, hop]] of Object.entries(PET)) {
   POSES[id] = { src: `img/zviratka/${id}.webp`, lash: '#4a3226', eyes: [[x1, y1, rx, ry], [x2, y2, rx, ry]], parts, hop };
   POSES[`${id}-spi`] = { src: `img/zviratka/${id}-spi.webp`, slow: 1, deep: 1, parts: [] };
@@ -200,7 +211,7 @@ export function puppet(first, alt = '') {
 const DOLL = {
   posypka: { stoji: ['posypka-stoji', 0.84, 0.02], sedi: ['posypka', 0.84, 0.05], raduje: ['posypka-skace', 0.86, 0.04], premysli: ['posypka-premysli', 0.84, -0.03], spi: ['posypka-spi', 0.5, 0] },
   kumula: { stoji: ['kumula-stoji', 0.94, 0], sedi: ['kumula', 0.9, 0.04], raduje: ['kumula-leti', 0.9, 0], premysli: ['kumula-premysli', 0.92, 0], spi: ['kumula-spi', 0.66, 0] },
-  holka: { stoji: ['bibi', 0.9, 0.04], sedi: ['bibi-sedi', 0.66, 0], raduje: ['bibi-skace', 0.94, 0], premysli: ['bibi-premysli', 0.72, 0], spi: ['bibi-spi', 0.4, 0] },
+  holka: { stoji: ['bibi', 0.9, 0.04], sedi: ['bibi-sedi', 0.66, 0], raduje: ['bibi-skace', 0.94, 0], premysli: ['bibi-premysli', 0.9, 0], spi: ['bibi-spi', 0.4, 0] },
 };
 export const charUrl = (who, mood = 'stoji') => POSES[DOLL[who][mood][0]].src;
 // Prvek .doll: mood(nálada) změní pózu natrvalo, react() je chvilka radosti (volá ji cheer() v js/ui.js).
