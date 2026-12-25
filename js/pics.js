@@ -183,8 +183,9 @@ const SETS = { pet: PET, boss: BOSS, item: ITEM, hat: HAT, food: FOOD, part: PAR
 const cache = {};
 // Malované obrázky z archů (tools/vystrihat.py): zvířátka a věci do domečku. Ostatní se kreslí kódem.
 const PAINTED = new Set(['kyticka', 'kvetinac', 'obrazek', 'medvidek', 'susenky', 'balonky', 'kniha', 'zidlicka', 'gauc', 'dort', 'muffin', 'masle', 'drahokam', 'stojan', 'klavir', 'postel', 'divadlo', 'kostky', 'jednorozec', 'kocicka', 'duha', 'radio', 'akvarium', 'lampicka', 'lucerna', 'bublifuk', 'vlacek', 'krb', 'palanda', 'kreslo', 'stromecek', 'kakao', 'kytara', 'darek', 'snezitko', 'pernicek', 'svicka', 'sova']);
-const GUARDS = new Set(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik']); // malovaní strážci
-const file = (set, id) => (set === 'boss' && GUARDS.has(id) ? `img/straznici/${id}.webp` : set === 'pet' ? `img/zviratka/${id}.webp` : set === 'item' && PAINTED.has(id) ? `img/veci/${id}.webp` : set === 'part' && /^(postel|divadlo|palanda|kreslo)-|^ohen$/.test(id) ? `img/veci/${id.split('-')[0]}.webp` : '');
+// Malovaní strážci: klíč (je i v uloženém postupu, proto se nemění) a jejich obrázek.
+export const GUARDS = { skritek: 'skritek-podzim', zmatlik: 'zmatlik-listi', chobotnicka: 'vydra', brucoun: 'brucoun', prehazal: 'trpaslik', mlsalek: 'mlsalek-sala', mostnik: 'mostnik-cepice' };
+const file = (set, id) => (set === 'boss' && GUARDS[id] ? `img/straznici/${GUARDS[id]}.webp` : set === 'pet' ? `img/zviratka/${id}.webp` : set === 'item' && PAINTED.has(id) ? `img/veci/${id}.webp` : set === 'part' && /^(postel|divadlo|palanda|kreslo)-|^ohen$/.test(id) ? `img/veci/${id.split('-')[0]}.webp` : '');
 // Obrázek jako adresa: picUrl('pet', 'leo'). Kreslí se až ve chvíli, kdy je potřeba.
 export const picUrl = (set, id) => file(set, id) || (cache[`${set}-${id}`] ||= still(draw('0 -8 200 200', SETS[set][id], 'width="400" height="400"')));
 // Zvířátko, m = 'sleep' spí.

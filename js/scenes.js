@@ -157,7 +157,7 @@ export function forestHtml({ season = 'autumn', places, pets, friends, napping =
     friends.map(([e, x, y]) => shadow(x, y + 8, 40, 10) + `<image href="${picUrl('boss', e)}" x="${x - 54}" y="${y - 98}" width="108" height="108" class="critter"/>`).join('') +
     '', 'class="forest-live" preserveAspectRatio="xMidYMid slice"');
   const air = (H.smoke ? smoke(...H.smoke) : season === 'autumn' ? smoke(H.x + 82, H.y - 310) : '') +
-    places.filter((pl) => P[pl.id].wheel).map((pl) => { const [x, y, d] = P[pl.id].wheel; return sprite('img/veci/kolo.webp', x - d / 2, y - d / 2, d, 'wheel'); }).join('') +
+    places.filter((pl) => P[pl.id].wheel && !pl.locked).map((pl) => { const [x, y, d] = P[pl.id].wheel; return sprite('img/veci/kolo.webp', x - d / 2, y - d / 2, d, 'wheel'); }).join('') +
     mine.map((e, k) => sprite(picUrl('pet', e), M.x - 142 + k * 66, M.y + (M.py ?? (painted ? -196 : -104)) + (k % 2) * (M.py ? 14 : painted ? 44 : -12), 86, 'critter', `animation-delay:${k * 0.5}s`)).join('') +
     Array.from({ length: 14 }, (_, i) => sprite(iconUrl(S.fall[i % 2]), (i * 211) % 1600, -60, 34 + (i % 3) * 9, 'falling', `animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5)}s`)).join('');
   return `<div class="forest ${season}"><img class="forest-bg" alt="" draggable="false" src="${landscape(season, places.map((p) => p.id))}">${live}<div class="forest-air">${air}</div><div class="forest-folk"></div></div>`;

@@ -81,7 +81,7 @@ export function orderRound(stage, api) {
       return c;
     });
     stage.append(h('div.pic', pic), h('div.slots', ...slots), h('div.row.tiles', ...buttons));
-    api.say('Šotek rozházel slova. Slož z nich větu k obrázku.');
+    api.say('Trpaslík rozházel slova. Slož z nich větu k obrázku.');
   });
 }
 export function order(node) {
