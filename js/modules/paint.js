@@ -1,0 +1,266 @@
+// Malovací editor Kouzelné galerie: pastelka, štětec, guma, krok zpět a vpřed, ukládá se sám.
+// Obrázek má pořád stejnou velikost (W × H), ať je iPad na výšku, nebo na šířku.
+// Tah se kreslí na průhlednou vrstvu nad papírem a teprve hotový se na papír otiskne. Díky tomu jde vrátit
+// (schová se jen kousek papíru pod tahem) a dlaň, která se dotkla dřív než tužka, nic nepokazí.
+import { h, show } from '../ui.js';
+import { S } from '../state.js';
+import { sfx, stop } from '../speech.js';
+import { nav } from '../nav.js';
+import { draw, vol, line, box } from '../art.js';
+import { savePic, getPic } from '../pictures.js';
+import { overpaint, putAway } from '../mixing.js';
+
+export const W = 2048; export const H = 1536;
+const PAPER = '#fffdf8';
+export const COLORS = [
+  ['#e8392f', 'červená'], ['#ff8a2b', 'oranžová'], ['#ffd428', 'žlutá'], ['#8ccf3f', 'světle zelená'], ['#2f9a4b', 'zelená'], ['#6fcdf2', 'světle modrá'],
+  ['#3180e4', 'modrá'], ['#8a55cf', 'fialová'], ['#ff7eb0', 'růžová'], ['#f3bf94', 'tělová'], ['#8a5632', 'hnědá'], ['#2a2233', 'černá'],
+];
+// Velikosti = poloměr stopy na papíře (W = 2048).
+const TOOLS = {
+  pastelka: { name: 'Pastelka', sizes: [6, 11, 19] },
+  stetec: { name: 'Štětec', sizes: [12, 26, 54] },
+  guma: { name: 'Guma', sizes: [18, 42, 90] },
+};
+const STEPS = 30; const STEP_BYTES = 160e6; // kolik kroků zpět a kolik nejvýš zaberou v paměti
+const SAVE_AFTER = 1500; // ms klidu, než se obrázek uloží
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, k) => a + (b - a) * k;
+
+// Jak moc tužka leží: 0 = drží se jako při psaní, 1 = stínuje se bokem hrotu. Prst a myš jsou vždy 0.
+export function flatness(e) {
+  if (e.pointerType !== 'pen') return 0;
+  let alt = e.altitudeAngle;
+  if (typeof alt !== 'number') {
+    const tx = Math.tan(((e.tiltX || 0) * Math.PI) / 180); const ty = Math.tan(((e.tiltY || 0) * Math.PI) / 180);
+    alt = Math.atan2(1, Math.hypot(tx, ty));
+  }
+  return clamp((0.78 - alt) / 0.42);
+}
+
+// Zrno papíru: pastelka chytá jen na vyvýšených místech, proto prosvítá. Dlaždice drží na místě, takže se vrstvy skládají na sebe.
+let grainTile = null; const patterns = new Map();
+function grain(color) {
+  if (patterns.has(color)) return patterns.get(color);
+  const N = 256;
+  if (!grainTile) {
+    let v = Float32Array.from({ length: N * N }, () => Math.random());
+    const at = (a, x, y) => a[((y + N) % N) * N + ((x + N) % N)];
+    const soft = v.map((_, i) => { const x = i % N; const y = (i / N) | 0; let s = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) s += at(v, x + a, y + b); return s / 9; });
+    const img = new ImageData(N, N);
+    for (let i = 0; i < N * N; i++) img.data[i * 4 + 3] = 255 * clamp((soft[i] * 0.8 + v[i] * 0.2 - 0.31) / 0.2, 0.1, 1);
+    grainTile = h('canvas', { width: N, height: N }); grainTile.getContext('2d').putImageData(img, 0, 0);
+  }
+  const c = h('canvas', { width: N, height: N }); const x = c.getContext('2d');
+  x.drawImage(grainTile, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, N, N);
+  const p = x.createPattern(c, 'repeat'); patterns.set(color, p); return p;
+}
+
+// Jeden tah. add() přidává body, stopa se klade po hladké křivce mezi nimi.
+class Stroke {
+  constructor(ctx, tool, color, size) {
+    Object.assign(this, { ctx, tool, color, size, speed: 0, len: 0, flat: 0, left: 0, box: [W, H, 0, 0], fresh: [W, H, 0, 0], width: size });
+    if (tool === 'stetec') this.hairs = Array.from({ length: 9 }, (_, i) => ({ o: (i - 4) / 4.8 + (Math.random() - 0.5) * 0.14, light: Math.random() > 0.45, a: 0.08 + Math.random() * 0.12 }));
+  }
+  add(x, y, t, flat) {
+    const p = { x, y, t, flat };
+    if (!this.last) { this.first = this.last = this.mid = p; this.flat = flat; this.width = this.radius(); this.dab(x, y, this.width); return; }
+    const d = Math.hypot(x - this.last.x, y - this.last.y); if (d < 1.2) return;
+    const v = d / Math.max(4, t - this.last.t); // Pencil posílá body po 4 ms
+    this.speed = mix(this.speed, v, v > this.speed ? 0.35 : 0.1); // zpomalení na konci tahu nemá udělat kuličku
+    this.flat = mix(this.flat, flat, 0.3);
+    const m = { x: (this.last.x + x) / 2, y: (this.last.y + y) / 2 };
+    this.curve(this.mid, this.last, m); this.mid = m; this.last = p;
+  }
+  end() {
+    if (!this.last) return;
+    if (this.len < 2) this.dab(this.last.x, this.last.y, this.size); // ťuknutí = tečka
+    else this.curve(this.mid, this.mid, this.last, this.tool === 'stetec' ? 0.7 : 1);
+  }
+  // Bez tlaku: pomalý tah je silnější, rychlý tenčí, položená tužka stopu rozšíří.
+  radius(k = 1) {
+    const fast = clamp(this.speed / 7);
+    if (this.tool === 'guma') return this.size;
+    if (this.tool === 'pastelka') return this.size * (1.12 - 0.4 * fast) * (1 + 4.5 * this.flat);
+    return this.size * (1.2 - 0.62 * fast) * (1 + 0.5 * this.flat) * k * clamp(0.45 + this.len / (this.size * 5), 0.45, 1);
+  }
+  curve(a, c, b, endK = 1) {
+    const L = Math.hypot(c.x - a.x, c.y - a.y) + Math.hypot(b.x - c.x, b.y - c.y); if (!L) return;
+    const goal = this.radius(endK); const from = this.width; let px = a.x; let py = a.y;
+    const n = Math.max(1, Math.ceil(L / Math.max(1.5, Math.min(from, goal) * 0.12)));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n; const x = (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t * t * b.x; const y = (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t * t * b.y;
+      const d = Math.hypot(x - px, y - py); this.len += d; this.left -= d; this.width = mix(from, goal, t);
+      if (this.left <= 0) { this.dab(x, y, this.width); this.left = Math.max(1.5, this.width * (this.tool === 'pastelka' ? 0.3 : 0.12)); }
+      if (this.hairs && d) this.bristles(px, py, x, y, d);
+      px = x; py = y;
+    }
+  }
+  dab(x, y, r) {
+    const c = this.ctx; const e = r * 1.1 + 3;
+    for (const b of [this.box, this.fresh]) { b[0] = Math.min(b[0], x - e); b[1] = Math.min(b[1], y - e); b[2] = Math.max(b[2], x + e); b[3] = Math.max(b[3], y + e); }
+    c.beginPath();
+    if (this.tool === 'pastelka') {
+      c.globalAlpha = (0.5 - 0.16 * clamp(this.speed / 7)) * (1 - 0.72 * this.flat); c.fillStyle = grain(this.color);
+      const j = r * 0.12; c.arc(x + (Math.random() - 0.5) * j, y + (Math.random() - 0.5) * j, r * (0.9 + Math.random() * 0.15), 0, 7);
+    } else {
+      c.globalAlpha = 1; c.fillStyle = this.tool === 'guma' ? PAPER : this.color; if (this.hairs) c.globalCompositeOperation = 'destination-over'; c.arc(x, y, r, 0, 7);
+    }
+    c.fill(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    if (!this.hairs) this.width = r;
+  }
+  bristles(ax, ay, bx, by, d) { // stopy štětin
+    const c = this.ctx; const nx = -(by - ay) / d; const ny = (bx - ax) / d; const r = this.width;
+    this.nx = mix(this.nx ?? nx, nx, 0.2); this.ny = mix(this.ny ?? ny, ny, 0.2);
+    c.globalCompositeOperation = 'source-atop'; c.lineWidth = Math.max(1, r * 0.09); c.lineCap = 'butt';
+    for (const q of this.hairs) {
+      const ox = this.nx * q.o * r; const oy = this.ny * q.o * r; const to = [bx + ox, by + oy];
+      if (q.at) { c.globalAlpha = q.a; c.strokeStyle = q.light ? '#fff' : '#2b1a3a'; c.beginPath(); c.moveTo(...q.at); c.lineTo(...to); c.stroke(); }
+      q.at = to;
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+}
+
+const ICON = {
+  pastelka: (c) => draw('0 0 100 100', () => `<g transform="rotate(38 50 50)">${vol('M34 -4H66V62L50 94L34 62Z', c, { w: 7 })}${vol('M34 62Q42 56 50 62Q58 56 66 62L50 94Z', '#f6d7a8', { w: 4 })}<path d="M44.5 83L50 94L55.5 83Q50 80 44.5 83Z" fill="${c}" stroke="#2a2233" stroke-width="3"/>${line('M50 0V56', '#fff', 3, 0.45)}</g>`),
+  stetec: (c) => draw('0 0 100 100', () => `<g transform="rotate(38 50 50)">${vol('M44 -14H56L58 40H42Z', '#c98a55', { w: 4 })}${vol('M38 38H62V56H38Z', '#c9d2de', { w: 4 })}${vol('M37 56H63Q72 76 50 100Q28 76 37 56Z', c, { w: 6 })}</g>`),
+  guma: () => draw('0 0 100 100', () => `<g transform="rotate(-24 50 50)">${vol(box(10, 32, 80, 40, 9), '#ff9dbd', { w: 7 })}${vol(box(44, 32, 46, 40, 7), '#5c8fe6', { w: 6 })}</g>`),
+};
+const arrow = (flip) => draw('0 0 100 100', () => `<g${flip ? ' transform="translate(100 0) scale(-1 1)"' : ''}>${line('M26 42H60Q82 42 82 62T60 82H40', '#5b3a52', 13)}<path d="M36 16L8 42L36 68Z" fill="#5b3a52" stroke="#5b3a52" stroke-width="6" stroke-linejoin="round"/></g>`);
+
+let mine = { tool: 'pastelka', color: COLORS[6][0], size: 1 }; // co měla Bibi naposledy v ruce
+
+// id = rozdělaný obrázek, page = omalovánka pro nový (js/gallery.js: PAGES)
+export async function paintScreen(id = null, page = null) {
+  stop();
+  const old = id ? await getPic(id).catch(() => null) : null;
+  const pic = old ? { ...old } : { id: `o${Date.now()}`, made: Date.now(), page };
+
+  const paper = h('canvas.pt-base', { width: W, height: H }); const wet = h('canvas.pt-wet', { width: W, height: H });
+  const base = paper.getContext('2d'); const live = wet.getContext('2d'); 
+  // Pastelka: wet je jen stopa, mixed je papír celý přetřený vybranou barvou (už smíchanou s tím, co je pod ní) a shown ukazuje mixed tam, kde je stopa.
+  const shown = h('canvas.pt-wet', { width: W, height: H }); const show2 = shown.getContext('2d'); const mixed = h('canvas', { width: W, height: H }); const mix2 = mixed.getContext('2d'); let mixedFor = '';
+  function prepare() { if (mine.tool === 'pastelka' && mixedFor !== mine.color && mixed.width) { overpaint(paper, mix2, mine.color); mixedFor = mine.color; } }
+  function reveal() {
+    if (stroke?.tool !== 'pastelka') return; const [x1, y1, x2, y2] = stroke.fresh; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
+    stroke.fresh = [W, H, 0, 0]; if (w <= 0 || ht <= 0) return;
+    show2.save(); show2.beginPath(); show2.rect(x, y, w, ht); show2.clip(); show2.clearRect(x, y, w, ht); show2.drawImage(wet, x, y, w, ht, x, y, w, ht);
+    show2.globalCompositeOperation = 'source-in'; show2.drawImage(mixed, x, y, w, ht, x, y, w, ht); show2.restore();
+  }
+  // Obrysy omalovánky leží navrch, takže je nejde zamalovat ani vygumovat.
+  const outline = pic.page ? h('img.pt-lines', { src: `img/omalovanky/${pic.page}.webp`, alt: '', draggable: 'false' }) : null;
+  base.fillStyle = PAPER; base.fillRect(0, 0, W, H);
+  const sheet = h('div.pt-sheet', paper, wet, shown, outline); const desk = h('div.pt-desk', sheet);
+
+  // ---- Nástroje ----
+  const btn = (label, html, onclick, cls = '') => h(`button.pt-btn${cls}`, { 'aria-label': label, title: label, html, onclick });
+  const tools = Object.keys(TOOLS).map((t) => btn(TOOLS[t].name, '', () => { mine.tool = t; sfx.tap(); paintUi(); }, '.pt-tool'));
+  const sizes = [0, 1, 2].map((n) => btn(['Tenká', 'Střední', 'Silná'][n], '<i></i>', () => { mine.size = n; sfx.tap(); paintUi(); }, '.pt-size'));
+  const inks = COLORS.map(([c, name]) => h('button.pt-ink', { 'aria-label': name, title: name, style: `--c:${c}`, onclick: () => { mine.color = c; if (mine.tool === 'guma') mine.tool = lastInk; sfx.tap(); paintUi(); } }));
+  const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
+  const done = btn('Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
+  let lastInk = mine.tool === 'guma' ? 'pastelka' : mine.tool;
+  function paintUi() {
+    if (mine.tool !== 'guma') lastInk = mine.tool;
+    Object.keys(TOOLS).forEach((t, k) => { tools[k].innerHTML = ICON[t](mine.color).replaceAll('#2a2233', '#5b3a52'); tools[k].classList.toggle('on', t === mine.tool); });
+    sizes.forEach((b, n) => { b.classList.toggle('on', n === mine.size); b.style.setProperty('--d', `${[22, 42, 68][n]}%`); b.style.setProperty('--c', mine.tool === 'guma' ? '#fff' : mine.color); });
+    inks.forEach((b, k) => b.classList.toggle('on', COLORS[k][0] === mine.color && mine.tool !== 'guma'));
+    setTimeout(prepare, 60); undoB.disabled = !undos.length; redoB.disabled = !redos.length;
+  }
+
+  // ---- Krok zpět a vpřed: schovává se jen kousek papíru, který tah změnil ----
+  const undos = []; const redos = [];
+  const cut = (x, y, w, ht) => ({ x, y, img: base.getImageData(x, y, w, ht) });
+  function step(from, to) {
+    if (stroke) return; const p = from.pop(); if (!p) return;
+    to.push(cut(p.x, p.y, p.img.width, p.img.height)); base.putImageData(p.img, p.x, p.y);
+    sfx.pop(); changed(); paintUi();
+  }
+  function commit() {
+    const [x1, y1, x2, y2] = stroke.box; const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1));
+    const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
+    if (w > 0 && ht > 0) {
+      undos.push(cut(x, y, w, ht)); redos.length = 0;
+      let sum = 0; for (let i = undos.length - 1; i >= 0; i--) { sum += undos[i].img.data.length; if (sum > STEP_BYTES && i < undos.length - 1) { undos.splice(0, i + 1); break; } }
+      if (undos.length > STEPS) undos.shift();
+      base.drawImage(stroke.tool === 'pastelka' ? shown : wet, x, y, w, ht, x, y, w, ht);
+      changed();
+    }
+    drop(); paintUi();
+  }
+  function drop() { stroke = null; pointer = null; live.clearRect(0, 0, W, H); show2.clearRect(0, 0, W, H); }
+
+  // ---- Tužka, prst, dlaň ----
+  let stroke = null; let pointer = null; let penSeen = false; let penAt = 0; let touchEnd = 0;
+  let frame = null;
+  const add = (e) => { stroke.add(((e.clientX - frame.left) / frame.width) * W, ((e.clientY - frame.top) / frame.height) * H, e.timeStamp, flatness(e)); };
+  sheet.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const pen = e.pointerType === 'pen';
+    if (pen) {
+      if (stroke && pointer.type === 'touch') drop(); // dlaň se položila dřív než tužka
+      else if (!penSeen && !stroke && e.timeStamp - touchEnd < 600 && undos.length) step(undos, []);
+      penSeen = true;
+    } else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
+    if (stroke || (e.pointerType === 'mouse' && e.button)) return;
+    pointer = { id: e.pointerId, type: e.pointerType }; try { sheet.setPointerCapture(e.pointerId); } catch (err) { /* tužka už je pryč */ }
+    frame = sheet.getBoundingClientRect(); clearTimeout(timer);
+    wet.style.visibility = mine.tool === 'pastelka' ? 'hidden' : ''; prepare();
+    stroke = new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]); add(e); reveal();
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!stroke || e.pointerId !== pointer.id) return;
+    const all = e.getCoalescedEvents?.() || []; for (const q of all.length ? all : [e]) add(q); reveal();
+  });
+  const lift = (e) => {
+    if (!stroke || e.pointerId !== pointer.id) return;
+    if (pointer.type === 'pen') penAt = Date.now(); else touchEnd = e.timeStamp;
+    if (e.type === 'pointercancel' && pointer.type === 'touch') { drop(); return; }
+    stroke.end(); reveal(); commit();
+  };
+  for (const t of ['pointerup', 'pointercancel']) sheet.addEventListener(t, lift);
+  // Safari by jinak posouvalo stránku nebo otevřelo lupu.
+  for (const t of ['touchstart', 'touchmove']) sheet.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+
+  // ---- Ukládání ----
+  let timer = 0; let dirty = 0; let saved = 0; let queue = Promise.resolve();
+  const note = h('div.pt-note'); // ukáže se, jen když se obrázek nevejde
+  function changed() { dirty++; mixedFor = ''; setTimeout(prepare, 60); clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); }
+  const blobOf = (cv, ...a) => new Promise((res) => { cv.toBlob(res, ...a); });
+  function store() {
+    clearTimeout(timer);
+    queue = queue.then(async () => {
+      if (saved === dirty) return true; const now = dirty;
+      const small = h('canvas', { width: 640, height: 480 }); const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(paper, 0, 0, 640, 480);
+      if (outline?.naturalWidth) { c.globalCompositeOperation = 'multiply'; c.drawImage(outline, 0, 0, 640, 480); }
+      const [blob, thumb] = await Promise.all([blobOf(paper, 'image/png'), blobOf(small, 'image/jpeg', 0.86)]);
+      if (!blob || !thumb) throw new Error('Obrázek se nepovedlo převést');
+      await savePic(Object.assign(pic, { blob, thumb, at: Date.now() }));
+      saved = now; note.textContent = ''; navigator.storage?.persist?.().catch(() => {}); return true;
+    }).catch(() => { note.textContent = 'Obrázek se nepovedlo uložit. Zavolej někoho dospělého.'; return false; });
+    return queue;
+  }
+  const hidden = () => { if (document.visibilityState === 'hidden') store(); };
+  document.addEventListener('visibilitychange', hidden);
+  let closing = false;
+  async function close() {
+    if (closing) return; closing = true; if (stroke) commit(); sfx.tap();
+    const touched = dirty > 0; const ok = await store();
+    if (!ok && !note.dataset.seen) { note.dataset.seen = 1; closing = false; return; } // podruhé už pustí ven i bez uložení
+    document.removeEventListener('visibilitychange', hidden); ro.disconnect();
+    for (const cv of [paper, wet, shown, mixed]) cv.width = cv.height = 0; putAway(); // Safari jinak paměť pláten drží
+    nav.gallery(touched && ok ? pic.id : null);
+  }
+
+  const screen = h('div.screen.ptscr',
+    h('div.pt-bar.pt-left', done, h('div.pt-gap'), ...tools, h('div.pt-gap'), ...sizes, h('div.pt-gap'), undoB, redoB),
+    desk, h('div.pt-bar.pt-right', ...inks), note);
+  // Dlaň při malování nesmí omylem zmáčknout tlačítko na kraji.
+  screen.addEventListener('click', (e) => { if (e.isTrusted && e.pointerType !== 'pen' && ((stroke && pointer.type === 'pen') || Date.now() - penAt < 250)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  const fit = () => { const k = Math.min((desk.clientWidth - 8) / W, (desk.clientHeight - 8) / H); sheet.style.width = `${Math.floor(W * k)}px`; sheet.style.height = `${Math.floor(H * k)}px`; };
+  const ro = new ResizeObserver(fit); ro.observe(desk);
+  paintUi(); show(screen); fit();
+  if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
+}

@@ -849,3 +849,96 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .wakeask { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border: 4px solid var(--ink); border-radius: 22px; } .wakeask p { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 700; } .wakeask .from { font-size: 62px; line-height: 1; } .wakeask .btn { font-size: 22px; padding: 10px 18px; white-space: nowrap; } .sleepcard .icon-btn { flex: none; }
 @media (max-width: 640px), (max-height: 500px) { .sleepcard { margin: 8px; padding: 8px; gap: 8px; } .sleephead { font-size: 18px; } .wakeasks { gap: 8px; } .wakeask { gap: 6px; padding: 5px 8px; border-width: 3px; } .wakeask p { font-size: 14px; } .wakeask .from { font-size: 38px; } .wakeask .btn { font-size: 15px; padding: 8px 10px; } }
 @media (max-height: 500px) and (orientation: landscape) { .housescr.sleeptime { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); } .sleepcard { align-self: center; } .sleeptime .wakeask { flex-wrap: wrap; justify-content: flex-end; } .sleeptime .wakeask p { flex-basis: 60%; } }
+
+/* ---------- Mapa světa (js/world.js) ---------- */
+.worldscr, .gal, .ptscr { --ink: #5b3a52; color: var(--ink); } /* styl malovaných předloh: švestková linka místo černé */
+.worldscr { background: #86d2de; overflow: hidden; }
+.wm-sea { position: absolute; inset: 62px 0 0; }
+.wm-sea .wm { width: 100%; height: 100%; overflow: visible; display: block; }
+.wm-title { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 34px; font-weight: 900; color: #2f5f6b; white-space: nowrap; pointer-events: none; }
+.wm-place { cursor: pointer; } .wm-place text { font-family: var(--font); }
+.wm-sign { transform-box: fill-box; transform-origin: center; }
+.wm-sea .pup { position: absolute; transform: translate(-50%, -100%); pointer-events: none; } .wm-sea .pup img { height: 100%; width: auto; }
+.wm-cloud { position: absolute; left: 0; pointer-events: none; opacity: .92; animation: wm-drift linear infinite; }
+@keyframes wm-drift { from { transform: translateX(-180px); } to { transform: translateX(calc(100vw + 40px)); } }
+.wm-place.tapped .wm-sign { animation: placeTap .35s; }
+
+/* ---------- Rozhýbaná postavička (js/puppet.js) ---------- */
+.pup { position: relative; display: inline-block; line-height: 0; }
+.pup canvas { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; pointer-events: none; display: none; }
+.pup.alive canvas { display: block; } .pup.alive img { opacity: 0; }
+
+/* ---------- Kouzelná galerie (js/gallery.js) ---------- */
+/* Obrázky pozadí a stojanu kreslí tools/bake.js; 62 % = kde končí stěna. */
+.gal { overflow: hidden; background: #d9a77c url(../img/galerie-sirka.webp) 50% 62% / cover; }
+.gal .chip { font-size: 26px; }
+.gal-wall { height: 45%; flex: none; display: flex; align-items: center; gap: 34px; padding: 0 34px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gal-wall::-webkit-scrollbar { display: none; }
+.gal-wall::before, .gal-wall::after { content: ""; margin: auto; }
+.gal-frame { flex: none; height: min(74%, 300px); aspect-ratio: 4 / 3; box-sizing: content-box; padding: 14px; background: var(--f); border: 4px solid var(--ink); border-radius: 10px; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .35), 0 10px 14px rgba(60, 30, 40, .28); transform: rotate(var(--r, 0deg)); }
+.gal-frame img { width: 100%; height: 100%; display: block; border: 3px solid var(--ink); border-radius: 3px; background: #fffdf8; }
+.gal-frame.none { background: none; border-style: dashed; box-shadow: none; display: grid; place-items: center; text-align: center; font-size: 26px; font-weight: 800; opacity: .75; }
+.gal-frame.none span { max-width: 240px; }
+.gal-frame.fresh { animation: pop .6s .2s backwards; }
+.gal-floor { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 22px; padding: 0 28px 14px; }
+.gal-girl { height: 100%; flex: none; margin-top: -4%; }
+.gal-girl .pup { height: 100%; } .gal-girl img { height: 100%; width: auto; aspect-ratio: .82; max-width: 32vw; object-fit: contain; object-position: bottom; display: block; }
+.gal-girl { position: relative; } .gal-girl::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: -1%; height: 7%; border-radius: 50%; background: rgba(60, 30, 50, .22); filter: blur(4px); }
+.gal-flags { position: absolute; left: 0; right: 0; top: 46px; height: 0; pointer-events: none; } .gal-flags svg { width: max(100%, 900px); display: block; overflow: visible; }
+.gal-flag { transform-origin: 0 0; animation: gal-swing 3.2s ease-in-out infinite alternate; }
+@keyframes gal-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.gal-thing { position: absolute; bottom: 31%; line-height: 0; } .gal-thing .pup, .gal-thing img { height: 100%; } .gal-thing.left { left: 0; height: 33%; } .gal-thing.right { right: -2%; height: 29%; } .gal-thing.jar-b { left: 56%; height: 15%; bottom: 35%; }
+.gal-wall, .gal-floor { position: relative; } .gal-floor { pointer-events: none; } .gal-floor > * { pointer-events: auto; }
+.gal-fly { position: absolute; left: 0; top: 0; width: 58px; height: 52px; z-index: 8; } .gal-fly svg { width: 100%; height: 100%; overflow: visible; }
+.gal-wing { animation: gal-flap 1.6s ease-in-out infinite alternate; transform-origin: 0 0; } .flying .gal-wing { animation-duration: .13s; }
+@keyframes gal-flap { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+.gal-drop { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50% 50% 50% 50% / 60% 60% 45% 45%; border: 2px solid var(--ink); z-index: 7; pointer-events: none; }
+.gal-pick { position: absolute; inset: 0; z-index: 20; background: #f3e6f7; display: flex; flex-direction: column; animation: fadein .2s; }
+.gal-pickhead { display: flex; align-items: center; gap: 18px; padding: 14px 18px; } .gal-pickhead h2 { margin: 0; font-size: 34px; }
+.gal-pages { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 240px), 1fr)); gap: 20px; padding: 8px 22px 30px; align-content: start; }
+.gal-page { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 21px; } .gal-page > :first-child { width: 100%; aspect-ratio: 4 / 3; border: 4px solid var(--ink); border-radius: 16px; background: #fffdf8; box-shadow: 0 5px 0 rgba(91, 58, 82, .22); object-fit: cover; }
+.gal-page:active > :first-child { transform: translateY(3px); box-shadow: none; } .gal-blank { display: grid; place-items: center; font-size: 60px; }
+.gal-floor .bubble { align-self: center; max-width: 400px; flex: 0 1 auto; margin: 0; }
+.gal-easel { position: relative; height: 106%; aspect-ratio: .84; flex: none; background: url(../img/stojan.webp) center / contain no-repeat; }
+.gal-sheet { position: absolute; left: 9%; right: 9%; top: 10%; height: 56%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 25px; font-weight: 800; }
+.gal-sheet b { font-size: 78px; line-height: .8; color: var(--pink); }
+.gal-easel:active { transform: translateY(4px); }
+.gal-view { position: absolute; inset: 0; z-index: 20; background: rgba(42, 34, 51, .72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 18px; animation: fadein .2s; }
+.gal-big { position: relative; line-height: 0; width: min(100%, calc((100vh - 170px) * 4 / 3)); aspect-ratio: 4 / 3; flex: none; box-sizing: border-box; isolation: isolate; border: 12px solid #e8a13a; outline: 4px solid var(--ink); border-radius: 6px; background: #fffdf8; } .gal-big img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gal-view .sure { background: #ffc9c9; }
+
+/* ---------- Malovací editor (js/modules/paint.js) ---------- */
+.ptscr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; background: #cbb8dd; touch-action: none; --b: min(66px, 9vh); }
+.pt-desk { display: grid; place-items: center; min-width: 0; min-height: 0; margin: 12px 4px; overflow: hidden; }
+.pt-sheet { position: relative; touch-action: none; background: #fffdf8; border-radius: 6px; box-shadow: 0 0 0 4px var(--ink); overflow: hidden; isolation: isolate; cursor: crosshair; }
+.pt-desk { padding: 4px; }
+.pt-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.pt-lines { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
+.pt-sheet.loading { opacity: .4; pointer-events: none; }
+.pt-bar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(8px, 1vh); padding: 8px 10px; }
+.pt-gap { height: min(12px, 1.2vh); width: 12px; flex: none; }
+.pt-btn { width: var(--b); height: var(--b); flex: none; border-radius: 20px; background: var(--cream); border: 4px solid var(--ink); display: grid; place-items: center; font-size: calc(var(--b) * .5); touch-action: manipulation; }
+.pt-btn svg { width: 82%; height: 82%; overflow: visible; }
+.pt-btn.on { background: var(--sun); box-shadow: 0 0 0 4px #fff; }
+.pt-btn:disabled { opacity: .35; }
+.pt-btn:not(:disabled):active { transform: scale(.93); }
+.pt-done { background: var(--leaf-dark); }
+.pt-size { height: calc(var(--b) * .8); }
+.pt-size i { height: var(--d); aspect-ratio: 1; border-radius: 50%; background: var(--c); border: 2px solid var(--ink); }
+.pt-ink { width: min(56px, 7vh); height: min(56px, 7vh); flex: none; border-radius: 50%; background: var(--c); border: 4px solid var(--ink); touch-action: manipulation; }
+.pt-ink.on { box-shadow: 0 0 0 5px #fff; transform: scale(1.08); }
+.pt-note { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #ffd9d9; border: 4px solid var(--ink); border-radius: 18px; padding: 10px 20px; font-size: 22px; font-weight: 800; }
+.pt-note:empty { display: none; }
+@media (orientation: portrait) {
+  .gal-wall { height: 40%; } .gal { background-image: url(../img/galerie-vyska.webp); }
+  .gal-floor { flex-wrap: wrap; align-content: center; justify-content: space-evenly; padding-bottom: 30px; } .gal-floor .bubble { order: -1; max-width: 92%; } .gal-girl { height: min(62%, 54vw); margin: 0; } .gal-girl img { max-width: 42vw; } .gal-easel { height: auto; width: min(44vw, 400px); } .gal-floor .bubble::before { display: none; }
+  .gal-frame { height: min(62%, 30vw); }
+  .ptscr { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; --b: min(66px, 8.2vw); }
+  .pt-bar { flex-direction: row; gap: 1vw; } .pt-gap { width: 1vw; } .pt-ink { width: min(56px, 6.6vw); height: min(56px, 6.6vw); border-width: 3px; } .pt-btn { border-radius: 28%; }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  .pt-btn { border-width: 3px; } .pt-ink { border-width: 3px; } .pt-bar { padding: 4px 6px; } .pt-desk { margin: 4px; }
+  .wm-title { font-size: 22px; } .wm-sea { inset: 40px 0 0; } .gal-frame { padding: 8px; } .gal-frame.none { font-size: 17px; } .gal .chip { font-size: 18px; }
+  .gal-floor { gap: 10px; padding: 0 10px 8px; } .gal-floor .bubble { font-size: 17px; padding: 8px 12px; } .gal-sheet { font-size: 14px; } .gal-sheet b { font-size: 44px; } .gal-view .btn { font-size: 17px; padding: 10px 14px; } .gal-view .row { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gal-frame.fresh, .gal-flag, .gal-wing, .wm-cloud { animation: none; } .wm-cloud { left: 40%; } }

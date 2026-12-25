@@ -37,7 +37,7 @@ export function startScreen() {
   go.addEventListener('click', async () => {
     if (ask && ask.value.trim()) { S().name = ask.value.trim(); save(); }
     sfx.unlock(); sfx.tap();
-    nav.map();
+    nav.world();
     const s = S();
     const first = !s.nodes || Object.keys(s.nodes).length === 0;
     if (await speak(first ? 'Mňau! Ahoj {jmeno}! Já jsem Posypka.' : 'Mňau! Ahoj {jmeno}! Vítej zpátky v kouzelném lese.', 'posypka')) speak(first ? 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.' : 'Hop hop! Kam se dneska vydáme?', 'kumula');
@@ -100,7 +100,7 @@ export function mapScreen(chapter) {
 
   const gear = parentGear();
   const screen = h('div.screen.map', scene,
-    h('div.topbar', h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Mapa světa', onclick: () => { sfx.tap(); nav.world(); } }, '🌍'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
     gear);
   show(screen);
   // Na výšku se les posouvá prstem do stran; začneme u hráčka
@@ -409,7 +409,7 @@ export function houseScreen(tab = 'shop', id = homeId) {
 
 // ---------------- Dost na dnes ----------------
 // Ozubené kolečko do rodičovského koutku: podržet 3 vteřiny (prstem i myší).
-function parentGear() {
+export function parentGear() {
   const gear = h('button.parent-gear', h('div.ring'), '⚙️');
   let t = null;
   const startHold = (e) => { e.preventDefault(); gear.classList.add('holding'); t = setTimeout(() => { gear.classList.remove('holding'); nav.parent(); }, 3000); };
@@ -425,6 +425,7 @@ export function enoughScreen() {
     h('div.trio', ...['posypka', 'kumula'].map((w) => { const el = h('div', { html: charSvg(w).innerHTML }); el.addEventListener('click', () => { sfx.tap(); cheer(el); }); return el; })),
     h('h2', 'Pro dnešek stačí 🌙'),
     h('p', 'Posypka a Kumula jdou spinkat. Les bude zítra zase čekat. Moc ti to dnes šlo, {jmeno}!'),
+    h('button.btn', { onclick: () => { sfx.tap(); nav.world(); } }, '🌍 Mapa světa'),
     parentGear());
   show(screen);
   speak('Mňau, prrr… Pro dnešek stačí, {jmeno}. Moc ti to dnes šlo! Les bude zítra zase čekat.', 'posypka');
@@ -436,7 +437,7 @@ export async function parentScreen() {
   const s = S();
   const fmt = (sec) => `${Math.round(sec / 60)} min`;
   const content = h('div.content');
-  const back = h('button.btn', { onclick: () => nav.map() }, '← Zpět do hry');
+  const back = h('button.btn', { onclick: () => nav.world() }, '← Zpět do hry');
   const screen = h('div.screen.parent', h('div.topbar', back, h('div.spacer'), h('div', { style: 'font-size:20px;font-weight:800' }, 'Rodičovský koutek')), content);
   show(screen);
 
@@ -566,7 +567,8 @@ export async function parentScreen() {
   content.append(h('h3', 'Záloha'), h('div.panel', backup, h('label', 'Obnovit ze souboru:', file), restore, h('div', { style: 'font-size:15px;opacity:.7' }, 'Nahrávky a diktáty v záloze nejsou, jen postup ve hře.')));
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
-    h('label', 'Denní limit hraní:', lim, extra, zero),
+    h('label', 'Denní limit hraní v Kouzelném lese:', lim, extra, zero),
+    h('div', { style: 'font-size:15px;opacity:.7' }, 'Malování v Kouzelné galerii se do limitu nepočítá.'),
     h('label', 'Domeček a Palouček se za každý hotový úkol otevřou na:', play, wake),
     h('label', 'Dopis z lesa zve zpátky k úkolům (jen při hraní bez omezení):', mail),
     h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
