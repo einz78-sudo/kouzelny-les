@@ -83,9 +83,20 @@ setInterval(wakeUp, 15000);
 
 initSpeech();
 initLetter();
-nav.start();
+const go = sessionStorage.getItem('go'); sessionStorage.removeItem('go'); // po výměně verze se pokračuje tam, kam se šlo
+(nav[go] || nav.start)();
 
-// Nejdřív obrázky, které budou hned potřeba, potom teprve uložení celé hry do iPadu: ať se o linku neperou.
-warm().then(() => {
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-});
+// Uložení celé hry do iPadu a nové verze. Poprvé až po obrázcích, které budou hned potřeba, ať se o linku neperou.
+// Nová verze se stáhne stranou a hra se kvůli ní sama načte znovu jen tam, kde to nic nepřeruší.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const sw = navigator.serviceWorker; let had = !!sw.controller; let fresh = false; let touched = false; let checked = 0;
+  addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+  const swap = (go) => { fresh = false; if (go) sessionStorage.setItem('go', go); location.reload(); return true; };
+  sw.addEventListener('controllerchange', () => { if (!had) { had = true; return; } fresh = true; if (!touched && document.querySelector('.screen.start')) swap(); });
+  for (const k of ['start', 'world']) { const open = nav[k]; nav[k] = () => { if (!(fresh && swap(k))) open(); }; }
+  const check = () => { if (Date.now() - checked > 6e5) { checked = Date.now(); sw.register('sw.js').then((r) => r.update()).catch(() => {}); } };
+  if (had) check(); else warm().then(check);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !checked) return; if (fresh && document.querySelector('.screen.start, .screen.worldscr, .screen.enough')) swap(); else check(); });
+}
+if (navigator.serviceWorker?.controller || location.protocol !== 'https:') warm();
+navigator.storage?.persist?.().catch(() => {}); // ať iPad uloženou hru sám neuklidí

@@ -238,7 +238,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Výška věci v jednotkách pokoje (1000 = šířka pokoje): --size / 10 cqw. Spodek věci leží na ploše. */
 .room-stage .item { position: absolute; font-size: calc(var(--size) * 0.09cqw); line-height: 1; transform: translate(-50%, -95%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .room-stage .item[data-kind="wall"] { transform: translate(-50%, -50%); }
-.room-char { position: absolute; width: calc(var(--size) * 0.1cqw); height: calc(var(--size) * 0.1cqw); transform: translate(-50%, -96%); touch-action: none; cursor: grab; filter: drop-shadow(0 6px 0 rgba(42,34,51,.18)); }
+.room-char { position: absolute; width: calc(var(--size) * 0.1cqw); height: calc(var(--size) * 0.1cqw); transform: translate(-50%, -96%); touch-action: none; cursor: grab; }
+.room-char:not(:has(.pup.alive)) { filter: drop-shadow(0 6px 0 rgba(42,34,51,.18)); } /* rozhýbaným kreslí stín js/puppet-gl.js */
 /* Chytá se jen za nakreslenou postavičku, ne za průhledný čtverec kolem, aby šly vzít věci za ní. */
 .room-char { pointer-events: none; } .room-char .pup { pointer-events: auto; }
 .lifted { filter: drop-shadow(0 18px 6px rgba(42,34,51,.3)) !important; scale: 1.12; }
@@ -671,7 +672,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .stage:has(.kitchen, .gorge, .tale-view) { gap: 14px; padding-top: 0; padding-bottom: 0; }
 /* Na šířku je tlačítko dole vedle bubliny, aby na hru zbylo místo. */
 @media (min-width: 1000px) and (orientation: landscape) { .make-go { position: absolute; right: 22px; bottom: -100px; z-index: 6; font-size: 31px; padding: 18px 36px; }
-  .screen:has(.kitchen, .gorge, .tale-view) .bubble { max-width: 610px; } } }
+  .screen:has(.kitchen, .gorge, .tale-view) .bubble { max-width: 610px; } }
 @media (max-width: 999px) { .recipe.own { font-size: 21px; padding: 12px; } .recipe.own .recipe-lines { column-gap: 8px; } .recipe.own .recipe-lines > div { white-space: nowrap; } }
 
 /* Šířka jednoho dílku mostu; břehy zaberou zbytek. */
@@ -906,7 +907,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .wm-beam { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 178, .95), rgba(255, 232, 150, .4) 32%, rgba(255, 226, 140, 0)); } .wm-night .wm-beam { animation: wm-beam 4.5s ease-in-out infinite; } @keyframes wm-beam { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
 .wm-birds { position: absolute; left: 0; top: 24%; width: 80px; height: 60px; pointer-events: none; animation: wm-birds 46s linear infinite; } .wm-birds i { position: absolute; width: 34px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 16'%3E%3Cpath d='M2 6Q10-1 17 11Q24-1 32 6Q23 5 17 14Q11 5 2 6Z' fill='%23fffdf6' stroke='%235b3a52' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: wm-flap .7s ease-in-out infinite alternate; }
 @keyframes wm-flap { to { transform: scaleY(.35) translateY(4px); } } @keyframes wm-birds { 0% { transform: translate(-90px, 90px); } 45%, 100% { transform: translate(calc(100vw + 90px), -120px); } }
-.worldscr { transition: background 1.5s; } .worldscr.wm-night { background: #456a80; } .wm-night .wm-art { filter: brightness(.62) saturate(.85) hue-rotate(12deg); } .wm-night .wm-waves { opacity: .22; } .wm-night .wm-wave { filter: brightness(.8); } .wm-night .wm-sea .pup { filter: brightness(.88); } .wm-night .wm-haze { filter: brightness(.72) saturate(1.6); } .wm-night .wm-puff, .wm-night .wm-smoke, .wm-night .wm-cloud { filter: brightness(.74); } .wm-night .wm-title { color: #fff6dc; } .wm-night .wm-birds { display: none; }
+.worldscr { transition: background 1.5s; } .worldscr.wm-night { background: #456a80; } .wm-night .wm-art { filter: brightness(.62) saturate(.85) hue-rotate(12deg); } .wm-night .wm-waves { opacity: .22; } /* Večerní odstíny jsou barvy a hotové obrázky, ne filtry: ty by se u pohyblivých věcí počítaly v každém snímku. Postavičky ztmavuje js/puppet.js. */ .wm-night .wm-wave { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 20'%3E%3Cpath d='M4 12q19-14 38 0t38 0' fill='none' stroke='%23c2cbcc' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"); } .wm-night .wm-sea .pup:not(.alive) { filter: brightness(.88); } .wm-night .wm-haze { background: radial-gradient(closest-side, rgba(175, 177, 186, .86), rgba(175, 177, 186, .72) 45%, rgba(175, 177, 186, 0)); } .wm-night .wm-smoke { background: radial-gradient(circle at 38% 34%, #bdbdbd 30%, #aca7af 72%); border-color: rgba(67, 43, 61, .28); } .wm-night .wm-puff { background-image: url(../img/mrak-noc.webp); } .wm-night .wm-cloud { content: url(../img/mrak-noc.webp); } .wm-night .wm-title { color: #fff6dc; } .wm-night .wm-birds { display: none; }
 @media (prefers-reduced-motion: reduce) { .wm-wave, .wm-haze, .wm-puff, .wm-fog.stir, .wm-birds i, .wm-night .wm-beam { animation: none; } .wm-wave { opacity: .8; } .wm-night .wm-beam { opacity: .7; } .wm-smoke, .wm-birds { display: none; } }
 .wm-title { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 34px; font-weight: 900; color: #2f5f6b; white-space: nowrap; pointer-events: none; }
 .wm-place { cursor: pointer; } .wm-place text { font-family: var(--font); }
