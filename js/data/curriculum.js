@@ -222,24 +222,24 @@ export const BADGES = [
 export const TURNS = [['stojan', 'klavir', 'zidlicka'], ['vlacek', 'kocicka'], ['stromecek', 'kreslo']];
 export const ROOM = {
   dum: { max: 9, first: ['postel', 'gauc', 'divadlo', 'stojan', 'radio', 'akvarium', 'vlacek', 'medvidek', 'lampicka', 'dort', 'klavir', 'lucerna', 'bublifuk', 'kostky', 'kocicka', 'zidlicka', 'muffin', 'susenky'] },
-  srub: { max: 6, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'kytara', 'sova', 'darek', 'snezitko', 'svicka', 'pernicek'] },
+  srub: { max: 9, first: ['krb', 'palanda', 'stromecek', 'kreslo', 'kakao', 'svicka', 'sova', 'snezitko', 'kytara', 'darek', 'pernicek'] },
   karavan: { max: 7, first: ['volant', 'hamaka', 'limonada', 'harmonika', 'dalekohled', 'drak', 'tulipany', 'lampion', 'zabka', 'palacinky'] },
   tabor: { max: 7, first: ['ohnik', 'stanek', 'lodka', 'klada', 'udice', 'burty', 'svetylka', 'buben'] },
 };
 
-// Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (scenes.js: cabinSvg).
+// Věci do srubu v Zimním lese. Stejná pravidla jako u domečku, jiný pokoj (img/les/pokoj-srub.webp).
 export const CABIN_ITEMS = [
-  { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 590, y: 482, size: 420 },
-  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 822, y: 592, size: 320 },
-  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 170, y: 612, size: 215 },
-  { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 100, y: 560, size: 300 },
-  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 250, y: 372, size: 58 },
-  { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 470, y: 160, size: 130 },
-  { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 190, y: 606, size: 62 },
-  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 900, y: 190, size: 64 },
-  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 312, y: 372, size: 54 },
-  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 376, y: 372, size: 62 },
-  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 800, y: 190, size: 78 },
+  { id: 'krb', e: '🔥', name: 'Krb', kind: 'floor', x: 428, y: 528, size: 400 },
+  { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 846, y: 592, size: 312 },
+  { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 628, y: 590, size: 250 },
+  { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 628, y: 560, size: 262 },
+  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 92, y: 448, size: 62 },
+  { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 596, y: 214, size: 120 },
+  { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 700, y: 612, size: 66 },
+  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 860, y: 187, size: 64 },
+  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 182, y: 433, size: 54 },
+  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 268, y: 418, size: 66 },
+  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 746, y: 187, size: 80 },
 ];
 
 // Věci do karavanu v Jarním lese (scenes.js: vanSvg). Schválně jich je málo, ať je na podlaze místo.

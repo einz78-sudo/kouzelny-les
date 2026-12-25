@@ -351,7 +351,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .chap.closed { opacity: .75; background: #e9e6ee; }
 .chap.party { background: #ffe066; animation: float 2.5s ease-in-out infinite; }
 .forest .fog { pointer-events: none; }
-.forest .falling { animation: fall linear infinite; pointer-events: none; }
+.forest-air { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1.6; transform: translateY(-50%); container-type: size; pointer-events: none; } .forest-air > img { position: absolute; will-change: transform; } .forest-air > .critter { aspect-ratio: 1; object-fit: contain; object-position: bottom; }
+.forest .falling { animation: airFall linear infinite; opacity: 0; } @keyframes airFall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(3.75cqw, 108cqh) rotate(240deg); opacity: .9; } }
 @keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(60px, 1080px) rotate(240deg); opacity: .9; } }
 
 /* ---------- Kouzelná knihovna ---------- */
@@ -525,7 +526,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
   .smoke { animation: smoke 5s ease-in-out infinite alternate; }
 }
 @keyframes wheel { to { transform: rotate(360deg); } }
-@keyframes smoke { to { transform: translate(8px, -9px); } }
+@keyframes smoke { to { transform: translate(.5cqw, -.9cqh); } }
 
 /* Malované obrázky (js/pics.js): velikost podle písma */
 .paint { width: 1.16em; height: 1.16em; margin: -.08em; display: inline-block; vertical-align: -.2em; pointer-events: none; -webkit-user-drag: none; }
@@ -737,7 +738,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .disco::after { content: ''; position: absolute; inset: 0; z-index: 650; pointer-events: none; background: radial-gradient(circle at 22% 30%, rgba(255, 90, 170, .42), transparent 30%), radial-gradient(circle at 78% 26%, rgba(90, 170, 255, .42), transparent 30%), radial-gradient(circle at 50% 84%, rgba(255, 220, 80, .42), transparent 34%); animation: discoLight 1.16s ease-in-out infinite alternate; }
 @keyframes discoLight { from { opacity: .35; } to { opacity: 1; } }
 .night, .sky { position: absolute; inset: 0; z-index: 800; pointer-events: none; opacity: 0; transition: opacity .8s; }
-.night { background: linear-gradient(rgba(28, 28, 92, .62), rgba(44, 32, 96, .42)); } .night.on, .sky.on { opacity: 1; }
+.night { background: linear-gradient(rgba(36, 40, 110, .5), rgba(60, 46, 116, .3)); } .night.on, .sky.on { opacity: 1; }
 .sky { z-index: 801; } .sky i { position: absolute; width: 26px; height: 26px; background: #ffe98a; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 82% 96%, 50% 75%, 18% 96%, 30% 60%, 0 38%, 38% 35%); animation: glimmer 2.4s ease-in-out infinite alternate; }
 .sky:not(.on) i { animation: none; }
 @keyframes glimmer { from { opacity: .35; } to { opacity: 1; } }
@@ -760,12 +761,14 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .pkeys { display: flex; gap: 8px; height: 150px; } .pkey { flex: 1; min-width: 0; border: 4px solid var(--ink); border-radius: 8px 8px 20px 20px; box-shadow: inset 0 -12px 0 rgba(42, 34, 51, .16); touch-action: none; }
 .pkey.hit { animation: keyHit .2s; } @keyframes keyHit { 40% { transform: translateY(8px); filter: brightness(1.2); } }
 .pkey.next { animation: keyNext .55s ease-in-out infinite alternate; outline: 5px solid #fff; } @keyframes keyNext { to { transform: translateY(-12px); } }
+.box-tip { flex: none; width: 190px; align-self: center; font-size: 18px; font-weight: 800; line-height: 1.25; padding: 0 8px; } .box-tip small { display: block; margin-top: 6px; font-size: 14px; opacity: .7; }
+.boxing .item > .paint, .boxing .item > img { animation: boxing 1.1s ease-in-out infinite alternate; } @keyframes boxing { to { translate: 0 -4%; } }
 .shop-card.away .e { opacity: .45; }
 /* Srub */
-.slot3.head .lean { clip-path: inset(-10% -20% 30% -20%); } .slot3.head.holka .lean { clip-path: inset(-10% 26% 40% 26%); } .slot3.head.kumula .lean { clip-path: inset(-10% 20% 25% 20%); }
-.item.rock { animation: rockChair 2.2s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes rockChair { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
-.flame { animation: flame .5s ease-in-out infinite alternate; transform-origin: 50% 90%; } @keyframes flame { from { transform: scale(1, .94) rotate(-1deg); } to { transform: scale(.95, 1.07) rotate(1.5deg); } }
-.firelit::before { content: ''; position: absolute; inset: 0; z-index: 660; pointer-events: none; background: radial-gradient(circle at 59% 66%, rgba(255, 170, 60, .42), transparent 55%); animation: discoLight 1.1s ease-in-out infinite alternate; }
+.slot3.lie .lean { animation: none; } .slot3.lie .doll { scale: -1 1; } .housescr:has(.item.lifted) .tray { background: #ffe9a8; } .slot3.lie .zz { left: 74%; top: 40%; } .slot3.lie[data-who="kumula"] .zz { left: 88%; top: 12%; }
+.item.rock { animation: rockChair 3s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes rockChair { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+.krb > .paint.flame { inset: auto; left: 40%; width: 20%; height: 21%; bottom: 9.5%; } .flame { animation: flame .5s ease-in-out infinite alternate; transform-origin: 50% 90%; } @keyframes flame { from { transform: scale(1, .94) rotate(-1deg); } to { transform: scale(.95, 1.07) rotate(1.5deg); } }
+.firelit::before { content: ''; position: absolute; inset: 0; z-index: 660; pointer-events: none; background: radial-gradient(circle at 43% 74%, rgba(255, 170, 60, .42), transparent 55%); animation: discoLight 1.1s ease-in-out infinite alternate; }
 /* Krb je úzký: ťuká se jen na něj, ne na prázdno kolem. */
 .item.krb { clip-path: inset(0 24% 0 24%); }
 .cup { position: absolute; top: 97%; z-index: 780; font-size: 8cqw; line-height: 1; transform: translate(-50%, -100%); } .cup .paint { display: block; margin: 0; } .cup.sip { animation: sip .5s; } @keyframes sip { 45% { transform: translate(-50%, -190%) rotate(-14deg); } }
@@ -979,10 +982,12 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Průvodci a hráčka: čtverec, ve kterém stojí póza (js/puppet.js, doll). Zvířátko má stejný čtverec jako obrázek .paint. */
 .doll { position: relative; display: block; width: 100%; aspect-ratio: 1; } .doll .pup { position: absolute; left: calc(50% + var(--dx, 0) * 100%); bottom: 3.5%; height: calc(var(--tall, .9) * 100%); aspect-ratio: var(--ar, .7); transform: translateX(-50%); } .doll .pup img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .petdoll { display: block; width: 1.16em; height: 1.16em; margin: -.08em; } .petdoll img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-.forest-folk { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1.6; transform: translateY(-50%); pointer-events: none; } .forest-folk .doll { position: absolute; transform: translate(-50%, -96.5%); }
+.forest-folk { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1.6; transform: translateY(-50%); pointer-events: none; } .forest-folk .doll { position: absolute; transform: translate(-50%, -96.5%); } .forest-folk .petdoll { position: absolute; margin: 0; height: auto; aspect-ratio: 1; transform: translate(-50%, -99%); }
 .paint[src$=".webp"] { object-fit: contain; object-position: bottom; }
 /* Přední část malované věci: peřina a čelo postele, rám divadla. Kamarádi jsou mezi ní a celým obrázkem. */
 .cut-postel-front { clip-path: polygon(24% 67.5%, 42.5% 61.5%, 56% 59.5%, 56% 19.6%, 61.2% 19.6%, 61.2% 59.5%, 92% 61.6%, 92% 98%, 8% 98%, 8% 81%, 24% 79%); }
+.cut-palanda-front { clip-path: polygon(34% 7.3%, 68% 7.3%, 68% 5.6%, 73% 5.6%, 73% 24.5%, 68% 24.5%, 68% 17.8%, 34% 17.8%, 34% 14.3%, 68% 14.3%, 68% 10.5%, 34% 10.5%); }
+.cut-kreslo-front { clip-path: polygon(22% 40%, 34% 40%, 48% 44%, 48% 65%, 40.5% 66%, 39.5% 51%, 24% 48%); }
 .cut-divadlo-front { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 31.5% 32.6%, 49.5% 34.5%, 67.6% 32.6%, 80.9% 54.5%, 77.1% 76.5%, 22% 76.5%, 18.8% 54.5%, 31.5% 32.6%, 0 0); }
 
 /* ---------- Kouzelná galerie (js/gallery.js) ---------- */

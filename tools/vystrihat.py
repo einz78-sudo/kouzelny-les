@@ -20,25 +20,53 @@ SHEETS = {
     'veci-1': (f'{G}/veci-domecek-1.jpg', [['postel', 'gauc', 'klavir'], ['stojan', 'divadlo', 'zidlicka']], 480),
     'veci-3': (f'{G}/veci-domecek-3.jpg', [['medvidek', 'kocicka', 'kostky'], ['dort', 'muffin', 'susenky']], 400),
     'veci-4': (f'{G}/veci-domecek-4.jpg', [['kyticka', 'kvetinac', 'obrazek'], ['balonky', 'kniha', 'masle'], ['drahokam', 'jednorozec', 'duha']], 360),
+    'strazci': (f'{G}/strazci-1.jpg', None, 440),
+    'veci-2': (f'{G}/veci-2.jpg', None, 440),
+    'bibi-2': (f'{G}/bibi-premysli.jpg', None, 620),
+    'strazci-zima': (f'{G}/strazci-2.jpg', None, 440),
+    'srub-nabytek': (f'{G}/veci-1.jpg', None, 440),
+    'srub-veci': (f'{G}/veci-srub-2.jpg', None, 440),
+    'srub-veci-2': (f'{G}/veci-2.jpg', None, 440),
+    'kolo': (f'{G}/kola.jpg', None, 440),
 }
 # postavy stojí v archu volně: rámeček [x0, y0, x1, y1] v podílech archu
 BOXES = {
     'bibi': {'stoji': [.04, .11, .4, .92], 'sedi': [.41, .07, .64, .52], 'skace': [.66, .06, .97, .65], 'premysli': [.37, .53, .58, .97], 'spi': [.6, .64, .98, .93]},
     'kumula': {'stoji': [.03, .19, .45, .85], 'sedi': [.49, .19, .7, .515], 'leti': [.7, .17, .97, .49], 'premysli': [.455, .57, .672, .9], 'spi': [.7, .635, .98, .9]},
     'posypka': {'stoji': [.065, .25, .475, .85], 'sedi': [.495, .22, .71, .52], 'skace': [.735, .2, .97, .487], 'premysli': [.46, .6, .672, .9], 'spi': [.7, .67, .98, .9]},
+    'strazci': {'skritek': [.08, .09, .325, .53], 'zmatlik': [.395, .045, .642, .53], 'chobotnicka': [.672, .155, .935, .515], 'brucoun': [.245, .53, .46, .965], 'prehazal': [.565, .516, .805, .965]},
+    'bibi-2': {'premysli-stoji': [.15, .08, .85, .96]},
+    'veci-2': {'radio': [.69, .06, .945, .335], 'akvarium': [.065, .395, .32, .65], 'lampicka': [.395, .38, .6, .655], 'lucerna': [.735, .355, .9, .66], 'bublifuk': [.09, .69, .31, .945], 'vlacek': [.355, .715, .645, .945]},
+    'strazci-zima': {'mlsalek': [.06, .05, .312, .51], 'mostnik': [.385, .06, .65, .51]},
+    'srub-nabytek': {'krb': [.38, .055, .62, .515], 'palanda': [.665, .08, .94, .52], 'stromecek': [.08, .5, .32, .99], 'kreslo': [.39, .565, .61, .985]},
+    'srub-veci': {'kakao': [.08, .06, .33, .5], 'darek': [.37, .12, .63, .51], 'snezitko': [.69, .11, .92, .51], 'pernicek': [.23, .52, .47, .985], 'svicka': [.54, .52, .78, .985]},
+    'srub-veci-2': {'kytara': [.06, .055, .335, .345], 'sova': [.37, .065, .635, .335], 'ohen': [.72, .69, .91, .94]},
+    'kolo': {'kolo': [.08, .08, .92, .92]},
 }
+FOLDER = {'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
+MANY = {'bublifuk', 'chobotnicka', 'ohen'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
+GLOW = {'zmatlik': [.68, .04, 1, .46], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
+THIN = {'radio', 'lucerna'} # tenká anténa a drátěné ucho
+FLIP = {'vlacek'} # ve hře jezdí doprava
+TALL = {'krb': [.055, .26, 2]} # rovný kus komína [od, do] v podílech výšky se nahoru přidá ještě n×, ať komín dosáhne ke stropu
 # otvory: [x, y] v podílech výřezu
 HOLES = {
+    'palanda': [[.843, .322], [.143, .317], [.227, .32], [.42, .372], [.259, .391], [.423, .642], [.843, .598], [.146, .593], [.245, .604], [.245, .68]], 'kakao': [[.795, .626]], 'svicka': [[.82, .611]],
+    'kreslo': [[.409, .16], [.485, .16], [.332, .171], [.252, .18], [.179, .186], [.624, .406], [.719, .414], [.255, .437], [.328, .434], [.719, .62], [.325, .634], [.518, .674], [.599, .674], [.398, .694], [.752, .72], [.387, .78]],
+    'kolo': [[.409, .281], [.591, .281], [.279, .41], [.72, .41], [.499, .501], [.278, .592], [.721, .593], [.409, .721], [.591, .722]],
+    'lucerna': [[.639, .202], [.669, .436], [.266, .436], [.249, .753], [.657, .753], [.467, .196]], 'radio': [[.471, .277], [.759, .298]], 'bublifuk': [[.489, .345]], 'vlacek': [[.804, .301], [.568, .258]], 'chobotnicka': [[.655, .839], [.311, .803]],
     'postel': [[.2, .3], [.44, .5], [.35, .38], [.55, .25], [.7, .4], [.8, .5], [.9, .4], [.62, .4], [.47, .3], [.55, .4]], 'zidlicka': [[.6, .15], [.6, .38], [.55, .36]],
     'stojan': [[.3, .85], [.45, .75], [.6, .72], [.5, .78], [.5, .9], [.72, .72], [.65, .74]], 'klavir': [[.12, .6], [.1, .55]], 'balonky': [[.45, .55], [.55, .55], [.42, .6], [.6, .6]], 'obrazek': [[.5, .12]],
-    'kumula/premysli': [[.45, .86], [.47, .85]], 'bibi/stoji': [[.085, .34], [.07, .33]], 'bibi/sedi': [[.04, .42], [.035, .45], [.855, .38], [.03, .46]], 'bibi/premysli': [[.045, .49], [.05, .5], [.04, .52], [.915, .4]], 'verka': [[.52, .55]], 'gabinka-spi': [[.32, .5], [.3, .49]],
+    'kumula/premysli': [[.45, .86], [.47, .85]], 'bibi/stoji': [[.085, .34], [.07, .33]], 'bibi/premysli-stoji': [], 'bibi/sedi': [[.04, .42], [.035, .45], [.855, .38], [.03, .46]], 'bibi/premysli': [[.045, .49], [.05, .5], [.04, .52], [.915, .4]], 'verka': [[.52, .55]], 'gabinka-spi': [[.32, .5], [.3, .49]],
 }
 # bílá zvířátka na bílém papíře: přísnější hranice a pozadí neproteče škvírou užší než 2 × gap bodů
-STRICT = {'misa': (9, 5), 'paja-spi': (12, 5), 'misa-spi': (12, 4), 'olinka': (16, 3), 'olinka-spi': (16, 3)}
+STRICT = {'misa': (9, 5), 'paja-spi': (12, 5), 'misa-spi': (12, 4), 'olinka': (16, 3), 'olinka-spi': (16, 3), 'ohen': (22, 5)}
 # kam ve čtverci 200 × 200 stála dřívější kresba věci: nová se vejde na stejné místo, takže sedí i ve starém domečku
 OLD = {'kyticka': [31, 18, 170, 193], 'kvetinac': [22, 23, 167, 193], 'obrazek': [12, 26, 187, 179], 'medvidek': [36, 34, 163, 196], 'susenky': [12, 82, 187, 193], 'balonky': [22, 10, 177, 199], 'kniha': [20, 39, 179, 193],
        'zidlicka': [34, 20, 165, 193], 'gauc': [2, 76, 197, 193], 'dort': [14, 17, 185, 195], 'muffin': [33, 18, 166, 191], 'masle': [10, 32, 189, 192], 'drahokam': [14, 37, 185, 189], 'stojan': [26, 14, 173, 196], 'klavir': [8, 20, 191, 193],
-       'postel': [12, 6, 187, 193], 'divadlo': [2, 6, 197, 193], 'kostky': [18, 30, 181, 193], 'jednorozec': [30, 14, 185, 196], 'kocicka': [30, 24, 184, 196], 'duha': [1, 60, 198, 172]}
+       'postel': [12, 6, 187, 193], 'divadlo': [2, 6, 197, 193], 'kostky': [18, 30, 181, 193], 'jednorozec': [30, 14, 185, 196], 'kocicka': [30, 24, 184, 196], 'duha': [1, 60, 198, 172],
+       'radio': [15, 22, 185, 197], 'akvarium': [9, 39, 191, 197], 'lampicka': [30, 22, 170, 197], 'bublifuk': [24, 12, 176, 197], 'lucerna': [25, 8, 175, 199], 'vlacek': [6, 33, 194, 197], 'krb': [40, 0, 160, 193], 'palanda': [4, 0, 196, 194], 'stromecek': [10, 2, 190, 196], 'kreslo': [10, 6, 190, 196], 'kakao': [16, 6, 190, 195], 'darek': [22, 18, 178, 195], 'snezitko': [22, 14, 178, 195], 'pernicek': [20, 20, 180, 195],
+       'svicka': [22, 0, 178, 195], 'kytara': [8, 8, 192, 192], 'sova': [22, 14, 178, 195], 'ohen': [10, 6, 190, 194], 'kolo': [0, 0, 200, 200], **dict.fromkeys(['skritek', 'zmatlik', 'chobotnicka', 'brucoun', 'prehazal', 'mlsalek', 'mostnik'], [6, 6, 194, 198])}
 
 
 def cut(img, box, name):
@@ -48,6 +76,9 @@ def cut(img, box, name):
     lum = a.mean(2); far = np.abs(a - bg).max(2)
     short = name.split('/')[-1]; thr, gap = STRICT.get(short, (26, 0)); paper = far < thr
     if name.split('/')[0] in ('kumula', 'posypka'): paper |= (a.min(2) > 150) & (a[..., 0] - a[..., 2] > 8) & (a[..., 0] - a[..., 2] < 75) & (a[..., 0] > 205)  # i béžový stín pod nohama
+    if short in GLOW:  # záře kolem svítící věci je taky pozadí
+        gx0, gy0, gx1, gy1, gb = [*GLOW[short], 105][:5]; area = np.zeros((h, w), bool); area[int(gy0 * h):int(gy1 * h), int(gx0 * w):int(gx1 * w)] = True
+        paper |= area & (a[..., 0] > 236) & (a[..., 1] > 214) & (a[..., 2] > gb)
     lab, n = nd.label(nd.binary_erosion(paper, iterations=gap, border_value=1) if gap else paper); seeds = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     for hx, hy in HOLES.get(name, HOLES.get(short, [])):
         y, x = int(hy * h), int(hx * w); near = lab[max(0, y - 6):y + 7, max(0, x - 6):x + 7]; near = near[near > 0]
@@ -55,8 +86,8 @@ def cut(img, box, name):
         if k and (lab == k).sum() > 60: seeds.add(k)
     out = np.isin(lab, list(seeds))
     if gap: out = nd.binary_dilation(out, iterations=gap + 1) & (paper | nd.binary_dilation(out, iterations=1))
-    solid = nd.binary_opening(~out, iterations=1); l2, m = nd.label(nd.binary_dilation(solid, iterations=5))
-    size = nd.sum(solid, l2, range(1, m + 1)); keep = np.isin(l2, [i + 1 for i, s in enumerate(size) if s == max(size)])
+    solid = ~out if short in THIN else nd.binary_opening(~out, iterations=1); l2, m = nd.label(nd.binary_dilation(solid, iterations=5))
+    size = nd.sum(solid, l2, range(1, m + 1)); keep = np.isin(l2, [i + 1 for i, s in enumerate(size) if s == max(size) or (short in MANY and s > max(size) / 300)])
     out |= ~keep
     # měkký okraj
     dist = nd.distance_transform_edt(~out); low = nd.minimum_filter(lum, 9); bl = bg.mean()
@@ -68,9 +99,9 @@ def cut(img, box, name):
     return Image.fromarray(r[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 'RGBA')
 
 
-def shrink(im, big):
+def shrink(im, big, grow=False):
     k = big / max(im.size)
-    if k >= 1: return im
+    if k >= 1 and not grow: return im
     p = np.asarray(im).astype(np.float32); p[..., :3] *= p[..., 3:] / 255  # zmenšuje se přednásobené, ať okraj nezesvětlá
     im = Image.fromarray(p.round().astype(np.uint8), 'RGBA').resize([round(s * k) for s in im.size], Image.LANCZOS)
     p = np.asarray(im).astype(np.float32); p[..., :3] = (p[..., :3] * 255 / np.maximum(p[..., 3:], 1)).clip(0, 255)
@@ -80,8 +111,13 @@ def shrink(im, big):
 def place(im, name):
     """Věc do čtverce na místo dřívější kresby (dole, vodorovně uprostřed)."""
     x0, y0, x1, y1 = OLD[name]; S = 440; k = S / 200; im = shrink(im, 10 ** 6)
-    z = min((x1 - x0) * k / im.width, (y1 - y0) * k / im.height); im = shrink(im, max(im.size) * z)
+    z = min((x1 - x0) * k / im.width, (y1 - y0) * k / im.height); im = shrink(im, max(im.size) * z, True)
     sq = Image.new('RGBA', (S, S)); sq.paste(im, (round((x0 + x1) / 2 * k - im.width / 2), round(y1 * k) - im.height)); return sq
+
+
+def taller(im, y0, y1, n):
+    a = np.asarray(im); h = a.shape[0]; y0, y1 = round(y0 * h), round(y1 * h); part = a[y0:y1]
+    return Image.fromarray(np.vstack([part if k % 2 else part[::-1] for k in range(n, 0, -1)] + [a[y0:]]) if n else a)
 
 
 def find(img, rows, both):
@@ -100,10 +136,10 @@ def find(img, rows, both):
 for key, (src, rows, big) in SHEETS.items():
     if len(sys.argv) > 4 and key not in sys.argv[4:]: continue
     img = np.asarray(Image.open(src).convert('RGB')); H, W = img.shape[:2]
-    if key in BOXES: todo = {f'{key}/{n}': [round(b[0] * W), round(b[1] * H), round(b[2] * W), round(b[3] * H)] for n, b in BOXES[key].items()}
+    if key in BOXES: todo = {f'{FOLDER.get(key, key)}/{n}': [round(b[0] * W), round(b[1] * H), round(b[2] * W), round(b[3] * H)] for n, b in BOXES[key].items()}
     else:
         pets = key.startswith('zvir'); d = 'zviratka' if pets else 'veci'
         todo = {f'{d}/{n}': [max(0, b[0] - 14), max(0, b[1] - 14), min(W, b[2] + 14), min(H, b[3] + 14)] for n, b in find(img, rows, pets).items()}
     for n, b in todo.items():
-        im = cut(img, b, n); im = place(im, n[5:]) if n.startswith('veci/') else shrink(im, big); f = f'{OUT}/{n}.webp'; os.makedirs(os.path.dirname(f), exist_ok=True)
+        im = cut(img, b, n); im = im.transpose(Image.FLIP_LEFT_RIGHT) if n.split('/')[1] in FLIP else im; im = taller(im, *TALL[n.split('/')[1]]) if n.split('/')[1] in TALL else im; im = place(im, n.split('/')[1]) if n.split('/')[0] in ('veci', 'straznici') else shrink(im, big); f = f'{OUT}/{n}.webp'; os.makedirs(os.path.dirname(f), exist_ok=True)
         im.save(f, quality=86, method=6); print(n, im.size, os.path.getsize(f) // 1024, 'kB')
