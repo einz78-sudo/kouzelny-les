@@ -10,6 +10,7 @@ const upTo = (g) => GROUPS.slice(0, g + 1).flat();
 
 // ---------- 1. kapitola: Podzimní les ----------
 const READING_RESCUES = { 0: 'r-rescue-0', 2: 'r-rescue-2', 5: 'r-rescue-5', 6: 'r-rescue-6' };
+const READING_ACTS = [3, 5, 7]; // za kterými skupinkami písmen je „přečti a udělej“
 function readingNodes() {
   const n = [];
   GROUPS.forEach((grp, g) => {
@@ -18,6 +19,7 @@ function readingNodes() {
     n.push({ id: `r-pairs-${g}`, type: 'pairs', icon: `${grp[0].toUpperCase()}${grp[0]}`, name: 'Velké a malé', letters: grp, known: upTo(g) });
     if (g >= 1) n.push({ id: `r-read-${g}`, type: 'read', icon: '👀', name: 'Přečti a ukaž', letters: grp, known: upTo(g) });
     if (g >= 1) n.push({ id: `r-build-${g}`, type: 'build', icon: '🧩', name: 'Pohyblivá abeceda', letters: grp, known: upTo(g) });
+    if (READING_ACTS.includes(g)) n.push({ id: `r-act-${g}`, type: 'act', icon: '👉', name: 'Přečti a udělej', letters: grp, known: upTo(g) });
     if (READING_RESCUES[g]) n.push({ ...rescue(READING_RESCUES[g]), letters: grp, known: upTo(g) });
     if (g === 3) n.push({ id: 'r-boss-1', type: 'boss', boss: 'skritek', icon: '🧝', name: 'Popletený skřítek', known: upTo(g) });
     if (g === 7) n.push({ id: 'r-boss-2', type: 'boss', boss: 'zmatlik', icon: '🧙', name: 'Kouzelník Zmatlík', known: upTo(g) });
@@ -108,19 +110,30 @@ function castleNodes() {
 }
 
 // Poštovní věž: spojování písmen do slov, opis a diktát se sebekontrolou.
+// Velká psací písmena po skupinkách podle podobného tvaru.
+const caps = (k, ...letters) => ({ id: `t-cap-${k}`, type: 'write', icon: letters[0], name: `Velká psací ${letters.join(' ')}`, letters });
 function towerNodes() {
   return [
     { id: 't-word-1', type: 'word', icon: '✍️', name: 'Spoj písmenka', words: ['máma', 'lev', 'les', 'oko', 'pes'] },
     { id: 't-word-2', type: 'word', icon: '✍️', name: 'Krátká slova', words: ['sova', 'ryba', 'koza', 'voda', 'nos'] },
+    caps(1, 'O', 'C', 'E'),
     { id: 't-copy-1', type: 'copy', icon: '📝', name: 'Opiš slovo', words: ['dům', 'kolo', 'vlak', 'auto', 'med'] },
+    caps(2, 'A', 'N', 'M'),
     { ...rescue('t-rescue-1'), words: ['máma', 'les', 'ryba', 'koza', 'dům', 'kolo'] },
+    caps(3, 'U', 'V', 'Y'),
     { id: 't-word-3', type: 'word', icon: '✍️', name: 'Slova s háčkem', words: ['myš', 'žába', 'čepice', 'řeka', 'šnek'] },
+    caps(4, 'L', 'S', 'Z'),
+    { id: 't-names', type: 'copy', icon: '📝', name: 'Jména kamarádů', words: ['Leo', 'Líza', 'Sofie', 'Zuzka', 'Míša'] },
     { id: 't-dict-1', type: 'dictate', icon: '👂', name: 'Diktát', words: ['máma', 'táta', 'pes', 'les', 'oko'] },
+    caps(5, 'I', 'J', 'G'),
     { id: 't-copy-2', type: 'copy', icon: '📝', name: 'Opiš slovo 2', words: ['jahoda', 'kniha', 'strom', 'tygr', 'slon'] },
     { ...rescue('t-rescue-2'), words: ['myš', 'žába', 'kniha', 'strom', 'slon', 'táta'] },
+    caps(6, 'P', 'B', 'R'),
     { id: 't-dict-2', type: 'dictate', icon: '👂', name: 'Diktát 2', words: ['ryba', 'sova', 'vlak', 'dům', 'kůň'] },
+    caps(7, 'T', 'F', 'D'),
+    caps(8, 'H', 'K'),
     { id: 't-dict-3', type: 'dictate', icon: '💌', name: 'Dopis pro Posypku', words: ['ahoj', 'máma', 'kočka', 'pusinka', 'les'] },
-    { id: 't-boss', type: 'boss', boss: 'ficak', icon: '🌬️', name: 'Vítr Fičák', words: ['les', 'pes', 'oko', 'sova', 'ryba', 'dům', 'myš', 'kolo', 'vlak'] },
+    { id: 't-boss', type: 'boss', boss: 'ficak', icon: '🌬️', name: 'Vítr Fičák', words: ['les', 'pes', 'oko', 'sova', 'ryba', 'dům', 'myš', 'kolo', 'vlak'], letters: ['O', 'C', 'E', 'A', 'N', 'M', 'U', 'V', 'Y', 'L', 'S', 'Z', 'I', 'J', 'G', 'P', 'B', 'R', 'T', 'F', 'D', 'H', 'K'] },
   ];
 }
 
@@ -149,10 +162,14 @@ export const AREAS = {
       { id: 'w-1', type: 'write', icon: 'i', name: 'Psací i u', letters: ['i', 'u'] },
       { id: 'w-2', type: 'write', icon: 'e', name: 'Psací e l', letters: ['e', 'l'] },
       { ...rescue('w-rescue-1'), letters: ['i', 'u', 'e', 'l'] },
+      { id: 'w-num-1', type: 'write', icon: '1', name: 'Číslice 1 2 3', letters: ['1', '2', '3'] },
       { id: 'w-3', type: 'write', icon: 't', name: 'Psací t o', letters: ['t', 'o'] },
+      { id: 'w-num-2', type: 'write', icon: '4', name: 'Číslice 4 5 6', letters: ['4', '5', '6'] },
       { id: 'w-4', type: 'write', icon: 'a', name: 'Psací a m n', letters: ['a', 'm', 'n'] },
       { ...rescue('w-rescue-2'), letters: ['t', 'o', 'a', 'm', 'n'] },
-      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🦦', name: 'Vydra Kaňka', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n'] },
+      { id: 'w-num-3', type: 'write', icon: '7', name: 'Číslice 7 8', letters: ['7', '8'] },
+      { id: 'w-num-4', type: 'write', icon: '9', name: 'Číslice 9 0', letters: ['9', '0'] },
+      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🦦', name: 'Vydra Kaňka', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] },
     ] },
   math: { id: 'math', chapter: 1, kind: 'math', name: 'Houbový kopec čísel', subject: 'Počítání', guide: 'kumula',
     nodes: [

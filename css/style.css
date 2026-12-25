@@ -1233,3 +1233,14 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 @media (orientation: landscape) and (max-height: 500px) { .paw { width: 50px; margin-left: -25px; } }
 @media (max-width: 500px) { .fa-pic { width: min(100%, 44vh); } .fa-grip { width: 28px; height: 28px; margin: -14px; border-width: 3px; } .fa-card { width: 42px; height: 42px; } .fa-under .shb-tiles, .fa-under .shb-acts { --b: 38px; gap: 5px; } .fa-words .btn { font-size: 16px; padding: 6px 12px; } .fa-back { font-size: 14px; padding: 6px 10px; } .hl-round:has(.placing) .hl-card { width: 74%; } .fa-under { gap: 6px 12px; } }
 @media (orientation: landscape) and (max-height: 500px) { .fa-pic { width: 52vh; } .hl-card:has(.fa-pad), .hl-card:has(.fa-over) { width: 57vh; } .fa-grip { width: 26px; height: 26px; margin: -13px; border-width: 3px; } .fa-card { width: 36px; height: 36px; border-width: 2px; } .fa-under .shb-tiles, .fa-under .shb-acts { --b: 28px; gap: 4px; } .fa-words { gap: 6px; } .fa-words .btn { font-size: 14px; padding: 4px 10px; } .fa-back { font-size: 13px; padding: 4px 8px; } }
+
+/* Přečti a udělej (podzimní čtení): nahoře zvířátka, pod nimi co mají dělat */
+.stage .row.do-who .card, .stage .row.do-what .card { height: min(17vh, 150px); width: min(22vw, 170px); } .stage .row.do-what .card { background: #eaf6ff; }
+.doit { position: relative; width: min(60vw, 420px); height: min(38vh, 300px); } .doit .do-pic, .doit .do-act { position: absolute; }
+.doit .do-pic { left: 12%; bottom: 0; animation: act-hop .55s ease-in-out infinite alternate; } .doit .do-pic .wpic { width: min(26vh, 220px); height: auto; }
+.doit .do-act { right: 6%; bottom: 4%; } .doit .do-act .wpic { width: min(15vh, 120px); height: auto; }
+.doit[data-does="spí"] .do-pic { animation: act-nap 1.2s ease-in-out infinite alternate; transform-origin: 50% 100%; } .doit[data-does="spí"] .do-act { bottom: 60%; }
+.doit[data-does="letí"] { animation: act-fly 1.6s ease-in-out both; } .doit[data-does="letí"] .do-act { bottom: 55%; } .doit[data-does="jede"] { animation: act-ride 1.6s ease-in-out both; }
+@keyframes act-hop { to { transform: translateY(-12px); } } @keyframes act-nap { to { transform: rotate(-7deg) scaleY(.95); } }
+@keyframes act-fly { from { transform: translateY(40px); } to { transform: translateY(-46px); } } @keyframes act-ride { from { transform: translateX(-26vw); } to { transform: translateX(12vw); } }
+@media (prefers-reduced-motion: reduce) { .doit, .doit .do-pic { animation: none !important; } }

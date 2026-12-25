@@ -73,6 +73,9 @@ export const WORDS = [
   ['květina', '🌷'], ['sukně', '👗'], ['síť', '🥅'], ['chuť', '😋'], ['zeď', '🧱'],
 ];
 
+// Přečti a udělej: kdo a co dělá. Kombinace můžou být i legrační, aby se nedalo hádat podle toho, co dává smysl.
+const WHO = ['pes', 'lev', 'lama', 'sova', 'tele', 'koza', 'had', 'opice', 'zebra', 'ryba', 'motýl', 'tygr', 'drak', 'žába', 'liška', 'myš', 'ježek', 'zajíc', 'kuře', 'medvěd', 'kůň'];
+export const DOES = { 'spí': '💤', 'letí': '🎈', 'jí': '🍎', 'jede': '🛴', 'volá': '☎️', 'pije': '🥛', kope: '⚽', hraje: '🥁', 'čte': '📖' };
 const LONG = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ů': 'u', 'ý': 'y' };
 
 // Rozdělí slovo na písmena (ch je jedno písmeno).
@@ -100,6 +103,12 @@ const hardest = (known) => (known.length <= GROUPS.slice(0, 4).flat().length ? 1
 export function wordsFor(known) {
   const set = new Set(known); const max = hardest(known);
   return WORDS.filter(([w]) => levelOf(w) <= max && tokenize(w).every((t) => set.has(base(t))));
+}
+// Dvojice pro „přečti a udělej“: [text, obrázek zvířátka, co dělá]
+export function actionsFor(known) {
+  const set = new Set(known); const can = (w) => tokenize(w).every((t) => set.has(base(t)));
+  const who = wordsFor(known).filter(([w]) => WHO.includes(w)); const does = Object.keys(DOES).filter(can);
+  return who.flatMap(([w, pic]) => does.map((d) => [`${w} ${d}`, pic, d]));
 }
 // Slova, ve kterých je aspoň jedno z právě probíraných písmen.
 export const withLetters = (words, letters) => words.filter(([w]) => tokenize(w).some((t) => letters.includes(base(t))));

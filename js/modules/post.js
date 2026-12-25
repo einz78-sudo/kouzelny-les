@@ -8,11 +8,11 @@ import { runExercise } from '../engine.js';
 import { S, stat } from '../state.js';
 import { speak, sfx } from '../speech.js';
 import { saveRec } from '../rec.js';
-import { writeLetter, composeWord } from './writing.js';
+import { writeLetter, composeWord, write, NAMES } from './writing.js';
 
 const say = (t) => speak(t, 'posypka');
 const SVGNS = 'http://www.w3.org/2000/svg';
-const EXTRA_PICS = { 'čepice': '🧢', 'řeka': '🏞️', ahoj: '👋', pusinka: '🍥' };
+const EXTRA_PICS = { 'čepice': '🧢', 'řeka': '🏞️', ahoj: '👋', pusinka: '🍥', Leo: '🦁', 'Líza': '🦊', Sofie: '🦉', Zuzka: '🦓', 'Míša': '🧸' };
 const picOf = (w) => EXTRA_PICS[w] || (WORDS.find(([x]) => x === w) || [])[1] || '✉️';
 
 // Volné psaní na linkách. Po „Hotovo“ se ukáže vzor a dítě samo rozhodne, jestli to má stejně.
@@ -133,10 +133,23 @@ export function dictate(node) {
   });
 }
 
-export const BOSS_MODES = ['dictate', 'copy'];
+// Velké písmeno bez cestičky
+async function capitalRound(stage, api, node) {
+  const l = pickNew(node.letters, (x) => `w:${x}`);
+  api.guide.say(['Fičák odfoukl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
+  await writeLetter(stage, l, node.practice ? 'faint' : 'free', {
+    onMiss: () => api.miss(`w:${l}`, 'Cestička utekla. Zkus to znovu od zelené tečky.'),
+    onHint: () => api.guide.say('Začni u zelené tečky.'),
+  });
+  stat(`w:${l}`, true);
+}
+
+export const BOSS_MODES = ['dictate', 'copy', 'capital'];
 export const towerBossRound = async (stage, api, node) => {
+  const mode = node.type === 'boss' ? pick(node.modes || BOSS_MODES) : 'copy';
+  if (mode === 'capital') { await capitalRound(stage, api, node); return api.ok(null); }
   const w = pickNew(node.words.filter((x) => [...x].every((c) => CURSIVE[c] || c === 'h')), (x) => `d:${x}`);
-  if (node.type === 'boss' && pick(node.modes || BOSS_MODES) === 'dictate') {
+  if (mode === 'dictate') {
     stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, picOf(w)), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
     api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.'], { hide: `${w}.` });
     await freeWrite(stage, w, api);
@@ -146,4 +159,4 @@ export const towerBossRound = async (stage, api, node) => {
   }
   await api.ok(null);
 };
-export const TOWER = { word, copy, dictate };
+export const TOWER = { word, copy, dictate, write };

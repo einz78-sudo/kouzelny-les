@@ -41,7 +41,7 @@ function weakFirst(list, areaId, failed) {
   const s = S(); const score = (p) => {
     let v = failed.includes(nameOf(p)) ? 4 : 0;
     for (const l of p.letters || []) { const st = s.stats[`w:${l}`]; if (st) v = Math.max(v, (2 * st.err) / (st.ok + st.err)); }
-    const type = { storyq: 'story' }[p.kinds?.[0]] || p.kinds?.[0] || p.modes?.[0];
+    const what = p.kinds?.[0] || p.modes?.[0]; const type = { storyq: 'story', capital: 'write' }[what] || what;
     for (const n of AREAS[areaId].nodes) { const rec = n.type === type && s.nodes[n.id]; if (rec) v = Math.max(v, rec.bud ? 2 : Math.min(0.9, (Date.now() - (rec.firstAt || 0)) / (30 * 864e5))); }
     return v + Math.random() * 0.1;
   };
