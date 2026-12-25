@@ -18,6 +18,7 @@ const s = (k, x, y, w, h = w, r = 0) => ({ k, x, y, w, h, r });
 const BOT = { body: s('obd', 1024, 900, 560, 500), head: s('obd', 1024, 450, 420, 300), arms: [s('obd', 640, 870, 130, 420, 16), s('obd', 1408, 870, 130, 420, -16)], legs: [s('obd', 890, 1290, 150, 240), s('obd', 1158, 1290, 150, 240)], hat: s('troj', 1024, 220, 130, 120), eyes: [s('kruh', 930, 430, 96), s('kruh', 1118, 430, 96)] };
 const BOTS = [BOT.body, BOT.head, ...BOT.arms, ...BOT.legs, BOT.hat, ...BOT.eyes]; const ROCK = [[1420, 1010], [1500, 760], [1610, 640], [1720, 660], [1830, 470], [2020, 420], [2020, 1010], [1420, 1010]];
 const POPPY = [[560, 560, 270, 800], [1120, 380, 300, 1010], [1580, 720, 250, 1230]]; const spiral = (x, y, r) => Array.from({ length: 60 }, (_, i) => { const a = i * 0.42; const q = (r * (i + 4)) / 64; return [x + Math.cos(a) * q, y + Math.sin(a) * q * 0.86]; });
+const DROPS = [[300, 1010, 1.1, 'svetlemodra', 'modra'], [800, 860, 1.05, 'cervena', 'hneda'], [1270, 1060, 0.95, 'svetlezelena', 'zelena'], [1720, 880, 1.15, 'ruzova', 'fialova']]; const tear = (x, y, k) => [[x, y - 480 * k], ...ring(x, y, 230 * k, 235 * k, 0.75, 5.53), [x, y - 480 * k]];
 const SAIL = [[640, 560], [640, 890], [410, 890], [640, 560]]; const HULL = [[380, 950], [860, 950], [780, 1060], [470, 1060], [380, 950]];
 
 // ---- Hruška s jablkem, noční les, drak a zimní vesnice ----
@@ -94,6 +95,14 @@ export const SKETCHES = [
     { kit: 'sucho', say: 'Přisvítím sluníčkem. Na suchém bude další vrstva ostrá.', ms: 2500, draw: (P) => P.dry(10) },
     { kit: 'voda', size: 1, say: 'Druhá vrstva červené udělá okvětní lístky.', draw: (P) => { for (const [x, y, r] of POPPY) { P.water('cervena', 1, 38, ring(x - r * 0.35, y + r * 0.1, r * 0.4, r * 0.5, 2.4, 5.4)); P.water('cervena', 1, 38, ring(x + r * 0.35, y + r * 0.1, r * 0.4, r * 0.5, 0.9, 3.9)); } P.dry(10); } },
     { kit: 'pastelka', size: 0, say: 'Tenkou pastelkou nakreslím černé středy.', ms: 2500, draw: (P) => { for (const [x, y, r] of POPPY) { P.fill('pastelka', 'cerna', 11, ring(x, y + r * 0.12, r * 0.2), { gap: 12, miss: 2 }); for (let a = 0; a < 6.2; a += 0.55) P.stroke('pastelka', 'cerna', 6, [[x + Math.cos(a) * r * 0.24, y + r * 0.12 + Math.sin(a) * r * 0.24], [x + Math.cos(a) * r * 0.4, y + r * 0.12 + Math.sin(a) * r * 0.4]], { shake: 2 }); } } },
+  ] },
+  { id: 'kapky', name: 'Kapky s náladou', level: 2, idea: 'Zkus třeba rodinu kamínků, každý s jinou náladou.', steps: [
+    { kit: 'stetec', size: 2, say: 'Silným štětcem namaluju čtyři barevné kapky.', ms: 6000, draw: (P) => { for (const [x, y, k, c] of DROPS) P.fill('stetec', c, 26, tear(x, y, k), { gap: 38, turn: 0.2 }); } },
+    { kit: 'vrstvy', size: 1, say: 'Pastelkou v podobné barvě jim ztmavím boky.', draw: (P) => { for (const [x, y, k, , d] of DROPS) for (const r of [0, 26, 52]) P.stroke('pastelka', d, 19, ring(x, y, (205 - r) * k, (225 - r) * k, 1.7, 3.6)); } },
+    { kit: 'guma', size: 0, say: 'Gumou udělám lesklý odraz.', ms: 2000, draw: (P) => { for (const [x, y, k] of DROPS) P.stroke('guma', 'cerna', 18, ring(x, y, 160 * k, 175 * k, 4.9, 5.5), { shake: 1 }); } },
+    { kit: 'obliceje', say: 'A teď každé kapce přidám oči.', ms: 2800, draw: (P) => DROPS.forEach(([x, y, k], i) => P.part(['oci-kulate', 'oci-kulate', 'oci-jedno', 'oci-zavrene'][i], x, y - 10 * k, [230, 230, 130, 220][i] * k)) },
+    { kit: 'obliceje', say: 'Obočí a pusa jim dají náladu.', ms: 3600, draw: (P) => { const [a, b, c, d] = DROPS; const put = (q, k, dy, w) => P.part(k, q[0], q[1] + dy * q[2], w * q[2]); put(a, 'oboci-oblouk', -100, 210); put(a, 'pusa-zubata', 105, 160); put(b, 'oboci-dovnitr', -85, 220); put(b, 'pusa-dolu', 105, 130); put(c, 'pusa-kulata', 120, 60); put(d, 'pusa-nahoru', 85, 110); } },
+    { kit: 'tuzka', size: 1, say: 'Nakonec měkkou tužkou stíny na zemi.', ms: 3000, draw: (P) => { for (const [x, y, k] of DROPS) for (let i = 0; i < 4; i++) P.stroke('tuzka', 'cerna', 15, [[x - 190 * k, y + (240 + i * 12) * k], [x + 190 * k, y + (240 + i * 12) * k]], { flat: 0.5 }); } },
   ] },
   { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť, nebo ledové království.', steps: [
     { kit: 'warm', say: 'Slunce zapadá, proto si vyberu teplou sadu barev.', ms: 900 },
