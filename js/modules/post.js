@@ -37,25 +37,27 @@ function freeWrite(stage, word, api) {
     box.append(svg, ink);
     const ctx = ink.getContext('2d');
     requestAnimationFrame(() => { const r = box.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
-    let drawing = false; let last = null; let penSeen = false; let strokes = 0;
+    let drawing = false; let last = null; let penSeen = false; let inkLen = 0;
+    // Kolik čáry slovo potřebuje. Tečka nebo klikyhák nestačí, malé písmo ano.
+    const enough = () => { const r = box.getBoundingClientRect(); return inkLen > 0.35 * Math.min(r.width / (vbW + extra * 2), r.height / vbH) * [...model.querySelectorAll('path')].reduce((a, p) => a + p.getTotalLength(), 0); };
     ink.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'pen') penSeen = true;
       if (S().settings.penOnly && penSeen && e.pointerType === 'touch') return;
-      e.preventDefault(); drawing = true; ink.setPointerCapture(e.pointerId); last = [e.offsetX, e.offsetY]; strokes++;
+      e.preventDefault(); drawing = true; ink.setPointerCapture(e.pointerId); last = [e.offsetX, e.offsetY];
     });
     ink.addEventListener('pointermove', (e) => {
       if (!drawing) return;
       ctx.strokeStyle = '#2a2233'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); last = [e.offsetX, e.offsetY];
+      ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); inkLen += Math.hypot(e.offsetX - last[0], e.offsetY - last[1]); last = [e.offsetX, e.offsetY];
     });
     const up = () => { drawing = false; };
     ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
-    const clear = h('button.btn', { onclick: () => { ctx.clearRect(0, 0, ink.width, ink.height); strokes = 0; model.style.display = 'none'; } }, '🧽 Smazat');
+    const clear = h('button.btn', { onclick: () => { ctx.clearRect(0, 0, ink.width, ink.height); inkLen = 0; model.style.display = 'none'; } }, '🧽 Smazat');
     const done = h('button.btn.big.pink', 'Hotovo ✔');
     const row = h('div.row', clear, done);
     stage.append(box, row);
     done.addEventListener('click', async () => {
-      if (!strokes) { api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
+      if (!enough()) { api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
       sfx.tap(); model.style.display = '';
       api.guide.say('Podívej se na zelený vzor. Napsala jsi to stejně?');
       const yes = h('button.btn.big.green', '👍 Ano, stejně');
@@ -67,7 +69,7 @@ function freeWrite(stage, word, api) {
         resolve(true);
       });
       fix.addEventListener('click', () => {
-        sfx.tap(); ctx.clearRect(0, 0, ink.width, ink.height); strokes = 0; model.style.display = 'none';
+        sfx.tap(); ctx.clearRect(0, 0, ink.width, ink.height); inkLen = 0; model.style.display = 'none';
         stat(`d:${word}`, false); row.replaceChildren(clear, done);
         api.guide.say(['Nevadí. Zkus to znovu:', `${word}.`]);
       });

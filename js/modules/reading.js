@@ -55,12 +55,14 @@ export function intro(node) {
       }
       // 3. stupeň: „Co je tohle?“ – vyber obrázek, který začíná touto hláskou
       const opts = choices(l, letters, Math.min(3, letters.length));
+      // Obrázky jsou jiné než ty, které předtím ukázala Posypka, takže si dítě hlásku musí najít samo.
+      const [word] = info.try;
       api.say('Co je tohle? Ukaž obrázek, který k tomu písmenku patří.');
       stage.append(h('div.card', { style: 'height:auto;padding:10px 40px' }, h('div.huge.letter', ...plates(l))));
       stage.append(h('div.row', ...opts.map((o) => {
-        const c = h('button.card.emoji', LETTER_INFO[o].pic);
+        const c = h('button.card.emoji', LETTER_INFO[o].try[1]);
         c.addEventListener('click', () => {
-          if (o === l) { c.classList.add('ok'); api.ok(`r:${l}`, ['Ano!', `${soundOf(l)}.`, 'Jako', `${info.word}.`], l); } else { wiggle(c); api.miss(`r:${l}`, ['To je', `${LETTER_INFO[o].word}.`, 'Zkus jiný obrázek.']); }
+          if (o === l) { c.classList.add('ok'); api.ok(`r:${l}`, ['Ano!', `${soundOf(l)}.`, 'Jako', `${word}.`], l); } else { wiggle(c); api.miss(`r:${l}`, ['To je', `${LETTER_INFO[o].try[0]}.`, 'Zkus jiný obrázek.']); }
         });
         return c;
       })));
