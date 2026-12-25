@@ -44,7 +44,7 @@ export function payRound(stage, api, level = 1) {
     const redraw = () => { total.textContent = paid; };
     const pay = h('button.btn.big.pink', 'Zaplatit ✔');
     stage.append(
-      h('div.goods', h('span.e', e), h('div.price-tag', `${price} Kč`)),
+      h('div.goods', h('span.emoji', e), h('div.price-tag', `${price} Kč`)),
       h('div.row', { style: 'align-items:center;gap:24px' }, dish, h('div.paid', 'V misce: ', total, ' Kč')),
       h('div.row', ...COINS.filter((v) => level === 2 || v <= 5).map((v) => {
         const b = h('button.coinbtn', coin(v));
