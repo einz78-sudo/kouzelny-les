@@ -414,7 +414,11 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .party-row .holka { width: 240px; height: 240px; }
 .party-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 54px; max-width: 900px; margin: 0 auto; }
 .party-friends .critter { display: inline-block; animation: float 3s ease-in-out infinite; }
-.diploma { margin: 16px auto; max-width: 760px; text-align: center; background: #fffaf0; border: 6px double var(--ink); border-radius: 24px; padding: 18px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+.diploma { position: relative; margin: 14px auto; width: min(92%, 760px); box-sizing: border-box; text-align: center; padding: 26px 96px 20px; border-radius: 14px; border: 5px solid #7a4b3a; background: radial-gradient(circle at 20% 15%, #fffdf6, #fdf1d8 75%, #f6e2bb); box-shadow: inset 0 0 0 7px #fffaf0, inset 0 0 0 10px #d9a441, 0 10px 22px rgba(74, 44, 60, .3); color: #4a2c3c; }
+.diploma .dp-title { font-size: 28px; font-weight: 800; } .diploma .dp-name { font-size: 50px; font-weight: 900; line-height: 1.15; } .diploma .dp-text { font-size: 23px; text-wrap: balance; } .diploma .dp-sign { font-size: 20px; opacity: .8; margin-top: 8px; }
+.diploma .dp-who { position: absolute; bottom: 12px; width: 92px; } .diploma .dp-who:first-of-type { left: 16px; } .diploma .dp-who.dp-right { right: 16px; }
+@media (max-width: 600px) { .diploma { padding: 18px 20px 14px; } .diploma .dp-who { display: none; } .diploma .dp-name { font-size: 36px; } .diploma .dp-title { font-size: 21px; } .diploma .dp-text { font-size: 18px; } }
+.tray-tabs .practice { margin: 0 0 0 auto; font-size: 20px; padding: 8px 18px; }
 
 /* ---------- Mazlíčci rostou ---------- */
 .baby { scale: .8; }
@@ -798,7 +802,11 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .land { position: absolute; inset: 0 auto 0 0; width: 236%; display: flex; will-change: transform; animation: trip 17s linear infinite paused; } .land img { width: 25%; height: 100%; display: block; pointer-events: none; }
 @keyframes trip { to { transform: translateX(-50%); } }
 .driving .land { animation-play-state: running; } .driving .room-bg, .driving .item > .paint { animation: rumble .32s ease-in-out infinite alternate; } @keyframes rumble { to { translate: 0 2px; } }
-.item.swing > .slots3, .item.swing > .slots3 + .paint { animation: swing 3.4s ease-in-out infinite; transform-origin: 50% 25%; } @keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.room-stage .spot > .paint.driver-seat { inset: auto; left: 47%; bottom: 0; width: 72%; height: 72%; } .room-stage .spot > .paint.steering { inset: auto; left: 17%; top: 5%; width: 37%; height: 37%; transform-origin: 55% 48%; }
+.driving .item > .paint.steering { animation: steer 2.6s ease-in-out infinite; } @keyframes steer { 0%, 100% { rotate: -5deg; } 50% { rotate: 6deg; } }
+.cradle { position: absolute; inset: 0; transform-origin: 50% 49%; } .cradle > .paint { position: absolute; inset: 0; }
+/* Síť visí na kůlech: horní okraj drží na místě a spodek i s Bibi se kolébá ze strany na stranu, rozhoupe se z klidu. */
+.swing > .cradle { animation: cradle 4s infinite; will-change: transform; } @keyframes cradle { 0% { transform: none; animation-timing-function: cubic-bezier(.33, .55, .6, 1); } 25% { transform: skewX(7deg) scaleY(.975); animation-timing-function: cubic-bezier(.37, 0, .63, 1); } 75% { transform: skewX(-7deg) scaleY(.975); animation-timing-function: cubic-bezier(.4, 0, .67, .45); } 100% { transform: none; } }
 .stargaze { position: absolute; inset: 0; z-index: 840; display: grid; place-items: center; background: rgba(20, 16, 52, .93); animation: dusk .9s; touch-action: none; } @keyframes dusk { from { opacity: 0; } } .stargaze.dawn { opacity: 0; transition: opacity .6s; }
 .night-sky { position: relative; width: 94cqh; height: 94cqh; border-radius: 50%; border: 12px solid #3a3350; outline: 5px solid var(--ink); overflow: hidden; background: linear-gradient(#141a52, #37358c 55%, #7a5bb8 85%, #c98ac0); }
 .night-sky > i { position: absolute; border-radius: 50%; background: #fff; animation: glimmer 1.8s ease-in-out infinite alternate; }
@@ -807,8 +815,8 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .meteor::before { content: ''; position: absolute; right: 50%; bottom: 50%; width: 120px; height: 9px; border-radius: 9px; background: linear-gradient(90deg, transparent, #ffe98a); transform-origin: 100% 50%; rotate: 38deg; } .meteor span { position: relative; }
 @keyframes meteor { from { transform: translate(-14cqh, -11cqh); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(50cqh, 39cqh); opacity: 0; } }
 .meteor.caught { animation-play-state: paused; } .meteor.caught::before { opacity: 0; } .meteor.caught span { transition: scale .4s, opacity .4s; scale: 2.2; opacity: 0; }
-.item.flying { animation: kite 4.2s ease-in-out; z-index: 830 !important; } @keyframes kite { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 20cqw 8cqh; rotate: 18deg; } 45% { translate: 48cqw -4cqh; rotate: -14deg; } 70% { translate: 30cqw 20cqh; rotate: 16deg; } 88% { translate: 6cqw 4cqh; rotate: -8deg; } }
-@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .item.swing > * { animation: none; } .disco::after, .sky i, .room-char.dance .doll, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
+.kite-out { position: absolute; left: 0; top: -16.3%; font-size: 13cqw; line-height: 1; will-change: transform; } .kite-out .paint { display: block; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .driving .room-bg, .driving .item > .paint, .swing > .cradle { animation: none; } .disco::after, .sky i, .room-char.dance .doll, .item.loud .paint, .acting .lean, .item.rock, .flame, .firelit::before { animation: none; } }
 /* Dopis z lesa */
 .envelope { position: absolute; z-index: 6; width: 104px; height: 104px; padding: 0; border: 0; background: none; display: grid; place-items: center; font-size: 84px; line-height: 1; animation: float 3.4s ease-in-out infinite; } .envelope .paint { margin: 0; }
 .envelope.landing { animation: letterIn 1.5s cubic-bezier(.3, .8, .5, 1) backwards, float 3.4s ease-in-out 1.5s infinite; } @keyframes letterIn { from { transform: translate(60vw, -40vh) rotate(30deg); } }
@@ -990,7 +998,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 /* Přední část malované věci: peřina a čelo postele, rám divadla. Kamarádi jsou mezi ní a celým obrázkem. */
 .cut-postel-front { clip-path: polygon(24% 67.5%, 42.5% 61.5%, 56% 59.5%, 56% 19.6%, 61.2% 19.6%, 61.2% 59.5%, 92% 61.6%, 92% 98%, 8% 98%, 8% 81%, 24% 79%); }
 .cut-palanda-front { clip-path: polygon(34% 7.3%, 68% 7.3%, 68% 5.6%, 73% 5.6%, 73% 24.5%, 68% 24.5%, 68% 17.8%, 34% 17.8%, 34% 14.3%, 68% 14.3%, 68% 10.5%, 34% 10.5%); }
-.cut-hamaka-front { clip-path: polygon(20% 50%, 29% 53%, 36% 59%, 44% 62.5%, 52% 63.5%, 60% 62%, 68% 58%, 73% 53%, 82% 50%, 82% 88%, 20% 88%); }
+.cut-hamaka-sit-front { clip-path: polygon(20% 50%, 29% 53%, 36% 59%, 44% 62.5%, 52% 63.5%, 60% 62%, 68% 58%, 73% 53%, 82% 50%, 82% 88%, 20% 88%); }
 .cut-stanek-front { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 44%, 38% 62%, 32.5% 70%, 32.5% 80%, 31% 89%, 69% 89%, 67% 80%, 67% 70%, 62% 62%, 50% 44%, 0 0); }
 .cut-lodka-front { clip-path: polygon(0 60%, 7% 67%, 20% 71%, 36% 72%, 52% 70%, 70% 65%, 88% 56%, 98.5% 44%, 100% 44%, 100% 100%, 0 100%); }
 .cut-kreslo-front { clip-path: polygon(22% 40%, 34% 40%, 48% 44%, 48% 65%, 40.5% 66%, 39.5% 51%, 24% 48%); }

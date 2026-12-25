@@ -1,6 +1,8 @@
 import { puppet, doll, petDoll, guardMoves } from './puppet.js';
 import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge, exportState, parseBackup, restoreState } from './state.js';
+import { diploma } from './diploma.js';
+import { startPractice, practisedToday } from './practice.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
 import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
@@ -125,17 +127,12 @@ export function festivalScreen() {
   giveBadge('festival');
   const friends = Object.keys(BOSSES).map((b) => ['boss', b]);
   const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => ['pet', p.id]);
-  const date = new Date().toLocaleDateString('cs-CZ');
-  const diploma = h('div.diploma',
-    h('div', { style: 'font-size:28px;font-weight:800' }, '🏅 Vysvědčení z Kouzelného lesa 🏅'),
-    h('div', { style: 'font-size:52px;font-weight:900' }, s.name || 'Prvňáček'),
-    h('div', { style: 'font-size:24px' }, 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a nakupovat za koruny.'),
-    h('div', { style: 'font-size:22px;opacity:.7' }, `Posypka a Kumula · ${date}`));
+  const paper = diploma({ id: 'les', title: 'Vysvědčení z Kouzelného lesa', text: 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a nakupovat za koruny.', sign: 'Posypka a Kumula', who: ['posypka', 'kumula'] });
   const screen = h('div.screen.festival',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map(3) }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '☀️ Letní slavnost'), h('div.spacer'), h('button.btn.green', { onclick: () => { sfx.tap(); nav.house('tabor'); } }, '⛺ Do tábořiště ➜')),
     h('div.party-row', h('div', doll('posypka', 'raduje')), h('div.holka', doll('holka', 'raduje')), h('div', doll('kumula', 'raduje'))),
     h('div.party-friends', ...[...friends, ...pets].map((e, k) => h('span.critter', { style: `animation-delay:${(k % 6) * 0.3}s` }, pic(...e)))),
-    diploma);
+    paper);
   show(screen);
   confetti(['🎉', '⭐', '🍥', '💗', '🌸', '☀️']); sfx.win();
   (async () => {
@@ -244,7 +241,7 @@ const HOMES = {
   },
   karavan: {
     title: '🚐 Karavan', items: VAN_ITEMS, svg: () => vanSvg(), surfaces: VAN_SURFACES, key: 'karavan:', done: 'je v karavanu!',
-    spots: { posypka: [384, 604], holka: [564, 606], kumula: [472, 618] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
+    spots: { posypka: [452, 606], holka: [626, 612], kumula: [538, 622] }, empty: 'Mňau! To je náš karavan! Vyrobíme si volant a pojedeme na výlet?', full: 'Mňau! Kam dneska pojedeme? Ťukni na volant!',
   },
   tabor: {
     title: '⛺ Tábořiště', items: CAMP_ITEMS, svg: () => campSvg(), surfaces: CAMP_SURFACES, key: 'tabor:', done: 'je v táboře!',
@@ -286,7 +283,7 @@ export function houseScreen(tab = null, id = homeId) {
   s.airy ||= {};
   if (!s.airy[id]) { s.airy[id] = 1; for (const i of home.items) delete s.itemPos2[i.id]; tidyUp(); save(); }
   // Malovaná obydlí: nábytek i postavičky začnou jednou na nových místech a na skříňku i poličku přijdou dvě věci.
-  const moved = { srub: 'cabin3', karavan: 'van3', tabor: 'camp3' }[id];
+  const moved = { srub: 'cabin3', karavan: 'van4', tabor: 'camp3' }[id];
   if (moved && !s[moved]) {
     s[moved] = 1; for (const k of [...home.items.map((i) => i.id), ...['posypka', 'holka', 'kumula'].map((w) => home.key + w)]) delete s.itemPos2[k];
     s.away = s.away.filter((i) => !home.items.some((x) => x.id === i)); tidyUp(); save();
@@ -324,7 +321,7 @@ export function houseScreen(tab = null, id = homeId) {
     }
     return [x, Math.min(floor[1], Math.max(floor[0], y))]; // jinak spadne na zem
   }
-  function draggable(el, key, kind, size, def) {
+  function draggable(el, key, kind, size, def, fixed) { // fixed = přidělané na místě (volant), jde na to jen ťuknout
     el.dataset.kind = kind;
     el.style.setProperty('--size', size);
     let [x, y] = s.itemPos2[key] || def;
@@ -338,7 +335,7 @@ export function houseScreen(tab = null, id = homeId) {
       const [px, py] = toRoom(e); drag = [e.clientX, e.clientY, x - px, y - py]; moved = false; el.classList.add('lifted'); el.style.zIndex = 900;
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || fixed) return;
       if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 6) moved = true;
       const [px, py] = toRoom(e);
       el.style.left = `${(px + drag[2]) / 10}%`; el.style.top = `${(py + drag[3]) / 6.4}%`;
@@ -372,7 +369,7 @@ export function houseScreen(tab = null, id = homeId) {
     stage.append(el); people[who] = el;
   }
   for (const it of home.items.filter((i) => s.items.includes(i.id) && !s.away.includes(i.id))) {
-    const el = (things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y]));
+    const el = (things[it.id] = draggable(h('div.item', pic('item', it.id)), it.id, it.kind, it.size, [it.x, it.y], it.fixed)); el.dataset.id = it.id;
     el.onDrop = (e) => { const r = document.querySelector('.housescr .tray')?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientY < r.top) return false; putAway(it.id); return true; }; // puštěná na šuplík dole se uklidí
     stage.append(el);
   }
@@ -380,7 +377,8 @@ export function houseScreen(tab = null, id = homeId) {
   // Šuplík dole: dílna, tapety, kamarádi, odznaky
   const tabs = { shop: '🔨 Dílna', box: '📦 Krabice', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
-  const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)));
+  const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)),
+    id === 'tabor' && h('button.btn.green.practice', { onclick: () => { stop(); sfx.tap(); startPractice(); } }, practisedToday() ? '🌿 Procvičit ještě něco' : '🌿 Procvičování na dnešní den'));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
   const make = (what, take, name) => {
     const done = () => {

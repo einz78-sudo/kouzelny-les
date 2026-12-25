@@ -4,6 +4,7 @@ import { h, cheer, confetti, wait, setRich } from '../ui.js';
 import { S, save } from '../state.js';
 import { speak, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
+import { sound, key, drums } from '../instruments.js';
 
 const ALL = ['posypka', 'holka', 'kumula'];
 // Místa, kam se dá vlézt. Souřadnice jsou ve čtverci 200 × 200 jako obrázky věcí (js/pics.js).
@@ -22,6 +23,7 @@ Object.assign(SPOT, {
   divadlo: { parts: true, grow: 2.3, anchor: SEAT, slots: { posypka: [66, 142, 0.18], holka: [101, 138, 0.27], kumula: [136, 142, 0.18] }, mood: 'acting' },
   palanda: { parts: true, grow: 1, anchor: LIE, slots: { posypka: [137, 41, 0.2], holka: [120, 97, 0.27], kumula: [122, 157, 0.17] }, mood: 'asleep', lie: true },
   hamaka: { parts: true, grow: 1.08, anchor: LIE, one: 'holka', near: { posypka: [440, 618], kumula: [572, 624] }, nap: true, slots: { posypka: [101, 124, 0.24], holka: [101, 128, 0.31], kumula: [101, 126, 0.24] }, mood: 'asleep', lie: true, move: 'swing' },
+  volant: { grow: 1, anchor: SEAT, one: 'holka', slots: { holka: [149, 150, 0.37], posypka: [149, 150, 0.37], kumula: [149, 150, 0.37] }, mood: 'sitting' },
   kreslo: { parts: true, grow: 1, anchor: SEAT, one: 'holka', near: { posypka: [470, 604], kumula: [360, 620] }, slots: { posypka: [104, 128, 0.4], holka: [104, 130, 0.48], kumula: [104, 128, 0.36] }, mood: 'sitting', move: 'rock' },
 });
 // Tábořiště
@@ -51,7 +53,7 @@ const SAY = {
 
 // ---- Písničky: [výška, délka v dobách], 0 = pomlka ----
 const C = 261.63; const N = (k) => (k === null ? 0 : C * 2 ** (k / 12));
-const tune = (str) => str.trim().split(/\s+/).map((x) => { const [k, d] = x.split(':'); return [k === '-' ? 0 : N(Number(k)), Number(d || 1)]; });
+const tune = (str) => str.trim().split(/\s+/).map((x) => { const [k, d] = x.split(':'); return [k === '-' ? 0 : N(Number(k)), Number(d || 1), k === '-' ? null : Number(k)]; });
 const OVCACI = '0 4 7:2 0 4 7:2 4 4 2 4 5 2:3 4 4 2 4 5 2:3 4:2 2:2 0:4';
 const SONGS = [
   tune('0 4 7 4 9 7 4:2 2 5 9 5 7 5 2:2 0 4 7 12 11 9 7:2 5 9 7 5 4 2 0:2'),
@@ -63,20 +65,29 @@ const CAMP = [ // ke kytaře
   tune('7 7 4 7 9:2 7:2 5 4 2 5 4:4 7 7 4 7 12:2 9:2 7 5 4 2 0:4'),
 ];
 const TRIP = tune('7 7 4:2 7 7 4:2 7 7 9 7 5:3 -:1 5 5 2:2 5 5 2:2 5 5 7 5 4:3 -:1'); // Skákal pes, na cestu
+const POLKA = [TRIP, SONGS[1]]; // k harmonice
 const SILENT = tune('7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 14:2 14 17:1.5 14:.5 11 12:3 16:3 12:1.5 7:.5 4 7:1.5 5:.5 2 0:4'); // Tichá noc
 const LULLABY = tune('0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:3');
 
 let playing = 0;
 const hush = () => { playing++; };
 // Hraje jednu písničku; true = dohrála, false = někdo ji zastavil nebo odešel z domečku.
-async function play(song, { beat = 300, vol = 0.09, type = 'triangle', bass = true, drum = false, stage }) {
+async function play(song, { beat = 300, vol = 0.09, type = 'triangle', bass = true, voice, stage }) {
   const my = ++playing; let t = 0;
-  for (const [f, d] of song) {
+  for (const [f, d, k] of song) {
     if (my !== playing || !stage.isConnected) return false;
-    if (f) { note(f, 0, (d * beat) / 1000 + 0.12, type, vol); if (bass && t % 2 === 0) note(f / 2, 0, 0.18, 'sine', vol * 0.8); }
-    if (drum && t % 1 === 0) { note(t % 2 ? 150 : 92, 0, 0.12, 'sine', 0.3); if (d >= 2) note(150, beat / 1000, 0.1, 'sine', 0.22); }
+    if (voice) sound(voice, k, d, t, beat / 1000);
+    else if (f) { note(f, 0, (d * beat) / 1000 + 0.12, type, vol); if (bass && t % 2 === 0) note(f / 2, 0, 0.18, 'sine', vol * 0.8); }
     t += d; await wait(d * beat);
   }
+  return my === playing && stage.isConnected;
+}
+
+// Buben nehraje písničku, ale rytmus. Vrací totéž co play.
+const RHYTHMS = ['D-t-D-t-D-t-DDt-', 'D-ttD-t-D-ttD-t-', 'DDt-DDt-D-t-tttt'];
+async function drumming(stage) {
+  const my = ++playing;
+  for (let k = 0; k < 6; k++) { if (my !== playing || !stage.isConnected) return false; await wait(drums(RHYTHMS[(k >> 1) % 3])); }
   return my === playing && stage.isConnected;
 }
 
@@ -113,7 +124,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     const el = things[id]; if (!el) continue;
     const slots = h('div.slots3'); const em = (v) => `${(v / 200) * 1.25}em`;
     if (sp.clip) slots.style.clipPath = `inset(-200% -100% calc(100% - ${em(sp.clip + 8)}) -100%)`;
-    if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, pic('part', `${id}-front`)); else el.append(slots);
+    if (id === 'hamaka') el.replaceChildren(h('div.cradle', pic('part', 'hamaka-sit-back'), slots, pic('part', 'hamaka-sit-front')), pic('part', 'hamaka-kuly')); // houpe se jen síť, kůly stojí
+    else if (id === 'volant') { const wheel = pic('item', 'volant'); wheel.classList.add('steering'); const seat = pic('part', 'sedadlo'); seat.classList.add('driver-seat'); el.replaceChildren(seat, slots, wheel); }
+    else if (sp.parts) el.replaceChildren(pic('part', `${id}-back`), slots, pic('part', `${id}-front`)); else el.append(slots);
     el.classList.add('spot'); el.style.setProperty('--size0', el.style.getPropertyValue('--size'));
     spots[id] = { ...sp, id, el, slots, em };
     el.onTap = (hit) => {
@@ -171,6 +184,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
   function leave(who) {
     const id = where[who]; const slot = spots[id]?.slots.querySelector(`[data-who="${who}"]`); delete where[who];
     if (!slot) return;
+    if (id === 'volant') drive(false);
     const from = slot.getBoundingClientRect(); const d = slot.querySelector('.doll'); d.mood('stoji'); people[who].append(d); people[who].classList.remove('gone'); slot.remove(); people[who].classList.remove('walking'); people[who].goHome(); glide(people[who], from);
     if (spots[id].near) { ALL.forEach((w) => { wake(w); if (!where[w] && w !== who) people[w].goHome(); }); }
     if (SPOT[id].mood === 'asleep') hush();
@@ -188,6 +202,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       if (n < 3 && !SPOT[id].nap) return; // každý může spát i sám, ukolébavka je až pro všechny
       await speak(SAY.postel[1], 'posypka');
       if (my === visit && inside(id).length === (SPOT[id].nap ? 1 : 3) && stage.isConnected) play(LULLABY, { beat: 520, vol: 0.07, type: 'sine', bass: false, stage });
+    } else if (id === 'volant') { setOff();
     } else if (id === 'lodka') {
       if (n < 3) return;
       splash(); if (!(await speak('Ahoj, námořníci! Vyplouváme!', 'kumula'))) return;
@@ -243,7 +258,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     if (!dancing) return; dancing = false; hush(); clearInterval(beatTimer);
     stage.classList.remove('disco'); things.radio?.classList.remove('loud'); things.kytara?.classList.remove('loud'); things.harmonika?.classList.remove('loud'); things.buben?.classList.remove('loud'); ALL.forEach((w) => people[w].classList.remove('dance')); home();
   }
-  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP], ['harmonika', SONGS], ['buben', CAMP]]) if (things[id]) things[id].onTap = () => {
+  for (const [id, songs] of [['radio', SONGS], ['kytara', CAMP], ['harmonika', POLKA], ['buben', null]]) if (things[id]) things[id].onTap = () => {
     if (busy) return true;
     if (dancing) { endDance(); return true; }
     stop(); hush(); gather({ posypka: [330, 606], holka: [500, 622], kumula: [670, 606] });
@@ -251,7 +266,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     beatTimer = setInterval(() => { if (!stage.isConnected) { clearInterval(beatTimer); return; } const [x, y] = at(things[id]); puff(['🎵', '🎶'][Math.random() < 0.5 ? 0 : 1], x, y); }, 600);
     (async () => {
       const said = await speak('Vrrr, tancujeme! Hop hop!', 'kumula');
-      for (let k = 0; said && dancing && k < 3; k++) if (!(await play(songs[song++ % songs.length], { beat: 290, stage, ...(id === 'harmonika' && { type: 'sawtooth', vol: 0.045 }), drum: id === 'buben' }))) return;
+      for (let k = 0; said && dancing && k < (songs ? 3 : 1); k++) if (!(await (songs ? play(songs[song++ % songs.length], { beat: id === 'kytara' ? 330 : 290, voice: id, stage }) : drumming(stage)))) return;
       if (dancing && stage.isConnected) endDance();
     })();
     return true;
@@ -360,7 +375,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     const keys = steps.map((k, i) => {
       const b = h('button.pkey', { style: `background:${COL[i]}`, 'aria-label': `Klávesa ${i + 1}` });
       b.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); note(N(k), 0, 0.7, 'triangle', 0.2); note(N(k) * 2, 0, 0.3, 'sine', 0.05);
+        e.preventDefault(); key('klavir', k);
         b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
         const w = ALL[turn++ % 3]; if (!where[w]) cheer(people[w]);
         const [x, y] = at(things.klavir); puff('🎵', x, y);
@@ -438,17 +453,19 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     stage.classList.toggle('driving', on); clearInterval(engine); engine = 0;
     if (on) engine = setInterval(() => { if (!stage.isConnected) { clearInterval(engine); return; } note(70 + Math.random() * 8, 0, 0.12, 'sawtooth', 0.025); }, 130);
   }
-  if (things.volant) things.volant.onTap = () => {
-    if (busy) return true;
-    endDance(); stop(); hush();
-    if (engine) { drive(false); sfx.ok(); home(); return true; }
-    // Kdo leží v síti, jede vleže dál; ostatní si stoupnou k volantu a k oknu.
-    const at0 = { holka: [236, 600], posypka: [410, 606], kumula: [530, 612] };
-    for (const w of ALL) if (!where[w] && !people[w].classList.contains('naps')) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
+  // Bibi si sedne za volant a jede se; kamarádi koukají z okna. Druhé ťuknutí zastaví.
+  function setOff() {
+    if (engine) return; endDance(); hush();
+    const at0 = { posypka: [470, 606], kumula: [570, 614] };
+    for (const w of ['posypka', 'kumula']) if (!where[w]) { people[w].classList.add('walking'); people[w].moveTo(...at0[w]); }
     note(330, 0, 0.18, 'square', 0.07); note(330, 0.26, 0.3, 'square', 0.07);
     drive(true);
-    speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, vol: 0.08, stage }))) return; });
-    return true;
+    speak('Vrrr, držte se, jedeme!', 'kumula').then(async (said) => { for (let k = 0; said && engine && k < 3; k++) if (!(await play(TRIP, { beat: 260, voice: 'radio', stage }))) return; });
+  }
+  if (things.volant) things.volant.onTap = () => {
+    if (busy) return true;
+    if (engine) { stop(); hush(); leave('holka'); sfx.ok(); home(); return true; }
+    endDance(); stop(); sit('holka', 'volant'); return true;
   };
   if (things.dalekohled) things.dalekohled.onTap = () => { if (!busy) stargaze(); return true; };
   // Setmí se a všichni koukají dalekohledem na padající hvězdy. Kdo hvězdu chytí prstem, tomu zacinká.
@@ -475,10 +492,26 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     if (!stage.isConnected) return;
     if (caught) sfx.win(); view.classList.add('dawn'); await wait(600); view.remove(); busy = false; home();
   }
+  // Drak vyletí oknem ven, proletí kolem obou oken a vrátí se na stěnu. Venku je za stěnou (.outside), takže je vidět jen v oknech.
   if (things.drak) things.drak.onTap = () => {
-    if (things.drak.classList.contains('flying')) return true;
-    things.drak.classList.add('flying'); [523, 659, 784, 1047, 784, 659].forEach((f, k) => note(f, k * 0.28, 0.35, 'sine', 0.07));
-    ALL.forEach((w, k) => setTimeout(() => { if (!where[w]) cheer(people[w]); }, 300 + k * 700)); setTimeout(() => things.drak.classList.remove('flying'), 4200); return true;
+    const kite = things.drak; if (kite.classList.contains('camp-busy')) return true;
+    kite.classList.add('camp-busy'); kite.style.zIndex = 830;
+    const x0 = parseFloat(kite.style.left) * 10; const y0 = parseFloat(kite.style.top) * 6.4; const u = stage.clientWidth / 1000;
+    const inside = [{ translate: '0 0', scale: 1, rotate: '0deg' }, { translate: `${(700 - x0) * u}px ${(330 - y0) * u}px`, scale: 1.15, rotate: '-16deg', offset: 0.45 }, { translate: `${(540 - x0) * u}px ${(262 - y0) * u}px`, scale: 0.62, rotate: '10deg' }];
+    const windy = (k = 0) => { [523, 659, 784, 1047, 784, 659, 784, 1047].forEach((f, i) => note(f, k + i * 0.3, 0.4, 'sine', 0.05)); };
+    windy(); ALL.forEach((w, k) => setTimeout(() => { if (!where[w] && stage.isConnected) cheer(people[w]); }, 300 + k * 700));
+    (async () => {
+      await kite.animate(inside, { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).finished; if (!stage.isConnected) return;
+      kite.style.visibility = 'hidden';
+      const flyer = h('div.kite-out', pic('item', 'drak')); stage.querySelector('.outside').append(flyer); windy(0.4);
+      // body letu v jednotkách pokoje: velké okno, okno řidiče, zpátky a naposledy kolem
+      const way = [[540, 262, 10, 0.72], [600, 215, 24, 0.7], [560, 190, -10, 0.66], [470, 205, -26, 0.64], [440, 250, 14, 0.68], [500, 270, 22, 0.7], [590, 225, 6, 0.66], [520, 195, -18, 0.62], [400, 215, -24, 0.6], [260, 200, -10, 0.6], [110, 190, 12, 0.66], [40, 230, -20, 0.7], [70, 180, 16, 0.62], [250, 190, 14, 0.6], [410, 235, 20, 0.64], [500, 200, -14, 0.68], [540, 262, 10, 0.72]];
+      await flyer.animate(way.map(([x, y, r, k]) => ({ transform: `translate(${x * u}px, ${y * u}px) translate(-50%, -100%) rotate(${r}deg) scale(${k})`, easing: 'ease-in-out' })), { duration: 9500, fill: 'both' }).finished;
+      flyer.remove(); if (!stage.isConnected) return;
+      kite.style.visibility = ''; await kite.animate([...inside].reverse().map((q, i) => ({ ...q, offset: [0, 0.55, 1][i] })), { duration: 1300, easing: 'ease-in-out' }).finished;
+      kite.getAnimations().forEach((q) => q.cancel()); kite.style.zIndex = ''; kite.classList.remove('camp-busy'); sfx.ok();
+    })();
+    return true;
   };
   if (things.zabka) things.zabka.onTap = () => { for (const t of [0, 0.34]) for (let k = 0; k < 5; k++) note(170 + k * 14, t + k * 0.035, 0.05, 'sawtooth', 0.09); };
   if (things.tulipany) things.tulipany.onTap = () => { puffs(['🦋', '🐝', '🦋', '🌸'], things.tulipany, 220); sfx.pop(); };

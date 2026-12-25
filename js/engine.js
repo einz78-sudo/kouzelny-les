@@ -11,6 +11,7 @@ import { calm, calmMath } from './calm.js';
 import { present, showsFor } from './show.js';
 import { rescueScene } from './modules/rescue.js';
 import { icon } from './icons.js';
+import { shorten } from './practice.js';
 
 // spec: { area, node, rounds, intro, round(stage, i, api), again }
 // tapes = hotová zadání k procvičení, onDone = co dál místo závěrečné obrazovky (procvičení před strážcem)
@@ -18,7 +19,8 @@ import { icon } from './icons.js';
 const MAX_AGAIN = 4;
 const FORWARD = { posypka: 'Ještě jednou, prrr, zvládneš to.', kumula: 'Ještě jednou, hop, zvládneš to.' };
 
-export function runExercise(spec) {
+export function runExercise(full) {
+  const spec = shorten(full);
   const area = AREAS[spec.area];
   const who = area.guide;
   const g = guide(who);
@@ -29,9 +31,9 @@ export function runExercise(spec) {
   // Nové postupy průvodce poprvé předvede na jiném příkladu, potom kdykoli na ťuknutí.
   const shows = spec.onDone ? [] : showsFor(spec.node);
   const look = shows.length ? h('button.icon-btn.look', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); replay(); } }, '👀') : null;
-  const home = h('button.icon-btn', { onclick: () => { stop(); nav.area(spec.area); } }, '⬅️');
+  const home = h('button.icon-btn', { onclick: () => { stop(); if (spec.exit) spec.exit(); else nav.area(spec.area); } }, '⬅️');
   const screen = h('div.screen.area.' + spec.area,
-    h('div.topbar', home, h('div.spacer'), dots, h('div.spacer'), look || h('div.topbar-pad')),
+    h('div.topbar', home, spec.label && h('div.chip', spec.label), h('div.spacer'), dots, h('div.spacer'), look || h('div.topbar-pad')),
     stage, g.el);
   show(screen);
   newSession(shows.map((x) => x.id));

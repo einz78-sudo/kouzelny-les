@@ -244,12 +244,12 @@ export const CABIN_ITEMS = [
 
 // Věci do karavanu v Jarním lese (scenes.js: vanSvg). Schválně jich je málo, ať je na podlaze místo.
 export const VAN_ITEMS = [
-  { id: 'volant', e: '🚐', name: 'Volant', kind: 'floor', x: 176, y: 588, size: 152 },
+  { id: 'volant', e: '🚐', name: 'Volant', kind: 'floor', x: 245, y: 622, size: 293, fixed: true },
   { id: 'hamaka', e: '🛌', name: 'Síť', kind: 'floor', x: 806, y: 596, size: 300 },
   { id: 'palacinky', e: '🥞', name: 'Palačinky', kind: 'small', x: 500, y: 366, size: 58 },
   { id: 'limonada', e: '🥤', name: 'Limonáda', kind: 'small', x: 432, y: 366, size: 56 },
   { id: 'tulipany', e: '🌷', name: 'Tulipány', kind: 'small', x: 566, y: 366, size: 78 },
-  { id: 'harmonika', e: '🪗', name: 'Harmonika', kind: 'small', x: 300, y: 566, size: 84 },
+  { id: 'harmonika', e: '🪗', name: 'Harmonika', kind: 'small', x: 104, y: 632, size: 84 },
   { id: 'lampion', e: '🏮', name: 'Lampion', kind: 'wall', x: 226, y: 118, size: 92 },
   { id: 'dalekohled', e: '🔭', name: 'Dalekohled', kind: 'small', x: 756, y: 166, size: 78 },
   { id: 'zabka', e: '🐸', name: 'Žabka', kind: 'small', x: 822, y: 166, size: 60 },
