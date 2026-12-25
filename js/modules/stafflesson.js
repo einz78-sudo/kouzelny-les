@@ -10,7 +10,7 @@ import { lesson, sparing, rounds } from '../musickit.js';
 import { keys, pad, staff, playNotes } from '../notes.js';
 
 const PLACE = ['pod osnovou na malé lince', 'těsně pod první linkou', 'na první lince odspodu', 'v první mezeře', 'na druhé lince', 've druhé mezeře', 'na třetí lince', 've třetí mezeře'];
-const CLIMB = [[2, 4, 6], [1, 3, 5], [0, 7, 2, 5]]; const READ = [[2, 4, 6], [3, 5, 7], [0, 4, 6, 3, 5]];
+const CLIMB = [[2, 4, 6], [3, 5, 7], [0, 6, 2, 5]]; const READ = [[2, 4, 6], [3, 5, 7], [0, 4, 6, 3, 5]];
 const hill = (l) => { const top = Math.max(...l); const at = l.indexOf(top); return l[0] < top && l.at(-1) < top && l.every((n, i) => !i || (i <= at ? n >= l[i - 1] : n <= l[i - 1])); };
 const DRAW = [[5, 'Teď ty. Napiš melodii, která vyleze na kopec a zase sleze dolů.', hill], [5, 'Napiš melodii, která jde dolů po schodech. Žádný schod nepřeskoč.', (l) => l.every((n, i) => !i || n === l[i - 1] - 1)], [8, 'A teď napiš, co chceš ty. Jen ať v melodii zazní aspoň tři různé tóny.', (l) => new Set(l).size > 2]];
 const DEMO = [0, 2, 4, 7];
@@ -28,7 +28,7 @@ export const staffLesson = () => partsLesson(lesson({
     async function settled(set) {
       L.hideNext(); const run = ++L.run; if (!p.full()) return; await wait(600); if (!L.alive(run)) return; const off = set.findIndex((n, i) => p.list[i][0] !== n);
       if (off >= 0) { L.locked = true; stones[off].ring(); await wait(500); if (!L.alive(run)) return; if (!await playNotes(L, run, [[p.list[off][0], 1]], { tail: 0.3 })) return; L.locked = false; return void (++bad > 2 ? L.say(`${NOTES[set[off]].name} patří ${PLACE[set[off]]}.`, 'postoj') : say('Tenhle kámen a jeho nota zní každý jinak. Posuň notu.', 'premysli')); }
-      bad = 0; L.locked = true; if (!await playNotes(L, run, p.list, { beat: 0.4, hit: (n, t, d, i) => stones[i].ring(t), on: (i) => p.paint({ on: i }) })) return; const more = r.won(); await say(['Tyhle tři noty leží na linkách.', 'A tyhle bydlí v mezerách.', 'I nízké a vysoké C má svoje místo.'][r.k - 1], 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Noty lezou po osnově jako po žebříku: linka, mezera, linka, mezera.', 'postoj');
+      bad = 0; L.locked = true; if (!await playNotes(L, run, p.list, { beat: 0.4, hit: (n, t, d, i) => stones[i].ring(t), on: (i) => p.paint({ on: i }) })) return; const more = r.won(); await say(['Tyhle tři noty leží na linkách.', 'A tyhle bydlí v mezerách.', 'I nízké C má svoje místo.'][r.k - 1], 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Noty lezou po osnově jako po žebříku: linka, mezera, linka, mezera.', 'postoj');
     }
     const deal = () => { lay(CLIMB[r.k]); L.tips(['Ťukni na kámen a potom na notu nad ním. Zní stejně?', 'Když nota zní moc hluboko, posuň ji výš. Pomůže ti i barva.', () => { const c = CLIMB[r.k]; const i = Math.max(0, c.findIndex((n, k) => p.list[k]?.[0] !== n)); return [`Nota k tomuhle kameni patří ${PLACE[c[i]]}.`, stones[i]]; }]); say(['Teď ty. Ťukni nad kámen a posouvej notu, až bude znít stejně.', 'Další tři kameny. Poslouchej je a napiš.', 'Tady je i C. To nejnižší už se na osnovu nevejde a má svou malou linku.'][r.k], 'postoj'); };
     if (st.met1 && !again) return deal();
