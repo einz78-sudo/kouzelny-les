@@ -20,6 +20,7 @@ export function h(sel, attrs, ...kids) {
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'html') el.innerHTML = v;
     else if (k === 'style') el.style.cssText = v;
+    else if (k === 'hidden' || k === 'disabled') el[k] = !!v; // samotná přítomnost atributu by prvek schovala i s hodnotou false
     else el.setAttribute(k, v);
   }
   const words = cls.some((c) => c === 'emoji' || c === 'pic'); // obrázky ke slovům

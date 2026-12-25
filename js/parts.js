@@ -28,6 +28,10 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
   L.help = () => { if (!L.assist || L.locked) return; L.level++; L.assist(L.level); if (L.level < 3) L.waitMore(); else clearTimeout(idle); };
   L.helping = (f) => { L.assist = f; L.level = 0; clearTimeout(idle); if (f) L.waitMore(); };
   L.helpButton = () => L.foot.prepend(h('button.btn.fa-help', { onclick: () => { sfx.tap(); L.help(); } }, '💡 Nápověda'));
+  // Hotové rady pro jednu část: list = [otázka, kde hledat, co přesně udělat]. Rada je text, nebo funkce, která vrátí [text, ...co má blikat].
+  // Samy zmizí, když se nabídne tlačítko dál, a vrátí se, když se zase schová.
+  let tips = null; const advise = (l) => { const q = tips[Math.min(l, tips.length) - 1]; const [t, ...show] = [].concat(typeof q === 'function' ? q() : q); L.hint(t, 'premysli'); for (const e of show.filter(Boolean)) { e.classList.add('tip'); setTimeout(() => e.classList.remove('tip'), 6000); } };
+  L.tips = (list) => { tips = list; if (list && !L.foot.querySelector('.fa-help')) L.helpButton(); L.helping(list ? advise : null); };
   L.alive = (run) => run === L.run && L.screen.isConnected;
   L.keep = (share) => { me.prog[id] = Math.max(me.prog[id] || 0, Math.min(0.97, (st.part + share) / names.length)); save(); }; // share = jak velký kus rozdělané části je hotový
   L.passed = (n) => { st.part = Math.max(st.part, n); L.keep(0); dots(); };
@@ -41,8 +45,8 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
 
   const next = h('button.btn.green.wc-next', { hidden: true, onclick: () => { sfx.tap(); next.act(); } });
   // Tlačítko dál: bez act vede na další část, v poslední části lekci dokončí
-  L.offer = (label, act) => { next.replaceChildren(label); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
-  L.hideNext = () => { next.hidden = true; };
+  L.offer = (label, act) => { next.replaceChildren(label); if (tips) L.helping(null); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
+  L.hideNext = () => { next.hidden = true; if (tips && !L.assist) L.helping(advise); };
   async function finish() {
     next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; finished(id); dots(); L.screen.classList.add('fin'); if (wholeWay()) L.foot.querySelector('.wc-diploma') || L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => nav.academy(true)) }, '🎓 Diplom'));
     if (await L.say(first ? learned : again, 'napad') && L.alive(run)) L.say(`A víš, co je zajímavé? ${step.fact}`, 'premysli');
@@ -50,12 +54,13 @@ export function partsLesson({ id, names, state, learned, again, exits }, build) 
 
   const tabs = names.map((n, i) => h('button.wc-dot', { 'aria-label': n, title: n, onclick: () => { sfx.tap(); open(i); } }, `${i + 1}`));
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
-  function open(i, again) { L.run++; stop(); L.locked = false; L.helping(null); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin'); dots(); parts[i](again); }
+  function open(i, again) { L.run++; stop(); L.locked = false; tips = null; L.helping(null); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
   L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => nav.paint(null, null, what)) }, h('img', { src: `img/technika/${img}.webp`, alt: '' }), label)),
     h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'));
   L.screen = h('div.screen.mx.wc',
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do akademie', onclick: leave(() => nav.academy()) }, '⬅️'), h('div.chip', step.name), h('div.wc-dots', ...tabs), h('div.spacer'), h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); open(now, true); } }, '🔁')),
     h('div.wc-room', h('div.mx-side', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (!L.screen.classList.contains('demo')) L.say(last); } }, '🔊'), text), h('div.mx-girl', doll.el)), room));
+  for (const k of ['pointerdown', 'pointerup']) room.addEventListener(k, () => { if (tips && L.assist) L.waitMore(); });
   const parts = build(L); show(L.screen); open(st.part >= names.length ? 0 : st.part);
 }

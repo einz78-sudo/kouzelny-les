@@ -167,7 +167,16 @@ export async function paintScreen(id = null, page = null, open = false) {
   const base = paper.getContext('2d'); const live = wet.getContext('2d'); 
   // Pastelka: wet je jen stopa, mixed je papír celý přetřený vybranou barvou (už smíchanou s tím, co je pod ní) a shown ukazuje mixed tam, kde je stopa.
   const shown = h('canvas.pt-wet', { width: W, height: H }); const show2 = shown.getContext('2d'); const mixed = h('canvas', { width: W, height: H }); const mix2 = mixed.getContext('2d'); let mixedFor = '';
-  function prepare() { if (mine.tool === 'pastelka' && mixedFor !== mine.color && mixed.width) { overpaint(paper, mix2, mine.color); mixedFor = mine.color; } }
+  let blank = !old; let worn = null; // blank = papír je ještě čistý, worn = kousek papíru změněný od posledního přepočtu (true = celý)
+  function prepare() {
+    if (mine.tool !== 'pastelka' || !mixed.width || (mixedFor === mine.color && !worn)) return;
+    if (blank) { mix2.fillStyle = mine.color; mix2.fillRect(0, 0, W, H); } else overpaint(paper, mix2, mine.color, mixedFor === mine.color && worn !== true ? worn : undefined);
+    mixedFor = mine.color; worn = null;
+  }
+  function wear(areas) { // areas = [[x, y, šířka, výška], …], bez nich se změnil celý papír
+    blank = false; if (!areas || worn === true) { worn = true; return; } const all = worn ? [...areas, worn] : areas;
+    const x = Math.min(...all.map((a) => a[0])); const y = Math.min(...all.map((a) => a[1])); worn = [x, y, Math.max(...all.map((a) => a[0] + a[2])) - x, Math.max(...all.map((a) => a[1] + a[3])) - y]; if (worn[2] * worn[3] > W * H * 0.6) worn = true;
+  }
   function reveal() {
     if (stroke?.tool !== 'pastelka') return; for (const s of stroke.list) uncover(s);
   }
@@ -208,7 +217,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   function faceMode(on) { faces.el.hidden = faceBar.hidden = !on; faceB.classList.toggle('on', on); if (on && helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (!on) faces.select(null); }
   function stick() { // otiskne díly na papír jako jeden krok
     if (!facing || faces.el.hidden) return; const list = pic.faces.splice(0); faceMode(false); if (!list.length) return;
-    water?.dry(); const [x, y, w, ht] = around(list, W, H); keepUndo(cut(x, y, w, ht)); for (const s of list) stamp(base, s); changed(); paintUi();
+    water?.dry(); const [x, y, w, ht] = around(list, W, H); keepUndo(cut(x, y, w, ht)); for (const s of list) stamp(base, s); changed([[x, y, w, ht]]); paintUi();
   }
   if (facing) {
     pic.faces ||= []; faces = shapeBoard({ w: W, h: H, size: 520, items: pic.faces, art: partArt, kinds: FACE_KINDS, tile: partTile, onChange: () => { dirty++; clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); } }); faces.el.classList.add('pt-guide', 'pt-faces'); sheet.append(faces.el);
@@ -228,7 +237,7 @@ export async function paintScreen(id = null, page = null, open = false) {
       // Otiskne vrstvu na papír jako jeden kousek; snaps = stavy před jednotlivými tahy
       dry() {
         calm(); if (wash.empty) return; const [x1, y1, x2, y2] = wash.area(); const x = Math.max(0, Math.floor(x1)); const y = Math.max(0, Math.floor(y1)); const w = Math.min(W, Math.ceil(x2)) - x; const ht = Math.min(H, Math.ceil(y2)) - y;
-        for (const u of undos) delete u.water; keepUndo({ ...cut(x, y, w, ht), water: { snaps: water.snaps, last: wash.copy() } }); wash.bake(base, W, H); water.snaps = []; wash.clear(); changed(); paintUi();
+        for (const u of undos) delete u.water; keepUndo({ ...cut(x, y, w, ht), water: { snaps: water.snaps, last: wash.copy() } }); wash.bake(base, W, H); water.snaps = []; wash.clear(); changed([[x, y, w, ht]]); paintUi();
       },
     };
   }
@@ -297,7 +306,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     if (wash && !wash.empty) { wash.clear(); wash.render(); }
     if (back && p.water) { put(p); water.snaps = p.water.snaps; redos.push({ wash: p.water.last }); wash.load(water.snaps.pop()); water.show(); sfx.pop(); changed(); paintUi(); return; } // vrstva už uschla: papír se vrátí a zůstanou dřívější tahy
     to.push(again(p)); put(p);
-    sfx.pop(); changed(); paintUi();
+    sfx.pop(); changed(p.parts.map((q) => [q.x, q.y, q.img.width, q.img.height])); paintUi();
   }
   function keepUndo(u) {
     undos.push(u); redos.length = 0; let sum = 0; for (let i = undos.length - 1; i >= 0; i--) { sum += weight(undos[i]); if (sum > STEP_BYTES && i < undos.length - 1) { undos.splice(0, i + 1); break; } }
@@ -311,7 +320,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     if (areas.length) {
       keepUndo({ parts: areas.map((a) => cut(...a).parts[0]) });
       base.save(); base.beginPath(); for (const a of areas) base.rect(...a); base.clip(); base.drawImage(stroke.tool === 'pastelka' ? shown : wet, 0, 0); base.restore();
-      changed();
+      changed(areas);
     }
     if (stroke.tool === 'tiskatko') { stamps.used(); sfx.pop(); }
     drop(); paintUi();
@@ -358,7 +367,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   // ---- Ukládání ----
   let timer = 0; let dirty = 0; let saved = 0; let queue = Promise.resolve();
   const note = h('div.pt-note'); // ukáže se, jen když se obrázek nevejde
-  function changed() { dirty++; mixedFor = ''; setTimeout(prepare, 60); clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); }
+  function changed(areas) { dirty++; wear(areas); setTimeout(prepare, 60); clearTimeout(timer); timer = setTimeout(store, SAVE_AFTER); }
   const blobOf = (cv, ...a) => new Promise((res) => { cv.toBlob(res, ...a); });
   function store() {
     clearTimeout(timer);
@@ -395,5 +404,5 @@ export async function paintScreen(id = null, page = null, open = false) {
   paintUi(); show(screen); fit(); if (helps) guideMode(pic.guide.length && !pic.guideOff ? 'draw' : 'off'); if (open === 'tvary' && helps && !pic.guide.length) guideMode('edit'); if ((open === true || want.mixer) && known) mixer(); if (want.guide && helps) guideMode('edit'); if (facing && (open === 'obliceje' || want.faces || pic.faces.length)) faceMode(true);
   if (want.idea) { const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/muchomurka/napad.webp', alt: '' }), h('span', want.idea)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(want.idea, 'muchomurka'); }
   if (!old && ownLines) outline.decode().then(() => { if (!closing) changed(); }, () => {}); // omalovánka z fotky se uloží hned, ať o ni Bibi nepřijde
-  if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
+  if (old) { const url = URL.createObjectURL(old.blob); const img = new Image(); sheet.classList.add('loading'); img.onload = () => { base.drawImage(img, 0, 0, W, H); wear(); sheet.classList.remove('loading'); URL.revokeObjectURL(url); }; img.src = url; }
 }
