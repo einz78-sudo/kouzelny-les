@@ -4,9 +4,9 @@ import { play, pulse } from './instruments.js';
 import { SEMI, playNotes } from './notes.js';
 
 export const VOICE = { xylofon: 'Xylofon', fletna: 'Flétna', housle: 'Housle', trubka: 'Trubka' };
-export const FORCE = [0.12, 0.42, 0.9]; export const TEMPO = [0.66, 0.44, 0.27]; // síla a sekundy na dobu
+export const FORCE = [0.2, 0.42, 0.9]; export const TEMPO = [0.66, 0.44, 0.27]; // síla a sekundy na dobu
 export const BACK = { nic: ['Bez doprovodu', 0], pochod: ['Pochod', 2], valcik: ['Valčík', 3] };
-export function hit(voice, n, t, d = 0.5, force = 1) { if (voice === 'xylofon') bar(n, t, FORCE[force]); else play(voice, SEMI[n], t, Math.max(0.18, d), [0.35, 1.1, 2.2][force]); }
+export function hit(voice, n, t, d = 0.5, force = 1) { if (voice === 'xylofon') bar(n, t, FORCE[force]); else play(voice, SEMI[n], t, Math.max(0.18, d), [0.55, 1.1, 2.2][force]); }
 // piece = { list, voice, force, tempo, back }
 export function playPiece(L, run, { list, voice = 'xylofon', force = 1, tempo = 1, back = 'nic', beat = TEMPO[tempo] }, on = () => {}) {
   let pos = 0; const m = BACK[back][1];
