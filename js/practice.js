@@ -16,7 +16,8 @@ let task = null; // rozehrané procvičování: { list, at }
 function need({ n, rec, kind }) {
   const days = Math.min(30, (Date.now() - (S().practice?.at?.[n.id] || rec?.firstAt || 0)) / DAY);
   const wrong = (n.letters || []).reduce((sum, l) => { const st = S().stats[`${kind[0]}:${l}`]; return sum + (st ? st.err / (st.ok + st.err) : 0); }, 0);
-  return (1 + days / 5 + Math.min(5, wrong * 4) + (rec?.bud ? 6 : 0)) * (0.5 + Math.random());
+  const fresh = days < 0.8 && S().practice?.at?.[n.id] ? 0.15 : 1; // co se procvičilo dnes, přijde na řadu až nakonec
+  return fresh * (1 + days / 5 + Math.min(5, wrong * 4) + (rec?.bud ? 6 : 0)) * (0.5 + Math.random());
 }
 function choose() {
   const all = Object.entries(AREAS).flatMap(([area, a]) => a.nodes.filter((n) => SHORT.includes(n.type)).map((n, k) => ({ area, kind: a.kind, n, k, rec: S().nodes[n.id] })));

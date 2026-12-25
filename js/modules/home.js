@@ -505,7 +505,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       kite.style.visibility = 'hidden';
       const flyer = h('div.kite-out', pic('item', 'drak')); stage.querySelector('.outside').append(flyer); windy(0.4);
       // body letu v jednotkách pokoje: velké okno, okno řidiče, zpátky a naposledy kolem
-      const way = [[540, 262, 10, 0.72], [600, 215, 24, 0.7], [560, 190, -10, 0.66], [470, 205, -26, 0.64], [440, 250, 14, 0.68], [500, 270, 22, 0.7], [590, 225, 6, 0.66], [520, 195, -18, 0.62], [400, 215, -24, 0.6], [260, 200, -10, 0.6], [110, 190, 12, 0.66], [40, 230, -20, 0.7], [70, 180, 16, 0.62], [250, 190, 14, 0.6], [410, 235, 20, 0.64], [500, 200, -14, 0.68], [540, 262, 10, 0.72]];
+      const way = [[540, 269, 10, 0.72], [600, 246, 24, 0.7], [560, 233, -10, 0.66], [470, 240, -26, 0.64], [440, 263, 14, 0.68], [500, 273, 22, 0.7], [590, 250, 6, 0.66], [520, 236, -18, 0.62], [400, 246, -24, 0.6], [260, 238, -10, 0.6], [110, 233, 12, 0.66], [40, 253, -20, 0.7], [70, 228, 16, 0.62], [250, 233, 14, 0.6], [410, 256, 20, 0.64], [500, 238, -14, 0.68], [540, 269, 10, 0.72]];
       await flyer.animate(way.map(([x, y, r, k]) => ({ transform: `translate(${x * u}px, ${y * u}px) translate(-50%, -100%) rotate(${r}deg) scale(${k})`, easing: 'ease-in-out' })), { duration: 9500, fill: 'both' }).finished;
       flyer.remove(); if (!stage.isConnected) return;
       kite.style.visibility = ''; await kite.animate([...inside].reverse().map((q, i) => ({ ...q, offset: [0, 0.55, 1][i] })), { duration: 1300, easing: 'ease-in-out' }).finished;
