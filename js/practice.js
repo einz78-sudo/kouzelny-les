@@ -51,5 +51,5 @@ function done() {
 // Rámec cvičení (js/engine.js) se sem zeptá, jestli je tohle cvičení součást procvičování, a podle toho ho zkrátí.
 export function shorten(spec) {
   if (!task?.armed) return spec; task.armed = false; const { at, list, from } = task;
-  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ze ${list.length}`, exit: () => { task = null; back(from); } };
+  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ${[2, 3, 4].includes(list.length) ? 'ze' : 'z'} ${list.length}`, exit: () => { task = null; back(from); } };
 }

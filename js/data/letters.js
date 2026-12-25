@@ -104,6 +104,10 @@ export function wordsFor(known) {
   const set = new Set(known); const max = hardest(known);
   return WORDS.filter(([w]) => levelOf(w) <= max && tokenize(w).every((t) => set.has(base(t))));
 }
+// Obrázky, na které sedí i jiné slovo (růže je taky květina): spolu v nabídce nebudou.
+const ALIKE = [['květina', 'růže'], ['les', 'strom'], ['medvěd', 'panda'], ['opice', 'gorila'], ['míč', 'balon'], ['voda', 'řeka'], ['led', 'sníh']];
+export const othersFor = (words, w) => words.filter(([x]) => x !== w && !ALIKE.some((p) => p.includes(x) && p.includes(w)));
+export const sameAs = (w) => ALIKE.find((p) => p.includes(w))?.[0] || w; // slova ze stejné dvojice mají stejný klíč
 // Dvojice pro „přečti a udělej“: [text, obrázek zvířátka, co dělá]
 export function actionsFor(known) {
   const set = new Set(known); const can = (w) => tokenize(w).every((t) => set.has(base(t)));

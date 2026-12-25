@@ -1,7 +1,7 @@
 // Světlinka písmen – čtení (průvodkyně Posypka).
 // Montessori: třístupňová lekce, hlásky, pohyblivá abeceda, sebekontrola s nápovědou.
 import { h, shuffle, pickNew, pick, chance, wait, wiggle, cheer } from '../ui.js';
-import { LETTER_INFO, UPPER, wordsFor, withLetters, actionsFor, DOES, tokenize, base, ALL_LETTERS } from '../data/letters.js';
+import { LETTER_INFO, UPPER, wordsFor, othersFor, withLetters, actionsFor, DOES, tokenize, base, ALL_LETTERS } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
@@ -107,7 +107,7 @@ const short = (w) => tokenize(w).length <= 5; // na skládání z písmenek
 export function readRound(stage, api, known, ask = wordsFor(known)) {
   const words = wordsFor(known);
   const [w, pic] = pickNew(ask, ([x]) => `wd:${x}`);
-  const others = shuffle(words.filter(([x]) => x !== w)).slice(0, 2);
+  const others = shuffle(othersFor(words, w)).slice(0, 2);
   const opts = shuffle([[w, pic], ...others]);
   api.say('Přečti slovo a ukaž správný obrázek.');
   stage.append(h('div.card', { style: 'height:auto;padding:16px 44px;font-size:110px' }, L(w)));

@@ -52,7 +52,7 @@ export const shapesLesson = () => partsLesson({
     async function lay(x, y) {
       const p = pic.parts.findLast((q) => inside(q, x, y)) || pic.parts.findLast((q) => Math.hypot(q.x - x, q.y - y) < Math.max(q.w, q.h) / 2 + 12); if (!p) return;
       if (!pick) return void say('Nejdřív si vyber tvar.', 'postoj'); if (found.has(p)) return void sfx.tap(); const run = ++L.run;
-      if (p.k !== pick) { trial = [p, pick]; paint(); sfx.tap(); hint(misses++ % 2 ? 'Tady obrys nesedí. Který tvar by seděl?' : 'Podívej na okraje. Sedí tenhle tvar přesně?', 'premysli'); await wait(2200); if (L.alive(run)) { trial = null; paint(); } return; }
+      if (p.k !== pick) { trial = [p, pick]; paint(); sfx.tap(); hint(misses++ % 2 ? 'Tady obrys nesedí. Který tvar by seděl?' : 'Podívej se na okraje. Sedí tenhle tvar přesně?', 'premysli'); await wait(2200); if (L.alive(run)) { trial = null; paint(); } return; }
       trial = null; found.add(p); L.level = 0; L.waitMore(); paint(); sfx.pop(); tally(found.size); const left = pic.parts.length - found.size;
       if (left) return void say(`${KINDS[p.k].name[0].toUpperCase()}${KINDS[p.k].name.slice(1)}.`, 'postoj');
       k++; if (!st.part) st.pic = Math.max(st.pic, k); if (k >= FIND.length) passed(1); else keep(st.part ? 0 : k / FIND.length); choose(null); tips(null); doll.react(); L.locked = true;
@@ -72,7 +72,7 @@ export const shapesLesson = () => partsLesson({
     view.addEventListener('pointerdown', (e) => { if (L.locked) return; e.preventDefault(); lay(...at(e)); });
     k = !st.part && !again ? st.pic : 0; if (st.sawFind && !again) return deal();
     set('kocka'); const show = (i) => async (on) => { choose(pic.parts[i].k); await wait(500); if (!on()) return; found.add(pic.parts[i]); tally(found.size); paint(); sfx.pop(); };
-    present([() => say('Podívej na kočku. Je složená z tvarů.', 'postoj'), show(3), () => say('Hlava je kruh.'), show(0), () => say('Ucho je trojúhelník.'), show(1), show(2), () => say('A tělo je ovál, protáhlý kruh.', 'napad'), () => wait(900)], () => { choose(null); st.sawFind = 1; keep(0); deal(); });
+    present([() => say('Podívej se na kočku. Je složená z tvarů.', 'postoj'), show(3), () => say('Hlava je kruh.'), show(0), () => say('Ucho je trojúhelník.'), show(1), show(2), () => say('A tělo je ovál, protáhlý kruh.', 'napad'), () => wait(900)], () => { choose(null); st.sawFind = 1; keep(0); deal(); });
   }
 
   // ---- 2. Slož si to ----
@@ -83,7 +83,7 @@ export const shapesLesson = () => partsLesson({
       st.made ||= []; const ready = () => { if (st.made.length >= 5) offer('Mám hotovo ➜', close); else L.hideNext(); };
       const b = make(st.made, () => { keep(st.part > 1 ? 0 : Math.min(0.9, st.made.length / 6)); ready(); }); stage(b); ready();
       async function close() { const run = ++L.run; L.hideNext(); b.select(null); L.locked = true; passed(2); doll.react(); await say('Tohle je tvůj vlastní obrázek z tvarů. Příště z něj může být kresba.', 'napad'); if (!L.alive(run)) return; L.locked = false; offer('Další část ➜'); }
-      say(st.made.length ? 'Tady je tvoje skládačka. Můžeš ji změnit, nebo přidat další tvary.' : 'Teď ty. Slož zvířátko, stroj, nebo cokoli, co tě napadne. Vezmi si aspoň pět tvarů.', 'postoj'); if (st.made.length < 5) tips(['Co máš ráda? Z jakých tvarů by to šlo složit?', () => ['Ťukni na tvar a posuň ho, kam chceš.', b.tiles.firstChild], () => ['Začni třeba velkým oválem a k němu přidej kruh.', ...['oval', 'kruh'].map((q) => b.tiles.querySelector(`[data-k=${q}]`))]]);
+      say(st.made.length ? 'Tady je tvoje skládačka. Můžeš ji změnit, nebo přidat další tvary.' : 'Teď ty. Slož zvířátko, stroj nebo cokoli, co tě napadne. Vezmi si aspoň pět tvarů.', 'postoj'); if (st.made.length < 5) tips(['Co máš ráda? Z jakých tvarů by to šlo složit?', () => ['Ťukni na tvar a posuň ho, kam chceš.', b.tiles.firstChild], () => ['Začni třeba velkým oválem a k němu přidej kruh.', ...['oval', 'kruh'].map((q) => b.tiles.querySelector(`[data-k=${q}]`))]]);
     };
     if (st.sawBuild && !again) return own();
     const items = []; const b = make(items); stage(b); b.paint();

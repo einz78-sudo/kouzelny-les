@@ -32,7 +32,7 @@ export const SENTENCES = {
     ['Vlak jede přes most.', '🚂🌉', ['🚗🌉', '🚂🏠']],
     ['Posypka jí pusinku.', '🐈‍⬛🍥', ['🐈‍⬛🍰', '🐰🍥']],
     ['Na stole je dort se svíčkou.', '🎂', ['🍰', '🧁']],
-    ['Kluk kope do míče.', '👦⚽', ['👦🏀', '👧📖']],
+    ['Kluk kope do míče.', '👦⚽', ['👦🥁', '👧📖']],
     ['Veverka si nese velký oříšek.', '🐿️🌰', ['🐿️🍄', '🦔🌰']],
     ['Babička upekla čerstvý chléb.', '👵🍞', ['👵🎂', '👴🍞']],
     ['Robot nese těžký dárek.', '🤖🎁', ['🤖🔑', '🧸🎁']],
@@ -56,7 +56,7 @@ export const COMMANDS = {
     ['Ťukni nejdřív na hvězdu a potom na měsíc.', ['⭐', '🌙']], ['Ukaž obě jablka.', ['🍎', '🍏'], true],
     ['Dej rybičce kytičku: ťukni na kytičku a pak na rybičku.', ['🌸', '🐟']], ['Ťukni na míč, potom na auto.', ['⚽', '🚗']],
     ['Najdi věc, která létá, a pak měsíc.', ['🎈', '🌙']], ['Ukaž něco k jídlu, co je zelené.', ['🍏']],
-    ['Ukaž dvě věci, které jsou v noci na obloze.', ['⭐', '🌙'], true], ['Ťukni na rybičku, ale ještě před tím na míč.', ['⚽', '🐟']],
+    ['Ukaž dvě věci, které jsou v noci na obloze.', ['⭐', '🌙'], true], ['Ťukni na rybičku, ale ještě předtím na míč.', ['⚽', '🐟']],
     ['Nejdřív najdi měsíc, potom kytičku a nakonec auto.', ['🌙', '🌸', '🚗']], ['Ukaž balónek, hvězdu a míč. Na pořadí nezáleží.', ['🎈', '⭐', '⚽'], true],
   ],
 };

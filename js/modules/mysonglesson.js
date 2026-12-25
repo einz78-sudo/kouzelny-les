@@ -49,7 +49,7 @@ export const mySongLesson = () => partsLesson(lesson({
     }
     const deal = () => { order = []; paint(); L.tips(['Ťukni na díl a poslechni si ho.', 'Přetáhni díl nahoru na prázdné místo. Každý můžeš použít víckrát.', 'Zkus třeba dvakrát první, pak druhý a zase první.']); say('Teď ty. Slož písničku ze čtyř míst. Něco zopakuj, ať si ji každý zapamatuje.', 'postoj'); };
     if (st.met2 && !again) return deal();
-    order = ['A', 'B']; paint(); present([() => L.say('Máš dva díly, první a druhý.', 'postoj'), () => sing(L.run), () => L.say('Písničky části opakují. Díky tomu si je pamatujeme.', 'napad')], () => { st.met2 = 1; save(); deal(); });
+    order = ['A', 'B']; paint(); present([() => L.say('Máš dva díly, první a druhý.', 'postoj'), () => sing(L.run), () => L.say('V písničkách se části opakují. Díky tomu si je pamatujeme.', 'napad')], () => { st.met2 = 1; save(); deal(); });
   }
 
   // ---- 3. Nástroj, síla, tempo, doprovod a jméno. Nic se nehodnotí, vybírá si Bibi. ----

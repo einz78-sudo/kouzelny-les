@@ -1,7 +1,7 @@
 // Hry Podzimního lesa. Procvičují totéž co kartičky, jen se u toho něco děje:
 // světlušky (písmenka), schovávaná (čtení slov) a skákání po kamenech (počítání). Bez časového limitu.
 import { h, shuffle, pickNew, wait, wiggle, cheer } from '../ui.js';
-import { LETTER_INFO, UPPER, wordsFor } from '../data/letters.js';
+import { LETTER_INFO, UPPER, wordsFor, othersFor } from '../data/letters.js';
 import { speak, sfx } from '../speech.js';
 import { doll } from '../puppet.js';
 import { draw, still, vol, line, el, box, shadow, glow, scallop, mushroom, stone, flower, grass, at } from '../art.js';
@@ -69,7 +69,7 @@ export function hideRound(stage, api, known, ask = wordsFor(known)) {
   return new Promise((resolve) => {
     const words = wordsFor(known);
     const [w, pic] = pickNew(ask, ([x]) => `wd:${x}`);
-    const opts = shuffle([[w, pic], ...shuffle(words.filter(([x]) => x !== w)).slice(0, 4)]);
+    const opts = shuffle([[w, pic], ...shuffle(othersFor(words, w)).slice(0, 4)]);
     const spots = shuffle(Object.keys(HIDE));
     let busy = false;
     stage.append(h('div.card', { style: 'height:auto;padding:12px 44px;font-size:100px' }, h('span.letter', w)));

@@ -55,7 +55,7 @@ export const moodLesson = () => partsLesson(lesson({
     }
     async function deal() { const c = CHANGE[r.k]; lay(c, c[4]); L.tips(['Vyzkoušej postupně všechny kameny.', 'Rozdíl je malý, jen jeden schůdek.', () => ['Zkus tenhle kámen.', bank.querySelector(`[data-k="${want}"]`)]]); const run = L.run; await say(['Teď ty. Tahle zní vesele. Vyměň kámen v rámečku, ať zní smutně.', 'Tahle je smutná. Udělej z ní veselou.', 'A z téhle veselé zase smutnou.'][r.k], 'postoj'); if (L.alive(run)) sing(melody(), run, show); }
     if (st.met2 && !again) return deal();
-    const own = lay(CHANGE_DEMO); present([() => L.say('Tahle melodie zní smutně.', 'postoj'), () => sing(melody(), L.run, show), () => L.say('Vyměním prostřední kámen za o kousek kratší.', 'premysli'), () => { bank.append(spot.firstChild); spot.append(own[0]); sfx.pop(); return wait(600); }, () => sing(melody(), L.run, show), () => L.say('A je veselá.', 'napad')], () => { st.met2 = 1; save(); deal(); });
+    const own = lay(CHANGE_DEMO); present([() => L.say('Tahle melodie zní smutně.', 'postoj'), () => sing(melody(), L.run, show), () => L.say('Prostřední kámen vyměním za trochu kratší.', 'premysli'), () => { bank.append(spot.firstChild); spot.append(own[0]); sfx.pop(); return wait(600); }, () => sing(melody(), L.run, show), () => L.say('A je veselá.', 'napad')], () => { st.met2 = 1; save(); deal(); });
   }
 
   // ---- 3. Akord: tři tóny najednou, vždycky ob jeden kámen ----

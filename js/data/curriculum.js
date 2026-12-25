@@ -208,7 +208,7 @@ export const lastBoss = (areaId) => [...AREAS[areaId].nodes].reverse().find((n) 
 
 export const BOSSES = {
   skritek: { name: 'Popletený skřítek', face: '🧝', hp: 6, intro: 'Hihi! Já jsem Popletený skřítek a zamíchal jsem všechna písmenka. Rozmotáš je?', friend: 'Popletený skřítek se směje a chce být tvůj kamarád!' },
-  zmatlik: { name: 'Kouzelník Zmatlík', face: '🧙', hp: 8, intro: 'Abraka dabra! Kouzelník Zmatlík začaroval slova. Odčaruješ je?', friend: 'Kouzelník Zmatlík ti děkuje a přidává se do lesa!' },
+  zmatlik: { name: 'Kouzelník Zmatlík', face: '🧙', hp: 8, intro: 'Abrakadabra! Kouzelník Zmatlík začaroval slova. Odčaruješ je?', friend: 'Kouzelník Zmatlík ti děkuje a přidává se do lesa!' },
   chobotnicka: { name: 'Vydra Kaňka', face: '🦦', hp: 5, intro: 'Šplouch! Já jsem vydra Kaňka a packou jsem rozmazala písmenka v potůčku. Napíšeš je znovu?', friend: 'Vydra Kaňka si od tebe nechala napsat dopis a je tvoje kamarádka!' },
   brucoun: { name: 'Medvěd Bručoun', face: '🐻', hp: 7, intro: 'Brum brum! Medvěd Bručoun snědl med a poplete se mu každé číslo. Pomůžeš mu?', friend: 'Medvěd Bručoun tě objímá a je tvůj kamarád!' },
   prehazal: { name: 'Trpaslík Přeházal', face: '🧙', hp: 8, intro: 'Brr, to je zima! Já jsem trpaslík Přeházal a přeházel jsem slabiky ve všech knížkách. Dáš je do pořádku?', friend: 'Trpaslík Přeházal slíbil, že už bude knížky jen číst. Je tvůj kamarád!' },

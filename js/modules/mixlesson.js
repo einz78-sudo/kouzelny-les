@@ -51,7 +51,7 @@ export function mixLesson(id) {
   const glow = (...list) => list.forEach((e) => { e.classList.add('tip'); setTimeout(() => e.classList.remove('tip'), 6000); });
   function help() {
     const c = missing(); if (!c || locked()) return; level = Math.min(3, level + 1); const need = [...c.dataset.id]; if (level < 3) later(); else clearTimeout(idle);
-    if (level === 1) return void say('Které barvy jsi spolu ještě nezkusila?', 'premysli'); glow(c); if (level === 2) return void say('Podívej na kartičku, která bliká. Které barvy na ní jsou?', 'premysli');
+    if (level === 1) return void say('Které barvy jsi spolu ještě nezkusila?', 'premysli'); glow(c); if (level === 2) return void say('Podívej se na kartičku, která bliká. Které barvy na ní jsou?', 'premysli');
     if (b.total()) glow(wash); glow(...new Set(need.map((k) => jars.pot(k)))); say(`${b.total() ? 'Umyj misku a kápni do ní' : 'Kápni do misky'} ${need.map((k) => ({ r: 'červenou', y: 'žlutou', b: 'modrou', w: 'bílou', k: 'černou' })[k]).join(', ').replace(/, ([^,]*)$/, ' a $1')}. Pak míchej.`, 'premysli');
   }
   const helpB = h('button.btn.fa-help.mx-help', { hidden: !!me.done[id], onclick: () => { sfx.tap(); help(); } }, '💡 Nápověda');

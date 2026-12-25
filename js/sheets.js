@@ -7,7 +7,7 @@
 import { S } from './state.js';
 import { shuffle } from './ui.js';
 import { AREAS } from './data/curriculum.js';
-import { GROUPS, LETTER_INFO, UPPER, wordsFor, WORDS } from './data/letters.js';
+import { GROUPS, LETTER_INFO, UPPER, wordsFor, sameAs, WORDS } from './data/letters.js';
 import { SYL_PICS, PHONO } from './data/syllables.js';
 import { CURSIVE } from './data/cursive.js';
 import { composeWord } from './modules/writing.js';
@@ -201,7 +201,7 @@ export const SHEETS = [
     } },
   { id: 'prvni-pismeno', subject: 'Čtení', name: 'Čím slovo začíná', about: 'První hláska podle obrázku.', ready: 'r-intro-1',
     make(focus) {
-      const ALSO = { voda: 'k', les: 's', cesta: 's', 'táta': 'mp', 'dům': 'bch', 'zajíc': 'k', 'ústa': 'p', 'štěně': 'p', 'květina': 't', autobus: 'b', 'růže': 'k', pila: 'n' }; // obrázku se dá říct i jinak: tohle písmeno se nenabídne
+      const ALSO = { voda: 'k', les: 's', cesta: 's', 'táta': 'mp', 'dům': 'bch', 'zajíc': 'k', 'ústa': 'p', 'štěně': 'p', 'květina': 't', autobus: 'b', 'růže': 'k', pila: 'n', fotbal: 'mb', 'ementál': 's', 'ibišek': 'k', 'gauč': 'ps', 'řeka': 'pv' }; // obrázku se dá říct i jinak: tohle písmeno se nenabídne
       const start = (w, l) => w.startsWith(l) && !(l === 'c' && w.startsWith('ch'));
       const known = knownLetters().length >= 8 ? knownLetters() : GROUPS.slice(0, 3).flat();
       const pool = known.flatMap((l) => [[LETTER_INFO[l].word, LETTER_INFO[l].pic], LETTER_INFO[l].try].filter(([w]) => start(w, l)).slice(-1).map(([w, e]) => [l, w, e]));
@@ -215,7 +215,7 @@ export const SHEETS = [
     } },
   { id: 'slova-obrazky', subject: 'Čtení', name: 'Slovo a obrázek', about: 'Přečíst slovo a spojit ho s obrázkem.', ready: 'r-read-1',
     make(focus) {
-      const pool = wordsFor(knownLetters()); const { sample, items } = choose(uniq(pool.length >= 7 ? pool : wordsFor(GROUPS.slice(0, 3).flat()), (x) => x[1]), 6, focus, (x) => x[0]); const right = mixed(items);
+      const pool = wordsFor(knownLetters()); const { sample, items } = choose(uniq(shuffle(pool.length >= 7 ? pool : wordsFor(GROUPS.slice(0, 3).flat())), (x) => sameAs(x[0])), 6, focus, (x) => x[0]); const right = mixed(items);
       return async (p) => {
         await head(p, 'posypka', 'Slovo a obrázek', 'Přečti slovo a spoj ho se správným obrázkem.', async (x, y) => { const w = p.text(sample[0], x + 2, y + 3, 9, { font: READ }); p.line(x + w + 6, y, x + 60, y, GREEN, 0.9); await p.pic(sample[1], x + 72, y, 15); });
         const step = (END - TOP) / items.length;
@@ -226,7 +226,7 @@ export const SHEETS = [
   { id: 'slabiky', subject: 'Čtení', name: 'Slabika a obrázek', about: 'Kterou slabikou slovo začíná.', ready: 'l-sylpic-0',
     make(focus) {
       const cons = doneSyl(); const pool = Object.entries(SYL_PICS).filter(([s]) => cons.includes(s[0]) || focus.includes(s)).map(([s, [w, e]]) => [s, w, e]); const { sample, items } = choose(pool, 8, focus, (x) => x[0]);
-      const opts = (s) => shuffle([s, ...shuffle(uniq(pool.map((x) => x[0])).filter((x) => x !== s && (x[0] === s[0] || x[1] === s[1]))).slice(0, 2)]); const rows = items.map((x) => [...x, opts(x[0])]); const so = opts(sample[0]);
+      const opts = (s) => shuffle([s, ...shuffle(uniq(pool.map((x) => x[0])).filter((x) => x !== s && !(s === 'va' && x === 've') && (x[0] === s[0] || x[1] === s[1]))).slice(0, 2)]); const rows = items.map((x) => [...x, opts(x[0])]); const so = opts(sample[0]);
       return async (p) => {
         await head(p, 'posypka', 'Slabika a obrázek', 'Řekni slovo po slabikách. Zakroužkuj tu, kterou začíná.', async (x, y) => { await p.pic(sample[2], x + 8, y, 15); so.forEach((l, k) => { p.text(l, x + 38 + k * 28, y + 3, 9, { align: 'center', font: READ }); if (l === sample[0]) loop(p, x + 38 + k * 28, y, 10, 7); }); });
         await grid(rows, 2, TOP, 50, async ([, , e, o], x, y) => { await p.pic(e, x + 44, y + 16, 30); o.forEach((l, k) => p.text(l, x + 18 + k * 26, y + 43, 11, { align: 'center', font: READ })); });

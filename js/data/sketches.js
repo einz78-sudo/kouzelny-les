@@ -105,7 +105,7 @@ export const SKETCHES = [
     { kit: 'obliceje', say: 'Obočí a pusa jim dají náladu.', ms: 3600, draw: (P) => { const [a, b, c, d] = DROPS; const put = (q, k, dy, w) => P.part(k, q[0], q[1] + dy * q[2], w * q[2]); put(a, 'oboci-oblouk', -100, 210); put(a, 'pusa-zubata', 105, 160); put(b, 'oboci-dovnitr', -85, 220); put(b, 'pusa-dolu', 105, 130); put(c, 'pusa-kulata', 120, 60); put(d, 'pusa-nahoru', 85, 110); } },
     { kit: 'tuzka', size: 1, say: 'Nakonec měkkou tužkou stíny na zemi.', ms: 3000, draw: (P) => { for (const [x, y, k] of DROPS) for (let i = 0; i < 4; i++) P.stroke('tuzka', 'cerna', 15, [[x - 190 * k, y + (240 + i * 12) * k], [x + 190 * k, y + (240 + i * 12) * k]], { flat: 0.5 }); } },
   ] },
-  { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť, nebo ledové království.', steps: [
+  { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť nebo ledové království.', steps: [
     { kit: 'warm', say: 'Slunce zapadá, proto si vyberu teplou sadu barev.', ms: 900 },
     { kit: 'stetec', size: 2, say: 'Nebe maluju silným štětcem v pruzích, od korálové po žlutou.', ms: 6500, draw: (P) => ['#ff6b4a', '#ff8a2b', '#ffb74d', '#ffd428'].forEach((c, i) => P.fill('stetec', c, 54, rect(20, 15 + i * 220, 2008, 270), { turn: 0.02, gap: 74, miss: 16 })) },
     { kit: 'stetec', size: 1, say: 'Slunce je světle žluté, aby na nebi zářilo.', draw: (P) => { P.fill('stetec', '#fff0a0', 26, ring(1100, 700, 180), { gap: 38, turn: 0.3 }); P.stroke('stetec', '#fff0a0', 26, ring(1100, 700, 172)); } },
