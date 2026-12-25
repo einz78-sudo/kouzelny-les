@@ -34,7 +34,7 @@ export const barLesson = () => partsLesson(lesson({
       L.locked = true; const more = r.won(); await say('Triangl i buben hrají spolu.', 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Od jedné těžké doby ke druhé je jeden takt.', 'postoj');
     }
     room.replaceChildren(row, h('div.mn-ctrl', h('button.btn.mu-more', { onclick: () => { if (!L.locked) hear(); } }, '👂 Poslechnout'), go), r.count, L.foot);
-    async function deal() { lay(HEAVY[r.k]); go.disabled = true; heard = false; const run = L.run; await say(['Teď ty. Poslouchej buben a ťukni na kolečka, kde zazní těžká doba.', 'Tady jsou těžké doby jinde. Poslouchej.', 'Pozor, tahle možná nezačíná těžkou dobou.'][r.k], 'postoj'); if (L.alive(run)) hear(); }
+    async function deal() { lay(HEAVY[r.k]); L.tips(['Které údery jsou silnější než ostatní?', 'Počítej si nahlas a na silném začni znovu od jedné.', () => ['První těžká doba je tady.', row.children[cfg[2]]]]); go.disabled = true; heard = false; const run = L.run; await say(['Teď ty. Poslouchej buben a ťukni na kolečka, kde zazní těžká doba.', 'Tady jsou těžké doby jinde. Poslouchej.', 'Pozor, tahle možná nezačíná těžkou dobou.'][r.k], 'postoj'); if (L.alive(run)) hear(); }
     if (st.met1 && !again) return deal();
     lay([4, 8, 0]); go.disabled = true; const mark = (i) => { marks.add(i); row.children[i].classList.add('on'); sfx.pop(); };
     present([() => L.say('V hudbě jsou doby těžké a lehké. Poslouchej, které jsou silnější.', 'postoj'), () => run2(L.run), () => { mark(0); return wait(400); }, () => { mark(4); return wait(400); }, () => L.say('Na ně cinkne triangl.', 'maluje'), () => run2(L.run, true)], () => { st.met1 = 1; save(); deal(); });
@@ -58,7 +58,7 @@ export const barLesson = () => partsLesson(lesson({
       const more = r.won(); await say(m === 2 ? 'Ano, pochod. Na dvě se dobře kráčí.' : 'Ano, valčík. Na tři se dá krásně točit.', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Další část ➜'); say('Zkus doma pochodovat a potom se točit. Pomůže ti počítání.', 'postoj');
     }
     room.replaceChildren(h('div.mn-ctrl', ear, num), h('div.mn-ctrl', cards[2], cards[3]), r.count, L.foot);
-    async function deal() { const run = L.run; await say(r.k ? 'A co tahle hudba?' : 'Teď ty. Poslouchej a počítej si. Je to pochod, nebo valčík?', 'postoj'); if (L.alive(run)) hear(); }
+    async function deal() { L.tips(['Zkus si u toho tleskat.', 'Slyšíš hluboký tón? To je vždycky jednička.', () => ['Zkus počítat takhle.', cards[DANCE[r.k][0]]]]); const run = L.run; await say(r.k ? 'A co tahle hudba?' : 'Teď ty. Poslouchej a počítej si. Je to pochod, nebo valčík?', 'postoj'); if (L.alive(run)) hear(); }
     if (st.met2 && !again) return deal();
     present([() => L.say('Tohle je pochod. Počítá se na dvě.', 'postoj'), () => music(DANCE_DEMO[0], L.run, 2), () => L.say('A tohle valčík. Ten se počítá na tři.', 'napad'), () => music(DANCE_DEMO[1], L.run, 3)], () => { st.met2 = 1; save(); deal(); });
   }
@@ -71,7 +71,7 @@ export const barLesson = () => partsLesson(lesson({
     async function changed() {
       L.hideNext(); const run = ++L.run; if (m.bank.children.length || !m.full()) return; L.locked = true; await wait(350); if (!L.alive(run) || !await sing(run)) return; const more = r.won(); await say('Všechny takty jsou plné.', 'napad'); await wait(400); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Mám hotovo'); say('Na začátku not bývá napsané číslo. To říká, kolik dob má každý takt.', 'postoj');
     }
-    const deal = () => { const [b, items] = FILL[r.k]; lay(b, 2, items); say(['Teď ty. Dej do každého taktu dvě doby, ať žádná nota nezbude.', 'Teď mají takty tři doby, jako ve valčíku.', 'A naposledy čtyři doby.'][r.k], 'postoj'); }; room.replaceChildren(place, r.count, L.foot);
+    const deal = () => { const [b, items] = FILL[r.k]; lay(b, 2, items); L.tips(['Spočítej, kolik dob se do taktu vejde.', 'Dlouhá nota zabere dvě doby, ostatní kartičky jednu.', () => ['Začni dlouhými notami. Krátké se pak vejdou kolem nich.', ...m.bank.querySelectorAll('[data-c=dlouha]')]]); say(['Teď ty. Dej do každého taktu dvě doby, ať žádná nota nezbude.', 'Teď mají takty tři doby, jako ve valčíku.', 'A naposledy čtyři doby.'][r.k], 'postoj'); }; room.replaceChildren(place, r.count, L.foot);
     if (st.met3 && !again) return deal();
     lay(3, 1, ['krok', 'dlouha']); const put = () => { m.box[0].append(m.bank.firstChild); sfx.pop(); return wait(600); };
     present([() => L.say('Takt je jako krabička. Do téhle se vejdou tři doby.', 'postoj'), put, () => L.say('Krok zabere jednu, dlouhá nota dvě.', 'maluje'), put, () => sing(L.run), () => L.say('Takt je plný.', 'napad')], () => { st.met3 = 1; save(); deal(); });

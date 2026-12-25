@@ -47,7 +47,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   const next = h('button.btn.green.wc-next', { hidden: true, onclick: () => { sfx.tap(); next.act(); } });
   // Tlačítko dál: bez act vede na další část, v poslední části lekci dokončí
   L.offer = (label, act) => { next.replaceChildren(label); if (tips) L.helping(null); next.act = act || (() => (now === names.length - 1 ? finish() : open(now + 1))); next.hidden = false; };
-  L.finish = () => finish();
+  L.finish = () => finish(); // dokončit z poslední části jinak než tlačítkem
   L.hideNext = () => { next.hidden = true; if (tips && !L.assist) L.helping(advise); };
   async function finish() {
     next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin'); if (wholeWay(school) && !L.foot.querySelector('.wc-diploma')) L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => school.open(true)) }, '🎓 Diplom'));
@@ -56,7 +56,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
 
   const tabs = names.map((n, i) => h('button.wc-dot', { 'aria-label': n, title: n, onclick: () => { sfx.tap(); open(i); } }, `${i + 1}`));
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
-  function open(i, again) { L.run++; L.tidy?.(); stop(); L.locked = false; tips = null; L.helping(null); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin', 'shown'); dots(); parts[i](again); }
+  function open(i, again) { L.run++; L.tidy?.(); stop(); L.locked = false; tips = null; L.helping(null); L.foot.querySelector('.fa-help')?.remove(); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin', 'shown'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
   L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)),
     h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'), ...(school.pause ? [h('button.btn.wc-replay', { onclick: () => { sfx.tap(); open(now, true); } }, '🔁 Ukázat znovu'), h('button.btn.green.wc-mine', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Teď já ➜')] : []));

@@ -25,7 +25,7 @@ export const namesLesson = () => partsLesson(lesson({
     const r = rounds(L, 0, 'found', FIND.length); let want = []; let kb = null; const card = h('div.mn-ask'); const place = h('div'); room.replaceChildren(card, place, r.count, L.foot);
     const lay = () => { kb = keys(L, { hit }); place.replaceChildren(kb.el); };
     const meet = (n) => [() => { kb.glow(n); kb.name(true, n); kb.ring(n); return wait(500); }, () => L.say(n === 7 ? 'A tady začínáme znovu. Zase tón C, jen vyšší.' : `Tohle je tón ${N(n)}.`, 'postoj'), () => wait(250)];
-    async function ask() { if (!want.length) return won(); const n = want[0]; card.replaceChildren(h('b.mn-tile', N(n)), n === 7 ? h('span', 'vyšší') : ''); await L.say(n === 7 ? 'Najdi vyšší tón C.' : `Najdi tón ${N(n)}.`, 'premysli'); }
+    async function ask() { if (!want.length) return won(); const n = want[0]; card.replaceChildren(h('b.mn-tile', N(n)), n === 7 ? h('span', 'vyšší') : ''); L.tips(['Počítej od nejdelšího kamene: C, D, E, F, G, A, H.', 'Ťukni na kameny kolem. Každý ti řekne svoje jméno.', () => ['Je to tenhle kámen.', kb.by[want[0]]]]); await L.say(n === 7 ? 'Najdi vyšší tón C.' : `Najdi tón ${N(n)}.`, 'premysli'); }
     let miss = 0;
     async function hit(n, s) {
       if (!want.length) return; const run = ++L.run; kb.name(true, n); s.classList.toggle('good', n === want[0]);
@@ -52,7 +52,7 @@ export const namesLesson = () => partsLesson(lesson({
       if (!stones.every((s, i) => NOTES[s.dataset.n].name === on[i].textContent)) return void say('Kameny ukázaly písmena. Která kartička se liší? Prohoď ji.', 'premysli');
       L.locked = true; for (const s of stones) { s.ring(); await wait(230); if (!L.alive(run)) return; } const more = r.won(); await say('Všechno sedí.', 'napad'); await wait(300); if (!L.alive(run)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Všimla sis? Písmeno C tu bylo dvakrát, na začátku i na konci.', 'postoj');
     }
-    const deal = () => { const set = LABEL[r.k]; let o = shuffle(set); if (o.join() === set.join()) o = o.reverse(); lay(set, o); say(r.k ? 'A co tyhle kameny?' : 'Teď ty. Dej ke každému kameni jeho písmeno. Pomůžou ti barvy i zvuk.', 'postoj'); };
+    const deal = () => { const set = LABEL[r.k]; let o = shuffle(set); if (o.join() === set.join()) o = o.reverse(); lay(set, o); L.tips(['Ťukni na kámen a řekni si: C, D, E, F, G, A, H.', 'Písmena jdou za sebou stejně jako kameny, zleva doprava.', () => ['Tahle kartička patří k tomuhle kameni.', own.find((t) => t.dataset.n === `${set[0]}`), stones[0]]]); say(r.k ? 'A co tyhle kameny?' : 'Teď ty. Dej ke každému kameni jeho písmeno. Pomůžou ti barvy i zvuk.', 'postoj'); };
     if (st.met2 && !again) return deal();
     const { spots } = lay([0, 1], [1, 0]);
     present([() => L.say('Ke kamenům patří písmena.', 'postoj'), () => { stones[0].ring(); return wait(800); }, () => L.say('Tohle je tón C.', 'premysli'), () => { spots[0].append(own[1]); sfx.pop(); return wait(500); }, () => { stones[1].ring(); return wait(800); }, () => L.say('A tohle tón D.', 'napad'), () => { spots[1].append(own[0]); sfx.pop(); return wait(600); }], () => { st.met2 = 1; save(); deal(); });
@@ -64,7 +64,7 @@ export const namesLesson = () => partsLesson(lesson({
     const lay = (list) => { strip.replaceChildren(...list.map((n) => h('b.mn-tile', N(n)))); }; const mark = (i) => [...strip.children].forEach((t, k) => { t.classList.toggle('now', k === i); t.classList.toggle('full', k < i); });
     kb = keys(L, { hit: (n) => f.hit(n) }); place.append(kb.el); const f = follower(kb, mark, (n) => { kb.name(true, n); say('Pomůžu ti. Tenhle kámen svítí.', 'postoj'); });
     async function done() { const run = ++L.run; L.locked = true; await wait(500); if (!L.alive(run) || !await say('Poslechni si to celé.', 'maluje') || !L.alive(run)) return; if (!await playNotes(L, run, PLAY[r.k].map((n) => [n, 1]), { beat: 0.42, hit: (n, t) => kb.ring(n, t), on: mark })) return; const more = r.won(); if (more) { L.locked = false; return deal(); } offer('Mám hotovo'); say('Přečetla jsi hudbu jako slovo, písmeno po písmenu.', 'napad'); }
-    const deal = () => { kb.name(false); lay(PLAY[r.k]); f.start(PLAY[r.k], done); say(['Teď ty. Zahraj, co je napsané. Čti zleva doprava.', 'A tuhle umíš?', 'Tahle je delší. Možná ji poznáš.', 'Poslední je od pana Beethovena.'][r.k], 'postoj'); };
+    const deal = () => { kb.name(false); lay(PLAY[r.k]); f.start(PLAY[r.k], done); L.tips(['Čti písmena zleva doprava. To, které je na řadě, je žluté.', () => { kb.name(true); return 'Písmena jsem ti ukázal i na kamenech.'; }, () => ['Teď je na řadě tenhle kámen.', kb.by[f.next]]]); say(['Teď ty. Zahraj, co je napsané. Čti zleva doprava.', 'A tuhle umíš?', 'Tahle je delší. Možná ji poznáš.', 'Poslední je od pana Beethovena.'][r.k], 'postoj'); };
     if (st.met3 && !again) return deal();
     lay(DEMO); present([() => L.say('Melodie se dá napsat písmeny. Zahraju tuhle.', 'postoj'), () => playNotes(L, L.run, DEMO.map((n) => [n, 1]), { beat: 0.7, hit: (n, t) => kb.ring(n, t), on: mark })], () => { st.met3 = 1; save(); deal(); });
   }
