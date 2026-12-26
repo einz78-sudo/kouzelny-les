@@ -3,7 +3,7 @@ import { h, show, cheer, wiggle } from './ui.js';
 import { S, save, today, limitReached } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
-import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot } from './plan.js';
+import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot, needsForest } from './plan.js';
 import { cardUrl, glassSvg } from './plan-art.js';
 import { canPractise } from './practice.js';
 
@@ -12,6 +12,7 @@ const SAY = {
   weekend: 'Dnes je víkend. Jestli chceš, přidej si ještě jednu kartičku.',
   left: 'Minule ti něco zbylo. Kartička s lístečkem na tebe počkala.',
   pair: 'Vyber si jednu práci a jednu hru.',
+  forest: 'Vyber si ještě něco z lesa: čtení, psaní, nebo počítání.',
   moved: 'Hraní přijde na řadu po první práci.',
   next: 'Dál máš v plánu',
   aside: 'Hotovo! Přesuň kartičku na druhou stranu.',
@@ -58,7 +59,7 @@ export function planScreen() {
   // ---------- skládání plánu ----------
   function place(key, i) {
     const r = put(key, i); if (!r) { sfx.oops(); return draw(); }
-    sfx.pop(); draw(); if (r === 'moved') { wiggle(board.querySelector(`[data-k="${key}"]`)); say(SAY.moved); } else { last = text.textContent = plan().round ? SAY.pair : SAY.hello; speak(`${CARDS[key].name}.`, 'posypka'); }
+    sfx.pop(); draw(); if (needsForest()) say(SAY.forest); else if (r === 'moved') { wiggle(board.querySelector(`[data-k="${key}"]`)); say(SAY.moved); } else { last = text.textContent = plan().round ? SAY.pair : SAY.hello; speak(`${CARDS[key].name}.`, 'posypka'); }
   }
   const slotOf = (el) => el?.closest?.('[data-slot]')?.dataset.slot;
   function drawEdit(p) {
@@ -80,7 +81,7 @@ export function planScreen() {
     if (!putAside(key)) { sfx.oops(); return say(SAY.still); }
     sfx.ok(); draw(); talk();
   }
-  function go(c) { if (c.did) return aside(c.k); stop(); sfx.tap(); nav.map(undefined, { why: 'show', k: c.k }); } // cestu si dítě v lese najde samo
+  function go(c) { if (c.did) return aside(c.k); stop(); sfx.tap(); if (CARDS[c.k].away) return nav.world(); nav.map(undefined, { why: 'show', k: c.k }); } // cestu si dítě v lese najde samo
   function doneSide(p, pickFun = false) {
     return h('div.pln-done' + (pickFun ? '.asks' : ''), h('h3', '✔ Hotovo'), h('div.pln-stack', ...p.done.map((c, i) => card(c, { cls: '.small' + (p.fun === c.k ? '.fun' : ''), tap: pickFun ? () => { p.fun = c.k; save(); sfx.ok(); draw(); cheer(board.querySelectorAll('.pln-stack .pln-card')[i]); } : null, extra: p.fun === c.k ? h('i.pln-heart', '💛') : null }))));
   }

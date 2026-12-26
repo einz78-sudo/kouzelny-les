@@ -1,11 +1,12 @@
 // Zahrada: vlastní záhon, o který se Bibi stará, a kůlna Zahradní akademie. Bez bodů a bez limitu.
 // Rostlina povyroste po každém zalití. Nikdy neuschne a nikdo nevyčítá, že na ni Bibi zapomněla. Další věci otevírají lekce (opens v js/data/garden.js).
-import { h, show, cheer, setRich } from './ui.js';
+import { h, show, cheer } from './ui.js';
 import { S, save, personalize } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet, doll } from './puppet.js';
 import { academyScreen } from './academy.js';
+import { workDone } from './plan.js';
 import { STEPS } from './data/garden.js';
 import { KINDS, FLOWERS, plantPic, flowerArt, gardenPic, scarecrow, SCARE, HERBS, herbPic, bit } from './garden-art.js';
 import { carrier } from './musickit.js';
@@ -14,7 +15,10 @@ import { breather } from './gardenkit.js';
 const POSE = { postoj: 'snek', maluje: 'snek-zaleva', napad: 'snek-napad', premysli: 'snek-premysli', odpociva: 'snek-spi' };
 const WET = 15000; // jak dlouho je hlína po zalití mokrá, než jde zalít znovu
 export function garden() { const s = S(); return (s.garden ||= { seen: {}, prog: {}, done: {}, facts: {}, beds: [], glass: [], shown: {} }); }
+// Jedna dokončená část lekce splní kartičku Zahrada v Mém plánu, i když je lekce opakovaná.
+function planned(id, screen) { if (!workDone('garden', 'garden')) return; const note = h('div.newfriend.pop.gd-planned', h('span', 'Kartička Zahrada je hotová')); screen.append(note); setTimeout(() => note.remove(), 4500); }
 export const GARDEN = {
+  passed: planned,
   steps: STEPS, me: garden, finished: (id) => { const g = garden(); g.done[id] = 1; g.prog[id] = 1; save(); }, name: 'Šnek zahradník', who: 'snek', pose: (p) => POSE[p] || p, icon: gardenPic, open: (paper) => nav.gardenAcademy(paper), lesson: (id) => nav.gardenLesson(id),
   title: '🎓 Zahradní akademie', back: ['Zpět na zahradu', () => nav.garden()], pause: true, cls: '.gd-hall',
   hello: 'Vítej v Zahradní akademii! Budeme zkoumat rostliny, naše tělo i to, jak se cítíme. Začneme tím, co je živé.', soon: 'Tuhle lekci teprve chystám.',

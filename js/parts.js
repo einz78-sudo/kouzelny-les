@@ -10,7 +10,7 @@ import { ART, wholeWay } from './academy.js';
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
 // id = lekce, names = jména částí, state = výchozí uložený stav (vedle part), learned = co říct po dokončení, again = co říct při opakování,
-// exits = [čím se otevře editor nebo funkce, obrázek, popisek], school = akademie, do které lekce patří (průvodce, seznam lekcí, uložený postup; výchozí je Akademie umění), build(L) vrátí funkce jednotlivých částí
+// school.passed(id, obrazovka) = co se má stát po každé dokončené části; exits = [čím se otevře editor nebo funkce, obrázek, popisek], school = akademie, do které lekce patří (průvodce, seznam lekcí, uložený postup; výchozí je Akademie umění), build(L) vrátí funkce jednotlivých částí
 export function partsLesson({ id, names, state, learned, again, exits, school = ART }, build) {
   stop(); const me = school.me(); const step = school.steps.find((t) => t.id === id); const st = me[id] ||= { part: 0, ...state };
   const doll = puppet(school.pose('postoj'), school.name); const text = h('span'); const room = h('div.wc-main'); let last = ''; let now = 0; let cleanUp = () => {};
@@ -34,7 +34,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   L.tips = (list) => { tips = list; if (list && !L.foot.querySelector('.fa-help')) { L.helpButton(); L.foot.querySelector('.fa-help').dataset.tips = 1; } L.helping(list ? advise : null); };
   L.alive = (run) => run === L.run && L.screen.isConnected;
   L.keep = (share) => { me.prog[id] = Math.max(me.prog[id] || 0, Math.min(0.97, (st.part + share) / names.length)); save(); }; // share = jak velký kus rozdělané části je hotový
-  L.passed = (n) => { st.part = Math.max(st.part, n); L.keep(0); dots(); };
+  L.passed = (n) => { school.passed?.(id, L.screen); st.part = Math.max(st.part, n); L.keep(0); dots(); };
   // Předvedení běží po krocích a dá se přeskočit; then = co následuje
   L.present = async (steps, then) => {
     const run = ++L.run; stop(); L.locked = true; L.screen.classList.add('demo'); cleanUp = then;

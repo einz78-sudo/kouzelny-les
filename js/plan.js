@@ -5,6 +5,7 @@ import { S, save, today } from './state.js';
 
 export const CARDS = {
   reading: { name: 'Čtení', work: true }, writing: { name: 'Psaní', work: true }, math: { name: 'Počítání', work: true }, practice: { name: 'Opakování', work: true },
+  garden: { name: 'Zahrada', work: true, away: true }, // away = mimo les
   house: { name: 'Domeček' }, meadow: { name: 'Palouček' },
 };
 export const TIMES = [5, 10, 15]; // minuty hraní na výběr
@@ -72,9 +73,11 @@ export function put(k, i = -1) {
 // Zpátky na poličku. Rozehraný domeček se nevrací, ten má svůj čas.
 export function takeOut(k) { const p = plan(); const c = p.todo.find((x) => x?.k === k); if (!c || c.min) return false; commit(p, p.todo.map((x) => (x === c ? null : x))); return true; }
 
+// V plánu dne má být aspoň jedna práce z lesa, ať čtení, psaní a počítání nevypadnou.
+export const needsForest = () => { const p = plan(); const w = [...inRound(p), ...p.todo.filter(Boolean)].filter(work); return !p.round && w.length >= least(p).work && w.every((c) => CARDS[c.k].away); };
 export function ready() {
   const p = plan(); const cards = [...inRound(p), ...p.todo.filter(Boolean)]; const min = least(p);
-  return !p.started && cards.length >= min.all && cards.filter(work).length >= min.work && !!settle(p, p.todo.filter(Boolean));
+  return !p.started && !needsForest() && cards.length >= min.all && cards.filter(work).length >= min.work && !!settle(p, p.todo.filter(Boolean));
 }
 export function begin() { if (!ready()) return; const p = plan(); p.started = p.begun = true; commit(p, settle(p, p.todo.filter(Boolean))); }
 // Změna plánu během dne: hotové kartičky se odloží, zbytek jde přeházet nebo vyměnit.
