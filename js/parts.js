@@ -2,10 +2,11 @@
 // Lekce je hotová až po všech částech. Rozdělaná práce se ukládá do academy()[id] a příště se na ni naváže.
 import { h, show } from './ui.js';
 import { save } from './state.js';
-import { speak, sfx, stop } from './speech.js';
+import { speak, sfx, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { ART, wholeWay } from './academy.js';
+import { realButton } from './real.js';
 
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
@@ -15,8 +16,8 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   stop(); const me = school.me(); const step = school.steps.find((t) => t.id === id); const st = me[id] ||= { part: 0, ...state };
   const doll = puppet(school.pose('postoj'), school.name); const text = h('span'); const room = h('div.wc-main'); let last = ''; let now = 0; let cleanUp = () => {};
   const L = { me, st, doll, room, locked: false, run: 0 }; // run = číslo běžícího děje, změnou se zastaví
-  L.say = async (t, pose) => { last = t; text.textContent = t; if (pose) doll.pose(school.pose(pose)); doll.talk(true); const ok = await speak(t, school.who); if (last === t) doll.talk(false); return ok; };
-  L.write = (t, pose) => { stop(); last = t; text.textContent = t; if (pose) doll.pose(school.pose(pose)); doll.talk(false); }; // jen napíše, bez hlasu
+  L.say = async (t, pose) => { last = t; text.textContent = joinParts(t); if (pose) doll.pose(school.pose(pose)); doll.talk(true); const ok = await speak(t, school.who); if (last === t) doll.talk(false); return ok; };
+  L.write = (t, pose) => { stop(); last = t; text.textContent = joinParts(t); if (pose) doll.pose(school.pose(pose)); doll.talk(false); }; // jen napíše, bez hlasu
   // Rada po tahu: text se v bublině ukáže vždy, nahlas zazní jen jednou za čas a nikdy neskočí do rozmluvené věty
   const heard = new Map(); let talking = 0;
   const speakUp = L.say; L.say = async (t, pose) => { talking++; try { return await speakUp(t, pose); } finally { talking--; } };
@@ -58,7 +59,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
   function open(i, again) { L.run++; L.tidy?.(); stop(); L.locked = false; tips = null; L.helping(null); L.foot.querySelector('.fa-help[data-tips]')?.remove(); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin', 'shown'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
-  L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)),
+  L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)), ...(step.real ? [realButton(step, school, '.wc-draw')] : []),
     h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'), ...(school.pause ? [h('button.btn.wc-replay', { onclick: () => { sfx.tap(); open(now, true); } }, '🔁 Ukázat znovu'), h('button.btn.green.wc-mine', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Teď já ➜')] : []));
   L.screen = h(`div.screen.mx.wc${school.cls || ''}`,
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do akademie', onclick: leave(() => school.open()) }, '⬅️'), h('div.chip', step.name), h('div.wc-dots', ...tabs), h('div.spacer'), h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); open(now, true); } }, '🔁')),

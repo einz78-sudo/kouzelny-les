@@ -6,16 +6,17 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { clip, preload, quietClip, shake, horn } from '../tones.js';
 import { musicPic, loudness } from '../music-art.js';
+import { fresh, moreSounds, moreBoxes, moreHolds } from '../music-tasks.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
 // ---- 1. část: kočku předvede Hraník, proto se mezi úlohami neozve ----
 const NAME = { kocka: 'Kočka', sova: 'Sova', vcela: 'Včela', hodiny: 'Hodiny', kapky: 'Kapky', zvonek: 'Zvonek', dvere: 'Klepání na dveře', zaba: 'Žába', vitr: 'Vítr' };
 const EMOJI = { kocka: '🐱', sova: '🦉', vcela: '🐝', kapky: '💧', dvere: '🚪', zaba: '🐸', vitr: '🍃' };
-const HEAR = [[['sova'], ['vcela', 'zvonek']], [['hodiny'], ['zaba', 'vitr']], [['zvonek', 'kapky'], ['sova', 'dvere']], [['zaba', 'vcela'], ['hodiny', 'kapky']], [['vitr', 'dvere', 'sova'], ['zvonek', 'vcela']]]; // [co se ozve, co na kartičkách přebývá]
+const HEAR1 = [[['sova'], ['vcela', 'zvonek']], [['hodiny'], ['zaba', 'vitr']], [['zvonek', 'kapky'], ['sova', 'dvere']], [['zaba', 'vcela'], ['hodiny', 'kapky']], [['vitr', 'dvere', 'sova'], ['zvonek', 'vcela']]]; // [co se ozve, co na kartičkách přebývá]
 // ---- 2. část: v každé krabičce je něco jiného [co, nahlas?]; Hraník předvede písek, ten pak Bibi netřídí ----
-const BOXES = [['kostky', 0], ['mince', 1], ['voda', 0], ['tamburina', 1], ['knofliky', 1], ['retizek', 0]]; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
+const BOXES1 = [['kostky', 0], ['mince', 1], ['voda', 0], ['tamburina', 1], ['knofliky', 1], ['retizek', 0]]; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
 // ---- 3. část: délky tónů v sekundách ----
-const HOLD = [[2], [0.35], [0.35, 1.7], [1.7, 0.35, 0.35], [0.35, 0.35, 1.7, 0.35]]; const long = (s) => s > 0.8;
+const HOLD1 = [[2], [0.35], [0.35, 1.7], [1.7, 0.35, 0.35], [0.35, 0.35, 1.7, 0.35]]; const long = (s) => s > 0.8;
 
 export const silenceLesson = () => partsLesson(lesson({
   id: 'ticho', names: ['Kdo se ozval?', 'Potichu a nahlas', 'Dlouze a krátce'], state: { heard: 0, blown: 0 },
@@ -28,13 +29,13 @@ export const silenceLesson = () => partsLesson(lesson({
 
   // ---- 1. Kdo se ozval? ----
   function who(again) {
-    let k = done(0) ? 0 : st.heard; const count = tally(HEAR.length); const bank = h('div.mu-cards'); const ear = h('button.mu-ear', { 'aria-label': 'Poslechnout znovu', onclick: () => { if (!L.locked) ask(true); } }, pic(musicPic('ticho')));
+    const HEAR = fresh(L, 0, HEAR1, moreSounds); let k = done(0) ? 0 : st.heard; const count = tally(HEAR.length); const bank = h('div.mu-cards'); const ear = h('button.mu-ear', { 'aria-label': 'Poslechnout znovu', onclick: () => { if (!L.locked) ask(true); } }, pic(musicPic('ticho')));
     let picked = new Set(); count.set(k); room.replaceChildren(ear, h('button.btn.mu-more', { onclick: () => { if (!L.locked) { sfx.tap(); ask(true); } } }, '👂 Ještě jednou'), bank, count, L.foot);
     async function ask(more) {
       const run = ++L.run; L.locked = true; room.classList.add('hush'); picked = new Set(); bank.querySelectorAll('.on').forEach((c) => c.classList.remove('on'));
       if (more) { L.write('Poslouchej.', 'premysli'); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; }
       await quiet(1600); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
-      room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? `Ozvaly se ${n} zvuky. Najdi je na kartičkách. Každá ti zahraje, jak zní.` : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
+      room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? ['Ozvaly se', n === 2 ? 'dva zvuky.' : 'tři zvuky.', 'Najdi je na kartičkách. Každá ti zahraje, jak zní.'] : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
     }
     function deal() {
       bank.replaceChildren(...shuffle(HEAR[k].flat()).map((s) => { const c = card(s); c.onclick = () => { if (!L.locked) choose(c, s); }; return c; })); ask();
@@ -57,7 +58,7 @@ export const silenceLesson = () => partsLesson(lesson({
 
   // ---- 2. Krabičky potichu a nahlas: vždycky jen jedna v ruce, v košících leží na porovnání písek od Hraníka ----
   function boxes(again) {
-    const place = {}; let k = 0; let shown = false; const count = tally(BOXES.length);
+    const BOXES = fresh(L, 1, BOXES1, moreBoxes); const place = {}; let k = 0; let shown = false; const count = tally(BOXES.length);
     const make = (what, isLoud, color) => { const b = h('button.mu-box', { 'aria-label': 'Krabička', style: `--c:${color}` }, h('span', pic(loudness(isLoud ? 3 : 0.3)))); b.play = () => { shake(what, isLoud); b.classList.remove('shaken'); void b.offsetWidth; b.classList.add('shaken'); }; return b; };
     const basket = (side, label, art) => h('div.mu-basket', { 'data-spot': side, 'aria-label': label }, pic(musicPic(art)), h('b', label), h('div.mu-in'));
     const spots = { ticho: basket('ticho', 'Potichu', 'pst'), nahlas: basket('nahlas', 'Nahlas', 'roh') }; const put = (b, side) => spots[side].querySelector('.mu-in').append(b);
@@ -82,7 +83,7 @@ export const silenceLesson = () => partsLesson(lesson({
 
   // ---- 3. Dlouhé a krátké tóny: Bibi drží trubku tak dlouho, jak zněl Hraníkův tón ----
   function longs(again) {
-    let k = done(2) ? 0 : st.blown; const count = tally(HOLD.length); const his = h('div.mu-ribbon', { 'aria-label': 'Hraníkovy tóny' }); const hers = h('div.mu-ribbon.mine', { 'aria-label': 'Tvoje tóny' }); let list = []; let on = null; let timer = 0;
+    const HOLD = fresh(L, 2, HOLD1, moreHolds); let k = done(2) ? 0 : st.blown; const count = tally(HOLD.length); const his = h('div.mu-ribbon', { 'aria-label': 'Hraníkovy tóny' }); const hers = h('div.mu-ribbon.mine', { 'aria-label': 'Tvoje tóny' }); let list = []; let on = null; let timer = 0;
     const strip = (box, s) => { const i = h('i', { style: `--s:${s}` }); box.append(i); return i; };
     const grow = (box, from) => { const i = strip(box, 0); const step = () => { if (!i.live) return; i.style.setProperty('--s', Math.min(4, (performance.now() - from) / 1000)); requestAnimationFrame(step); }; i.live = true; requestAnimationFrame(step); return i; };
     const blow = h('button.mu-horn', { 'aria-label': 'Trubka, drž prst' }, pic(musicPic('roh')), h('b', 'Drž prst'));

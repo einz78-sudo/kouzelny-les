@@ -5,7 +5,8 @@ import { save } from '../state.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { puppet } from '../puppet.js';
-import { academy, finished } from '../academy.js';
+import { academy, finished, ART } from '../academy.js';
+import { realButton } from '../real.js';
 import { STEPS } from '../data/academy.js';
 import { bowl, pots, fling, POTS, mixColor, mixName } from '../bowl.js';
 
@@ -42,6 +43,7 @@ export function mixLesson(id) {
   const row = L.row ? h('div.mx-row', { 'aria-label': 'Od tmavé ke světlé' }) : null; const tones = [];
   const lineUp = () => row?.replaceChildren(...[...tones].sort((a, c) => light(a) - light(c)).map((c) => h('i', { style: `background:${c}` })), ...Array.from({ length: Math.max(0, 7 - tones.length) }, () => h('i.none')));
   const go = h('button.btn.green.mx-go', { hidden: !me.done.mix || !me.done[id], onclick: () => { run++; stop(); sfx.tap(); nav.paint(null, null, true); } }, '🎨 Malovat s paletou');
+  const real = realButton(step, ART, '.mx-go'); real.hidden = !me.done[id];
   const again = h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); demo(); } }, '🔁');
   const skip = h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); mine(); } }, 'Přeskočit ukázku ➜');
 
@@ -61,7 +63,7 @@ export function mixLesson(id) {
     if (first) { me.made[r] = c; me.prog[id] = L.cards.filter((q) => me.made[q]).length / L.cards.length; save(); fill(); level = 0; }
     if (row && !tones.includes(c)) { tones.push(c); if (tones.length > 7) tones.shift(); lineUp(); }
     const t = `Vznikla ${mixName(n).name}.`;
-    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; finished(id); clearTimeout(idle); helpB.hidden = true; go.hidden = !me.done.mix; if (await say([t, L.all, L.tool].filter(Boolean).join(' '), 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
+    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; finished(id); clearTimeout(idle); helpB.hidden = true; go.hidden = !me.done.mix; real.hidden = false; if (await say([t, L.all, L.tool].filter(Boolean).join(' '), 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
   }
 
   // ---- Předvedení ----
@@ -84,7 +86,7 @@ export function mixLesson(id) {
     h('div.mx-room',
       h('div.mx-side', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (!locked()) say(last); } }, '🔊'), text), h('div.mx-girl', doll.el)),
       h('div.mx-mid', h('div.mx-bowl', b.el, wash), jars.el),
-      h('div.mx-cards', ...cards, row, helpB, go, skip)));
+      h('div.mx-cards', ...cards, row, helpB, go, real, skip)));
   screen.addEventListener('pointerdown', later);
   fill(); lineUp(); show(screen);
   if (!me.seen[id]) demo(); else { later(); say(me.done[id] ? 'Miska je připravená. Co dnes namícháš?' : 'Miska je připravená. Které kartičky ještě čekají na barvu?', 'postoj'); }

@@ -585,5 +585,6 @@ export async function parentScreen() {
     h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),
     h('label', unlock, 'Odemknout všechny úkoly ({jmeno} může přeskakovat)'),
     h('label', 'Jméno hráčky:', name),
-    h('div', { style: 'margin-top:14px' }, reset)));
+    h('div', { style: 'margin-top:14px' }, reset)),
+    h('p', { style: 'font-size:14px;opacity:.7' }, 'Nahrávky nástrojů v Hudebním altánu: tonejs-instruments, Nicholaus P. Brosowsky, licence CC BY 3.0, upravené.'));
 }
