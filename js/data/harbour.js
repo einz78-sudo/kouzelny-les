@@ -20,8 +20,8 @@ export const GOODS = {
   '🍎': ['jablko', 'jablko'], '🥕': ['mrkev', 'mrkev'], '🐟': ['ryba', 'rybu'], '🍄': ['houba', 'houbu'], '🌰': ['oříšek', 'oříšek'], '🍯': ['med', 'med'], '🥚': ['vajíčko', 'vajíčko'], '🍓': ['jahoda', 'jahodu'],
   '🥛': ['mléko', 'mléko'], '🍪': ['sušenka', 'sušenku'], '🧸': ['medvídek', 'medvídka'], '🎈': ['balónek', 'balónek'], '📕': ['kniha', 'knihu'], '⚽': ['míč', 'míč'], '🌻': ['slunečnice', 'slunečnici'], '🍞': ['chleba', 'chleba'], '🧀': ['sýr', 'sýr'], '🍋': ['citron', 'citron'], '🪙': ['mince', 'minci'],
   '☂️': ['deštník', 'deštník'], '🧢': ['čepice', 'čepici'], '👢': ['bota', 'botu'], '🗺️': ['mapa', 'mapu'], '🪀': ['jojo', 'jojo'], '🥁': ['bubínek', 'bubínek'], '🌷': ['tulipán', 'tulipán'], '🎁': ['dárek', 'dárek'], '🌹': ['růže', 'růži'], '🌸': ['květina', 'květinu'],
-  '🍰': ['dort', 'dort'], '🍕': ['pizza', 'pizzu'], '💧': ['voda', 'vodu'], '🍫': ['čokoláda', 'čokoládu'], '🍦': ['zmrzlina', 'zmrzlinu'], '🍬': ['bonbón', 'bonbón'],
+  '🍰': ['dort', 'dort'], '🍕': ['pizza', 'pizzu'], '💧': ['voda', 'vodu'], '🍫': ['čokoláda', 'čokoládu'], '🍦': ['zmrzlina', 'zmrzlinu'], '🍬': ['bonbón', 'bonbón'], '🧁': ['dortík', 'dortík'], '🍭': ['lízátko', 'lízátko'], '🚂': ['vláček', 'vláček'],
 };
 export const STOCK = ['🍎', '🥕', '🐟', '🍄', '🌰', '🍯', '🥚', '🍓', '🥛', '🍪', '🧸', '🎈', '📕', '⚽', '🌻', '🍞']; // zboží v bedně od začátku
 export const MORE = ['☂️', '🧢', '👢', '🗺️', '🪀', '🥁', '🌷', '🎁']; // přibude po lekci Potřebuju, nebo chci
-export const PRICE = { '🍎': 2, '🥕': 1, '🐟': 6, '🍄': 3, '🌰': 1, '🍯': 8, '🥚': 2, '🍓': 1, '🥛': 4, '🍪': 3, '🧸': 9, '🎈': 4, '📕': 10, '⚽': 7, '🌻': 5, '🍞': 5, '☂️': 9, '🧢': 6, '👢': 10, '🗺️': 4, '🪀': 5, '🥁': 8, '🌷': 3, '🎁': 7, '🍰': 6, '🍕': 8, '🍫': 5, '🍦': 4, '🍬': 1, '🌹': 6, '🌸': 4 }; // cena, dokud Bibi nenapíše vlastní cenovku
+export const PRICE = { '🍎': 2, '🥕': 1, '🐟': 6, '🍄': 3, '🌰': 1, '🍯': 8, '🥚': 2, '🍓': 1, '🥛': 4, '🍪': 3, '🧸': 9, '🎈': 4, '📕': 10, '⚽': 7, '🌻': 5, '🍞': 5, '☂️': 9, '🧢': 6, '👢': 10, '🗺️': 4, '🪀': 5, '🥁': 8, '🌷': 3, '🎁': 7, '🍰': 6, '🍕': 8, '🍫': 5, '🍦': 6, '🍬': 3, '🧁': 6, '🍭': 5, '🚂': 9, '🌹': 6, '🌸': 4 }; // cena, dokud Bibi nenapíše vlastní cenovku

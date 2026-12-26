@@ -15,7 +15,7 @@ const DAY = [['🍞', 3], ['🍓', 1], ['🍯', 4], ['🥛', 2]]; const DAYERS =
 
 export const shopLesson = () => partsLesson(lesson({
   id: 'obchudek', names: ['Co zbylo', 'Jakou dáš cenu', 'Celý den'], state: { lefts: 0, prices: 0, days: 0 },
-  learned: 'Lekce je hotová. Na molu se otevřela tvoje kavárna!', again: 'Obchod musí vydělat víc, než utratil.',
+  learned: 'Lekce je hotová. Na molu se otevřela tvoje cukrárna!', again: 'Obchod musí vydělat víc, než utratil.',
 }), (L) => {
   const { st, room, present } = L; const say = sparing(L);
 
