@@ -34,7 +34,7 @@ export const changeLesson = () => partsLesson(lesson({
   function trade(again) {
     const r = rounds(L, 0, 'traded', TRADE.length); let now = TRADE[0]; const s = scale(auto(async (list, sum) => {
       if (sum !== now.goal) { if (sum > now.goal) L.write('Teď je pravá strana těžší. Něco uber.', 'premysli'); return; }
-      const run = ++L.run; L.locked = true; s.el.classList.add('won'); sfx.ok(); const more = r.won(); await say(['Pět korun je pět korun, i v malých mincích.', 'Váha je rovně. Vyměněno!', 'I bez pětikoruny to šlo.'][r.k - (more ? 1 : 0)] || 'Váha je rovně.', 'napad'); if (!L.alive(run)) return; s.el.classList.remove('won');
+      const run = ++L.run; L.locked = true; s.el.classList.add('won'); sfx.ok(); const more = r.won(); await say(['Pět korun je pět korun, i v malých mincích.', 'Váha je rovně. Vyměněno!', 'I bez pětikoruny to šlo.'][r.k - 1], 'napad'); if (!L.alive(run)) return; s.el.classList.remove('won');
       if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Mincí je víc, ale hodnota zůstala stejná.', 'postoj');
     })); room.replaceChildren(s.el, s.bank, r.count, L.foot);
     const deal = () => { now = TRADE[r.k]; s.set(now.goal, now.bank, coin(now.goal)); L.tips(['Váha se srovná, až bude vpravo stejně korun jako vlevo.', () => `Vlevo je ${korun(now.goal)}. Kolik je vpravo?`, () => { const d = now.goal - total(s.list); const v = [...now.bank].reverse().find((q) => q <= d); return d > 0 ? ['Přidej tuhle minci.', s.bank.querySelector(`[data-v="${v}"]`)] : ['Uber jednu minci z misky.', s.right.lastChild]; }]); say(['Teď ty. Vyměň pětikorunu za menší mince.', 'A co desetikoruna?', 'Zkus to ještě jednou, tentokrát bez pětikoruny.'][r.k], 'postoj'); };
