@@ -23,6 +23,8 @@ import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
 import { musicScreen, musicAcademy } from './music.js';
 import { LESSONS } from './modules/musiclessons.js';
+import { harbourScreen, harbourSchool } from './harbour.js';
+import { LESSONS as HARBOUR_LESSONS } from './modules/harbourlessons.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -40,6 +42,10 @@ nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson
 nav.music = () => { away = true; inParent = false; musicScreen(); };
 nav.musicAcademy = (paper) => { inParent = false; musicAcademy(paper); };
 nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
+// Přístav: stánek bez limitu a vedle něj Lodní škola.
+nav.harbour = () => { away = true; inParent = false; harbourScreen(); };
+nav.harbourSchool = () => { inParent = false; harbourSchool(); };
+nav.harbourLesson = (id) => { inParent = false; HARBOUR_LESSONS[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
@@ -70,7 +76,7 @@ let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
   // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
-  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.hb, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;

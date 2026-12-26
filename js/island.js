@@ -13,11 +13,14 @@ export const PLACES = [
   { id: 'observatory', sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
   { id: 'lighthouse', sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
   { id: 'garden', sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },
-  { id: 'harbour', sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
+  { id: 'harbour', after: 'bridge', go: 'harbour', title: 'Přístav', sub: 'mince a obchůdek', folk: [['claudie', 846, 1010, 120]], sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
   { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1268, 700], hit: [990, 410, 500, 340], folk: [['postoj', 1062, 672, 156]] },
 ];
 export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
+
+// after = dokud Bibi neporazí posledního strážce téhle části lesa, je místo v mlze
+export const places = (open) => PLACES.map(({ after, go, folk, title, sub, fog, ...s }) => (after && !open(after) ? { ...s, fog } : { ...s, go, folk, title, sub, fog: go ? undefined : fog }));
 
 // Co se na ostrově hýbe a svítí
 export const SMOKE = [[334, 540, 0.8]]; // komín: [x, y, velikost]

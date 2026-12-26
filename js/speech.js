@@ -14,6 +14,7 @@ const VOICE_STYLE = {
   posypka: { pitch: 1.1, rate: 0.95 },
   kumula: { pitch: 0.95, rate: 0.95 },
   muchomurka: { pitch: 1.25, rate: 0.95 }, // zatím hlas iPadu, vlastní hlas se teprve vybere
+  claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, zatím hlas iPadu
   hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
   narrator: { pitch: 1.0, rate: 0.95 },
 };
@@ -147,7 +148,7 @@ function playFile(file, rate = 1) {
 
 // Cizí jména čte český hlas po písmenkách, proto dostane jejich výslovnost. Na displeji zůstává správný pravopis.
 // Každé nové cizí jméno v textech patří i sem, v tom pádu, ve kterém ve větě je. Totéž platí při generování nahrávek.
-const SAID = { 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', Rembrandt: 'Rembrant', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel', 'Pšt': 'Pššt', 'Guido z Arezza': 'Gvido z Areca', Beethoven: 'Bétovn', 'Johann Strauss': 'Johan Štraus', Mozart: 'Mocart', crescendo: 'krešendo' };
+const SAID = { Claudi: 'Klaudi', 'Claude Monet': 'Klód Mone', 'Pablo Picasso': 'Pablo Pikaso', 'Leonardo da Vinci': 'Leonardo da Vinči', 'Albrecht Dürer': 'Albrecht Dýrer', Rembrandt: 'Rembrant', 'John Cage': 'Džon Kejdž', 'Maurice Ravel': 'Moris Ravel', 'Pšt': 'Pššt', 'Guido z Arezza': 'Gvido z Areca', Beethoven: 'Bétovn', 'Johann Strauss': 'Johan Štraus', Mozart: 'Mocart', crescendo: 'krešendo' };
 const TON = { C: 'cé', D: 'dé', E: 'é', F: 'ef', G: 'gé', A: 'á', H: 'há' }; // jména tónů, aby je hlas nečetl jako spojky a předložky
 export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.replaceAll(name, how), t).replace(/([Tt]ón[a-zů]*) ([CDEFGAH])(?![\p{L}])/gu, (_, a, b) => `${a} ${TON[b]}`);
 

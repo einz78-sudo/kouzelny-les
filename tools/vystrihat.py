@@ -30,6 +30,7 @@ SHEETS = {
     'kolo': (f'{G}/kola.jpg', None, 440),
     'strazci-les': (f'{G}/strazci-les.jpg', None, 440),
     'hranik': (f'{G}/hudba.jpg', None, 640),
+    'claudie': (f'{A}/claudie-predloha.jpg', None, 640),
     'nastroje': (f'{G}/hudba-nastroje.jpg', None, 460),
     'strazci-jaro': (f'{G}/strazci-2.jpg', None, 440),
     'karavan-velke': (f'{G}/veci-karavan-1.jpg', None, 440),
@@ -53,6 +54,7 @@ BOXES = {
     'kolo': {'kolo': [.08, .08, .92, .92]},
     'strazci-les': {'skritek-podzim': [.08, .08, .3, .53], 'zmatlik-listi': [.39, .05, .65, .53], 'vydra': [.672, .12, .955, .52], 'trpaslik': [.08, .53, .335, .97], 'mlsalek-sala': [.38, .54, .61, .97], 'mostnik-cepice': [.69, .52, .94, .97]},
     'hranik': {'stoji': [.028, .17, .53, .84], 'hraje': [.495, .055, .737, .395], 'troubi': [.71, .362, .972, .68], 'posloucha': [.508, .53, .72, .835], 'spi': [.728, .71, .972, .945]},
+    'claudie': {'stoji': [.04, .245, .45, .845], 'sedi': [.49, .22, .7, .52], 'skace': [.735, .205, .965, .485], 'premysli': [.475, .6, .675, .905], 'spi': [.72, .67, .967, .9]},
     'nastroje': {'buben': [.11, .12, .48, .62], 'triangl': [.56, .06, .89, .6], 'palicka': [.11, .66, .48, .9], 'tycka': [.55, .67, .9, .9]},
     'strazci-jaro': {'drak': [.69, .06, .96, .52], 'ficak': [.05, .56, .36, .91], 'straka': [.4, .55, .67, .96]},
     'karavan-velke': {'volant': [.08, .1, .29, .49], 'hamaka': [.34, .13, .655, .48], 'harmonika': [.675, .16, .96, .46], 'lampion': [.25, .51, .45, .945], 'drak': [.54, .515, .76, .95]},
@@ -100,7 +102,7 @@ def cut(img, box, name):
     bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)]), 0)
     lum = a.mean(2); far = np.abs(a - bg).max(2)
     short = name.split('/')[-1]; thr, gap = STRICT.get(short, (26, 0)); paper = far < thr
-    if name.split('/')[0] in ('kumula', 'posypka'): paper |= (a.min(2) > 150) & (a[..., 0] - a[..., 2] > 8) & (a[..., 0] - a[..., 2] < 75) & (a[..., 0] > 205)  # i béžový stín pod nohama
+    if name.split('/')[0] in ('kumula', 'posypka', 'claudie'): paper |= (a.min(2) > 150) & (a[..., 0] - a[..., 2] > 8) & (a[..., 0] - a[..., 2] < 75) & (a[..., 0] > 205)  # i béžový stín pod nohama
     if short in GLOW:  # záře kolem svítící věci je taky pozadí
         gx0, gy0, gx1, gy1, gb = [*GLOW[short], 105][:5]; area = np.zeros((h, w), bool); area[int(gy0 * h):int(gy1 * h), int(gx0 * w):int(gx1 * w)] = True
         paper |= area & (a[..., 0] > 236) & (a[..., 1] > 214) & (a[..., 2] > gb)
