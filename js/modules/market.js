@@ -4,6 +4,7 @@
 import { h, shuffle, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
+import { covered } from '../progress.js';
 import { NUM, numberChoices, numberButtons, form } from './math.js';
 import { clock, setclock, later, clockRound, setClockRound, laterRound } from './clock.js';
 import { recordBox, ANSWER } from '../readaloud.js';
@@ -19,8 +20,10 @@ const pusinek = (n) => `${n === 1 ? 'jednu' : n === 2 ? 'dvě' : NUM[n]} ${form(
 const orisku = (n) => `${n === 1 ? 'jeden' : n === 2 ? 'dva' : NUM[n]} ${form(n, 'oříšek', 'oříšky', 'oříšků')}`;
 const hub = (n) => `${n === 1 ? 'jedna' : n === 2 ? 'dvě' : NUM[n]} ${form(n, 'houba', 'houby', 'hub')}`;
 // Čísla do úloh: do desítky, nebo tak, aby větší z čísel bylo přes deset.
-const plus = (max) => { const sum = max > 10 ? rand(11, max) : rand(4, max); const a = rand(2, sum - 2); return [a, sum - a]; };
-const minus = (max, low = 4) => { const a = max > 10 ? rand(11, max) : rand(low, max); return [a, rand(2, a - 1)]; };
+// Přes desítku se počítá, jen když už dítě zkusilo přechod přes desítku na mostě. Jinak desítka zůstane celá: 12 + 5, 17 − 4.
+const over = (type) => covered('bridge', (n) => n.type === type);
+const plus = (max) => { const whole = max > 10 && !over('cross'); const sum = max > 10 ? rand(whole ? 12 : 11, whole ? 19 : max) : rand(4, max); const a = whole ? rand(10, sum - 2) : rand(2, sum - 2); return whole && chance(0.5) ? [sum - a, a] : [a, sum - a]; };
+const minus = (max, low = 4) => { const whole = max > 10 && !over('crosssub'); const a = max > 10 ? rand(whole ? 12 : 11, whole ? 19 : max) : rand(low, max); return [a, rand(2, whole ? a - 10 : a - 1)]; };
 const skoku = (n) => `${n === 2 ? 'dva' : NUM[n]} ${form(n, 'skok', 'skoky', 'skoků')}`;
 const houbyAcc = (n) => `${n === 2 ? 'dvě' : NUM[n]} ${form(n, 'houbu', 'houby', 'hub')}`;
 // První polovina: přibývá, ubývá a dohromady. Druhá: o kolik víc, kolik chybí, o tolik víc nebo míň.
