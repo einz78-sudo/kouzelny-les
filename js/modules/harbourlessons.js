@@ -2,5 +2,12 @@
 import { swapLesson } from './swaplesson.js';
 import { coinsLesson } from './coinslesson.js';
 import { changeLesson } from './changelesson.js';
+import { priceLesson } from './pricelesson.js';
+import { payLesson } from './paylesson.js';
+import { needLesson } from './needlesson.js';
+import { listLesson } from './listlesson.js';
+import { jarsLesson } from './jarslesson.js';
+import { workLesson } from './worklesson.js';
+import { shopLesson } from './shoplesson.js';
 
-export const LESSONS = { vymena: swapLesson, mince: coinsLesson, rozmena: changeLesson };
+export const LESSONS = { vymena: swapLesson, mince: coinsLesson, rozmena: changeLesson, cenovky: priceLesson, vraceni: payLesson, potrebuju: needLesson, seznam: listLesson, sklenice: jarsLesson, odkud: workLesson, obchudek: shopLesson };
