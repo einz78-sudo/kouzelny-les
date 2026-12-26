@@ -32,6 +32,7 @@ const TALK = [
   ['maluje', 'Na lodi mám školu. Zjistíš tam, k čemu jsou peníze.'],
   ['premysli', 'Přemýšlím, co by se hodilo vedle sebe na polici. Co myslíš ty?'],
 ];
+const SHOP = 'Tohle je tvůj obchůdek. Narovnej zboží na police a zavolej zákazníky.';
 const MAX = 20; // víc korun se do pokladničky nevejde, počítáme jen do dvaceti
 const SPLIT = { 20: [10, 10], 10: [5, 5], 5: [2, 2, 1], 2: [1, 1] };
 export const fewest = (sum) => { const out = []; for (const v of [...VALUES].reverse()) while (sum >= v) { out.push(v); sum -= v; } return out; };
@@ -45,7 +46,7 @@ export function harbourScreen() {
   const lockedBy = (what) => { sfx.pop(); say('premysli', `Tohle ti otevře lekce ${byOpen(what).name}.`); };
 
   // ---- Stánek: z beden na pultu se zboží přetahuje na police a zpátky ----
-  const stall = h('div.hb-stall'); const open = has('stanek'); const goods = () => [...STOCK, ...(has('zbozi') ? MORE : []), ...(me.baked || []).filter((g) => !STOCK.includes(g))]; let refill = () => {};
+  const stall = h('div.hb-stall'); const open = has('stanek'); const goods = () => [...STOCK, ...(has('zbozi') ? MORE : []), ...(me.baked || []).filter((g) => !STOCK.includes(g))]; let refill = () => {}; let bell = null;
   if (open) {
     const L = { screen: stall, room: stall, locked: false }; const spots = Array.from({ length: 8 }, (_, i) => h('div.hb-spot', { 'data-spot': i })); let page = 0;
     const thing = (g) => carry.add(h('button.hb-thing.emoji', { 'data-g': g, 'aria-label': GOODS[g][0] }, g));
@@ -54,11 +55,16 @@ export function harbourScreen() {
         const there = me.shelf[to]; if (at === to) return; if (at != null) { if (there) me.shelf[at] = there; else delete me.shelf[at]; } me.shelf[to] = g; lay();
       } sfx.pop(); save();
     } });
-    const lay = () => spots.forEach((s, i) => { s.replaceChildren(); if (me.shelf[i]) { const t = thing(me.shelf[i]); t.dataset.at = i; s.append(t); if (has('cenovky')) s.append(priceTag(me.shelf[i], () => { sfx.tap(); pricePanel(screen, me.shelf[i], lay); })); } });
+    const hint = h('div.hb-fill', h('span', 'Sem narovnej zboží z bedny')); const sorts = () => [...new Set(Object.values(me.shelf))];
+    const lay = () => { hint.hidden = sorts().length > 0; spots.forEach((s, i) => { s.replaceChildren(); if (me.shelf[i]) { const t = thing(me.shelf[i]); t.dataset.at = i; s.append(t); if (has('cenovky')) s.append(priceTag(me.shelf[i], () => { sfx.tap(); pricePanel(screen, me.shelf[i], lay); })); } }); };
     const crate = h('div.hb-crate', { 'data-spot': 'crate' }); const fill = () => crate.replaceChildren(...goods().slice(page * 8, page * 8 + 8).map(thing));
-    stall.append(h('div.hb-shelves', ...spots), crate, h('button.icon-btn.hb-more', { 'aria-label': 'Další zboží', onclick: () => { sfx.tap(); carry.clear(); page = (page + 1) % Math.ceil(goods().length / 8); fill(); } }, '🔁')); lay(); fill(); refill = fill;
-    if (has('objednavky')) stall.append(h('button.hb-bell', { onclick: () => { const shelf = [...new Set(Object.values(me.shelf))]; if (shelf.length < 2) { sfx.pop(); return void say('premysli', 'Narovnej na police aspoň dvě různé věci, ať mají zákazníci z čeho vybírat.'); } shopPanel(screen, shelf); } }, 'Zákazníci'));
-  } else { stall.append(h('button.hb-shut', { 'aria-label': 'Stánek je zavřený', onclick: () => lockedBy('stanek') }, h('i.mu-lock', '🔒'))); }
+    stall.append(h('div.hb-shelves', ...spots, hint), crate, h('button.icon-btn.hb-more', { 'aria-label': 'Další zboží', onclick: () => { sfx.tap(); carry.clear(); page = (page + 1) % Math.ceil(goods().length / 8); fill(); } }, '🔁')); lay(); fill(); refill = fill;
+    // Zákazníci chodí od začátku. Co umí, roste s lekcemi: výměna, přesné placení, vracení, delší lístky.
+    const level = () => ({ swap: !has('prasatko'), exact: !has('pokladna'), one: !has('objednavky') });
+    bell = h('button.hb-bell', { onclick: () => { const shelf = sorts(); if (shelf.length < 2) { sfx.pop(); return void say('premysli', 'Narovnej na police aspoň dvě různé věci, ať mají zákazníci z čeho vybírat.'); } me.served = 1; save(); shopPanel(screen, shelf, false, { ...level(), swapped(g, got) { const at = Object.keys(me.shelf).find((k) => me.shelf[k] === g); if (at != null) me.shelf[at] = got; save(); lay(); return sorts(); } }); } }, 'Zavolat zákazníky');
+  } else { stall.append(h('button.hb-shut', { 'aria-label': 'Stánek je zavřený', onclick: () => lockedBy('stanek') }, h('i.mu-lock', '🔒'), h('span', 'Otevře ho lekce Výměna'))); }
+
+  stall.append(h('div.hb-front', h('div.hb-sign', 'Můj obchůdek'), bell));
 
   // ---- Pokladnička a miska ----
   const tool = (what, name, pic) => h(`button.hb-tool.${what}${has(what) ? '' : '.later'}`, { 'aria-label': name, onclick: () => (has(what) ? bank() : lockedBy(what)) }, h('img', { src: `img/pristav/${pic}.webp`, alt: '', draggable: 'false' }), has(what) ? null : h('i.mu-lock', '🔒'));
@@ -87,9 +93,9 @@ export function harbourScreen() {
     h('div.hb-stage', ship, stall), h('div.hb-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h(`div.hb-tools${extra.length ? '.many' : ''}`, pig, bowl, ...extra)));
   show(screen);
   // Co přibylo po dokončené lekci, Claudie jednou představí.
-  const NEW = { stanek: ['Stánek je tvůj! Vyndej zboží z bedny a narovnej ho na police.', stall], prasatko: ['Tohle prasátko je pokladnička. Hoď do ní minci!', pig], miska: ['V misce můžeš mince rozměnit a zase spojit.', bowl],
-    dvacka: ['V pokladničce máš teď i dvacetikorunu.', pig], cenovky: ['Pod věcmi na polici jsou teď cenovky. Ťukni na ně a napiš vlastní.', stall], pokladna: ['Vracet už umíš. Brzy ti přijdou první zákazníci!', girl], zbozi: ['V bedně je nové zboží. Najdeš ho tlačítkem vedle.', stall], objednavky: ['Čekají zákazníci! Ťukni na žluté tlačítko u stánku.', stall], sklenice: ['Tady máš tři sklenice. Můžeš si mince rozdělit.', jars], dilna: ['V peci můžeš péct podle receptů.', oven], kavarna: ['Tvoje kavárna je otevřená! Pojď obsloužit hosty.', cafe] };
+  const NEW = { stanek: [SHOP, stall], prasatko: ['Tohle prasátko je pokladnička. Hoď do ní minci!', pig], miska: ['V misce můžeš mince rozměnit a zase spojit.', bowl],
+    dvacka: ['V pokladničce máš teď i dvacetikorunu.', pig], cenovky: ['Pod věcmi na polici jsou teď cenovky. Ťukni na ně a napiš vlastní.', stall], pokladna: ['Zákazníci teď někdy zaplatí víc. Vrátíš jim, co je navíc.', stall], zbozi: ['V bedně je nové zboží. Najdeš ho tlačítkem vedle.', stall], objednavky: ['Zákazníci teď nosí delší lístky a chtějí víc věcí.', stall], sklenice: ['Tady máš tři sklenice. Můžeš si mince rozdělit.', jars], dilna: ['V peci můžeš péct podle receptů.', oven], kavarna: ['Tvoje kavárna je otevřená! Pojď obsloužit hosty.', cafe] };
   async function present(list) { for (const w of list) { const [t, el] = NEW[w]; me.shown[w] = 1; save(); el.classList.add('new'); await say('napad', t); await wait(300); el.classList.remove('new'); if (!screen.isConnected) return; } }
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
-  if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Claudie. Připlula jsem s lodí plnou zboží. Pojď ke mně do Lodní školy!'); } else if (fresh.length) present(fresh); else say(...TALK[Math.floor(Math.random() * TALK.length)]);
+  if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Claudie. Připlula jsem s lodí plnou zboží. Pojď ke mně do Lodní školy!'); } else if (fresh.length) present(fresh); else if (open && !me.served) say('postoj', Object.keys(me.shelf).length ? 'Zboží máš na policích. Teď zavolej zákazníky!' : SHOP); else say(...TALK[Math.floor(Math.random() * TALK.length)]);
 }
