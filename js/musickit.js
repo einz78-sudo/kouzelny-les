@@ -17,7 +17,8 @@ export function tally(n) { const el = h('div.wc-count'); el.set = (k) => el.repl
 // Věci, které jdou přetáhnout, nebo na ně ťuknout a pak ťuknout na místo. Místo je prvek s data-spot.
 // tap(prvek) = co udělá ťuknutí (většinou zazní), drop(prvek, místo) = položení, keep = druhé ťuknutí věc nepustí z ruky
 // Konec tahu se hlídá na celém okně, protože prohlížeč ho prvku někdy vůbec neohlásí. Kopie pod prstem je vždy jen jedna a při nové části zmizí.
-export function carrier(L, { tap, drop, keep = false }) {
+// swap = druhé ťuknutí na obsazené místo věci prohodí; u kamenů vypnuté, aby ťuknutí vždycky jen zahrálo
+export function carrier(L, { tap, drop, keep = false, swap = true }) {
   let held = null; const hold = (el) => { held?.classList.remove('held'); held = el; el?.classList.add('held'); };
   let drag = null; // { el, id, x, y, ghost, at }
   const spotAt = ([x, y]) => document.elementFromPoint(x, y)?.closest('[data-spot]');
@@ -33,8 +34,8 @@ export function carrier(L, { tap, drop, keep = false }) {
   }
   function up(e) {
     if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return; const { el, ghost, at } = end(); if (L.locked || !el.isConnected) return;
-    if (ghost) { const s = spotAt(at); if (s) drop(el, s); else if (keep) hold(el); return; }
-    if (held && held !== el && !keep && el.closest('[data-spot]')) { const a = held; hold(null); return drop(a, el.closest('[data-spot]')); }
+    if (ghost) { const s = spotAt(at); if (s) drop(el, s, document.elementFromPoint(...at)?.closest('.mu-carry'), at[0]); else if (keep) hold(el); return; }
+    if (swap && held && held !== el && !keep && el.closest('[data-spot]')) { const a = held; hold(null); return drop(a, el.closest('[data-spot]'), el); }
     hold(held === el && !keep ? null : el); tap(el);
   }
   const cancel = (e) => { if (drag && (e.pointerId === undefined || e.pointerId === drag.id)) end(); };
@@ -74,10 +75,18 @@ export function slots(L, { spots, bank, settled, tap }) {
 export function measures(L, { boxes, beats, items, copies, taste, changed }) {
   const box = Array.from({ length: boxes }, (_, i) => h('div.mn-bar', { 'data-spot': i, style: `--n:${beats}` })); const bank = h('div.mu-bank.mn-notes', { 'data-spot': 'bank' });
   const used = (b) => [...b.children].reduce((a, c) => a + CARD[c.dataset.c].d, 0);
-  const carry = carrier(L, { tap: (el) => taste(el.dataset.c), drop(el, s) {
-    const from = el.parentNode; if (s === from) return; if (s === bank) { if (copies) el.remove(); else bank.append(el); sfx.pop(); return changed(); }
-    if (used(s) + CARD[el.dataset.c].d > beats) { s.classList.remove('tight'); void s.offsetWidth; s.classList.add('tight'); return void L.write('Sem se už nevejde. Takt je plný, nebo je v něm málo místa.', 'premysli'); }
-    s.append(copies && from === bank ? make(el.dataset.c) : el); sfx.pop(); changed();
+  // Položit jde i na notu, která už v taktu je: v jednom taktu si vymění místo, nota ze stolu tu starou nahradí.
+  const out = (c) => { if (copies) c.remove(); else bank.append(c); }; const size = (c) => CARD[c.dataset.c].d;
+  const carry = carrier(L, { tap: (el) => taste(el.dataset.c), drop(el, s, over, x) {
+    const from = el.parentNode; if (over === el || over?.parentNode !== s) over = null; if (s === bank) { if (from === bank) return; out(el); sfx.pop(); return changed(); }
+    if (from === s) { // jiné pořadí v tomtéž taktu
+      const all = [...s.children]; const to = over || (x != null && all.filter((c) => c !== el).find((c) => { const r = c.getBoundingClientRect(); return x < r.left + r.width / 2; })); const mark = h('i'); if (over) { over.before(mark); el.before(over); mark.replaceWith(el); } else if (to) to.before(el); else s.append(el);
+      if ([...s.children].every((c, i) => c === all[i])) return; sfx.pop(); return changed();
+    }
+    let room = beats - used(s); const gone = []; if (room < size(el) && over) for (let c = over; c && room < size(el); c = c.nextElementSibling) { gone.push(c); room += size(c); }
+    if (room < size(el) && over) for (let c = over.previousElementSibling; c && room < size(el); c = c.previousElementSibling) { gone.push(c); room += size(c); }
+    if (room < size(el)) { s.classList.remove('tight'); void s.offsetWidth; s.classList.add('tight'); return void L.write('Takt je plný. Dej notu na tu, kterou chceš vyměnit.', 'premysli'); }
+    const it = copies && from === bank ? make(el.dataset.c) : el; if (gone.length) gone.sort((p, q) => (p.compareDocumentPosition(q) & 4 ? -1 : 1))[0].before(it); else s.append(it); gone.forEach(out); sfx.pop(); changed();
   } });
   const make = (c) => carry.add(h('button.mn-note', { 'data-c': c, 'aria-label': CARD[c].name, style: `--d:${CARD[c].d}` }, cardPic(c)));
   const fill = (l) => bank.replaceChildren(...l.map(make)); fill(items);

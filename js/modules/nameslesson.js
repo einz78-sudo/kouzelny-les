@@ -28,7 +28,7 @@ export const namesLesson = () => partsLesson(lesson({
     async function ask() { if (!want.length) return won(); const n = want[0]; card.replaceChildren(h('b.mn-tile', N(n)), n === 7 ? h('span', 'vyšší') : ''); L.tips(['Počítej od nejdelšího kamene: C, D, E, F, G, A, H.', 'Ťukni na kameny kolem. Každý ti řekne svoje jméno.', () => ['Je to tenhle kámen.', kb.by[want[0]]]]); await L.say(n === 7 ? 'Najdi vyšší tón C.' : `Najdi tón ${N(n)}.`, 'premysli'); }
     let miss = 0;
     async function hit(n, s) {
-      if (!want.length) return; const run = ++L.run; kb.name(true, n); s.classList.toggle('good', n === want[0]);
+      if (!want.length) return; const run = ++L.run; kb.name(false); kb.name(true, n); s.classList.toggle('good', n === want[0]);
       if (n !== want[0]) { if (++miss >= 2) kb.glow(want[0]); L.write(n % 7 === want[0] % 7 ? 'To je také tón C. Hledáme ten druhý.' : `To je tón ${N(n)}. Hledáme ${N(want[0])}.`, 'premysli'); await wait(1300); if (L.alive(run)) kb.name(false, n); return; }
       miss = 0; kb.glow(null); want.shift(); sfx.pop(); L.locked = true; await wait(700); if (!L.alive(run)) return; s.classList.remove('good'); kb.name(false, n); L.locked = false; ask();
     }

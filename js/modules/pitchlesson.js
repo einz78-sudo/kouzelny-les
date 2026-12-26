@@ -22,7 +22,7 @@ export const pitchLesson = () => partsLesson(lesson({
   const { st, room, keep, present, offer, passed } = L; const done = (n) => st.part > n; const say = sparing(L);
   // Kameny na místa: společné pro dvojice i řadu. spots = prvky s data-spot, bank = kde kameny čekají
   function board(spots, bank, settled) {
-    const on = {}; const carry = carrier(L, { tap: (el) => el.ring(), drop(el, s) {
+    const on = {}; const carry = carrier(L, { swap: false, tap: (el) => { L.run++; el.ring(); }, drop(el, s) {
       const old = Object.keys(on).find((k) => on[k] === el); const to = s.dataset.spot; if (to === 'bank') { if (old != null) delete on[old]; bank.append(el); sfx.pop(); return settled(on, null); }
       const there = on[to]; if (there === el) return; if (old != null) delete on[old]; if (there) { if (old != null) { on[old] = there; spots[old].append(there); } else bank.append(there); }
       on[to] = el; spots[to].append(el); settled(on, to);
@@ -36,9 +36,9 @@ export const pitchLesson = () => partsLesson(lesson({
     function lay(set, loose) { open = false; fixed = set.map((n) => stone(n, true)); const spots = fixed.map((f, i) => h('div.mu-spot', { 'data-spot': i })); top.replaceChildren(...fixed.map((f, i) => h('div.mu-pair', f, spots[i]))); fixed.forEach((f) => { f.onclick = () => { if (!L.locked) f.ring(); }; }); const own = loose.map((n) => stone(n, true)); bank.replaceChildren(...own); b = board(spots, bank, settled); own.forEach(b.add); return { spots, own }; }
     async function settled(on, at) {
       L.hideNext(); const all = Object.keys(on).length === fixed.length; if (open && !all) return; const run = ++L.run;
-      if (at != null) { fixed[at].ring(); await wait(480); if (!L.alive(run)) return; on[at]?.ring(); await wait(620); if (!L.alive(run)) return; } if (!all) return;
+      if (at != null) { L.locked = all; fixed[at].ring(); await wait(480); if (!L.alive(run)) return; on[at]?.ring(); await wait(620); if (!L.alive(run)) return; L.locked = false; } if (!all) return;
       open = true; for (const [i, f] of fixed.entries()) { f.reveal(true); on[i].reveal(true); }
-      if (!fixed.every((f, i) => f.dataset.n === on[i].dataset.n)) return void say('Kameny ukázaly barvy. Nemá některý pod sebou jinou? Prohoď je a poslouchej.', 'premysli');
+      if (!fixed.every((f, i) => f.dataset.n === on[i].dataset.n)) return void say('Kameny ukázaly barvy. Nemá některý pod sebou jinou? Přetáhni ho na jiné místo a poslouchej.', 'premysli');
       L.locked = true; if (k + 1 > st.paired && !done(0)) st.paired = k + 1; count.set(k + 1); if (k + 1 < PAIRS.length) keep(done(0) ? 0 : (k + 1) / PAIRS.length); else passed(1);
       await say('Každý kámen má svou dvojici.', 'napad'); await wait(500); if (!L.alive(run)) return; if (++k < PAIRS.length) { L.locked = false; return deal(); } offer('Další část ➜'); say('Stejný tón poznáš i se zavřenýma očima.', 'postoj');
     }
@@ -55,8 +55,8 @@ export const pitchLesson = () => partsLesson(lesson({
     room.replaceChildren(row, bank, listen, count, L.foot); count.set(k);
     function lay(set) { open = false; size = set.length; const spots = set.map((_, i) => h('div.mu-spot', { 'data-spot': i })); row.replaceChildren(h('b.mu-end', 'hluboko'), ...spots, h('b.mu-end', 'vysoko')); const own = set.map((n) => stone(n, true)); bank.replaceChildren(...own); b = board(spots, bank, settled); own.forEach(b.add); return { spots, own }; }
     async function settled(on, at) {
-      L.hideNext(); const run = ++L.run; if (at != null) on[at].ring(); if (Object.keys(on).length < size) return; await wait(700); if (!L.alive(run)) return; const list = Array.from({ length: size }, (_, i) => on[i]); if (!await chord(list, run, 0.45)) return;
-      open = true; list.forEach((s) => s.reveal(true)); sfx.pop(); if (!list.every((s, i) => !i || +list[i - 1].dataset.n < +s.dataset.n)) return void say('Kameny ukázaly svou délku. Dělají pravidelné schody? Když ne, prohoď je.', 'premysli');
+      L.hideNext(); const run = ++L.run; if (at != null) on[at].ring(); if (Object.keys(on).length < size) return; L.locked = true; await wait(900); if (!L.alive(run)) return; if (!open) say('Zahraju celou řadu.', 'maluje'); await wait(open ? 0 : 1300); if (!L.alive(run)) return; const list = Array.from({ length: size }, (_, i) => on[i]); if (!await chord(list, run, 0.45)) return;
+      open = true; list.forEach((s) => s.reveal(true)); sfx.pop(); L.locked = false; if (!list.every((s, i) => !i || +list[i - 1].dataset.n < +s.dataset.n)) return void say('Kameny ukázaly svou délku. Dělají pravidelné schody? Když ne, přetáhni je na správné místo.', 'premysli');
       L.locked = true; if (k + 1 > st.lined && !done(1)) st.lined = k + 1; count.set(k + 1); if (k + 1 < ROWS.length) keep(done(1) ? 0 : (k + 1) / ROWS.length); else passed(2);
       await say('Krásné schody, od nejhlubšího tónu k nejvyššímu.', 'napad'); await wait(500); if (!L.alive(run)) return; if (++k < ROWS.length) { L.locked = false; return deal(); } offer('Další část ➜'); say2('Všimla sis? Čím delší kámen, tím hlubší tón.');
     }
