@@ -9,7 +9,7 @@ import { academyScreen } from './academy.js';
 import { carrier } from './musickit.js';
 import { STEPS, GOODS, STOCK, MORE } from './data/harbour.js';
 import { priceTag, pricePanel, shopPanel, pigPanel, bowlPanel, GUESTS, MENU } from './harbour-play.js';
-import { jarsPanel, ovenPanel, shopsPanel, marketPanel, nextStep, stores, baked, count, owns, sell, rescue, SHOPS, GIFTS } from './harbour-loop.js';
+import { jarsPanel, ovenPanel, shopsPanel, marketPanel, nextStep, stores, baked, count, owns, sell, rescue, SHOPS, GIFTS, WORKS } from './harbour-loop.js';
 import { loansPanel } from './harbour-bank.js';
 import { bookPanel } from './harbour-book.js';
 import { harbourPic, stallArt } from './harbour-art.js';
@@ -91,7 +91,7 @@ export function harbourScreen() {
   const pig = tool('prasatko', 'Prasátko', 'prasatko', pigPanel); const bowl = tool('miska', 'Rozměnit', 'miska', bowlPanel);
   // Další pomůcky se na molu objeví, až když je otevře lekce
   const more = (what, name, pic, go, on = has(what)) => (on ? h(`button.hb-tool.${what}`, { 'aria-label': name, onclick: go }, h('img', { src: harbourPic(pic), alt: '', draggable: 'false' }), label(name)) : null);
-  const gifts = h('div.hb-gifts'); const showGifts = () => gifts.replaceChildren(...GIFTS.slice(0, me.gifts).map((g) => h('span.emoji', g))); showGifts();
+  const gifts = h('div.hb-gifts'); const showGifts = () => gifts.replaceChildren(...WORKS.slice(0, me.works).map((w) => h('img.hb-work', { src: harbourPic(w.id), alt: w.name })), ...GIFTS.slice(0, me.gifts).map((g) => h('span.emoji', g))); showGifts();
   // Kam se dá z jednotlivých oken pokračovat
   const go2 = { back: (bought) => refill(bought), goods, oven: has('dilna'), jars: has('sklenice'), cafe: has('kavarna'), bank: has('banka'), level: () => level(), gift: showGifts, pig: () => pigPanel(screen, [], () => jarsPanel(screen, go2)) };
   const jars = more('sklenice', 'Sklenice', 'sklenice', () => jarsPanel(screen, go2)); const oven = more('dilna', 'Pec', 'odkud', () => ovenPanel(screen, go2)); const shops = more('podniky', 'Podniky', 'obchudek', () => shopsPanel(screen, go2), has('sklenice')); const loans = more('sesit', 'Sešit', 'pujcka', () => loansPanel(screen, go2)); const book = trading ? h('button.hb-tool.kniha', { 'aria-label': 'Účetní kniha', onclick: () => bookPanel(screen, go2) }, h('img', { src: harbourPic('kniha'), alt: '', draggable: 'false' }), label('Kniha')) : null; const extra = [jars, oven, shops, book, loans].filter(Boolean);

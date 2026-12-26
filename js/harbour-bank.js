@@ -6,7 +6,7 @@ import { puppet } from './puppet.js';
 import { clink, fewest } from './harbour.js';
 import { harbourPic } from './harbour-art.js';
 import { GOODS } from './data/harbour.js';
-import { coin, korun, total } from './coins.js';
+import { total } from './coins.js';
 import { entry } from './harbour-book.js';
 import { track, btn } from './harbour-kit.js';
 import { tally } from './musickit.js';
@@ -14,20 +14,27 @@ import { panel, GUESTS } from './harbour-play.js';
 import { stores, jarsPanel } from './harbour-loop.js';
 import { row } from './modules/loanlesson.js';
 
-const PUT = 10; const EVERY = 3; // po kolika zákaznících přibude koruna
-const gone = (me) => (me.sales || 0) - me.bank.at;
-export const saved = (me) => (me.bank ? PUT + Math.min(PUT, Math.floor(gone(me) / EVERY)) : 0); // kolik by banka teď vydala
+const TEN = 10; const MOST = 50; const EVERY = 5; // ukládá se po deseti, nejvýš padesát; po pěti zákaznících přibude za každou desítku koruna
+// bank = { put: uloženo, got: už připsaný úrok, at: od kterého zákazníka se počítá dál }
+const fix = (b) => { b.put ??= TEN; b.got ??= 0; return b; };
+const turns = (me) => Math.floor(((me.sales || 0) - me.bank.at) / EVERY);
+const gain = (me) => { const b = fix(me.bank); return Math.min(b.put, b.got + turns(me) * (b.put / TEN)); }; // úrok nejvýš tolik, kolik je uloženo
+export const saved = (me) => (me.bank ? fix(me.bank).put + gain(me) : 0); // kolik by banka teď vydala
 
 export function bankPanel(screen, go) {
   const P = panel(screen, 'Námořní spořitelna'); if (!P) return; const me = stores(); P.el.closed = go.back; const inside = h('div.hb-vault'); const btns = h('div.hb-btns'); const toJars = () => { P.el.remove(); jarsPanel(screen, go); };
   function draw() {
-    const n = saved(me); const jar = total(me.jars[1]); const line = track(n ? Math.min(20, n + 1) : PUT); line.set(n ? PUT : 0, n ? n - PUT : 0); const dots = tally(EVERY); if (n) dots.set(n < 20 ? gone(me) % EVERY : EVERY);
-    inside.replaceChildren(h('img.hb-house', { src: harbourPic('banka'), alt: '', draggable: 'false' }), h('div.hb-vaultin', h('b.hb-cash', n ? `V bance ${n} Kč` : 'V bance zatím nic není'), line, ...(n && n < 20 ? [h('div.hb-until', h('span', 'Do další koruny'), dots)] : []), h('span', `Ve sklenici Ušetřit máš ${jar} Kč`)));
-    const put = btn('Uložit 10 Kč', () => { if (jar < PUT) { sfx.pop(); return P.tell('Do banky se ukládá deset korun. Ve sklenici Ušetřit jich zatím tolik není.'); } me.jars[1] = fewest(jar - PUT); me.bank = { at: me.sales || 0 }; save(); clink(3); draw(); P.tell('Uloženo! Banka přidá korunu vždycky, když obsloužíš tři zákazníky.'); }, jar < PUT ? '.far' : '.green');
-    const take = btn(`Vybrat ${n} Kč`, () => { me.purse.push(...fewest(n)); if (n > PUT) entry(n - PUT, ['🪙'], 'Úrok z banky'); me.bank = null; save(); clink(4); toJars(); }, '.green'); btns.replaceChildren(btn('Do sklenic', () => { sfx.tap(); toJars(); }), n ? take : put);
+    const n = saved(me); const jar = total(me.jars[1]); const put = me.bank?.put || 0; const plus = n - put; const full = n && plus >= put; const dots = tally(EVERY); if (n) dots.set(full ? EVERY : ((me.sales || 0) - me.bank.at) % EVERY); const more = track(plus); more.set(0, plus);
+    const tens = h('div.hb-tens', { 'aria-label': `Uloženo ${put} Kč` }, ...Array.from({ length: MOST / TEN }, (_, i) => h('i', { style: `--f:${i < put / TEN ? 100 : 0}%` }, '10')));
+    inside.replaceChildren(h('img.hb-house', { src: harbourPic('banka'), alt: '', draggable: 'false' }), h('div.hb-vaultin', ...[h('b.hb-cash', n ? `V bance ${n} Kč` : 'V bance zatím nic není'), tens, plus ? h('div.hb-until', h('span', `Úrok ${plus} Kč`), more) : null, n && !full ? h('div.hb-until', h('span', put === TEN ? 'Do další koruny' : `Do dalších ${put / TEN} Kč`), dots) : null, h('span', `Ve sklenici Ušetřit máš ${jar} Kč`)].filter(Boolean)));
+    const add = btn('Uložit 10 Kč', () => {
+      if (jar < TEN) { sfx.pop(); return P.tell('Do banky se ukládá po deseti korunách. Ve sklenici Ušetřit jich zatím tolik není.'); }
+      if (me.bank) { me.bank.got = gain(me); me.bank.at += turns(me) * EVERY; me.bank.put += TEN; } else me.bank = { put: TEN, got: 0, at: me.sales || 0 }; me.jars[1] = fewest(jar - TEN); save(); clink(3); draw(); P.tell('Uloženo! Za každých deset korun přidá banka korunu, vždycky po pěti zákaznících.');
+    }, jar < TEN ? '.far' : '.green'); add.hidden = put >= MOST;
+    const take = btn(`Vybrat ${n} Kč`, () => { me.purse.push(...fewest(n)); if (plus) entry(plus, ['🪙'], 'Úrok z banky'); me.bank = null; save(); clink(4); toJars(); }); btns.replaceChildren(...[btn('Do sklenic', () => { sfx.tap(); toJars(); }), n ? take : null, add].filter(Boolean));
   }
-  P.el.append(inside, P.line, btns); draw(); const n = saved(me);
-  P.tell(!n ? 'Co si uložíš, to ti banka pohlídá a po čase přidá korunu navíc.' : n === 20 ? 'Víc už se sem nevejde. Mince si můžeš vybrat.' : n > PUT ? `Banka už přidala ${korun(n - PUT).replace('jedna koruna', 'jednu korunu')}. Můžeš vybírat, nebo ještě počkat.` : 'Mince jsou v bezpečí. Obsluž pár zákazníků a uvidíš, co přibude.');
+  P.el.append(inside, P.line, btns); draw(); const plus = me.bank ? gain(me) : 0;
+  P.tell(!me.bank ? 'Co si uložíš, to ti banka pohlídá a po čase přidá něco navíc.' : plus >= me.bank.put ? 'Banka už víc nepřidá. Mince si můžeš vybrat a uložit znovu.' : plus ? 'Banka už něco přidala. Můžeš vybírat, nebo ještě počkat.' : 'Mince jsou v bezpečí. Obsluž pár zákazníků a uvidíš, co přibude.');
 }
 
 // ---- Sešit půjček: komu Bibi půjčila a co se už vrátilo ----
