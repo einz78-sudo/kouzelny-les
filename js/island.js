@@ -10,7 +10,7 @@ export const MAP = {
 // folk = kdo tu bydlí: [postavička, x, y chodidel, výška]; fog = [x, y, poloměr] chomáče mlhy.
 export const PLACES = [
   { id: 'gazebo', go: 'music', title: 'Hudební altán', sub: 'tóny, rytmus a noty', sign: [470, 470], hit: [296, 170, 384, 350], folk: [['hranik', 690, 440, 118]] },
-  { id: 'observatory', sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
+  { id: 'observatory', go: 'sky', title: 'Hvězdárna', sub: 'vesmír a pokusy', sign: [938, 350], hit: [760, 90, 330, 310], folk: [['sova', 1026, 306, 104]] },
   { id: 'lighthouse', sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
   { id: 'harbour', after: 'bridge', go: 'harbour', title: 'Přístav', sub: 'mince a obchůdek', folk: [['claudie', 846, 1010, 120]], sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   { id: 'garden', go: 'garden', title: 'Zahrada', sub: 'rostliny, tělo, pocity', sign: [1156, 1010], hit: [920, 740, 480, 320], folk: [['snek', 1004, 960, 96]] },

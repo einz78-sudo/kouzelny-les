@@ -17,6 +17,7 @@ const VOICE_STYLE = {
   claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, zatím hlas iPadu
   hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
   snek: { pitch: 0.9, rate: 0.88 }, // průvodce zahradou mluví pomalu, zatím hlas iPadu
+  sova: { pitch: 1.18, rate: 0.92 }, // průvodkyně hvězdárnou, zatím hlas iPadu
   narrator: { pitch: 1.0, rate: 0.95 },
 };
 

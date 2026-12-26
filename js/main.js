@@ -27,6 +27,8 @@ import { harbourScreen, harbourSchool } from './harbour.js';
 import { LESSONS as HARBOUR_LESSONS } from './modules/harbourlessons.js';
 import { gardenScreen, gardenAcademy } from './garden.js';
 import { GARDEN_LESSONS } from './modules/gardenlessons.js';
+import { skyScreen, skyAcademy } from './sky.js';
+import { LESSONS as SKY_LESSONS } from './modules/skylessons.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -52,6 +54,10 @@ nav.harbourLesson = (id) => { inParent = false; HARBOUR_LESSONS[id](); };
 nav.garden = () => { away = true; inParent = false; gardenScreen(); };
 nav.gardenAcademy = (paper) => { inParent = false; gardenAcademy(paper); };
 nav.gardenLesson = (id) => { inParent = false; GARDEN_LESSONS[id](); };
+// Hvězdárna: laboratoř a dalekohled na volné hraní, vedle Akademie objevů.
+nav.sky = () => { away = true; inParent = false; skyScreen(); };
+nav.skyAcademy = (paper) => { inParent = false; skyAcademy(paper); };
+nav.skyLesson = (id) => { inParent = false; SKY_LESSONS[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
