@@ -51,11 +51,13 @@ export function showCount(stage, correct) {
   set.forEach((b, k) => { b.classList.add('num'); b.textContent = k + 1; });
 }
 
-export function numberButtons(stage, api, correct, opts, key, wrongText, label) {
+// after(číslo) = co má dítě ještě udělat po správném čísle, než kolo skončí (celá odpověď ke slovní úloze)
+export function numberButtons(stage, api, correct, opts, key, wrongText, label, after) {
   stage.append(h('div.row.numrow', ...opts.map((o) => {
     const c = h('button.card', ...numbers(o));
-    c.addEventListener('click', () => {
-      if (o === correct) { c.classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.replaceChildren(...numbers(o)); api.ok(key, ['Ano!', `${NUM[o] ?? o}.`], label); } else { wiggle(c); showCount(stage, correct); api.miss(key, wrongText(o)); }
+    c.addEventListener('click', async () => {
+      if (c.parentNode.dataset.done) return;
+      if (o === correct) { c.parentNode.dataset.done = 1; c.classList.add('ok'); const q = stage.querySelector('.q'); if (q) q.replaceChildren(...numbers(o)); if (after) await after(o); api.ok(key, ['Ano!', `${NUM[o] ?? o}.`], label); } else { wiggle(c); showCount(stage, correct); api.miss(key, wrongText(o)); }
     });
     return c;
   })));

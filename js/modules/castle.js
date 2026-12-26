@@ -5,7 +5,8 @@ import { h, shuffle, pick, pickNew, wait, wiggle } from '../ui.js';
 import { SENTENCES, BOARD, COMMANDS, STORIES } from '../data/stories.js';
 import { runExercise } from '../engine.js';
 import { stat } from '../state.js';
-import { speak, sfx } from '../speech.js';
+import { speak, tell, sfx } from '../speech.js';
+import { recordBox, TALE } from '../readaloud.js';
 import { shine } from '../calm.js';
 import { tale } from './tale.js';
 
@@ -119,8 +120,17 @@ export function story(node) {
         return new Promise((resolve) => {
           let alone = true; // bez reproduktoru; vidí to rodič v koutku
           const done = h('button.btn.big.pink', '📖 Přečetla jsem');
-          stage.append(h('div.pic.storypic', st.pic), h('div.storytext', ...st.text.map((t) => h('span', t + ' '))), h('div.storyrow', h('button.icon-btn', { onclick: () => { alone = false; say(st.text); } }, '🔊'), done));
-          done.addEventListener('click', async () => { sfx.tap(); stat(`st:${st.title}`, alone); await api.ok(null, 'Prrr, krásně! Teď ti položím otázky.'); resolve(); });
+          const lines = st.text.map((t) => h('span', t + ' '));
+          const follow = (k) => lines.forEach((l, n) => l.classList.toggle('reading-now', n === k)); // věta, která se právě čte
+          const row = h('div.storyrow', h('button.icon-btn', { 'aria-label': 'Přečíst nahlas', onclick: () => { alone = false; tell(st.text, 'posypka', follow); } }, '🔊'), done);
+          stage.append(h('div.pic.storypic', st.pic), h('div.storytext', ...lines), row);
+          // Nejdřív si ji přečte potichu, potom ji celou nahraje.
+          done.addEventListener('click', async () => {
+            sfx.tap(); follow(-1); stat(`st:${st.title}`, alone);
+            const box = recordBox({ label: `Pohádka: ${st.title}`, shortest: 4000, texts: TALE, say: (t, o) => api.say(t, o) });
+            row.replaceChildren(box.el); api.say('A teď mi ji přečti nahlas a nahraj ji. Ťukni na mikrofon.');
+            await box.done; await api.ok(null, 'Prrr, krásně! Teď ti položím otázky.'); resolve();
+          });
         });
       }
       return questionRound(stage, api, st, i - 1, true);

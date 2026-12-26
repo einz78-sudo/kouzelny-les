@@ -137,19 +137,20 @@ function towerNodes() {
   ];
 }
 
-// Tržiště: koruny a mince, nakupování, slovní úlohy, tvary.
+// Hodinářství: celé hodiny, slovní úlohy, tvary. Dřív tu bylo tržiště s mincemi, ty teď učí přístav.
+// Id části i úkolů zůstala (market, k-coins-1, k-pay-…), jsou v uloženém postupu.
 function marketNodes() {
   return [
-    { id: 'k-coins-1', type: 'coins', icon: '🪙', name: 'Poznej mince', level: 1 },
-    { id: 'k-pay-1', type: 'pay', icon: '🧺', name: 'Zaplať přesně', level: 1 },
+    { id: 'k-coins-1', type: 'clock', icon: '🕐', name: 'Kolik je hodin' },
+    { id: 'k-pay-1', type: 'setclock', icon: '🔄', name: 'Natoč hodiny' },
     { id: 'k-shapes', type: 'shapes', icon: '🔺', name: 'Tvary', level: 1 },
-    { ...rescue('k-rescue-1'), kinds: ['coins', 'pay', 'shapes'] },
-    { id: 'k-pay-2', type: 'pay', icon: '🛒', name: 'Nákup za víc korun', level: 2 },
+    { ...rescue('k-rescue-1'), kinds: ['clock', 'setclock', 'shapes'] },
+    { id: 'k-pay-2', type: 'later', icon: '⏩', name: 'Kolik bude za chvíli' },
     { id: 'k-word-1', type: 'wordprob', icon: '🧮', name: 'Slovní úlohy', level: 1 },
     { id: 'k-word-2', type: 'wordprob', icon: '🧮', name: 'Slovní úlohy 2', level: 2 },
-    { ...rescue('k-rescue-2'), kinds: ['pay', 'wordprob', 'shapes'] },
+    { ...rescue('k-rescue-2'), kinds: ['later', 'wordprob', 'shapes'] },
     { id: 'k-shapes-2', type: 'shapes', icon: '🟦', name: 'Tvary kolem nás', level: 2 },
-    { id: 'k-boss', type: 'boss', boss: 'straka', icon: '🐦‍⬛', name: 'Straka Blyštivka', kinds: ['coins', 'pay', 'wordprob', 'shapes'] },
+    { id: 'k-boss', type: 'boss', boss: 'straka', icon: '🐦‍⬛', name: 'Straka Blyštivka', kinds: ['clock', 'setclock', 'later', 'wordprob', 'shapes'] },
   ];
 }
 
@@ -193,7 +194,7 @@ export const AREAS = {
   bridge: { id: 'bridge', chapter: 2, kind: 'math', needs: 'math', name: 'Most přes desítku', subject: 'Počítání', guide: 'kumula', nodes: bridgeNodes() },
   castle: { id: 'castle', chapter: 3, kind: 'reading', needs: 'library', name: 'Pohádkový hrad', subject: 'Čtení', guide: 'posypka', nodes: castleNodes() },
   tower: { id: 'tower', chapter: 3, kind: 'writing', needs: 'mill', name: 'Poštovní věž', subject: 'Psaní', guide: 'posypka', nodes: towerNodes() },
-  market: { id: 'market', chapter: 3, kind: 'math', needs: 'bridge', name: 'Tržiště', subject: 'Počítání', guide: 'kumula', nodes: marketNodes() },
+  market: { id: 'market', chapter: 3, kind: 'math', needs: 'bridge', name: 'Hodinářství', subject: 'Počítání', guide: 'kumula', nodes: marketNodes() },
 };
 for (const a of Object.values(AREAS)) for (const n of a.nodes) n.area = a.id;
 
@@ -216,7 +217,7 @@ export const BOSSES = {
   mostnik: { name: 'Trol Mostník', face: '🧌', hp: 8, intro: 'Hrrr! Přes můj most pustím jen toho, kdo umí počítat přes desítku!', friend: 'Trol Mostník se usmál a pustí tě přes most kdykoliv. Je tvůj kamarád!' },
   drak: { name: 'Drak Zapomněnec', face: '🐲', hp: 8, intro: 'Uáá! Já jsem drak Zapomněnec a zapomněl jsem, jak končí všechny pohádky. Přečteš mi je?', friend: 'Drak Zapomněnec si teď pohádky pamatuje a je tvůj kamarád!' },
   ficak: { name: 'Vítr Fičák', face: '🌬️', hp: 6, intro: 'Fíí! Vítr Fičák rozfoukal dopisy na poště. Napíšeš je znovu?', friend: 'Vítr Fičák teď nosí tvoje dopisy do celého lesa. Je tvůj kamarád!' },
-  straka: { name: 'Straka Blyštivka', face: '🐦‍⬛', hp: 8, intro: 'Krá krá! Straka Blyštivka sbírá všechno, co se blyští, i korunky z tržiště!', friend: 'Straka Blyštivka vrátila všechny mince a je tvoje kamarádka!' },
+  straka: { name: 'Straka Blyštivka', face: '🐦‍⬛', hp: 8, intro: 'Krá krá! Straka Blyštivka sbírá všechno, co se blyští, i ručičky z hodin! Umíš je spravit?', friend: 'Straka Blyštivka vrátila všechny ručičky a je tvoje kamarádka!' },
 };
 
 export const BADGES = [
@@ -231,7 +232,7 @@ export const BADGES = [
   { id: 'boss-mostnik', e: '🧌', name: 'Přes desítku' },
   { id: 'boss-drak', e: '🐲', name: 'Čtenářka pohádek' },
   { id: 'boss-ficak', e: '🌬️', name: 'Poštovní písařka' },
-  { id: 'boss-straka', e: '🐦‍⬛', name: 'Šikovná nákupčí' },
+  { id: 'boss-straka', e: '🐦‍⬛', name: 'Šikovná hodinářka' },
   { id: 'days3', e: '📅', name: '3 dny v lese' },
   { id: 'days10', e: '🗓️', name: '10 dní v lese' },
   { id: 'letters', e: '🔤', name: 'Všechna písmenka' },

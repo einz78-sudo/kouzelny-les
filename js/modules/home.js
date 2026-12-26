@@ -2,7 +2,7 @@
 // Rádio je roztancuje, dort sní společně a na klavír se dá opravdu hrát.
 import { h, cheer, confetti, wait, setRich } from '../ui.js';
 import { S, save } from '../state.js';
-import { speak, sfx, note, stop } from '../speech.js';
+import { speak, tell, sfx, note, stop } from '../speech.js';
 import { pic } from '../pics.js';
 import { sound, key, drums } from '../instruments.js';
 
@@ -34,13 +34,13 @@ Object.assign(SPOT, {
 });
 const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
 const STORIES = [
-  'Byl jednou jeden ježek a ten hledal čepici. Měl ji celou dobu na bodlinách!',
-  'Liška a zajíc stavěli sněhuláka. V noci ožil a uvařil jim kakao.',
-  'Malá hvězdička spadla do lesa. Kamarádi ji vysadili na nejvyšší strom, a zase svítila.',
+  ['Byl jednou jeden ježek a ten hledal čepici.', 'Měl ji celou dobu na bodlinách!'],
+  ['Liška a zajíc stavěli sněhuláka.', 'V noci ožil a uvařil jim kakao.'],
+  ['Malá hvězdička spadla do lesa.', 'Kamarádi ji vysadili na nejvyšší strom, a zase svítila.'],
 ];
 const CAMPFIRE = [
-  'Jednou v noci v lese něco zahoukalo. Hú! Byl to jen sýček, který si zpíval do spánku.',
-  'Žabka chtěla doskočit na měsíc. Skákala, skákala, až skočila do jezera, kde měsíc plaval.',
+  ['Jednou v noci v lese něco zahoukalo.', 'Hú!', 'Byl to jen sýček, který si zpíval do spánku.'],
+  ['Žabka chtěla doskočit na měsíc.', 'Skákala, skákala, až skočila do jezera, kde měsíc plaval.'],
 ];
 // Loutkové hry: kdo mluví a co říká.
 const PLAYS = [
@@ -212,12 +212,12 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     } else if (id === 'klada') {
       if (n < 3) return;
       if (things.ohnik) campfire(true);
-      const done = await speak(CAMPFIRE[story++ % CAMPFIRE.length], 'posypka');
+      const done = await tell(CAMPFIRE[story++ % CAMPFIRE.length], 'posypka');
       if (done && my === visit && stage.isConnected) puffs(['💗', '⭐', '💗'], spots.klada.el);
     } else if (id === 'gauc') {
       if (n < 3) return;
       const book = h('div.storybook', pic('item', 'kniha')); spots.gauc.el.append(book);
-      const done = await speak(STORIES[story++ % STORIES.length], 'posypka');
+      const done = await tell(STORIES[story++ % STORIES.length], 'posypka');
       book.remove(); if (done && my === visit && stage.isConnected) puffs(['💗', '⭐', '💗'], spots.gauc.el);
     } else if (id === 'divadlo') {
       if (n < 3) return;
@@ -225,7 +225,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       for (const [who, line] of PLAYS[act++ % PLAYS.length]) {
         if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
         el.querySelectorAll('.slot3').forEach((x) => x.classList.toggle('talks', x.dataset.who === who));
-        if (!(await speak(line, who))) return;
+        if (!(await tell([line], who))) return;
       }
       if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
       confetti(['🌸', '⭐', '💗']); sfx.win(); el.querySelectorAll('.slot3').forEach((x) => x.classList.remove('talks')); await wait(1800);
