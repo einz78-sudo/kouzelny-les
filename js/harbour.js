@@ -14,15 +14,13 @@ import { loansPanel } from './harbour-bank.js';
 import { bookPanel } from './harbour-book.js';
 import { shopName } from './names.js';
 import { harbourPic, stallArt } from './harbour-art.js';
-import { workDone } from './plan.js';
+import { cardDone } from './plan-note.js';
 import { VALUES, BIG, total } from './coins.js';
 
 const POSE = { postoj: 'claudie', maluje: 'claudie-sedi', napad: 'claudie-skace', premysli: 'claudie-premysli', odpociva: 'claudie-spi' };
 export function harbour() { const s = S(); return (s.harbour ||= { seen: {}, prog: {}, done: {}, facts: {}, shown: {}, shelf: {}, pig: [], bowl: [] }); }
-// Kartičku Přístav v Mém plánu splní jedna dokončená část lekce, volné hraní ne.
-function planned(id, screen) { if (!workDone('harbour', 'harbour')) return; const note = h('div.newfriend.pop.hb-planned', h('span', 'Kartička Přístav je hotová')); screen.append(note); setTimeout(() => note.remove(), 4500); }
 export const HARBOUR = {
-  passed: planned,
+  passed: cardDone('harbour'),
   steps: STEPS, me: harbour, finished: (id) => { const m = harbour(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Claudie', who: 'claudie', pose: (p) => POSE[p] || p, icon: harbourPic, open: () => nav.harbourSchool(), lesson: (id) => nav.harbourLesson(id),
   title: '🎓 Lodní škola', back: ['Zpět na molo', () => nav.harbour()], pause: true, cls: '.hb-hall',
   hello: 'Vítej v Lodní škole! Tady zjistíme, k čemu jsou peníze. Začneme úplně bez nich.', soon: 'Tuhle lekci teprve chystám.',

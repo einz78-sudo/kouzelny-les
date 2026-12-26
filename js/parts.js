@@ -7,6 +7,7 @@ import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { ART, wholeWay } from './academy.js';
 import { realButton } from './real.js';
+import { tripButton } from './plan-note.js';
 
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
@@ -51,7 +52,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   L.finish = () => finish(); // dokončit z poslední části jinak než tlačítkem
   L.hideNext = () => { next.hidden = true; if (tips && !L.assist) L.helping(advise); };
   async function finish() {
-    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin'); if (wholeWay(school) && !L.foot.querySelector('.wc-diploma')) L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => school.open(true)) }, '🎓 Diplom'));
+    next.hidden = true; const run = ++L.run; const first = !me.done[id]; st.part = names.length; me.facts[id] = 1; school.finished(id); dots(); L.screen.classList.add('fin'); const home = !L.foot.querySelector('.wc-trip') && tripButton('.wc-draw.wc-trip'); if (home) L.foot.prepend(home); if (wholeWay(school) && !L.foot.querySelector('.wc-diploma')) L.foot.append(h('button.btn.green.wc-draw.wc-diploma', { onclick: leave(() => school.open(true)) }, '🎓 Diplom'));
     if (await L.say(first ? learned : again, 'napad') && L.alive(run)) L.say(`A víš, co je zajímavé? ${step.fact}`, 'premysli');
   }
 

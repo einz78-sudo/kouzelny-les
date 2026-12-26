@@ -16,13 +16,19 @@ export const PLACES = [
   { id: 'harbour', after: 'bridge', go: 'harbour', title: 'Přístav', sub: 'mince a obchůdek', folk: [['claudie', 846, 1010, 120]], sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   { id: 'garden', go: 'garden', title: 'Zahrada', sub: 'rostliny, tělo, pocity', sign: [1156, 1010], hit: [920, 740, 480, 320], folk: [[GUIDES.garden.who, 918, 906, 156]] },
   { id: 'lighthouse', go: 'lighthouse', title: 'Maják', sub: 'svět a angličtina', sign: [1280, 356], hit: [1100, 40, 330, 360], folk: [[GUIDES.lighthouse.who, 1372, 316, 116]] },
-  { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
+  { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 518, 580, 334], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
   { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1268, 700], hit: [990, 410, 500, 340], folk: [['postoj', 1062, 672, 156]] },
 ];
+// Cesta z náměstíčka k místu, po ní vedou stopy výpravy
+export const ROADS = {
+  gazebo: [[716, 560], [645, 476], [596, 427]], observatory: [[822, 500], [828, 430], [885, 300]], lighthouse: [[900, 535], [969, 504], [1082, 434], [1236, 325]], gallery: [[930, 604], [1025, 589], [1130, 612], [1240, 622]],
+  garden: [[850, 690], [898, 730], [960, 772], [1040, 800]], harbour: [[772, 694], [743, 758], [701, 860]], map: [[690, 612], [631, 631], [560, 668], [460, 712]],
+};
 export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
 
-// Jak vypadá místo v mlze, dokud nemá svoji postavičku (js/guides.js)
+// Jak vypadá místo, které je celé v mlze (seznam je v js/guides.js)
 const MIST = {
+  harbour: { sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   observatory: { sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
   lighthouse: { sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
   garden: { sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },

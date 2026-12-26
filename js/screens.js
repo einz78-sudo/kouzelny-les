@@ -27,8 +27,8 @@ import { puzzlesScreen } from './modules/puzzles.js';
 import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
 import { planGlass } from './modules/letter.js';
-import { planOn, playState, plan, atLeast, CARDS } from './plan.js';
-import { planStrip, planFlags, nextChapter, chapterFlag } from './plan-strip.js';
+import { planOn, playState, plan, logged, atLeast, CARDS } from './plan.js';
+import { planStrip, planFlags, chapterFlag } from './plan-strip.js';
 import { icon } from './icons.js';
 import { plates, numbers } from './tiles.js';
 
@@ -46,9 +46,7 @@ export function startScreen() {
     sfx.unlock(); sfx.tap();
     const s = S();
     const first = !s.nodes || Object.keys(s.nodes).length === 0;
-    // První spuštění za den začíná plánem. Úplně nové dítě nejdřív uvidí mapu.
-    if (!first && planOn() && !plan().begun) return nav.plan();
-    nav.world(); speak('Hop hop! Kam se dneska vydáme?', 'kumula'); // kdo kde bydlí, řeknou kamarádi až na mapě (js/world.js)
+    nav.world(); if (first || !planOn()) speak('Hop hop! Kam se dneska vydáme?', 'kumula'); // jinak mluví Posypka o výpravě (js/trip.js), kdo kde bydlí, řeknou kamarádi až na mapě
   });
   show(screen);
 }
@@ -66,12 +64,11 @@ const FRIEND_AT = {
   drak: [320, 905, 3], ficak: [990, 400, 3], straka: [1140, 512, 3],
 };
 
+const asleep = (k) => ['wait', 'none', 'used'].includes(playState(k)); // kamarádi spí, dokud není čas na hraní
 export function mapScreen(chapter, hint) {
   stop();
   const s = S();
   const last = AREAS[s.lastArea];
-  // Hned po naplánování se ukáže ta část roku, kde je první kartička.
-  if (hint?.why === 'start') chapter = nextChapter() || chapter;
   chapter = chapter || s.mapChapter || (last ? last.chapter : maxChapter());
   if (!CHAPTERS[chapter - 1]) chapter = 1;
   s.mapChapter = chapter; save();
@@ -80,7 +77,7 @@ export function mapScreen(chapter, hint) {
   const friends = s.bosses.filter((b) => FRIEND_AT[b]?.[2] === chapter).map((b) => [b, ...FRIEND_AT[b]]);
   const here = last && last.chapter === chapter ? s.lastArea : 'house';
   const places = ch.areas.map((id) => ({ id, title: AREAS[id].name.replace('Houbový kopec čísel', 'Houbový kopec'), sub: `${AREAS[id].subject} · ${areaProgress(id)}`, locked: !areaOpen(id), lockText: areaOpen(id) ? '' : lockText(id) }));
-  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: ['wait', 'none'].includes(playState('house')), meadow: ['wait', 'none'].includes(playState('meadow')) } });
+  const forest = forestHtml({ season: ch.season, flags: planFlags(), places, pets, friends: friends.filter(([b]) => !guardMoves(b)), napping: { house: asleep('house'), meadow: asleep('meadow') } });
   const scene = h('div.scene', { html: forest });
   scene.querySelector('.forest-folk').append(...forestFolk(ch.season, places, here).map(([who, x, y, size]) => { const d = doll(who); d.style.cssText = `left:${x / 16}%;top:${y / 10}%;width:${size / 16}%`; return d; }));
   const BIG = { brucoun: 150, zmatlik: 138, skritek: 116, chobotnicka: 118, prehazal: 112, mlsalek: 112, mostnik: 140, drak: 146, ficak: 130, straka: 96 };
@@ -113,15 +110,14 @@ export function mapScreen(chapter, hint) {
 
   const gear = parentGear();
   const screen = h('div.screen.map', scene,
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), planOn() && h('button.icon-btn', { 'aria-label': 'Můj plán', onclick: () => { sfx.tap(); nav.plan(); } }, '🗓️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), h('div.chip', { style: 'font-size:26px' }, `${ch.icon} ${s.name || 'Kouzelný les'}`), h('div.spacer'), tabs, h('div.spacer')),
     gear);
-  // Opakování: konvička v rohu mapy, v plánu má praporek s pořadím jako ostatní místa.
-  const water = planFlags().practice;
-  if (canPractise()) screen.append(h('button.opak' + (water?.now ? '.now' : ''), { 'data-go': 'practice', 'aria-label': 'Opakování', onclick: () => { stop(); sfx.tap(); startPractice(chapter); } }, h('img', { src: cardUrl('practice'), alt: '', draggable: 'false' }), h('b', 'Opakování'), water && h('i' + (water.did ? '.did' : ''), water.did ? '✓' : String(water.n))));
-  const strip = planStrip(screen, chapter); if (strip) screen.append(strip.el);
+  // Opakování: konvička v rohu mapy, splní zastávku v lese jako každý jiný úkol.
+  if (canPractise()) screen.append(h('button.opak', { 'data-go': 'practice', 'aria-label': 'Opakování', onclick: () => { stop(); sfx.tap(); startPractice(chapter); } }, h('img', { src: cardUrl('practice'), alt: '', draggable: 'false' }), h('b', 'Opakování')));
+  const strip = planStrip(screen); screen.append(strip.el);
   show(screen);
   // Na výšku se les posouvá prstem do stran; začneme u hráčka
-  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (placesOf(ch.season)[here].x / 1600) * w - scene.clientWidth / 2); if (hint) strip?.hint(hint); });
+  requestAnimationFrame(() => { const w = scene.scrollWidth; scene.scrollLeft = Math.max(0, (placesOf(ch.season)[here].x / 1600) * w - scene.clientWidth / 2); if (hint) strip.hint(hint); });
 }
 
 // ---------------- Letní slavnost ----------------
@@ -496,8 +492,8 @@ export async function parentScreen() {
   // Plány: co si vybrala, co stihla a co ji bavilo. Není to hodnocení, jen podklad k povídání.
   if (planOn()) {
     const names = (l) => l.map((k) => CARDS[k].name).join(', '); const p = plan();
-    const days = [...(s.planLog || []), ...(p.begun ? [{ date: p.date, done: [...p.done, ...p.todo.filter((c) => c?.did)].map((c) => c.k), left: p.todo.filter((c) => c && !c.did).map((c) => c.k), fun: p.fun }] : [])].slice(-7).reverse();
-    content.append(h('h3', 'Plány dne'), h('div.panel', ...(days.length ? days.map((d) => h('div', h('b', `${Number(d.date.slice(8))}. ${Number(d.date.slice(5, 7))}. `), [d.done.length && `hotovo: ${names(d.done)}`, d.left.length && `zbylo: ${names(d.left)}`, d.fun && `nejvíc bavilo: ${CARDS[d.fun].name}`].filter(Boolean).join(' · '))) : [h('div', 'Zatím žádný plán.')])));
+    const days = [...(s.planLog || []), ...(p.begun ? [logged(p)] : [])].slice(-7).reverse();
+    content.append(h('h3', 'Výpravy po ostrově'), h('div.panel', ...(days.length ? days.map((d) => h('div', h('b', `${Number(d.date.slice(8))}. ${Number(d.date.slice(5, 7))}. `), [d.done.length && `hotovo: ${names(d.done)}`, d.left.length && `zbylo: ${names(d.left)}`, d.fun && `nejvíc bavilo: ${CARDS[d.fun].name}`].filter(Boolean).join(' · '))) : [h('div', 'Zatím žádná výprava.')])));
   }
 
   // Hlásky vlastním hlasem: když Posypčina nezní dobře, namluví ji někdo doma.
