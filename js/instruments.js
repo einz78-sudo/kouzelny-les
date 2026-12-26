@@ -1,5 +1,6 @@
 // Nástroje v domečku, srubu, karavanu a táboře. Každý má vlastní zvuk i doprovod, všechno se počítá přímo v iPadu.
 import { audio } from './speech.js';
+import { SAMPLES } from './data/samples.js';
 
 const HZ = (k) => 261.63 * 2 ** (k / 12); // k = půltóny od c1
 let bus = null; let noiseBuf = null; const strings = {};
@@ -58,7 +59,23 @@ const backing = {
 };
 export const VOICES = Object.keys(lead);
 
-// Nástroje Hudební akademie. Flétna je skoro čistý tón se šumem dechu, housle mají plný zvuk a chvějí se, trubka se otevírá s náběhem.
+// ---- Skutečné nástroje Hudební akademie: jeden soubor s tóny (js/data/samples.js), každý tón zahraje nejbližší nahrávka, jen o kousek výš nebo níž ----
+// Než se soubor načte, hrají místo nich spočítané zvuky pod tím.
+let real = null; let loading = null; let shift = 0;
+export const preloadInstruments = () => (loading ||= (async () => {
+  const c = out(); if (!c) return void (loading = null); const r = await fetch(new URL('../audio/hudba/nastroje.mp3', import.meta.url)); if (!r.ok) throw new Error(r.status); const raw = await r.arrayBuffer(); const b = await new Promise((ok, no) => c.decodeAudioData(raw, ok, no));
+  // Prohlížeče nechávají na začátku mp3 různě dlouhé ticho navíc: ťuknutí v čase 0,05 s ukáže, o kolik je všechno posunuté
+  const d = b.getChannelData(0); let i = 0; while (i < b.sampleRate * 0.18 && Math.abs(d[i]) < 0.3) i++; shift = i / b.sampleRate - 0.05; real = b;
+})().catch(() => { loading = null; }));
+const HELD = { housle: [0.5, 0.05], fletna: [0.42, 0.035], trubka: [0.6, 0.025] }; const FREE = { kytara: 0.62, klavir: 0.62 }; // hlasitost a náběh nástrojů, které tón drží, a hlasitost těch, co doznívají samy
+function sampled(c, voice, k, t, d, v) {
+  if (!real || !SAMPLES[voice]) return false; const at = voice === 'fletna' ? k + 12 : k; const [key, from, len] = SAMPLES[voice].reduce((a, b) => (Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a));
+  const s = c.createBufferSource(); s.buffer = real; const rate = 2 ** ((at - key) / 12); s.playbackRate.value = rate; const g = c.createGain(); s.connect(g).connect(bus); const held = HELD[voice]; const vol = (held ? held[0] : FREE[voice]) * v; const whole = len / rate;
+  if (held) { const end = t + Math.min(d, whole - 0.3); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + held[1]); g.gain.setValueAtTime(vol, Math.max(t + held[1], end)); g.gain.setTargetAtTime(0, Math.max(t + held[1], end), 0.055); s.start(t, from + shift); s.stop(end + 0.4); } else { g.gain.value = vol; s.start(t, from + shift, len - 0.02); }
+  return true;
+}
+
+// Spočítané nástroje. Flétna je skoro čistý tón se šumem dechu, housle mají plný zvuk a chvějí se, trubka se otevírá s náběhem.
 function shiver(c, os, t, dur, depth, rate = 5.4) { const v = c.createOscillator(); const g = c.createGain(); v.frequency.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(depth, t + 0.28); v.connect(g); os.forEach((o) => g.connect(o.detune)); v.start(t); v.stop(t + dur + 0.3); }
 Object.assign(lead, {
   fletna: (c, k, t, d, v = 1) => { const g = shape(c, t, d * 0.92, 0.1 * v, 0.05, 0.09); g.connect(bus); const hz = HZ(k + 12); const os = [[1, 1], [2, 0.16], [3, 0.05]].map(([m, a]) => { const q = c.createGain(); q.gain.value = a; q.connect(g); return wave(c, 'sine', hz * m, t, t + d + 0.3, q); }); shiver(c, os, t, d, 14); hiss(c, t, 0.09, hz * 1.5, 0.07 * v); hiss(c, t, Math.min(0.48, d), 2600, 0.014 * v); },
@@ -66,10 +83,15 @@ Object.assign(lead, {
   trubka: (c, k, t, d, v = 1) => { const g = shape(c, t, d * 0.86, 0.14 * v, 0.035, 0.08); g.connect(bus); const f = filter(c, 'lowpass', 600, 1.4, g); f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(3000, t + 0.07); f.frequency.linearRampToValueAtTime(1900, t + Math.max(0.1, d)); wave(c, 'sawtooth', HZ(k), t, t + d + 0.2, f); wave(c, 'sawtooth', HZ(k), t, t + d + 0.2, f, 5); },
 });
 // Jeden tón v přesný čas t (hodiny zvuku), d v sekundách, v = síla. Drnkací nástroje a klavír dozní samy.
-export function play(voice, k, t, d = 0.5, v = 1) { const c = out(); if (!c) return; const at = t ?? c.currentTime; if (voice === 'kytara') pluck(c, k, at, 0.34 * v); else if (voice === 'klavir') hammer(c, k, at, 0.2 * v); else lead[voice](c, k, at, d, v); }
-export function chordAt(list, t, v = 1) { const c = out(); if (c) list.forEach((k, i) => pluck(c, k, (t ?? c.currentTime) + i * 0.028, 0.2 * v)); }
+export function play(voice, k, t, d = 0.5, v = 1) { const c = out(); if (!c) return; const at = t ?? c.currentTime; if (sampled(c, voice, k, at, d, v)) return; if (voice === 'kytara') pluck(c, k, at, 0.34 * v); else if (voice === 'klavir') hammer(c, k, at, 0.2 * v); else lead[voice](c, k, at, d, v); }
+export function chordAt(list, t, v = 1) { const c = out(); if (c) list.forEach((k, i) => guitar(c, k, (t ?? c.currentTime) + i * 0.028, 0.2 * v)); }
+// Kytara akademie; síla je stejná jako u spočítané struny
+const guitar = (c, k, t, vol) => sampled(c, 'kytara', k, t, 0, vol * 2.4) || pluck(c, k, t, vol);
 // Doprovod do taktu: na první dobu hluboký tón, na ostatní akord. m = kolik dob má takt, n = kolikátá doba to je, k = tón melodie, podle kterého se vybere akord.
-export function pulse(m, n, k, t, v = 1) { const c = out(); if (!c) return; const ch = chord(k); if (n % m === 0) { pluck(c, ch[0] - 12, t, 0.34 * v); skin(c, t, 82, 0.3 * v, 0.24); } else ch.forEach((q) => pluck(c, q, t, 0.1 * v)); }
+export function pulse(m, n, k, t, v = 1) { const c = out(); if (!c) return; const ch = chord(k); if (n % m === 0) { guitar(c, ch[0] - 12, t, 0.48 * v); skin(c, t, 82, 0.3 * v, 0.24); } else ch.forEach((q) => guitar(c, q, t, 0.1 * v)); }
+// Basa a jemný akord do mixu
+export function bass(k, t, v = 1) { const c = out(); if (c) guitar(c, k, t, 0.4 * v); }
+export { chord };
 
 // Zahraje jeden tón písničky i s doprovodem na dobách, které pod ním proběhnou. pos = kolikátá doba písničky to je, beat v sekundách.
 export function sound(voice, k, beats, pos, beat) {
