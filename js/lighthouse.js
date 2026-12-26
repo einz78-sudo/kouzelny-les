@@ -96,7 +96,7 @@ export function lighthouseScreen() {
   const beam = h('div.mj-ray'); const mast = h('div.mj-mast', h('div.mj-cloth')); const fly = () => { mast.hidden = !me.flag; if (me.flag) mast.firstChild.innerHTML = flagSvg(me.flag); }; fly();
   const school = h('button.gal-academy.mj-school', { 'aria-label': 'Námořní škola', onclick: leave(() => nav.lightSchool()) }, h('img', { src: 'img/majak/skola.webp', alt: '', draggable: 'false' }), h('b', 'Námořní škola'));
   const boy = h('button.mj-boy', { 'aria-label': GUIDES.lighthouse.name, onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
-  const screen = h('div.screen.mj', beam, sea, mast, school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', 'Maják'), h('div.spacer')),
+  const screen = h('div.screen.mj', beam, sea, mast, school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', 'Tajemný maják'), h('div.spacer')),
     h('div.mj-floor', boy, h('div.mj-side2', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h('div.mj-tools', ...tools))), sheet);
   show(screen);
   // Co přibylo po lekci, průvodkyně jednou představí

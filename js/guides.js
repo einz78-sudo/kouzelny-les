@@ -27,9 +27,10 @@ export const GUIDES = {
     says: 'Ťukni na Poslechnout. Já ti to řeknu.', // lekce Pozdravy
   }),
 };
-// Místa, která jsou zatím celá v mlze: nejde do nich vejít odnikud a v plánu dne nejsou. Uložený postup v nich zůstává.
-// Otevřít místo = vyndat ho odsud. Ukázka si je otevře sama (window.ukazkaMist).
-const MIST = ['garden', 'observatory', 'lighthouse'];
-// Tahle místa z mlhy vystoupí, až hráčka porazí posledního strážce dané části lesa (přístav po Trolu Mostníkovi, počítá se v něm do dvaceti).
-export const AFTER = { harbour: 'bridge' };
-export const guideReady = (place) => !!window.ukazkaMist || (AFTER[place] ? S().settings.unlockAll || bossBeaten(AFTER[place]) : !MIST.includes(place));
+// Každé místo ostrova kromě lesa vystoupí z mlhy, až hráčka porazí posledního strážce jedné části lesa. Místo → část lesa.
+export const AFTER = { gallery: 'writing', gazebo: 'math', garden: 'library', harbour: 'bridge', observatory: 'market', lighthouse: 'castle' };
+// Galerie a altán byly dřív otevřené od začátku. Kdo tam už něco vytvořil, tomu zůstanou otevřené i bez strážce.
+const some = (o) => Object.values(o || {}).some(Boolean); const work = (m) => !!m && (some(m.prog) || some(m.done) || !!m.song);
+export const kept = (place) => (place === 'gallery' ? !!S().pics || work(S().academy) : place === 'gazebo' && work(S().music));
+// Ukázka si všechno otevře sama (window.ukazkaMist).
+export const guideReady = (place) => !AFTER[place] || !!window.ukazkaMist || S().settings.unlockAll || bossBeaten(AFTER[place]) || kept(place);

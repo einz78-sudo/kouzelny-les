@@ -38,17 +38,18 @@ export function tripBar({ ids, redraw, open }) {
     const p = plan(); const now = nextCard();
     if (needsForest()) return SAY.forest;
     if (picking()) return missing() ? (p.round ? SAY.another : !p.todo.length ? (p.size < 3 ? SAY.hello2 : SAY.hello) : missing() > 1 ? SAY.two : SAY.one) : canAddMore() ? [SAY.ready, SAY.weekend] : SAY.ready;
-    if (finished()) return p.fun ? SAY.end : SAY.fun;
+    if (finished()) return p.fun || p.todo.length < 2 ? SAY.end : SAY.fun;
     return [`${SAY.next} ${CARDS[now.k].name}.`, ...(playState('house') === 'time' ? [SAY.play] : [])];
   }
   function draw(loud = true) {
-    const p = plan(); const now = nextCard(); const end = finished(); const b = []; const run = playing();
+    const p = plan(); const now = nextCard(); const end = finished(); const told = p.fun || p.todo.length < 2; const b = []; // po jediné zastávce není z čeho vybírat, co bavilo nejvíc
+    const run = playing();
     if (ready()) b.push(btn('.green.pop', 'Vyrazit ➜', () => { begin(); refresh(); }));
     if (now) b.push(btn('.green', 'Ukázat ➜', () => open(now.k)));
     if (!picking() && (run || playState('house') === 'time')) b.push(btn('.pink', '🏡 Hrát si', () => (run === 'meadow' ? nav.meadow() : nav.house()), 'Hrát si'));
-    if (end && p.fun && ids.some((k) => !p.todo.some((c) => c.k === k))) b.push(btn('', '➕ Ještě zastávku', () => { addStop(); refresh(); }));
+    if (end && told && ids.some((k) => !p.todo.some((c) => c.k === k))) b.push(btn('', '➕ Ještě zastávku', () => { addStop(); refresh(); }));
     if (canEdit()) b.push(btn('.trip-edit', '✏️', () => { edit(); refresh(); }, 'Změnit výpravu'));
-    row.replaceChildren(...(end && !p.fun ? p.todo.map((c) => h('button', { 'aria-label': CARDS[c.k].name, onclick: () => { p.fun = c.k; save(); sfx.ok(); refresh(); } }, h('img', { src: cardUrl(c.k), alt: '', draggable: 'false' }), h('b', CARDS[c.k].name))) : []));
+    row.replaceChildren(...(end && !told ? p.todo.map((c) => h('button', { 'aria-label': CARDS[c.k].name, onclick: () => { p.fun = c.k; save(); sfx.ok(); refresh(); } }, h('img', { src: cardUrl(c.k), alt: '', draggable: 'false' }), h('b', CARDS[c.k].name))) : []));
     acts.replaceChildren(...b); say(words(), loud);
   }
   const refresh = () => { draw(); redraw(); };

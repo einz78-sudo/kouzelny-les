@@ -37,7 +37,7 @@ export function skyScreen() {
   const scope = h('button.hv-tele', { 'aria-label': 'Dalekohled', onclick: () => { sfx.tap(); open(telescope); } }, h('img', { src: 'img/veci/dalekohled.webp', alt: '', draggable: 'false' }));
   const school = h('button.gal-academy.mu-house', { 'aria-label': 'Akademie objevů', onclick: leave(() => nav.skyAcademy()) }, h('img', { src: 'img/hvezdarna/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie objevů'));
   const owl = h('button.mu-boy', { 'aria-label': GUIDES.observatory.name, onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
-  const screen = h('div.screen.mus.hv', school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '⭐ Hvězdárna'), h('div.spacer')),
+  const screen = h('div.screen.mus.hv', school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '⭐ Měsíční hvězdárna'), h('div.spacer')),
     h('div.mu-stage', h('div.hv-dome', h('img.hv-now', { src: moonPic(moonToday()), alt: 'Dnešní Měsíc', draggable: 'false' }), scope, h('div.hv-case', ...cells))),
     h('div.mu-floor', owl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
   show(screen);

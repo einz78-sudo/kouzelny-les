@@ -120,7 +120,7 @@ export function gardenScreen() {
   const flies = has('hmyz') && !calm() ? ['🐝', '🦋', '🐞'].map((e, i) => h(`i.gd-fly.f${i}`, h('span.emoji', e))) : [];
   const land = h('div.gd-land', oak, glass, school, bug, scare, swing, bed, ...herbs, can, ...flies); land.addEventListener('click', (e) => { if (!e.target.closest('.gd-menu')) shut(); });
   const boy = h('button.gd-boy', { 'aria-label': GUIDES.garden.name, onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, guide.el);
-  const screen = h('div.screen.gdn', land, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🌱 Zahrada'), h('div.spacer'), bouq),
+  const screen = h('div.screen.gdn', land, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🌱 Šeptající zahrada'), h('div.spacer'), bouq),
     h('div.gd-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
   const hand = { screen, room: land, locked: false }; const carry = carrier(hand, { keep: true, tap: () => { shut(); if (can.classList.contains('held')) once('maluje', 'Konev je plná. Ťukni na rostlinu, kterou chceš zalít.'); }, drop: (el, s) => { carry.hold(null); water(spots[+s.dataset.spot]); } }); carry.add(can);
   show(screen);
