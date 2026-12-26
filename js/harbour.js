@@ -11,7 +11,7 @@ import { STEPS, GOODS, STOCK, MORE } from './data/harbour.js';
 import { priceTag, pricePanel, shopPanel, jarsPanel, ovenPanel, MENU } from './harbour-play.js';
 import { harbourPic } from './harbour-art.js';
 import { workDone } from './plan.js';
-import { VALUES, coin, bar, korun, total } from './coins.js';
+import { VALUES, BIG, coin, bar, korun, total } from './coins.js';
 
 const POSE = { postoj: 'claudie', maluje: 'claudie-sedi', napad: 'claudie-skace', premysli: 'claudie-premysli', odpociva: 'claudie-spi' };
 export function harbour() { const s = S(); return (s.harbour ||= { seen: {}, prog: {}, done: {}, facts: {}, shown: {}, shelf: {}, pig: [], bowl: [] }); }
@@ -33,7 +33,7 @@ const TALK = [
   ['premysli', 'Přemýšlím, co by se hodilo vedle sebe na polici. Co myslíš ty?'],
 ];
 const MAX = 20; // víc korun se do pokladničky nevejde, počítáme jen do dvaceti
-const SPLIT = { 10: [5, 5], 5: [2, 2, 1], 2: [1, 1] };
+const SPLIT = { 20: [10, 10], 10: [5, 5], 5: [2, 2, 1], 2: [1, 1] };
 export const fewest = (sum) => { const out = []; for (const v of [...VALUES].reverse()) while (sum >= v) { out.push(v); sum -= v; } return out; };
 
 export function harbourScreen() {
@@ -74,7 +74,7 @@ export function harbourScreen() {
       beads.replaceChildren(...(show ? me.bowl.map((v) => bar(v)) : [])); btns.forEach((b) => { b.disabled = !me.bowl.length; }); if (show && me.bowl.length) tell(`V misce ${total(me.bowl) > 1 && total(me.bowl) < 5 ? 'jsou' : total(me.bowl) === 1 ? 'je' : 'je'} ${korun(total(me.bowl))}.`);
     }
     const btns = [h('button.btn', { onclick: () => { sfx.tap(); show = !show; draw(); } }, 'Korálky'), split ? h('button.btn', { onclick: () => { me.bowl = fewest(total(me.bowl)); save(); clink(5); tell('Teď je to co nejméně mincí.'); draw(); } }, 'Spojit') : null, h('button.btn', { onclick: () => { me.pig.push(...me.bowl); me.bowl = []; save(); clink(); tell('Mince jsou zase v prasátku.'); draw(); } }, 'Do prasátka'), h('button.btn', { onclick: () => { sfx.pop(); me.bowl = []; save(); tell('Miska je prázdná.'); draw(); } }, 'Uklidit')].filter(Boolean);
-    const panel = h('div.hb-bank', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); panel.remove(); } }, '⬅️'), h('h2', 'Pokladnička')), h('div.hb-table', pigEl, h('div.hb-bowl', dish, beads)), line, h('div.hb-btns', ...btns), h('div.hb-purse', ...VALUES.map((v) => coin(v, () => put(v)))));
+    const panel = h('div.hb-bank', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); panel.remove(); } }, '⬅️'), h('h2', 'Pokladnička')), h('div.hb-table', pigEl, h('div.hb-bowl', dish, beads)), line, h('div.hb-btns', ...btns), h('div.hb-purse', ...(has('dvacka') ? BIG : VALUES).map((v) => coin(v, () => put(v)))));
     screen.append(panel); tell(me.bowl.length ? 'Tyhle mince jsou v misce od minula.' : 'Ťukni na minci a hoď ji do prasátka.'); draw();
   }
 
@@ -88,7 +88,7 @@ export function harbourScreen() {
   show(screen);
   // Co přibylo po dokončené lekci, Claudie jednou představí.
   const NEW = { stanek: ['Stánek je tvůj! Vyndej zboží z bedny a narovnej ho na police.', stall], prasatko: ['Tohle prasátko je pokladnička. Hoď do ní minci!', pig], miska: ['V misce můžeš mince rozměnit a zase spojit.', bowl],
-    cenovky: ['Pod věcmi na polici jsou teď cenovky. Ťukni na ně a napiš vlastní.', stall], pokladna: ['Vracet už umíš. Brzy ti přijdou první zákazníci!', girl], zbozi: ['V bedně je nové zboží. Najdeš ho tlačítkem vedle.', stall], objednavky: ['Čekají zákazníci! Ťukni na žluté tlačítko u stánku.', stall], sklenice: ['Tady máš tři sklenice. Můžeš si mince rozdělit.', jars], dilna: ['V peci můžeš péct podle receptů.', oven], kavarna: ['Tvoje kavárna je otevřená! Pojď obsloužit hosty.', cafe] };
+    dvacka: ['V pokladničce máš teď i dvacetikorunu.', pig], cenovky: ['Pod věcmi na polici jsou teď cenovky. Ťukni na ně a napiš vlastní.', stall], pokladna: ['Vracet už umíš. Brzy ti přijdou první zákazníci!', girl], zbozi: ['V bedně je nové zboží. Najdeš ho tlačítkem vedle.', stall], objednavky: ['Čekají zákazníci! Ťukni na žluté tlačítko u stánku.', stall], sklenice: ['Tady máš tři sklenice. Můžeš si mince rozdělit.', jars], dilna: ['V peci můžeš péct podle receptů.', oven], kavarna: ['Tvoje kavárna je otevřená! Pojď obsloužit hosty.', cafe] };
   async function present(list) { for (const w of list) { const [t, el] = NEW[w]; me.shown[w] = 1; save(); el.classList.add('new'); await say('napad', t); await wait(300); el.classList.remove('new'); if (!screen.isConnected) return; } }
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Claudie. Připlula jsem s lodí plnou zboží. Pojď ke mně do Lodní školy!'); } else if (fresh.length) present(fresh); else say(...TALK[Math.floor(Math.random() * TALK.length)]);
