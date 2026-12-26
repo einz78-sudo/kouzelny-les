@@ -79,7 +79,7 @@ export function worldScreen() {
     sea.classList.toggle('roam', roam); if (roam && !placed) { sea.scrollLeft = w / k < 1250 ? 110 * k : (LW - w) / 2; } placed = true; // na telefonu začíná u lesa, ať je aspoň jedno místo vidět celé
   }
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř, při vybírání výpravy přidá zastávku.
-  const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0; let calm = 0; // chvilku po vybrání zastávky myš novou kartu neotevře, jinak by zakryla lištu
+  const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0; let calm = Date.now() + 1500; // po otevření mapy a chvilku po vybrání zastávky myš novou kartu neotevře, jinak by zakryla lištu
   function tell(id) {
     if (shown === id) return; land.querySelector('.wm-call')?.remove(); shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
