@@ -1,7 +1,7 @@
 // Předčítání. Dočasně hlas iPadu (Web Speech API, čeština).
 // Až budou hotové předem nahrané AI hlasy, stačí je dát do složky audio/ a zapsat do audio/manifest.json
 // ve tvaru { "posypka|Text věty": "soubor.mp3" } – hra je pak přehraje místo hlasu iPadu.
-import { S, personalize } from './state.js';
+import { S, personalize, voiced } from './state.js';
 import { listRecs } from './rec.js';
 
 const VOICES = 'kouzelny-les-hlasy-2'; // uložené nahrávky, stejné jméno jako v sw.js
@@ -169,6 +169,7 @@ export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.rep
 // Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
 export async function speak(text, who = 'narrator', slow) {
   stop();
+  text = Array.isArray(text) ? text.map(voiced) : voiced(text); slow = voiced(slow);
   const parts = (Array.isArray(text) ? text : [text]).flatMap((p) => sentences(p, who));
   if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
   if (FAST) return true;
@@ -198,7 +199,7 @@ const TELL = { rate: 0.8, voice: 0.75, gap: 750 };
 const tellRate = (f) => (f.includes('/pohadky/') ? 1 : TELL.rate);
 // gap = oddech mezi kousky; krátký je pro větu složenou z několika nahrávek (vlastní pohádka), hlas iPadu ji pak čte najednou.
 export async function tell(parts, who = 'posypka', onPart = () => {}, gap = TELL.gap) {
-  stop();
+  stop(); parts = parts.map(voiced);
   if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
   if (FAST) return true;
   const my = seq; const files = parts.map((p) => fileFor(p, who)); const recorded = files.every(Boolean);

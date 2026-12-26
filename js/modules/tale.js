@@ -4,7 +4,7 @@ import { h, show, guide, cheer } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { tell, sfx, stop } from '../speech.js';
 import { recordBox, TALE } from '../readaloud.js';
-import { S, save } from '../state.js';
+import { S, save, isBoy } from '../state.js';
 import { nav } from '../nav.js';
 import { picUrl, petUrl } from '../pics.js';
 import { WHO, DOES, WHERE, WHEN, ORDER, ASK } from '../data/tales.js';
@@ -40,7 +40,7 @@ export const sentence = (p) => cap(ORDER[levelOf(p)].map((s) => word(s, p[s])).j
 const parts = (p) => ORDER[levelOf(p)].map((s) => (s === 'where' ? `${word(s, p[s])}.` : word(s, p[s])));
 const readOut = (p) => tell(parts(p), 'posypka', undefined, 60);
 const choices = (slot, p) => ({
-  who: Object.keys(WHO).filter((k) => k !== 'ja' || S().name), does: Object.keys(DOES), where: Object.keys(WHERE), when: Object.keys(WHEN),
+  who: Object.keys(WHO).filter((k) => k !== 'ja' || (S().name && !isBoy())), does: Object.keys(DOES), where: Object.keys(WHERE), when: Object.keys(WHEN),
   with: Object.keys(WHO).filter((k) => WHO[k].with && k !== p.who),
 }[slot]);
 

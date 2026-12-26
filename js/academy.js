@@ -1,6 +1,6 @@
 // Akademie umění: barevná cesta technik. Co Bibi dokončila, je vybarvené, rozdělaná lekce jen zčásti, další kroky čekají. Vybírá si Bibi, nic se neboduje.
 import { h, show } from './ui.js';
-import { S, save } from './state.js';
+import { S, save, personalize } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
@@ -34,7 +34,7 @@ export function academyScreen(school = ART, paper = false) {
   stop(); const me = school.me(); const known = (id) => !!me.done[id]; const begun = (id) => !known(id) && !!(me.seen[id] || me.prog[id]); const open = (t) => t.lesson && (!t.need || known(t.need));
   const next = STEPS.find((t) => open(t) && !known(t.id));
   const doll = puppet(school.pose('postoj'), school.name); const text = h('span'); let last = '';
-  async function say(t, pose = 'postoj') { last = t; text.textContent = t; doll.pose(school.pose(pose)); doll.react(); doll.talk(true); await speak(t, school.who); if (last === t) doll.talk(false); }
+  async function say(t, pose = 'postoj') { last = t; text.textContent = personalize(t); doll.pose(school.pose(pose)); doll.react(); doll.talk(true); await speak(t, school.who); if (last === t) doll.talk(false); }
   const leave = (go) => { stop(); sfx.tap(); go(); };
 
   const steps = STEPS.map((t, i) => h(`button.ac-step${known(t.id) ? '.known' : open(t) ? '.open' : '.later'}${open(t) && begun(t.id) ? '.part' : ''}${t === next ? '.next' : ''}`, { 'aria-label': t.name, style: `--c:${PAINT[i % PAINT.length]};--p:${Math.max(0.08, me.prog[t.id] || 0)}`, onclick: () => {

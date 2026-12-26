@@ -1,7 +1,7 @@
 // Volné hraní na molu, které přibývá po lekcích: cenovky, zákazníci s lístky, tři sklenice a pec.
 // Nic se nepočítá do plánu ani do bodů, zákazník počká, jak dlouho je potřeba, a vydělané mince platí jen tady.
 import { h, wait, cheer, shuffle } from './ui.js';
-import { S, save, today } from './state.js';
+import { S, save, today, personalize } from './state.js';
 import { shopName } from './names.js';
 import { sfx, stop, speak } from './speech.js';
 import { puppet } from './puppet.js';
@@ -18,7 +18,7 @@ export const priceOf = (g) => harbour().prices?.[g]?.n || PRICE[g] || 3;
 export function panel(screen, title, cls = '') {
   if (screen.querySelector('.hb-bank')) return null; stop(); sfx.tap(); const line = h('p'); const heard = new Set();
   const el = h(`div.hb-bank${cls}`, h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { stop(); sfx.tap(); el.remove(); el.closed?.(); } }, '⬅️'), h('h2', title))); screen.append(el);
-  return { el, line, room: el, screen: el, locked: false, tell(t) { line.textContent = t; if (!heard.has(t)) { heard.add(t); speak(t, 'claudie'); } }, write(t) { line.textContent = t; }, hideNext() {}, run: 0, alive: () => el.isConnected };
+  return { el, line, room: el, screen: el, locked: false, tell(t) { line.textContent = personalize(t); if (!heard.has(t)) { heard.add(t); speak(t, 'claudie'); } }, write(t) { line.textContent = personalize(t); }, hideNext() {}, run: 0, alive: () => el.isConnected };
 }
 
 // ---- Cenovka psaná tužkou ----

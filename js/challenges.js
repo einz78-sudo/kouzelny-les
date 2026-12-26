@@ -1,5 +1,6 @@
 // Výzvy: krabice s kartičkami v galerii. Bibi si jednu vybere, Muchomůrka krátce připomene obě techniky a otevře se čistý papír.
 // Nic se neboduje ani nehlídá. Obrázek z výzvy má v js/pictures.js challenge = id výzvy, podle toho se ukáže na kartičce.
+import { personalize } from './state.js';
 import { h, show } from './ui.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
@@ -14,7 +15,7 @@ const paint = (c) => nav.paint(null, null, { ...c.open, challenge: c.id, idea: c
 
 function talker(pose) {
   const doll = puppet(pose, 'Muchomůrka'); const text = h('span'); let last = '';
-  const say = async (t) => { last = t; text.textContent = t; doll.talk(true); await speak(t, 'muchomurka'); if (last === t) doll.talk(false); };
+  const say = async (t) => { last = t; text.textContent = personalize(t); doll.talk(true); await speak(t, 'muchomurka'); if (last === t) doll.talk(false); };
   return { say, el: h('div.vz-foot', h('div.ac-girl', doll.el), h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); say(last); } }, '🔊'), text)) };
 }
 const top = (back, title) => h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: back }, '⬅️'), h('div.chip', title), h('div.spacer'));

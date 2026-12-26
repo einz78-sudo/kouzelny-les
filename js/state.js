@@ -1,9 +1,14 @@
 // Uložený postup hry (v iPadu, localStorage). Žádné účty, nic se neposílá ven.
+import { boy, girlName, nameless, CALLED } from './data/forms.js';
+import { vocative } from './names.js';
+
 const KEY = 'kouzelny-les-v1';
 
 const fresh = () => ({
   version: 1,
   name: '',
+  who: '',            // 'holka' nebo 'kluk', podle toho hra oslovuje; prázdné = ještě se nezeptala
+  bibi: false,        // nahrávky smějí říkat „Bibi“
   nodes: {},          // id -> { stars, plays, firstAt }
   gifts: 0,           // věci do domečku, které si dítě může vzít bez vyrábění
   plan: null,         // dnešní plán (js/plan.js)
@@ -34,6 +39,8 @@ function load() {
       // Věci, které už v domečku nejsou: kdo je měl, dostane za ně dárek.
       const gone = next.items.filter((i) => ['vana', 'stan', 'trampolina'].includes(i));
       if (gone.length) { next.items = next.items.filter((i) => !gone.includes(i)); next.gifts += gone.length; }
+      // Kdo hrál dřív, než se hra začala ptát, je Bibi. Nahrávky s jejím jménem jí zůstanou.
+      if (s.who === undefined) { next.bibi = Object.keys(next.nodes).length > 0; next.who = next.bibi ? 'holka' : ''; }
       delete next.pusinky; delete next.srdicka;
       return next;
     }
@@ -48,7 +55,13 @@ export function save() {
 export const S = () => state;
 
 // Jméno se nezapisuje do kódu, zadává se až v iPadu (rodičovský koutek nebo úvodní obrazovka).
-export const personalize = (t) => (typeof t === 'string' ? t.replaceAll('{jmeno}', state.name || 'kamarádko') : t);
+export const isBoy = () => state.who === 'kluk';
+const isBibi = () => state.bibi || /^bib(i|inka)$/i.test(state.name);
+const suit = (t) => { const s = isBibi() ? t : girlName(t); return isBoy() ? boy(s) : s; };
+const friend = () => (isBoy() ? 'kamaráde' : 'kamarádko');
+export const personalize = (t) => (typeof t === 'string' ? suit(t).replace(t.startsWith('Hello') ? /$^/ : CALLED, (_, before) => before + (vocative(state.name, isBoy()) || friend())).replaceAll('{jmeno}', state.name || friend()) : t);
+// Co se má říct nahlas: Bibi slyší svoje jméno, u ostatních dětí ho hlas vynechá. Podle výsledku se hledá i nahrávka.
+export const voiced = (t) => (typeof t === 'string' ? suit(isBibi() ? t : nameless(t)) : t);
 
 export function resetAll() {
   state = fresh();

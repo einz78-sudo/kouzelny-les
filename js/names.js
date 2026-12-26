@@ -13,3 +13,14 @@ export function genitive(raw) {
   return name;
 }
 export const shopName = (name) => (genitive(name) ? `Obchod u ${genitive(name)}` : 'Můj obchůdek');
+
+// Pátý pád pro oslovení na obrazovce: „Ahoj Aničko!“, „výborně, Marku!“
+const CALL = { petr: 'Petře', karel: 'Karle', pavel: 'Pavle', havel: 'Havle', zdeněk: 'Zdeňku' };
+export function vocative(raw, boy) {
+  const name = (raw || '').trim(); const low = name.toLowerCase(); if (/\s/.test(name) || !name) return name;
+  if (/a$/.test(low)) return `${name.slice(0, -1)}o`; if (!boy) return name; // Lucie, Ester, Nikol i Bibi zůstanou
+  if (CALL[low]) return CALL[low]; if (/[aeiouyáéíóúůýě]$/.test(low)) return name; // Jiří, Hugo
+  if (/ek$/.test(low)) return `${name.slice(0, -2)}ku`; if (/ec$/.test(low)) return `${name.slice(0, -2)}če`; // Marek, Vavřinec
+  if (/[kgh]$/.test(low)) return `${name}u`; if (/[žščřcjsxzlťďň]$/.test(low)) return `${name}i`; // Dominik, Vojtěch; Tomáš, Daniel
+  return `${name}e`; // Jakub, Adam, Jan
+}
