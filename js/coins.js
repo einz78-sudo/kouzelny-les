@@ -7,7 +7,9 @@ export const VALUES = [1, 2, 5, 10];
 export const BIG = [...VALUES, 20]; // s dvacetikorunou až po lekci Kolik je to korun
 export const COIN = { 1: { name: 'koruna', size: 0.8, c: '#cfd3dc' }, 2: { name: 'dvoukoruna', size: 0.86, c: '#cfd3dc' }, 5: { name: 'pětikoruna', size: 0.93, c: '#cfd3dc' }, 10: { name: 'desetikoruna', size: 1, c: '#d08a58' }, 20: { name: 'dvacetikoruna', size: 1.06, c: '#e6bb45' } };
 const WORD = ['nula', 'jedna', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct', 'dvacet'];
-export const korun = (n) => `${WORD[n]} ${n === 1 ? 'koruna' : n > 1 && n < 5 ? 'koruny' : 'korun'}`;
+const TENS = ['', '', 'dvacet', 'třicet', 'čtyřicet', 'padesát', 'šedesát', 'sedmdesát', 'osmdesát', 'devadesát', 'sto'];
+const word = (n) => WORD[n] || [TENS[Math.floor(n / 10)], n % 10 === 2 ? 'dva' : n % 10 ? WORD[n % 10] : ''].filter(Boolean).join(' ');
+export const korun = (n) => `${word(n)} ${n === 1 ? 'koruna' : n > 1 && n < 5 ? 'koruny' : 'korun'}`;
 export const total = (list) => list.reduce((a, b) => a + b, 0);
 
 const DOTS = { 1: [[0, 0]], 2: [[-22, 0], [22, 0]], 5: [[-26, -26], [26, -26], [0, 0], [-26, 26], [26, 26]], 10: [[-30, -42], [0, -42], [30, -42], [-45, -14], [-15, -14], [15, -14], [45, -14], [-30, 14], [0, 14], [30, 14]].map(([x, y]) => [x, y + 14]), 20: Array.from({ length: 20 }, (_, i) => [((i % 5) - 2) * 22, (Math.floor(i / 5) - 1.5) * 25]) };
