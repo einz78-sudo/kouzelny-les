@@ -39,7 +39,7 @@ export const helloLesson = () => partsLesson(lesson({
         if (got !== n) { L.write('Námořník kroutí hlavou. Poslechni si jméno ještě jednou.', 'premysli'); await english(L, `No, no. My name is ${n}.`); return; }
         L.locked = true; s.classList.add('happy'); sfx.ok(); const more = r.won(); await english(L, `Yes! I am ${n}!`, 'napad'); await wait(400); if (!L.alive(my)) return; if (more) { L.locked = false; return deal(); } offer('Další část ➜'); say('Některá jména se píšou stejně, ale anglicky se čtou jinak.', 'postoj');
       } }); tags.forEach(b.add);
-      L.tips(['Ťukni na ucho a poslouchej jméno na konci věty.', 'Jaké první písmeno slyšíš?', () => ['Je to tahle jmenovka.', tags.find((t) => t.dataset.n === n)]]); if (!await say(r.k ? 'Připlouvá další loď.' : 'Teď ty. Poslechni si námořníka a dej mu správnou jmenovku.', 'postoj') || !L.alive(run)) return; intro();
+      L.tips(['Ťukni na ucho a poslouchej jméno na konci věty.', 'Jaké první písmeno slyšíš?', () => ['Je to tahle jmenovka.', tags.find((t) => t.dataset.n === n), spot]]); if (!await say(r.k ? 'Připlouvá další loď.' : 'Teď ty. Poslechni si námořníka a dej mu správnou jmenovku.', 'postoj') || !L.alive(run)) return; intro();
     }
     if (st.met2 && !again) return deal();
     const { spot, s } = arrive('Sam', '🐼', 4); const t = label('Sam'); bank.replaceChildren(label('Eva'), t);

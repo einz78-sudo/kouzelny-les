@@ -40,7 +40,7 @@ export const pleaseLesson = () => partsLesson(lesson({
       L.locked = true; sfx.ok(); if (good === 'please') scene.querySelector('.mj-think').classList.add('has'); const more = r.won(); L.write('Ano, přesně tak.', 'napad'); await wait(1300); if (!L.alive(run)) return; if (more) { L.locked = false; return ask(); } offer('Další část ➜'); say('Když něco chceš, popros. Když to dostaneš, poděkuj. Námořníci to dělají stejně.', 'postoj');
     }
     function ask() { asking = true; cards.forEach((c) => c.classList.remove('on')); const [k, who, g, t] = WHEN[r.k]; set(who, g, k === 'thanks'); L.tips(['Má to už v ruce, nebo to teprve chce?', 'Ruka znamená prosím, srdíčko děkuji.', () => ['Řekne tohle.', of(k)]]); say(t, 'premysli'); }
-    const start = () => { if (r.k) return ask(); L.tips(['Ťukni na ruku i na srdíčko.']); say('Teď ty. Ťukni na obě kartičky a poslechni si je. Ruka je prosím, srdíčko je děkuji.', 'postoj'); };
+    const start = () => { if (r.k) return ask(); L.tips(['Ťukni na ruku i na srdíčko.', () => ['Tuhle jsi ještě neslyšela.', cards.find((c) => !met.has(c.dataset.k))]]); say('Teď ty. Ťukni na obě kartičky a poslechni si je. Ruka je prosím, srdíčko je děkuji.', 'postoj'); };
     if (st.met1 && !again) return start(); set('🐼', 'cake', false);
     present([() => L.say('Panda by si dala dort. Anglicky poprosí.', 'postoj'), () => { of('please').classList.add('on'); return english(L, 'Please!'); }, () => { set('🐼', 'cake', true); of('please').classList.remove('on'); return L.say('Dort dostala. A poděkuje.', 'napad'); }, () => { of('thanks').classList.add('on'); return english(L, 'Thank you!'); }, () => wait(500)], () => { of('thanks').classList.remove('on'); st.met1 = 1; save(); start(); });
   }

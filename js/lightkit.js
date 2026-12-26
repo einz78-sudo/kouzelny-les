@@ -13,7 +13,7 @@ export function light() { const s = S(); return (s.light ||= { seen: {}, prog: {
 export const LIGHT = {
   steps: STEPS, me: light, finished: (id) => { const m = light(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Papoušek', who: 'papousek', pose, icon: lightPic, open: (paper) => nav.lightSchool(paper), lesson: (id) => nav.lightLesson(id),
   title: '⚓ Námořní škola', back: ['Zpět na ochoz', () => nav.lighthouse()], pause: true, cls: '.mu-hall.mj-hall',
-  hello: 'Vítej v Námořní škole! Naučíš se číst mapu a mluvit s námořníky z celého světa. Začneme mapou.', soon: 'Tuhle lekci teprve chystám.',
+  hello: 'Vítej v Námořní škole! Začneme mapou.', soon: 'Tuhle lekci teprve chystám.',
   diploma: { id: 'majak', title: 'Diplom z Námořní školy', text: 'umí číst mapu, zná sedm světadílů a domluví se s námořníky anglicky.', sign: 'Papoušek', pose: 'napad', img: 'img/majak/papousek-mluvi.webp', say: 'Prošla jsi celou Námořní školu. Tenhle diplom je tvůj. Na ochozu na tebe čekají lodě z celého světa.' },
 };
 export const lesson = (o) => ({ school: LIGHT, exits: [[() => nav.lighthouse(), 'img/majak/skola.webp', 'Na ochoz majáku']], ...o });
@@ -32,7 +32,7 @@ export function listen(L, { part, key, items, decks, demo, start, quiz, end, las
   const of = (id) => cards.find((c) => c.dataset.k === id); const face = (id) => { const f = items[id].face; return f instanceof Node ? f.cloneNode(true) : f; };
   const make = (id) => h('button.mu-card.mj-word', { 'data-k': id, 'aria-label': items[id].cz, onclick: () => { if (!L.locked) pick(id); } }, face(id));
   const clear = () => cards.forEach((c) => c.classList.remove('on', 'good'));
-  async function hear() { const run = ++L.run; clear(); ear.classList.add('on'); await english(L, items[flat[r.k].id].en); if (L.alive(run)) ear.classList.remove('on'); }
+  async function hear() { const run = ++L.run; clear(); tasted(null); ear.classList.add('on'); await english(L, items[flat[r.k].id].en); if (L.alive(run)) ear.classList.remove('on'); }
   async function pick(id) {
     const run = ++L.run; ear.classList.remove('on'); clear(); of(id).classList.add('on'); tasted(id);
     if (!asking) { met.add(id); if (!await english(L, items[id].en) || !L.alive(run)) return; of(id).classList.add('met'); if (met.size === cards.length) { await say(quiz, 'premysli'); if (L.alive(run)) ask(); } return; }
@@ -56,8 +56,8 @@ export function listen(L, { part, key, items, decks, demo, start, quiz, end, las
 // Bez mikrofonu (nebo když ho rodič nepovolí) stačí říct slovo nahlas a ťuknout.
 export function speakUp(L, { en, done, model = true }) {
   let rec = null; let mine = null; let closed = false; const el = h('div.mj-speak'); const can = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder) && !speakUp.denied;
-  const listenBtn = h('button.btn', { onclick: () => { if (!rec) { sfx.tap(); english(L, en); } } }, '🦜 Poslechnout'); const mic = h('button.btn.mj-mic', { onclick: toggle }); const told = h('button.btn.green', { onclick: () => { finish(); } });
-  const face = () => { mic.replaceChildren(rec ? 'Hotovo' : mine ? 'Nahrát znovu' : 'Nahrát se'); mic.classList.toggle('on', !!rec); told.replaceChildren(mine || model ? 'Řekla jsem to ➜' : 'Řekla jsem to ➜'); told.disabled = !!rec; };
+  const listenBtn = h('button.btn', { onclick: () => { if (!rec) { sfx.tap(); english(L, en); } } }, '🦜 Poslechnout'); const mic = h('button.btn.mj-mic', { onclick: toggle }); const told = h('button.btn.green', { onclick: () => { finish(); } }, 'Řekla jsem to ➜');
+  const face = () => { mic.replaceChildren(rec ? 'Hotovo' : mine ? 'Nahrát znovu' : 'Nahrát se'); mic.classList.toggle('on', !!rec);  told.disabled = !!rec; };
   function finish() { if (rec || closed) return; closed = true; sfx.tap(); if (mine) URL.revokeObjectURL(mine); done(); }
   async function toggle() {
     if (rec) { const r = rec; rec = null; face(); const blob = await r.stop().catch(() => null); if (!blob || !el.isConnected) return; if (mine) URL.revokeObjectURL(mine); mine = URL.createObjectURL(blob); face(); const a = new Audio(mine); L.write('Tohle jsi ty. A potom já. Porovnej to.', 'premysli'); a.onended = async () => { await wait(300); if (el.isConnected && !closed) english(L, en); }; a.play().catch(() => {}); return; }
@@ -68,4 +68,4 @@ export function speakUp(L, { en, done, model = true }) {
 }
 
 // Námořník v loďce
-export function sailor(face, sail, hull) { return h('div.mj-sailor', pic(face.boat), h('span.emoji', face.who)); }
+export function sailor(face) { return h('div.mj-sailor', pic(face.boat), h('span.emoji', face.who)); }

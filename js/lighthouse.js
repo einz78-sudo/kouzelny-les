@@ -27,13 +27,14 @@ export const lightSchool = (paper) => academyScreen(LIGHT, paper);
 
 const TALK = [['postoj', 'Z ochozu je vidět až na obzor. Připlouvá nějaká loď?'], ['napad', 'Ťukni na loď. Kapitán ti zatroubí!'], ['premysli', 'Co je za obzorem? Další moře, a pak další pevnina.'], ['maluje', 'V Námořní škole ti ukážu, jak se čte mapa.']];
 const CREW = [['🐻', 'Ben', '#fffaf0', '#3f7fd8'], ['🦊', 'Lucy', '#f7cf4c', '#46a857'], ['🐸', 'Tom', '#f6b7c8', '#8d63c9'], ['🐰', 'Anna', '#bfe4f4', '#e0574f'], ['🐼', 'Sam', '#fffaf0', '#e8a04a']];
-const TOOLS = [['poklad', 'mapa', 'Mapa s pokladem'], ['globus', 'zeme', 'Glóbus'], ['skladacka', 'svetadily', 'Skládačka světa'], ['vlajky', 'vlajky', 'Vlajky'], ['vysilacka', 'vysilacka', 'Vysílačka'], ['svetla', 'lampa', 'Světla'], ['karticky', 'zvirata', 'Zvířata'], ['lode', 'lod', 'Objednávky']];
+const TOOLS = [['poklad', 'mapa', 'Moje mapa'], ['globus', 'zeme', 'Glóbus'], ['skladacka', 'svetadily', 'Skládačka'], ['vlajky', 'vlajky', 'Vlajky'], ['vysilacka', 'vysilacka', 'Vysílačka'], ['svetla', 'lampa', 'Světla'], ['karticky', 'zvirata', 'Zvířata'], ['lode', 'lod', 'Objednávky']];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 export function lighthouseScreen() {
   stop(); const me = light(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]);
-  const doll = puppet('papousek', 'Papoušek'); const text = h('span'); let last = ''; let turn = 0; let guest = null;
-  async function say(p, t) { last = t; text.textContent = personalize(t); doll.pose(pose(p)); doll.react(); doll.talk(true); const ok = await speak(t, 'papousek'); if (last === t) doll.talk(false); return ok; }
+  const doll = puppet('papousek', 'Papoušek'); const text = h('span'); const tell = h('span.mj-tell'); // totéž v otevřeném panelu, který bublinu zakrývá
+  let last = ''; let turn = 0; let guest = null;
+  async function say(p, t) { last = t; text.textContent = tell.textContent = personalize(t); doll.pose(pose(p)); doll.react(); doll.talk(true); const ok = await speak(t, 'papousek'); if (last === t) doll.talk(false); return ok; }
   const en = async (t) => { doll.talk(false); return speakEnglish(t); }; // mluví námořník, papoušek mlčí
   const leave = (go) => () => { closeSheet(); stop(); sfx.tap(); go(); };
 
@@ -46,7 +47,7 @@ export function lighthouseScreen() {
   // ---- Panel s věcí z police ----
   const sheet = h('div.mj-sheet', { hidden: true }); let tidy = null;
   const closeSheet = () => { tidy?.(); tidy = null; sheet.hidden = true; sheet.replaceChildren(); screen.classList.remove('opened', 'lights'); };
-  function openSheet(title, ...body) { sheet.replaceChildren(h('div.mj-head', h('b', title), h('button.icon-btn', { 'aria-label': 'Zavřít', onclick: () => { sfx.tap(); stop(); closeSheet(); } }, '✖️')), h('div.mj-body', ...body)); sheet.hidden = false; screen.classList.add('opened'); }
+  function openSheet(title, ...body) { sheet.replaceChildren(h('div.mj-head', h('b', title), tell, h('button.icon-btn', { 'aria-label': 'Zavřít', onclick: () => { sfx.tap(); stop(); closeSheet(); } }, '✖️')), h('div.mj-body', ...body)); sheet.hidden = false; screen.classList.add('opened'); }
 
   const PLAY = {
     // Vlastní mapa s pokladem: kreslení značkami, křížek označí poklad
@@ -62,8 +63,8 @@ export function lighthouseScreen() {
       openSheet('Glóbus', tag, g.el); say('postoj', 'Zatoč s ním a podívej se, kam dojedeš prstem.');
     },
     skladacka() {
-      const L = { screen, room: null, locked: false }; const p = puzzle(L, { tap: (k) => say('postoj', `${PARTS[k].name}.`), placed: (k, all) => { if (all) { again.hidden = false; say('napad', 'Celý svět je zase pohromadě!'); } } }); const again = h('button.btn', { hidden: true, onclick: () => { sfx.tap(); closeSheet(); PLAY.skladacka(); } }, 'Rozházet znovu'); const wrap = h('div.mj-fit', p.map, p.bank, again);
-      p.fill(); openSheet('Skládačka světa', wrap); tidy = () => L.tidy?.(); wrap.addEventListener('click', (e) => L.room.onclick?.(e)); say('postoj', 'Slož celý svět.');
+      const wrap = h('div.mj-fit'); const L = { screen, room: wrap, locked: false }; const p = puzzle(L, { tap: (k) => say('postoj', `${PARTS[k].name}.`), placed: (k, all) => { if (all) { again.hidden = false; say('napad', 'Celý svět je zase pohromadě!'); } } }); const again = h('button.btn', { hidden: true, onclick: () => { sfx.tap(); closeSheet(); PLAY.skladacka(); } }, 'Rozházet znovu'); wrap.append(p.map, p.bank, again);
+      p.fill(); openSheet('Skládačka světa', wrap); tidy = () => L.tidy?.(); say('postoj', 'Slož celý svět.');
     },
     vlajky() { const list = h('div.mj-flags', ...Object.entries(FLAGS).map(([id, f]) => h(`button.mj-flagbtn${me.flag === id ? '.on' : ''}`, { 'aria-label': `Vlajka ${f.name}`, 'data-id': id, onclick: () => { me.flag = id; save(); sfx.pop(); fly(); list.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id)); say('napad', `${f.name}. Vlajka už vlaje nad ochozem.`); } }, h('span', { html: flagSvg(id) }), h('b', f.name)))); openSheet('Vlajky', list); say('postoj', 'Kterou vlajku vyvěsíme?'); },
     // Vysílačka: Bibi vybírá, co loď uslyší, a loď odpovídá
@@ -85,7 +86,7 @@ export function lighthouseScreen() {
       const L = { locked: false }; let o = []; let g = null; let run = 0; const c = crate(L, { changed: (l) => { go.disabled = !l.length; } }); const go = h('button.btn.green', { onclick: judge }, 'Naložit ➜'); const ear = h('button.btn', { onclick: () => { sfx.tap(); run++; en(order(o)); } }, '👂 Ještě jednou');
       async function next(first) { const my = ++run; g = dock(first ? Math.floor(Math.random() * 5) : g.k + 1); const all = Object.keys(GOODS); const a = pick(all); const b = pick(all.filter((q) => q !== a)); o = Math.random() < 0.6 ? [[1 + Math.floor(Math.random() * 3), a]] : [[1 + Math.floor(Math.random() * 2), a], [1 + Math.floor(Math.random() * 2), b]]; c.clear(); L.locked = false; if (first && !await say('postoj', 'Připlouvá loď a něco by chtěla.')) return; if (!first) await wait(900); if (my === run && screen.isConnected) en(order(o)); }
       async function judge() { if (L.locked) return; L.locked = true; const my = ++run; if (!c.fits(o)) { say('premysli', 'Něco nesedí. Poslechni si objednávku ještě jednou.'); await wait(2600); if (my !== run || !screen.isConnected) return; L.locked = false; return void en(order(o)); } sfx.ok(); g.el.firstChild.classList.add('happy'); await en('Thank you! Goodbye!'); if (my !== run || !screen.isConnected) return; g.el.classList.add('gone'); await wait(1300); if (my === run && screen.isConnected) next(); }
-      openSheet('Objednávky', c.box, c.shelf, h('div.mj-row', ear, go)); sheet.classList.add('low'); tidy = () => { run++; sheet.classList.remove('low'); }; next(true);
+      openSheet('Objednávky', h('div.mj-order', c.box, h('div.mj-stall', c.shelf, h('div.mj-row', ear, go)))); sheet.classList.add('low'); tidy = () => { run++; sheet.classList.remove('low'); }; next(true);
     },
   };
 

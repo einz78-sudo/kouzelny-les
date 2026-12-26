@@ -22,7 +22,7 @@ export const colorsLesson = () => partsLesson(lesson({
       decks: [{ cards: ['red', 'blue', 'green', 'yellow', 'orange'], order: ['blue', 'red', 'yellow', 'green', 'blue', 'yellow', 'red'] }],
       demo: { show: ['green', 'orange'], steps: ({ hear }) => [() => L.say('Maják umí svítit barevně. Oranžová se anglicky řekne takhle.', 'postoj'), hear('orange'), () => L.say('Poslouchej ještě jednou.', 'premysli'), hear('orange')] },
       start: 'Teď ty. Ťukni na každé světlo a poslechni si jeho barvu.', quiz: 'Teď řeknu jednu barvu. Najdeš ji?', end: 'Barvy světel už znáš.' });
-    room.querySelector('.mu-ear').replaceWith(h('div.mj-withear', room.querySelector('.mu-ear'), t));
+    const ear = room.querySelector('.mu-ear'); const box = h('div.mj-withear'); ear.replaceWith(box); box.append(ear, t);
   }
 
   // Vyslání signálu: maják blikne za každou lampu a anglicky počítá

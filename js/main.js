@@ -41,7 +41,7 @@ nav.music = () => { away = true; inParent = false; musicScreen(); };
 nav.musicAcademy = (paper) => { inParent = false; musicAcademy(paper); };
 nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
 // Maják se načte, až když se do něj jde (mapy světa jsou velké).
-const tower = (f) => import('./lighthouse.js').then((m) => { inParent = false; f(m); }).catch(() => nav.world());
+const tower = (f) => import('./lighthouse.js').then((m) => { inParent = false; f(m); }).catch((e) => { console.error(e); nav.world(); });
 nav.lighthouse = () => { away = true; tower((m) => m.lighthouseScreen()); };
 nav.lightSchool = (paper) => tower((m) => m.lightSchool(paper));
 nav.lightLesson = (id) => tower((m) => m.LESSONS[id]());
