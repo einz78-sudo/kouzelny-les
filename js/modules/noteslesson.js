@@ -6,15 +6,16 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { drum, now, lag, until } from '../tones.js';
 import { play as tone, preloadInstruments } from '../instruments.js';
+import { fresh, isOld, morePairNotes, moreReads, moreWrites } from '../music-tasks.js';
 import { lesson, sparing, rounds, slots, measures, pic, quiet } from '../musickit.js';
 import { CARD, cardPic, ribbon, onsets, beats, sameRhythm } from '../notes.js';
 
 const BEAT = 0.68;
 // Co která značka znamená: Hraník to vysvětlí na začátku a potom je to pořád po ruce pod tlačítkem.
 const MEAN = { krok: ['1 doba', 'Krok je plná hlavička s nožičkou. Zní jednu dobu.'], beh: ['2 rychlé v 1 době', 'Běh jsou dvě spojené noty. Zazní dvakrát rychle za sebou.'], dlouha: ['2 doby', 'Dlouhá nota má prázdnou hlavičku. Zní dvě doby, jako dva kroky.'], pst: ['1 doba ticha', 'Tahle vlnka je ticho. Jednu dobu nic nehraje.'] };
-const PAIR = [[['beh'], ['dlouha'], ['pst']], [['dlouha'], ['krok'], ['beh']], [['krok', 'beh'], ['beh', 'krok'], ['krok', 'pst'], ['dlouha']]]; // první kolo podle stužek, další podle sluchu
-const DEMO = ['krok', 'beh', 'dlouha']; const READ = [['krok', 'krok', 'dlouha'], ['beh', 'krok', 'beh', 'krok'], ['dlouha', 'beh', 'krok'], ['krok', 'pst', 'beh', 'krok']];
-const WRITE_DEMO = ['krok', 'krok', 'krok', 'pst']; const WRITE = [['krok', 'dlouha', 'krok'], ['beh', 'krok', 'dlouha'], ['krok', 'pst', 'beh', 'krok']];
+const PAIR1 = [[['beh'], ['dlouha'], ['pst']], [['dlouha'], ['krok'], ['beh']], [['krok', 'beh'], ['beh', 'krok'], ['krok', 'pst'], ['dlouha']]]; // první kolo podle stužek, další podle sluchu
+const DEMO = ['krok', 'beh', 'dlouha']; const READ1 = [['krok', 'krok', 'dlouha'], ['beh', 'krok', 'beh', 'krok'], ['dlouha', 'beh', 'krok'], ['krok', 'pst', 'beh', 'krok']];
+const WRITE_DEMO = ['krok', 'krok', 'krok', 'pst']; const WRITE1 = [['krok', 'dlouha', 'krok'], ['beh', 'krok', 'dlouha'], ['krok', 'pst', 'beh', 'krok']];
 
 export const notesLesson = () => partsLesson(lesson({
   id: 'noty', names: ['Kartičky a noty', 'Zahraj noty', 'Napiš, co slyšíš'], state: { matched: 0, read: 0, wrote: 0 },
@@ -32,7 +33,7 @@ export const notesLesson = () => partsLesson(lesson({
 
   // ---- 1. Jak dlouho nota zní ----
   function match(again) {
-    const r = rounds(L, 0, 'matched', PAIR.length); const top = h('div.mn-pairs'); const bank = h('div.mu-bank.mn-notes', { 'data-spot': 'bank' }); room.replaceChildren(top, bank, r.count, L.foot); let b = null; let boxes = []; let open = false; let set = [];
+    const PAIR = fresh(L, 0, PAIR1, morePairNotes); const r = rounds(L, 0, 'matched', PAIR.length); const top = h('div.mn-pairs'); const bank = h('div.mu-bank.mn-notes', { 'data-spot': 'bank' }); room.replaceChildren(top, bank, r.count, L.foot); let b = null; let boxes = []; let open = false; let set = [];
     const note = (list) => h('button.mn-note', { 'data-c': list.join(), 'aria-label': list.map((c) => CARD[c].name).join(', '), style: `--d:${Math.min(1.5, list.length)}` }, cardPic(list), ribbon(list, 2));
     function lay(want, loose, ear) {
       open = false; set = want; const spots = want.map((_, i) => h('div.mn-spot.big', { 'data-spot': i }));
@@ -56,7 +57,7 @@ export const notesLesson = () => partsLesson(lesson({
 
   // ---- 2. Čtení rytmu z not. Bibi ho zahraje bez ukázky, poslech je jen na pomoc. ----
   function read(again) {
-    const r = rounds(L, 1, 'read', READ.length); const row = h('div.mn-read'); const mine = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let list = [];
+    const READ = fresh(L, 1, READ1, moreReads); const old = isOld(L, 1); const r = rounds(L, 1, 'read', READ.length); const row = h('div.mn-read'); const mine = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let list = [];
     const btn = h('button.mu-drum', { 'aria-label': 'Bubínek' }, pic('img/hudba/buben.webp')); const flash = () => { btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); };
     const lay = (l) => { list = l; taps = []; clearTimeout(timer); mine.replaceChildren(); row.replaceChildren(...l.map((c) => h('span.mn-note.flat', { style: `--d:${CARD[c].d}` }, cardPic(c)))); };
     const dots = (ts) => mine.replaceChildren(...ts.map((t) => h('i', { style: `left:calc(${(t / beats(list)) * 100}% + 12px)` })));
@@ -70,14 +71,14 @@ export const notesLesson = () => partsLesson(lesson({
     }
     const help = h('button.btn.mu-more', { onclick: async () => { if (L.locked) return; clearTimeout(timer); taps = []; mine.replaceChildren(); const run = ++L.run; await beat(run); } }, '👂 Poslechnout');
     room.replaceChildren(h('div.mn-sheet', row, mine), btn, help, r.count, L.foot);
-    const deal = () => { lay(READ[r.k]); L.tips(['Krok je jeden úder, běh jsou dva rychlé za sebou.', 'U dlouhé noty a u ticha počkej, než ťukneš dál.', () => ['Poslechni si, jak to má znít.', help]]); say(['Teď ty. Zaťukej na bubínek, co je napsané. U dlouhé noty počkej.', 'Tady jsou dva běhy.', 'Tahle začíná dlouhou notou.', 'Pozor na ticho. Tam neťukej.'][r.k], 'postoj'); };
+    const deal = () => { lay(READ[r.k]); L.tips(['Krok je jeden úder, běh jsou dva rychlé za sebou.', 'U dlouhé noty a u ticha počkej, než ťukneš dál.', () => ['Poslechni si, jak to má znít.', help]]); say(old && r.k ? (READ[r.k].includes('pst') ? 'Pozor na ticho. Tam neťukej.' : 'A tenhle rytmus?') : ['Teď ty. Zaťukej na bubínek, co je napsané. U dlouhé noty počkej.', 'Tady jsou dva běhy.', 'Tahle začíná dlouhou notou.', 'Pozor na ticho. Tam neťukej.'][r.k], 'postoj'); };
     if (st.met2 && !again) return deal();
     lay(DEMO); present([() => L.say('Přečtu tyhle noty na bubínek. Krok, běh a dlouhá.', 'maluje'), () => beat(L.run), () => wait(300), () => beat(L.run)], () => { st.met2 = 1; save(); deal(); });
   }
 
   // ---- 3. Zápis podle sluchu ----
   function write(again) {
-    const r = rounds(L, 2, 'wrote', WRITE.length); const taste = (c) => blow([c]); let busy = false;
+    const WRITE = fresh(L, 2, WRITE1, moreWrites); const r = rounds(L, 2, 'wrote', WRITE.length); const taste = (c) => blow([c]); let busy = false;
     const m = measures(L, { boxes: 1, beats: 4, items: ['krok', 'beh', 'dlouha', 'pst'], copies: true, taste, changed });
     const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout rytmus', onclick: () => { if (!L.locked) hear(); } }, h('span', '👂')); room.replaceChildren(ear, h('div.mn-bars', ...m.box), m.bank, r.count, L.foot);
     async function sing(list, run, show) { const from = now() + 0.1; blow(list, from); let t = 0; for (const [i, c] of list.entries()) { await until(from + t * BEAT + lag()); if (!L.alive(run)) return false; if (show) m.lit(i); t += CARD[c].d; } await until(from + t * BEAT + 0.2); m.lit(-1); return L.alive(run); }

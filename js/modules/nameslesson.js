@@ -6,12 +6,13 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { NOTES } from '../tones.js';
 import { stone } from '../xylophone.js';
+import { fresh, isOld, moreFinds, moreLabels, morePlays } from '../music-tasks.js';
 import { lesson, sparing, rounds, slots } from '../musickit.js';
 import { keys, follower, playNotes } from '../notes.js';
 
-const FIND = [[0, 1, 2], [3, 4, 5, 6], [2, 5, 7, 1, 3]]; // které tóny Hraník představí a potom hledá Bibi; naposledy všechny dohromady
-const LABEL = [[2, 3, 4], [4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7]];
-const DEMO = [2, 1, 0]; const PLAY = [[0, 2, 4, 7], [4, 2, 3, 1, 0], [0, 0, 4, 4, 5, 5, 4], [2, 2, 3, 4, 4, 3, 2, 1]];
+const FIND1 = [[0, 1, 2], [3, 4, 5, 6], [2, 5, 7, 1, 3]]; // které tóny Hraník představí a potom hledá Bibi; naposledy všechny dohromady
+const LABEL1 = [[2, 3, 4], [4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7]];
+const DEMO = [2, 1, 0]; const PLAY1 = [[0, 2, 4, 7], [4, 2, 3, 1, 0], [0, 0, 4, 4, 5, 5, 4], [2, 2, 3, 4, 4, 3, 2, 1]];
 const N = (n) => NOTES[n].name;
 
 export const namesLesson = () => partsLesson(lesson({
@@ -22,7 +23,7 @@ export const namesLesson = () => partsLesson(lesson({
 
   // ---- 1. Pojmenovat, hledat ----
   function find(again) {
-    const r = rounds(L, 0, 'found', FIND.length); let want = []; let kb = null; const card = h('div.mn-ask'); const place = h('div'); room.replaceChildren(card, place, r.count, L.foot);
+    const FIND = fresh(L, 0, FIND1, moreFinds); const r = rounds(L, 0, 'found', FIND.length); let want = []; let kb = null; const card = h('div.mn-ask'); const place = h('div'); room.replaceChildren(card, place, r.count, L.foot);
     const lay = () => { kb = keys(L, { hit }); place.replaceChildren(kb.el); };
     const meet = (n) => [() => { kb.glow(n); kb.name(true, n); kb.ring(n); return wait(500); }, () => L.say(n === 7 ? 'A tady začínáme znovu. Zase tón C, jen vyšší.' : `Tohle je tón ${N(n)}.`, 'postoj'), () => wait(250)];
     async function ask() { if (!want.length) return won(); const n = want[0]; card.replaceChildren(h('b.mn-tile', N(n)), n === 7 ? h('span', 'vyšší') : ''); L.tips(['Počítej od nejdelšího kamene: C, D, E, F, G, A, H.', 'Ťukni na kameny kolem. Každý ti řekne svoje jméno.', () => ['Je to tenhle kámen.', kb.by[want[0]]]]); await L.say(n === 7 ? 'Najdi vyšší tón C.' : `Najdi tón ${N(n)}.`, 'premysli'); }
@@ -44,7 +45,7 @@ export const namesLesson = () => partsLesson(lesson({
 
   // ---- 2. Kartičky ke kamenům. Písmena na kamenech se ukážou, až když má každý kartičku. ----
   function label(again) {
-    const r = rounds(L, 1, 'named', LABEL.length); const row = h('div.mn-label'); const bank = h('div.mu-bank.tiles', { 'data-spot': 'bank' }); room.replaceChildren(row, bank, r.count, L.foot); let b = null; let own = []; let stones = []; let open = false;
+    const LABEL = fresh(L, 1, LABEL1, moreLabels); const r = rounds(L, 1, 'named', LABEL.length); const row = h('div.mn-label'); const bank = h('div.mu-bank.tiles', { 'data-spot': 'bank' }); room.replaceChildren(row, bank, r.count, L.foot); let b = null; let own = []; let stones = []; let open = false;
     const tile = (n) => h('button.mn-tile', { 'data-n': n, 'aria-label': `Písmeno ${N(n)}` }, N(n));
     function lay(set, order) { open = false; stones = set.map((n) => { const s = stone(n); s.append(h('b.mn-letter', N(n))); s.onclick = () => { if (!L.locked) s.ring(); }; return s; }); const spots = set.map((_, i) => h('div.mn-spot', { 'data-spot': i })); row.replaceChildren(...set.map((_, i) => h('div.mn-col', stones[i], spots[i]))); own = order.map(tile); bank.replaceChildren(...own); b = slots(L, { spots, bank, settled, tap: () => sfx.pop() }); own.forEach(b.add); return { spots }; }
     async function settled(on, at) {
@@ -60,11 +61,11 @@ export const namesLesson = () => partsLesson(lesson({
 
   // ---- 3. Melodie zapsaná písmeny ----
   function play(again) {
-    const r = rounds(L, 2, 'played', PLAY.length); const strip = h('div.mn-strip'); let kb = null; const place = h('div'); room.replaceChildren(strip, place, r.count, L.foot);
+    const PLAY = fresh(L, 2, PLAY1, morePlays); const old = isOld(L, 2); const r = rounds(L, 2, 'played', PLAY.length); const strip = h('div.mn-strip'); let kb = null; const place = h('div'); room.replaceChildren(strip, place, r.count, L.foot);
     const lay = (list) => { strip.replaceChildren(...list.map((n) => h('b.mn-tile', N(n)))); }; const mark = (i) => [...strip.children].forEach((t, k) => { t.classList.toggle('now', k === i); t.classList.toggle('full', k < i); });
     kb = keys(L, { hit: (n) => f.hit(n) }); place.append(kb.el); const f = follower(kb, mark, (n) => { kb.name(true, n); say('Pomůžu ti. Tenhle kámen svítí.', 'postoj'); });
     async function done() { const run = ++L.run; L.locked = true; await wait(500); if (!L.alive(run) || !await say('Poslechni si to celé.', 'maluje') || !L.alive(run)) return; if (!await playNotes(L, run, PLAY[r.k].map((n) => [n, 1]), { beat: 0.42, hit: (n, t) => kb.ring(n, t), on: mark })) return; const more = r.won(); if (more) { L.locked = false; return deal(); } offer('Mám hotovo'); say('Přečetla jsi hudbu jako slovo, písmeno po písmenu.', 'napad'); }
-    const deal = () => { kb.name(false); lay(PLAY[r.k]); f.start(PLAY[r.k], done); L.tips(['Čti písmena zleva doprava. To, které je na řadě, je žluté.', () => { kb.name(true); return 'Písmena jsem ti ukázal i na kamenech.'; }, () => ['Teď je na řadě tenhle kámen.', kb.by[f.next]]]); say(['Teď ty. Zahraj, co je napsané. Čti zleva doprava.', 'A tuhle umíš?', 'Tahle je delší. Možná ji poznáš.', 'Poslední je od pana Beethovena.'][r.k], 'postoj'); };
+    const deal = () => { kb.name(false); lay(PLAY[r.k]); f.start(PLAY[r.k], done); L.tips(['Čti písmena zleva doprava. To, které je na řadě, je žluté.', () => { kb.name(true); return 'Písmena jsem ti ukázal i na kamenech.'; }, () => ['Teď je na řadě tenhle kámen.', kb.by[f.next]]]); say(['Teď ty. Zahraj, co je napsané. Čti zleva doprava.', 'A tuhle umíš?', old ? 'Nepřipomíná ti to nějakou písničku?' : 'Tahle je delší. Možná ji poznáš.', old ? 'A ještě jedna.' : 'Poslední je od pana Beethovena.'][r.k], 'postoj'); };
     if (st.met3 && !again) return deal();
     lay(DEMO); present([() => L.say('Melodie se dá napsat písmeny. Zahraju tuhle.', 'postoj'), () => playNotes(L, L.run, DEMO.map((n) => [n, 1]), { beat: 0.7, hit: (n, t) => kb.ring(n, t), on: mark })], () => { st.met3 = 1; save(); deal(); });
   }
