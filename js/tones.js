@@ -37,7 +37,7 @@ export function horn(freq = 349.23, vol = 0.24) {
 }
 
 // Skutečné nahrávky do lekce Ticho a zvuky, sestříhá je tools/zvuky.py. Číslo = délka v sekundách.
-const CLIPS = { sova: 3.8, kocka: 0.9, vcela: 2.4, hodiny: 3.1, kapky: 2.8, zvonek: 1.6, dvere: 0.9, zaba: 1.8, vitr: 3.4, pst: 1.5, pisek: 1.2, kostky: 1.3, mince: 1.4, voda: 1.3, retizek: 1.5, tamburina: 1.3, knofliky: 1.3 };
+const CLIPS = { sova: 3.8, kocka: 0.9, vcela: 2.4, hodiny: 3.1, kapky: 2.8, zvonek: 1.6, dvere: 0.9, zaba: 1.8, vitr: 3.4, pisek: 1.2, kostky: 1.3, mince: 1.4, voda: 1.3, retizek: 1.5, tamburina: 1.3, knofliky: 1.3 };
 const loaded = {}; let last = null;
 const load = (name) => (loaded[name] ||= (async () => { const r = await fetch(new URL(`../audio/hudba/${name}.mp3`, import.meta.url)); if (!r.ok) throw new Error(r.status); const b = await r.arrayBuffer(); return await new Promise((ok, no) => bus().decodeAudioData(b, ok, no)); })().catch(() => { delete loaded[name]; return null; }));
 export const preload = () => { if (bus()) return Promise.all(Object.keys(CLIPS).map(load)); }; // na začátku lekce, ať pak každý zvuk zazní hned

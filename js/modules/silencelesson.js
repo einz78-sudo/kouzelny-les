@@ -32,8 +32,8 @@ export const silenceLesson = () => partsLesson(lesson({
     let picked = new Set(); count.set(k); room.replaceChildren(ear, h('button.btn.mu-more', { onclick: () => { if (!L.locked) { sfx.tap(); ask(true); } } }, '👂 Ještě jednou'), bank, count, L.foot);
     async function ask(more) {
       const run = ++L.run; L.locked = true; room.classList.add('hush'); picked = new Set(); bank.querySelectorAll('.on').forEach((c) => c.classList.remove('on'));
-      if (more) { L.write('Poslouchej.', 'premysli'); clip('pst'); await quiet(700); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; clip('pst'); }
-      await quiet(2100); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
+      if (more) { L.write('Poslouchej.', 'premysli'); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; }
+      await quiet(1600); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
       room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? `Ozvaly se ${n} zvuky. Najdi je na kartičkách. Každá ti zahraje, jak zní.` : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
     }
     function deal() {
@@ -52,7 +52,7 @@ export const silenceLesson = () => partsLesson(lesson({
     }
     if (st.met1 && !again) return deal();
     const demo = card('kocka'); bank.replaceChildren(card('zaba'), demo); const run = () => L.run;
-    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => { L.write('Pšt.', 'premysli'); clip('pst'); return quiet(2200); }, () => { ear.classList.add('on'); return alone('kocka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kočka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
+    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => { L.write('Teď je chvíli ticho.', 'premysli'); return quiet(2200); }, () => { ear.classList.add('on'); return alone('kocka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kočka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
   }
 
   // ---- 2. Krabičky potichu a nahlas: vždycky jen jedna v ruce, v košících leží na porovnání písek od Hraníka ----
