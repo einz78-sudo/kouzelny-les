@@ -23,6 +23,8 @@ import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
 import { musicScreen, musicAcademy } from './music.js';
 import { LESSONS } from './modules/musiclessons.js';
+import { skyScreen, skyAcademy } from './sky.js';
+import { LESSONS as SKY_LESSONS } from './modules/skylessons.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -40,6 +42,10 @@ nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson
 nav.music = () => { away = true; inParent = false; musicScreen(); };
 nav.musicAcademy = (paper) => { inParent = false; musicAcademy(paper); };
 nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
+// Hvězdárna: laboratoř a dalekohled na volné hraní, vedle Akademie objevů.
+nav.sky = () => { away = true; inParent = false; skyScreen(); };
+nav.skyAcademy = (paper) => { inParent = false; skyAcademy(paper); };
+nav.skyLesson = (id) => { inParent = false; SKY_LESSONS[id](); };
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
