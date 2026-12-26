@@ -12,14 +12,16 @@ export const STEPS = [
   { id: 'sklenice', name: 'Tři sklenice', lesson: 1, need: 'seznam', opens: 'sklenice', fact: 'Pokladničky bývaly z hlíny. Aby se člověk dostal k penězům, musel je rozbít.' },
   { id: 'odkud', name: 'Odkud jsou peníze', lesson: 1, need: 'sklenice', opens: 'dilna', fact: 'Pekaři vstávají v noci, aby byl chleba ráno čerstvý.' },
   { id: 'obchudek', name: 'Můj obchůdek', lesson: 1, need: 'odkud', opens: 'kavarna', fact: 'Tomu, co obchodu zbude po zaplacení všech výdajů, se říká zisk.' },
+  { id: 'pujcka', name: 'Půjčit a vrátit', lesson: 1, need: 'obchudek', opens: 'sesit', fact: 'V knihovně si můžeš půjčit knihu domů. Knihovna si zapíše, kdo ji má a kdy ji vrátí.' },
+  { id: 'banka', name: 'Banka hlídá mince', lesson: 1, need: 'pujcka', opens: 'banka', fact: 'Banka nenechává mince jen ležet, půjčuje je dál. Za to, že jí je svěříš, ti kousek přidá.' },
 ];
 // Zboží v přístavu: znak (obrázek je v js/words/) → jméno a čtvrtý pád
 export const GOODS = {
   '🍎': ['jablko', 'jablko'], '🥕': ['mrkev', 'mrkev'], '🐟': ['ryba', 'rybu'], '🍄': ['houba', 'houbu'], '🌰': ['oříšek', 'oříšek'], '🍯': ['med', 'med'], '🥚': ['vajíčko', 'vajíčko'], '🍓': ['jahoda', 'jahodu'],
   '🥛': ['mléko', 'mléko'], '🍪': ['sušenka', 'sušenku'], '🧸': ['medvídek', 'medvídka'], '🎈': ['balónek', 'balónek'], '📕': ['kniha', 'knihu'], '⚽': ['míč', 'míč'], '🌻': ['slunečnice', 'slunečnici'], '🍞': ['chleba', 'chleba'], '🧀': ['sýr', 'sýr'], '🍋': ['citron', 'citron'], '🪙': ['mince', 'minci'],
-  '☂️': ['deštník', 'deštník'], '🧢': ['čepice', 'čepici'], '👢': ['bota', 'botu'], '🗺️': ['mapa', 'mapu'], '🪀': ['jojo', 'jojo'], '🥁': ['bubínek', 'bubínek'], '🌷': ['tulipán', 'tulipán'], '🎁': ['dárek', 'dárek'],
-  '🍰': ['dort', 'dort'], '🍕': ['pizza', 'pizzu'], '💧': ['voda', 'vodu'], '🍫': ['čokoláda', 'čokoládu'], '🍦': ['zmrzlina', 'zmrzlinu'], '🍬': ['bonbón', 'bonbón'],
+  '☂️': ['deštník', 'deštník'], '🧢': ['čepice', 'čepici'], '👢': ['bota', 'botu'], '🗺️': ['mapa', 'mapu'], '🪀': ['jojo', 'jojo'], '🥁': ['bubínek', 'bubínek'], '🌷': ['tulipán', 'tulipán'], '🎁': ['dárek', 'dárek'], '🌹': ['růže', 'růži'], '🌸': ['květina', 'květinu'],
+  '🍰': ['dort', 'dort'], '🍕': ['pizza', 'pizzu'], '💧': ['voda', 'vodu'], '🍫': ['čokoláda', 'čokoládu'], '🍦': ['zmrzlina', 'zmrzlinu'], '🍬': ['bonbón', 'bonbón'], '🧁': ['dortík', 'dortík'], '🍭': ['lízátko', 'lízátko'], '🚂': ['vláček', 'vláček'],
 };
 export const STOCK = ['🍎', '🥕', '🐟', '🍄', '🌰', '🍯', '🥚', '🍓', '🥛', '🍪', '🧸', '🎈', '📕', '⚽', '🌻', '🍞']; // zboží v bedně od začátku
 export const MORE = ['☂️', '🧢', '👢', '🗺️', '🪀', '🥁', '🌷', '🎁']; // přibude po lekci Potřebuju, nebo chci
-export const PRICE = { '🍎': 2, '🥕': 1, '🐟': 6, '🍄': 3, '🌰': 1, '🍯': 8, '🥚': 2, '🍓': 1, '🥛': 4, '🍪': 3, '🧸': 9, '🎈': 4, '📕': 10, '⚽': 7, '🌻': 5, '🍞': 5, '☂️': 9, '🧢': 6, '👢': 10, '🗺️': 4, '🪀': 5, '🥁': 8, '🌷': 3, '🎁': 7, '🍰': 6, '🍕': 8, '🍫': 5, '🍦': 4 }; // cena, dokud Bibi nenapíše vlastní cenovku
+export const PRICE = { '🍎': 2, '🥕': 1, '🐟': 6, '🍄': 3, '🌰': 1, '🍯': 8, '🥚': 2, '🍓': 1, '🥛': 4, '🍪': 3, '🧸': 9, '🎈': 4, '📕': 10, '⚽': 7, '🌻': 5, '🍞': 5, '☂️': 9, '🧢': 6, '👢': 10, '🗺️': 4, '🪀': 5, '🥁': 8, '🌷': 3, '🎁': 7, '🍰': 6, '🍕': 8, '🍫': 5, '🍦': 6, '🍬': 3, '🧁': 6, '🍭': 5, '🚂': 9, '🌹': 6, '🌸': 4 }; // cena, dokud Bibi nenapíše vlastní cenovku
