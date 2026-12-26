@@ -44,7 +44,7 @@ function fly(L, what, from, to) {
 
 export const swapLesson = () => partsLesson(lesson({
   id: 'vymena', names: ['Kdo s kým', 'Výměna za výměnou', 'S mincí'], state: { pairs: 0, chains: 0, money: 0 },
-  learned: 'Lekce je hotová. U mola na tebe čeká vlastní stánek.', again: 'S mincemi se vyměňuje mnohem snáz.',
+  learned: 'Lekce je hotová. U mola na tebe čeká vlastní obchůdek.', again: 'S mincemi se vyměňuje mnohem snáz.',
 }), (L) => {
   const { st, room, present, offer } = L; const say = sparing(L);
 

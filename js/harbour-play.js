@@ -4,10 +4,10 @@ import { h, wait } from './ui.js';
 import { save } from './state.js';
 import { sfx, stop, speak } from './speech.js';
 import { puppet } from './puppet.js';
-import { harbour, clink } from './harbour.js';
+import { harbour, clink, fewest } from './harbour.js';
 import { harbourPic } from './harbour-art.js';
 import { carrier } from './musickit.js';
-import { GOODS, PRICE } from './data/harbour.js';
+import { GOODS, PRICE, STOCK } from './data/harbour.js';
 import { VALUES, coin, total } from './coins.js';
 import { ware, track, tray, btn, kc, big } from './harbour-kit.js';
 import { jar, JARS } from './modules/jarslesson.js';
@@ -37,17 +37,30 @@ export function pricePanel(screen, g, done) {
 const GUESTS = [['posypka', 'Posypka'], ['kumula', 'Kumula'], ['postoj', 'Muchomůrka'], ['hranik', 'Hraník'], ['leo', 'Leo'], ['verka', 'Věrka'], ['tonda', 'Tonda'], ['misa', 'Míša'], ['sofie', 'Sofie'], ['pepik', 'Pepík']];
 const pick = (l) => l[Math.floor(Math.random() * l.length)]; let lastGuest = '';
 export const MENU = ['🍰', '🥛', '🍪', '🍫', '🍦', '🍓'];
-export function shopPanel(screen, goods, cafe) {
-  const P = panel(screen, cafe ? 'Kavárna' : 'Můj obchůdek', cafe ? '.hb-cafe' : ''); if (!P) return; const box = h('div.hb-serve'); P.el.append(box, P.line);
+// how: swap = platí se výměnou, exact = zákazník dává přesnou částku a Bibi ji přepočítá, one = na lístku je jedna věc
+export function shopPanel(screen, goods, cafe, how = {}) {
+  const P = panel(screen, cafe ? 'Kavárna' : 'Můj obchůdek', cafe ? '.hb-cafe' : how.swap ? '.hb-swap' : ''); if (!P) return; const box = h('div.hb-serve'); P.el.append(box, P.line);
   function come() {
     if (!P.el.isConnected) return; const [who, name] = pick(GUESTS.filter((q) => q[1] !== lastGuest)); lastGuest = name; const doll = puppet(who, name); P.locked = false;
-    let want = []; for (const g of [...goods].sort(() => Math.random() - 0.5)) if (want.length < Math.min(cafe ? 3 : 2, goods.length) && total([...want, g].map(priceOf)) <= 18) want.push(g); if (!cafe && Math.random() < 0.4) want = want.slice(0, 1); const price = total(want.map(priceOf));
+    let want = []; for (const g of [...goods].sort(() => Math.random() - 0.5)) if (want.length < Math.min(how.one ? 1 : cafe ? 3 : 2, goods.length) && total([...want, g].map(priceOf)) <= 18) want.push(g); if (!cafe && Math.random() < 0.4) want = want.slice(0, 1); const price = total(want.map(priceOf));
     const slip = h('div.hb-slip', ...want.map((g) => h('div', { 'data-g': g }, h('i'), GOODS[g][0]))); const got = new Set(); const counter = h('div.hb-counter');
     const shelf = h('div.hb-wares.small', ...goods.map((g) => ware(g, priceOf(g), (el) => { if (P.locked || got.has(g)) return; sfx.pop(); if (!want.includes(g)) return P.write(`Na lístku není ${GOODS[g][0]}. Přečti si ho ještě jednou.`); got.add(g); el.classList.add('taken'); slip.querySelector(`[data-g="${g}"]`).classList.add('on'); if (got.size === want.length) pay(); }))); counter.append(shelf);
     box.replaceChildren(h('div.hb-client', doll.el, slip), counter); P.tell(cafe ? 'Máš hosta. Přečti lístek a připrav, co si dá.' : 'Přišel zákazník. Přečti lístek a podej mu zboží.');
+    const bye = () => { P.locked = true; doll.react(); sfx.ok(); clink(2); P.tell('Děkuju, to se povedlo!'); counter.replaceChildren(btn(cafe ? 'Další host ➜' : 'Další zákazník ➜', () => { sfx.tap(); come(); }, '.green')); };
+    // Výměna: zákazník nabídne dvě věci, Bibi si jednu vybere a ta zůstane na polici
+    function swap() {
+      const two = STOCK.filter((g) => !goods.includes(g)).sort(() => Math.random() - 0.5).slice(0, 2);
+      counter.replaceChildren(h('div.hb-offer', ...two.map((g) => h('button.hb-item.emoji', { 'data-g': g, 'aria-label': GOODS[g][0], onclick: () => { if (P.locked) return; goods = how.swapped(want[0], g); bye(); } }, g)))); P.tell('Co si za to vezmeš? Vyměněná věc bude na polici.');
+    }
+    // Přesné placení: Bibi mince přepočítá, někdy jedna chybí
+    function check(paid) {
+      const short = paid.length > 1 && Math.random() < 0.45; const line = track(price); line.style.visibility = 'hidden'; const mince = h('span.hb-paid'); const now = short ? paid.slice(0, -1) : paid; const put = (l) => { mince.replaceChildren(...l.map((v) => coin(v))); line.set(0, total(l)); }; put(now); clink();
+      const answer = (ok) => { if (P.locked) return; sfx.tap(); if (ok === short) { line.style.visibility = ''; return P.write(short ? 'V řadě korálků je ještě místo. Něco chybí.' : 'Řada korálků je plná. Nic nechybí.'); } if (!short) return bye(); P.locked = true; put(paid); line.style.visibility = ''; clink(3); P.tell('Máš pravdu, jedna mince chyběla.'); counter.replaceChildren(gave, line, btn('Děkuju!', bye, '.green')); };
+      const gave = h('div.hb-gave', h('span', `Stojí ${kc(price)}, platí`), mince); counter.replaceChildren(gave, line, h('div.hb-line', btn('Něco chybí', () => answer(false)), btn('Sedí to', () => answer(true), '.green'))); P.tell('Přepočítej mince. Je to přesně?');
+    }
     async function pay() {
-      doll.react(); await wait(500); if (!P.el.isConnected) return; const paid = price <= 5 ? [5] : price <= 10 ? [10] : price <= 15 ? [10, 5] : [10, 10]; const back = total(paid) - price; const gave = h('div.hb-gave', h('span', `${want.length > 1 ? 'Dohromady' : 'Stojí'} ${kc(price)}, platí`), ...paid.map((v) => coin(v))); clink();
-      const bye = () => { P.locked = true; doll.react(); sfx.ok(); clink(2); P.tell('Děkuju, to se povedlo!'); counter.replaceChildren(btn(cafe ? 'Další host ➜' : 'Další zákazník ➜', () => { sfx.tap(); come(); }, '.green')); };
+      doll.react(); await wait(500); if (!P.el.isConnected) return; if (how.swap) return swap(); const paid = how.exact ? fewest(price) : price <= 5 ? [5] : price <= 10 ? [10] : price <= 15 ? [10, 5] : [10, 10]; const back = total(paid) - price; const gave = h('div.hb-gave', h('span', `${want.length > 1 ? 'Dohromady' : 'Stojí'} ${kc(price)}, platí`), ...paid.map((v) => coin(v))); clink();
+      if (how.exact) return check(paid);
       if (!back) { counter.replaceChildren(gave, btn('Děkuju!', bye, '.green')); return P.tell('Zaplaceno přesně. Není co vracet.'); }
       const line = track(total(paid)); line.set(price); line.hidden = true; const t = tray(P, (_l, s) => { line.set(price, s); });
       counter.replaceChildren(gave, line, t.el, t.bank, h('div.hb-line', btn('Korálky', () => { sfx.tap(); line.hidden = !line.hidden; }), btn('Vrátit', () => { if (P.locked) return; sfx.tap(); if (t.sum() === back) return bye(); line.hidden = false; P.write(t.sum() > back ? 'Korálky přečnívají. To je moc, něco uber.' : 'Do konce řady ještě něco chybí.'); }, '.green'))); t.set([1, 2, 5]); P.tell('Kolik vrátíš?');
