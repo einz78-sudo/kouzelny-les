@@ -13,7 +13,7 @@ import { shapeBoard, pale, pathOf, place } from '../shapes.js';
 import { FACE_KINDS, partArt, partTile, stamp, around } from '../faces.js';
 import { savePic, getPic } from '../pictures.js';
 import { overpaint, putAway } from '../mixing.js';
-import { copies, together, axes, mirrorIcon } from '../mirror.js';
+import { copies, together, axes, mirrorIcon, POND } from '../mirror.js';
 import { STAMPS, PRINTS, fade, printOn, printTile, stampStroke, stampIcon, dishArt } from '../prints.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { Wash, flowing, waterSet, waterIcon } from '../watercolor.js';
@@ -261,9 +261,9 @@ export async function paintScreen(id = null, page = null, open = false) {
     }
   }
   // ---- Kouzelné zrcadlo: otevře ho lekce Souměrnost. Ťuknutím se mění počet stejných dílů. ----
-  const mirroring = !!learned.mirror; let folds = 1; const lines = h('div.pt-axes', { 'aria-hidden': 'true' }); const FOLDS = [1, 2, 4, 6];
-  function mirrorMode(n) { folds = n; const name = n > 1 ? `Kouzelné zrcadlo, ${n === 6 ? 'šest stejných dílů' : n === 4 ? 'čtyři stejné díly' : 'dva stejné díly'}` : 'Kouzelné zrcadlo'; mirrorB.innerHTML = mirrorIcon(n); mirrorB.title = name; mirrorB.setAttribute('aria-label', name); mirrorB.classList.toggle('on', n > 1); lines.innerHTML = n > 1 ? axes(n, W, H, 9) : ''; if (water) water.wash.maps = n > 1 ? copies(n, W / 2, H / 2) : null; }
-  const mirrorB = mirroring ? btn('Kouzelné zrcadlo', '', () => { sfx.tap(); if (!stroke) mirrorMode(FOLDS[(FOLDS.indexOf(folds) + 1) % 4]); }) : null;
+  const mirroring = !!learned.mirror; let folds = 1; const lines = h('div.pt-axes', { 'aria-hidden': 'true' }); const FOLDS = quest?.pond ? [1, POND, 2, 4, 6] : [1, 2, 4, 6];
+  function mirrorMode(n) { folds = n; const name = n === POND ? 'Kouzelné zrcadlo, vodní hladina' : n > 1 ? `Kouzelné zrcadlo, ${n === 6 ? 'šest stejných dílů' : n === 4 ? 'čtyři stejné díly' : 'dva stejné díly'}` : 'Kouzelné zrcadlo'; mirrorB.innerHTML = mirrorIcon(n); mirrorB.title = name; mirrorB.setAttribute('aria-label', name); mirrorB.classList.toggle('on', n !== 1); lines.innerHTML = n !== 1 ? axes(n, W, H, 9) : ''; if (water) water.wash.maps = n !== 1 ? copies(n, W / 2, H / 2) : null; }
+  const mirrorB = mirroring ? btn('Kouzelné zrcadlo', '', () => { sfx.tap(); if (!stroke) mirrorMode(FOLDS[(FOLDS.indexOf(folds) + 1) % FOLDS.length]); }) : null;
   if (mirroring) { sheet.append(lines); mirrorMode(open === 'zrcadlo' ? 6 : want.mirror || 1); }
   const undoB = btn('Krok zpět', arrow(false), () => step(undos, redos)); const redoB = btn('Krok vpřed', arrow(true), () => step(redos, undos));
   const done = btn(want.challenge ? 'Mám hotovo' : 'Pověsit obrázek do galerie', '🖼️', () => close(), '.pt-done');
@@ -283,7 +283,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     screen.append(panel);
   }
   // ---- Výzva: obě techniky svítí, nápověda přidává po troškách ----
-  const lit = quest ? quest.light.map((k) => ({ sady: setB, obliceje: faceB, zrcadlo: mirrorB })[k] || tools[kinds.indexOf(k)]).filter(Boolean) : []; let tips = 0; for (const b of lit) b.classList.add('lit');
+  const lit = quest ? quest.light.map((k) => ({ sady: setB, obliceje: faceB, zrcadlo: mirrorB, tvary: guideB, paleta: palB })[k] || tools[kinds.indexOf(k)]).filter(Boolean) : []; let tips = 0; for (const b of lit) b.classList.add('lit');
   const askB = quest ? btn('Nápověda', '💡', () => { sfx.tap(); if (tips === 1) for (const b of lit) { b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); } tell(quest.tips[tips]); tips = Math.min(tips + 1, quest.tips.length - 1); }, '.pt-ask') : null;
   function tell(t) { screen.querySelector('.pt-idea')?.remove(); const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/postavicky/muchomurka-napad.webp', alt: '' }), h('span', t)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(t, 'muchomurka'); }
   const inked = () => mine.tool === 'pastelka' || mine.tool === 'stetec' || mine.tool === 'voda' || mine.tool === 'tiskatko'; // tužka a guma svou barvu nemění
@@ -361,7 +361,7 @@ export async function paintScreen(id = null, page = null, open = false) {
     }
     if (mine.tool !== 'tiskatko') water?.dry(); // jiný nástroj maluje až na suché, tiskátko si vybere podle místa, kam dopadne
     wet.style.visibility = mine.tool === 'pastelka' ? 'hidden' : ''; prepare();
-    const maps = folds > 1 ? copies(folds, W / 2, H / 2) : [(...q) => q]; stroke = mine.tool === 'tiskatko' ? stampStroke(live, stamps.item(), maps) : together(() => new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]), maps); add(e); reveal();
+    const maps = folds !== 1 ? copies(folds, W / 2, H / 2) : [(...q) => q]; stroke = mine.tool === 'tiskatko' ? stampStroke(live, stamps.item(), maps) : together(() => new Stroke(live, mine.tool, mine.color, TOOLS[mine.tool].sizes[mine.size]), maps); add(e); reveal();
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!stroke || e.pointerId !== pointer.id) return;
