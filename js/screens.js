@@ -5,7 +5,7 @@ import { diploma } from './diploma.js';
 import { cardUrl } from './plan-art.js';
 import { startPractice, practisedToday, canPractise } from './practice.js';
 import { AREAS, BADGES, ITEMS, CABIN_ITEMS, VAN_ITEMS, CAMP_ITEMS, ROOM, TURNS, CHAPTERS, BOSSES, lastBoss } from './data/curriculum.js';
-import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked } from './progress.js';
+import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked, nextNode } from './progress.js';
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
@@ -56,8 +56,8 @@ export function startScreen() {
 // ---------------- Mapa lesa ----------------
 function areaProgress(id) {
   const a = AREAS[id]; const s = S();
-  const done = a.nodes.filter((n) => s.nodes[n.id]?.stars).length;
-  return `${done} / ${a.nodes.length}`;
+  const path = a.nodes.filter((n) => !n.optional);
+  return `${path.filter((n) => s.nodes[n.id]?.stars).length} / ${path.length}`;
 }
 // Kamarádi ze strážců postávají v lese u svého místa.
 const FRIEND_AT = {
@@ -153,16 +153,15 @@ export function areaScreen(id) {
   const path = h('div.path', { style: `width:${w}px` });
   const pts = a.nodes.map((n, k) => [170 + k * gap, 50 + Math.sin(k * 0.9) * 20]);
   path.innerHTML = `<svg class="trail" width="${w}" viewBox="0 0 ${w} 100" preserveAspectRatio="none"><polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".9" stroke-dasharray="2 22"/></svg>`;
-  let current = -1;
+  const current = a.nodes.indexOf(nextNode(a));
   a.nodes.forEach((n, k) => {
     const unlocked = isUnlocked(a, k);
     const stars = s.nodes[n.id]?.stars || 0;
-    if (unlocked && !stars && current < 0) current = k;
     const cls = ['node']; if (!unlocked) cls.push('locked'); if (n.type === 'boss') cls.push('boss'); if (current === k) cls.push('current');
     const el = h('button.' + cls.join('.'), { style: `left:${pts[k][0]}px;top:${pts[k][1]}%` },
       h('div.disc', h('span' + (n.type === 'intro' || n.type === 'pairs' || n.type === 'write' ? '.letter' : ''), !unlocked ? '🔒' : n.type === 'boss' ? pic('boss', n.boss) : n.type === 'rescue' ? pic('pet', n.pet) : discIcon(a, n))),
       h('div.stars', stars ? (s.nodes[n.id].bud ? '🌷' : icon('kvitek')) : s.resume?.[n.id] ? '🌱' : ''),
-      h('div.name', n.name));
+      h('div.name', n.name), n.optional ? h('div.navic', 'navíc') : null);
     el.addEventListener('click', () => {
       if (!unlocked) { sfx.oops(); speak('Tahle cestička se otevře, až si vyzkoušíš ty před ní.', a.guide); return; }
       sfx.tap(); nav.node(id, n);

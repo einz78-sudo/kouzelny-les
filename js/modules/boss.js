@@ -6,6 +6,7 @@ import { AREAS, BOSSES } from '../data/curriculum.js';
 import { PETS } from '../data/pets.js';
 import { finish, runExercise } from '../engine.js';
 import { S, stat } from '../state.js';
+import { covered } from '../progress.js';
 import { sfx, stop, speak } from '../speech.js';
 import { nav } from '../nav.js';
 import { pic } from '../pics.js';
@@ -33,7 +34,7 @@ function parts(areaId, node, hp) {
     return Array.from({ length: n }, (_, k) => ({ letters: all.slice(Math.round((k * all.length) / n), Math.round(((k + 1) * all.length) / n)) }));
   }
   if (areaId === 'tower') return node.type === 'boss' ? BOSS_MODES.map((m) => ({ modes: [m] })) : [{}];
-  return (node.kinds || (areaId === 'reading' ? READING_KINDS(node) : BOSS_KINDS)).map((k) => ({ kinds: [k] }));
+  return (node.kinds || (areaId === 'reading' ? READING_KINDS(node) : BOSS_KINDS)).filter((k) => covered(areaId, (n) => n.type === k)).map((k) => ({ kinds: [k] }));
 }
 const nameOf = (p) => (p.letters || p.modes || p.kinds || []).join();
 // Slabší místa první: co se nepovedlo v minulém pokusu, pak poupata a písmenka s chybami, pak to, co je nejdéle hotové.

@@ -43,8 +43,9 @@ function libraryNodes() {
   n.push({ id: 'l-potion-1', type: 'potion', icon: '🧪', name: 'Vaření lektvaru', level: 1 });
   n.push({ ...rescue('l-rescue-2'), kinds: ['sylbuild', 'long', 'objbox'] });
   n.push({ id: 'l-phono-1', type: 'phono', icon: 'dě', name: 'dě tě ně', set: 1 });
-  n.push({ id: 'l-phono-2', type: 'phono', icon: 'bě', name: 'bě pě vě mě', set: 2 });
-  n.push({ id: 'l-phono-3', type: 'phono', icon: 'ů', name: 'di ti ni, ů a ú', set: 3 });
+  n.push({ id: 'l-phono-2', type: 'phono', icon: 'bě', name: 'bě pě vě mě', set: 2, optional: true });
+  n.push({ id: 'l-phono-3', type: 'phono', icon: 'di', name: 'di ti ni', set: 3 });
+  n.push({ id: 'l-phono-4', type: 'phono', icon: 'ů', name: 'ů a ú', set: 4, optional: true });
   n.push({ id: 'l-long-2', type: 'long', icon: '📚', name: 'Ještě delší slova', level: 2 });
   n.push({ id: 'l-potion-2', type: 'potion', icon: '🧪', name: 'Těžší lektvary', level: 2 });
   n.push({ id: 'l-boss', type: 'boss', boss: 'prehazal', icon: '🧙', name: 'Trpaslík Přeházal', kinds: ['sylbuild', 'phono', 'long', 'objbox'] });
@@ -77,9 +78,9 @@ function bridgeNodes() {
     { id: 'b-make10', type: 'make10', icon: '🔟', name: 'Doplň do desítky' },
     { id: 'b-planks-1', type: 'planks', icon: '🪵', name: 'Postav most', level: 1 },
     { ...rescue('b-rescue-2'), kinds: ['add20', 'sub20', 'make10'] },
-    { id: 'b-cross', type: 'cross', icon: '🌉', name: 'Přes desítku: plus' },
-    { id: 'b-crosssub', type: 'crosssub', icon: '🌉', name: 'Přes desítku: mínus' },
-    { id: 'b-planks-2', type: 'planks', icon: '🪵', name: 'Most přes širokou řeku', level: 2 },
+    { id: 'b-cross', type: 'cross', icon: '🌉', name: 'Přes desítku: plus', optional: true },
+    { id: 'b-crosssub', type: 'crosssub', icon: '🌉', name: 'Přes desítku: mínus', optional: true },
+    { id: 'b-planks-2', type: 'planks', icon: '🪵', name: 'Most přes širokou řeku', level: 2, optional: true },
     { id: 'b-boss', type: 'boss', boss: 'mostnik', icon: '🧌', name: 'Trol Mostník', kinds: ['teen', 'compare20', 'add20', 'sub20', 'cross', 'crosssub'] },
   ];
 }
@@ -154,6 +155,7 @@ function marketNodes() {
   ];
 }
 
+// optional = učivo navíc (často až 2. třída): k poslednímu strážci se projde i bez něj a strážce se na něj zeptá, jen když ho dítě zkusilo.
 // kind = jaký typ úloh (čtení, psaní, počítání) – podle něj se vybírá průvodce a úlohy pro strážce.
 // needs = část lesa, jejíhož strážce musí hráčka porazit, aby se tahle část otevřela.
 export const AREAS = {
@@ -214,7 +216,7 @@ export const BOSSES = {
   brucoun: { name: 'Medvěd Bručoun', face: '🐻', hp: 7, intro: 'Brum brum! Medvěd Bručoun snědl med a poplete se mu každé číslo. Pomůžeš mu?', friend: 'Medvěd Bručoun tě objímá a je tvůj kamarád!' },
   prehazal: { name: 'Trpaslík Přeházal', face: '🧙', hp: 8, intro: 'Brr, to je zima! Já jsem trpaslík Přeházal a přeházel jsem slabiky ve všech knížkách. Dáš je do pořádku?', friend: 'Trpaslík Přeházal slíbil, že už bude knížky jen číst. Je tvůj kamarád!' },
   mlsalek: { name: 'Myšák Mlsálek', face: '🐭', hp: 7, intro: 'Pí pí! Myšák Mlsálek ve mlýně snědl písmenka z pytlů s moukou. Napíšeš je znovu?', friend: 'Myšák Mlsálek ti upekl rohlíček a je tvůj kamarád!' },
-  mostnik: { name: 'Trol Mostník', face: '🧌', hp: 8, intro: 'Hrrr! Přes můj most pustím jen toho, kdo umí počítat přes desítku!', friend: 'Trol Mostník se usmál a pustí tě přes most kdykoliv. Je tvůj kamarád!' },
+  mostnik: { name: 'Trol Mostník', face: '🧌', hp: 8, intro: 'Hrrr! Přes můj most pustím jen toho, kdo umí počítat do dvaceti!', friend: 'Trol Mostník se usmál a pustí tě přes most kdykoliv. Je tvůj kamarád!' },
   drak: { name: 'Drak Zapomněnec', face: '🐲', hp: 8, intro: 'Uáá! Já jsem drak Zapomněnec a zapomněl jsem, jak končí všechny pohádky. Přečteš mi je?', friend: 'Drak Zapomněnec si teď pohádky pamatuje a je tvůj kamarád!' },
   ficak: { name: 'Vítr Fičák', face: '🌬️', hp: 6, intro: 'Fíí! Vítr Fičák rozfoukal dopisy na poště. Napíšeš je znovu?', friend: 'Vítr Fičák teď nosí tvoje dopisy do celého lesa. Je tvůj kamarád!' },
   straka: { name: 'Straka Blyštivka', face: '🐦‍⬛', hp: 8, intro: 'Krá krá! Straka Blyštivka sbírá všechno, co se blyští, i ručičky z hodin! Umíš je spravit?', friend: 'Straka Blyštivka vrátila všechny ručičky a je tvoje kamarádka!' },

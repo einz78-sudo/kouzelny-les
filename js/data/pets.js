@@ -15,7 +15,7 @@ export const PETS = [
   { id: 'kuba', ch: 2, e: '🐰', name: 'králíček Kuba', node: 'l-rescue-2', why: 'za dlouhá slova', line: 'Ahoj! Já jsem králíček Kuba. Ku-ba, dvě slabiky, hop!' },
   { id: 'dobik', ch: 2, e: '🦔', name: 'ježek Jirka', node: 'mi-rescue-1', why: 'za psací c, s, r, v, y, j', line: 'Ahoj! Já jsem ježek Jirka. Jirka začíná na jé, jako ježek!' },
   { id: 'tonda', ch: 2, e: '🐧', name: 'tučňáček Tonda', node: 'mi-rescue-2', why: 'za psací d až z', line: 'Ahoj! Já jsem tučňáček Tonda. Na sněhu píšu písmenka nožičkama!' },
-  { id: 'jenik', ch: 2, e: '🦌', name: 'jelínek Jeník', node: 'b-rescue-1', why: 'za čísla do dvaceti', line: 'Ahoj! Já jsem jelínek Jeník. Mám dvanáct výsadů na parozích, deset a dva!' },
+  { id: 'jenik', ch: 2, e: '🦌', name: 'jelínek Jeník', node: 'b-rescue-1', why: 'za čísla do dvaceti', line: 'Ahoj! Já jsem jelínek Jeník. Mám dvanáct výsad na parozích, deset a dva!' },
   { id: 'misa', ch: 2, e: '🐻‍❄️', name: 'medvídek Míša', node: 'b-rescue-2', why: 'za sčítání do dvaceti', line: 'Ahoj! Já jsem lední medvídek Míša. Mám rád sníh a počítání!' },
   { id: 'zuzka', ch: 3, e: '🦓', name: 'zebra Zuzka', node: 'c-rescue-1', why: 'za čtení vět', line: 'Ahoj! Já jsem zebra Zuzka. Mám pruhy jako řádky v knížce!' },
   { id: 'emil', ch: 3, e: '🦋', name: 'motýlek Matýsek', node: 'c-rescue-2', why: 'za pohádky', line: 'Ahoj! Já jsem motýlek Matýsek. Poletím s tebou do každé pohádky!' },
