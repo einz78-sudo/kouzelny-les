@@ -1,12 +1,11 @@
 """Sestříhá nahrávky do lekce Ticho a zvuky (audio/hudba/) a srovná jejich hlasitost.
-Použití: npm pack game-sound-effects@0.2.6, rozbalit a potom python3 tools/zvuky.py <package/public/sounds> [pst.mp3]
+Použití: npm pack game-sound-effects@0.2.6, rozbalit a potom python3 tools/zvuky.py <package/public/sounds>
 Zdroj: balíček game-sound-effects, všechny zvuky jsou CC0 (volné dílo): kenney.nl, opengameart.org a freesound.org.
-Sova howebzar (freesound 415153), včela zedkah (134813), kapky Iamgiorgio (371830), tamburína Samulis (375721, 375715).
-Pšt vytvořil zvukový generátor ElevenLabs („shhh, soft long hush whisper“)."""
+Sova howebzar (freesound 415153), včela zedkah (134813), kapky Iamgiorgio (371830), tamburína Samulis (375721, 375715)."""
 import os, subprocess, sys
 import numpy as np
 
-SRC = sys.argv[1]; PST = sys.argv[2] if len(sys.argv) > 2 else None
+SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'audio', 'hudba'); SR = 44100; os.makedirs(OUT, exist_ok=True)
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
 def cut(f, a=0, b=None, fade=0.03):
@@ -34,7 +33,6 @@ MAKE = {
     'voda': (pulse(cut(O + 'water_flow-1', 0.3, 1.6, 0.1)), -16), 'retizek': (mix(*[(i * 0.27, cut(O + f'chain-{k}')) for i, k in enumerate([2, 4, 2, 3])]), -16),
     'tamburina': (mix(*[(i * 0.27, cut(F + f'tambourine-{1 + i % 2}')) for i in range(4)]), -16), 'knofliky': (mix((0, cut(C + 'chips-handle-2')), (0.45, cut(C + 'chips-handle-1')), (0.8, cut(C + 'chips-handle-2'))), -16),
 }
-if PST: MAKE['pst'] = (cut(os.path.abspath(PST), 0, 1.5, 0.15), -17)
 for name, (x, db) in MAKE.items():
     y = level(x, db); f = f'{OUT}/{name}.mp3'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '80k', '-map_metadata', '-1', f], input=y.astype(np.float32).tobytes(), check=True)
