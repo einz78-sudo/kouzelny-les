@@ -13,9 +13,9 @@ let hush = null; // umlčí nahrávku, která právě hraje
 const VOICE_STYLE = {
   posypka: { pitch: 1.1, rate: 0.95 },
   kumula: { pitch: 0.95, rate: 0.95 },
-  muchomurka: { pitch: 1.25, rate: 0.95 }, // zatím hlas iPadu, vlastní hlas se teprve vybere
-  claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, zatím hlas iPadu
-  hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
+  muchomurka: { pitch: 1.25, rate: 0.95 }, // hlas Pipinka, iPad čte jen to, co nemá nahrávku
+  claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, hlas Nikol
+  hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, hlas Adam
   snek: { pitch: 0.9, rate: 0.88 }, // průvodce zahradou mluví pomalu, zatím hlas iPadu
   sova: { pitch: 1.18, rate: 0.92 }, // průvodkyně hvězdárnou, zatím hlas iPadu
   papousek: { pitch: 1.3, rate: 0.97 }, // průvodce majákem, zatím hlas iPadu
@@ -44,7 +44,7 @@ export async function initSpeech() {
   window.speechSynthesis?.addEventListener?.('voiceschanged', load);
 }
 
-// Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 15 MB, jen jednou).
+// Na pozadí uloží všechny nahrávky do iPadu, aby hra mluvila i bez internetu (asi 40 MB, jen jednou).
 let saving = false;
 async function saveVoices() {
   if (saving || FAST || !('caches' in window) || !navigator.serviceWorker?.controller) return;
@@ -93,6 +93,16 @@ if (COLLECT) window.__phrases = new Set();
 
 // Zvířátka na Paloučku mluví Posypčiným hlasem.
 function fileFor(text, who) { const v = who === 'narrator' ? 'posypka' : who; const f = manifest[`${v}|${text}`]; return own[text.slice(0, -1)] || (f ? `audio/${f}` : null); }
+
+// Věty složené za běhu: když text nemá vlastní nahrávku, zkusí se složit z nahraných vět (co nejdelší kus napřed).
+// Když některá věta chybí, vrátí text celý a přečte ho hlas iPadu, aby se uprostřed neměnil hlas.
+export function sentences(text, who, has = fileFor) {
+  if (has(text, who)) return [text];
+  const all = text.match(/[^.!?…]+[.!?…]+[“"]?(?=\s|$)/g)?.map((q) => q.trim()); if (!all || all.length < 2 || all.join(' ') !== text) return [text];
+  const out = [];
+  for (let i = 0; i < all.length;) { let j = all.length; while (j > i && !has(all.slice(i, j).join(' '), who)) j--; if (j === i) return [text]; out.push(all.slice(i, j).join(' ')); i = j; }
+  return out;
+}
 
 // Nahrávky v paměti: napřed z uložených v iPadu (bez zdržení přes service worker), jinak z webu.
 const KEEP = 150;
@@ -159,7 +169,7 @@ export const said = (t) => Object.entries(SAID).reduce((s, [name, how]) => s.rep
 // Vrátí true, když se věta dořekla, a false, když ji něco přerušilo. slow = kousek, který se řekne pomalu.
 export async function speak(text, who = 'narrator', slow) {
   stop();
-  const parts = Array.isArray(text) ? text : [text];
+  const parts = (Array.isArray(text) ? text : [text]).flatMap((p) => sentences(p, who));
   if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
   if (FAST) return true;
   const my = seq;
