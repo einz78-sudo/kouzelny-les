@@ -8,7 +8,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
   await new Promise((ok) => { server.listen(0, ok); }); const b = await chromium.launch(); const p = await b.newPage();
   await p.goto(`http://localhost:${server.address().port}/bake`);
   const out = await p.evaluate(async () => {
-    const { cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt, academyArt } = await import('/tools/art-gallery.js'); const { hallArt, stageArt, standArt, schoolArt } = await import('/tools/art-music.js'); const G = await import('/tools/art-garden.js'); const { iconArt } = await import('/tools/art-icons.js'); const { skyRoomArt, domeArt, observatoryArt } = await import('/tools/art-sky.js'); const { deckArt, cabinArt, cabinRoomArt } = await import('/tools/art-lighthouse.js');
+    const { cloudArt, galleryArt, cottageArt } = await import('/tools/art-world.js'); const { roomArt, easelArt, plantArt, jarArt, tableArt, bowlArt, potArt, brushArt, academyArt } = await import('/tools/art-gallery.js'); const { hallArt, stageArt, standArt, schoolArt } = await import('/tools/art-music.js'); const G = await import('/tools/art-garden.js'); const { iconArt } = await import('/tools/art-icons.js'); const { realArt } = await import('/tools/art-real.js'); const { skyRoomArt, domeArt, observatoryArt } = await import('/tools/art-sky.js'); const { deckArt, cabinArt, cabinRoomArt } = await import('/tools/art-lighthouse.js');
     const { harbourArt, shipArt, stallArt, pigArt, bowlArt: dishArt } = await import('/tools/art-harbour.js');
     // Linka: švestková místo skoro černé a tenčí. Tvary se lehce rozechvějí a barva dostane skvrny jako akvarel.
     async function soft(svg, scale, bleed = 0) { // bleed = kolik bodů z každého kraje uříznout, rozechvělý okraj by na celé stěně byl vidět
@@ -24,7 +24,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
       const img = new Image(); img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); await img.decode();
       const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale; c.getContext('2d').drawImage(img, -bleed, -bleed, c.width + 2 * bleed, c.height + 2 * bleed); return c.toDataURL('image/webp', 0.84);
     }
-    const icons = {}; for (const [k, art] of Object.entries(iconArt)) icons[`technika/${k}`] = await soft(art(), 1.15);
+    const icons = {}; for (const [k, art] of Object.entries(iconArt)) icons[`technika/${k}`] = await soft(art(), 1.15); for (const [k, art] of Object.entries(realArt)) icons[`doopravdy/${k}`] = await soft(art(), 0.9);
     return { ...icons, 'majak/ochoz': await soft(deckArt(false), 1.35, 14), 'majak/ochoz-vyska': await soft(deckArt(true), 1.4, 14), 'majak/skola': await soft(cabinArt(), 1.3), 'majak/kajuta': await soft(cabinRoomArt(false), 1, 14), 'majak/kajuta-vyska': await soft(cabinRoomArt(true), 1, 14),
       'galerie-sirka': await soft(roomArt(false), 1.35), 'galerie-vyska': await soft(roomArt(true), 1.4), stojan: await soft(easelArt(), 2),
       mrak: await soft(cloudArt(), 1.6), 'rostlina-1': await soft(plantArt('#e58f7a'), 2), 'rostlina-2': await soft(plantArt('#8fb6e6'), 2), kelimek: await soft(jarArt(), 2),

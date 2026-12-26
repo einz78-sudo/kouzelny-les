@@ -44,7 +44,7 @@ export const dayLesson = () => partsLesson(lesson({
   }
   function signals(again) {
     const body = (at) => h('div.gd-signal', { html: bodyScene(undefined, [], at ? `<circle class="gd-pulse" cx="${at[0]}" cy="${at[1]}" r="${at[2]}" fill="#ff9d2e" fill-opacity=".35" stroke="#ff8c28" stroke-width="6"/>` : '') });
-    intro(L, 'sawSignals', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: 'img/snek/premysli.webp', alt: '' })), L.foot); return L.say('Když mám suchou kůži, tělo mi říká: schovej se do stínu.', 'postoj'); }, () => L.say('Tělo neumí mluvit. Posílá ale znamení.', 'premysli')], () => asker(L, say, { part: 2, key: 'heard', cards: HELP, tasks: SIGNAL, view: (t, won) => body(won ? null : t.at), nudge: 'To by tělu teď nepomohlo. Vzpomeň si, kdy se ti to stalo.', done: 'Když tělo posílá znamení, stačí ho poslechnout. A když tě něco bolí, řekni to dospělému.', tips: ['Kdy se to stalo tobě? Co ti tehdy pomohlo?', 'Podívej se, které místo na těle svítí.'] }));
+    intro(L, 'sawSignals', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: GUIDES.garden.pic, alt: '' })), L.foot); return L.say('Když se mi na sluníčku točí hlava, tělo mi říká: schovej se do stínu.', 'postoj'); }, () => L.say('Tělo neumí mluvit. Posílá ale znamení.', 'premysli')], () => asker(L, say, { part: 2, key: 'heard', cards: HELP, tasks: SIGNAL, view: (t, won) => body(won ? null : t.at), nudge: 'To by tělu teď nepomohlo. Vzpomeň si, kdy se ti to stalo.', done: 'Když tělo posílá znamení, stačí ho poslechnout. A když tě něco bolí, řekni to dospělému.', tips: ['Kdy se to stalo tobě? Co ti tehdy pomohlo?', 'Podívej se, které místo na těle svítí.'] }));
   }
   return [sort, day, signals];
 });

@@ -6,6 +6,7 @@ import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { diploma } from './diploma.js';
 import { STEPS } from './data/academy.js';
+import { realButton } from './real.js';
 
 const PAINT = ['#e8584a', '#f29a3c', '#f2c84e', '#8cc152', '#4bb58f', '#64aee6', '#6a7fe0', '#a070e0', '#e07ac0', '#e8584a'];
 // seen = předvedeno, prog = jak velký kus lekce je hotový (0 až 1), done = dokončeno. Fajfka a nový nástroj patří k done.
@@ -53,7 +54,7 @@ export function academyScreen(school = ART, paper = false) {
   function facts() {
     sfx.tap(); if (screen.querySelector('.ac-facts')) return; const mine = STEPS.filter((t) => t.fact);
     const panel = h('div.ac-facts', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Zajímavosti')),
-      h('div.ac-list', ...mine.map((t) => h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, school.who); } }, h('span.ac-tray', h('img', { src: icon(t.id), alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')))));
+      h('div.ac-list', ...mine.map((t) => h('div.ac-both', h(`button.ac-fact${me.facts[t.id] ? '' : '.shut'}`, { onclick: () => { sfx.tap(); speak(me.facts[t.id] ? t.fact : `Tuhle zajímavost najdeš v lekci ${t.name}.`, school.who); } }, h('span.ac-tray', h('img', { src: icon(t.id), alt: '', draggable: 'false' })), h('div', h('b', t.name), h('p', me.facts[t.id] ? t.fact : 'Najdeš ji v této lekci.')), h('span', me.facts[t.id] ? '🔊' : '')), t.real && known(t.id) ? realButton(t, school) : null))));
     screen.append(panel);
   }
 
