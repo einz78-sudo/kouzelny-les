@@ -1,4 +1,4 @@
-// Lekce Prosím a děkuji anglicky: kdy se co říká, obsluha lodi podle objednávky a vlastní objednávka u papouška.
+// Lekce Prosím a děkuji anglicky: kdy se co říká, obsluha lodi podle objednávky a vlastní objednávka u průvodkyně.
 import { h, wait } from '../ui.js';
 import { save } from '../state.js';
 import { sfx } from '../speech.js';
@@ -13,7 +13,7 @@ const NUM = ['', 'jeden', 'dva', 'tři', 'čtyři']; const count = (n, g) => ({ 
 export const cz = (o) => o.map(([n, g]) => `${count(n, g)} ${GOODS[g][n > 1 ? 4 : 3]}`).join(' a ');
 export const order = (o) => `${o.map(([n, g]) => `${EN[n]} ${GOODS[g][n > 1 ? 1 : 0]}`).join(' and ')}, please.`;
 const WHEN = [['please', '🐸', 'banana', 'Žabák by si dal banán. Co má říct?'], ['thanks', '🐸', 'banana', 'Žabák banán dostal. Co řekne teď?'], ['thanks', '🦊', 'egg', 'Liška dostala vejce. Co řekne?'], ['please', '🐻', 'carrot', 'Medvěd by chtěl mrkev. Co má říct?'], ['thanks', '🐻', 'carrot', 'A teď ji má. Co řekne?']];
-const ORDERS = [['🐻', [[1, 'banana']]], ['🦊', [[2, 'apple']]], ['🐸', [[3, 'egg']]], ['🐰', [[2, 'carrot']]], ['🦉', [[1, 'apple'], [2, 'banana']]]]; // dort předvádí papoušek
+const ORDERS = [['🐻', [[1, 'banana']]], ['🦊', [[2, 'apple']]], ['🐸', [[3, 'egg']]], ['🐰', [[2, 'carrot']]], ['🦉', [[1, 'apple'], [2, 'banana']]]]; // dort předvádí průvodkyně
 const SAILS = [['#fffaf0', '#3f7fd8'], ['#f7cf4c', '#46a857'], ['#f6b7c8', '#8d63c9'], ['#bfe4f4', '#e0574f'], ['#fffaf0', '#e8a04a']];
 
 // Obchod: police a bedna. L = lekce nebo ochoz se stejným rozhraním { locked }

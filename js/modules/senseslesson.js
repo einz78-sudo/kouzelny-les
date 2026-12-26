@@ -43,7 +43,7 @@ export const sensesLesson = () => partsLesson(lesson({
       }
       L.tips(null); view.replaceChildren(big('🧸', '🧱'), h('button.btn.green.big', { onclick: () => { if (!L.locked) { sfx.ok(); won('Hmat máš v celé kůži, nejvíc v prstech.'); } } }, 'Mám to')); say(t.ask, 'postoj');
     }
-    if (st.sawTry && !again) return deal(); const bell = h('div.mu-ear.small.on', h('span', '👂')); intro(L, 'sawTry', again, [() => { view.replaceChildren(bell); return L.say('Zavřu oči a poslouchám.', 'premysli'); }, async () => wait(await clip('zvonek') * 1000 + 200), () => L.say('To byl zvonek. Poznal jsem ho jen ušima.', 'napad')], deal);
+    if (st.sawTry && !again) return deal(); const bell = h('div.mu-ear.small.on', h('span', '👂')); intro(L, 'sawTry', again, [() => { view.replaceChildren(bell); return L.say('Zavřu oči a poslouchám.', 'premysli'); }, async () => wait(await clip('zvonek') * 1000 + 200), () => L.say('To byl zvonek. K poznání mi stačily uši.', 'napad')], deal);
   }
   function night(again) {
     intro(L, 'sawNight', again, [() => { room.replaceChildren(h('div.gd-view', big('🌧️', '👂')), L.foot); return L.say('Když prší v noci, déšť nevidím. Slyším ho ale bubnovat na květináč.', 'postoj'); }, () => L.say('Když jeden smysl nestačí, pomůže jiný.', 'napad')], () => asker(L, say, { part: 2, key: 'night', cards: SENSE, tasks: NIGHT, view: (t) => big(...t.e), nudge: 'Tím by to nešlo. Co ti ještě zbývá?', done: 'Smysly si pomáhají. Lidé, kteří nevidí, čtou třeba prsty.', tips: ['Zavři oči a představ si to.', 'Zkus smysly projít jeden po druhém.'] }));

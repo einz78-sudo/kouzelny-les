@@ -26,7 +26,7 @@ export function skyScreen() {
   async function talk(face, line, pose, t) { last = t; line.textContent = personalize(t); face.pose(POSE[pose]); face.react(); face.talk(true); await speak(t, GUIDES.observatory.who); if (last === t) face.talk(false); }
   const say = (pose, t) => talk(doll, text, pose, t); const leave = (go) => () => { stop(); sfx.tap(); go(); };
 
-  // Pomůcka se otevře přes celou obrazovku, sova u ní zůstává a mluví
+  // Pomůcka se otevře přes celou obrazovku, průvodce u ní zůstává a mluví
   function open(make) {
     stop(); const face = puppet(GUIDES.observatory.who, GUIDES.observatory.name); const line = h('span'); const tell = (t) => talk(face, line, 'postoj', t); const [title, hello, board, ...more] = make(tell);
     const back = h('button.icon-btn', { 'aria-label': 'Zpět do hvězdárny', onclick: () => { stop(); sfx.tap(); sheet.remove(); say('postoj', TALK[turn++ % TALK.length][1]); } }, '⬅️');
@@ -41,7 +41,7 @@ export function skyScreen() {
     h('div.mu-stage', h('div.hv-dome', h('img.hv-now', { src: moonPic(moonToday()), alt: 'Dnešní Měsíc', draggable: 'false' }), scope, h('div.hv-case', ...cells))),
     h('div.mu-floor', owl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
   show(screen);
-  // Co přibylo po dokončené lekci, sova jednou ukáže
+  // Co přibylo po dokončené lekci, průvodce jednou ukáže
   const fresh = STEPS.filter((t) => me.done[t.id] && !(me.shown ||= {})[t.opens]); fresh.forEach((t) => { me.shown[t.opens] = 1; cells[STEPS.indexOf(t)].classList.add('new'); });
   if (!me.met) { me.met = 1; save(); say('postoj', GUIDES.observatory.hello + ' Tady děláme pokusy a pozorujeme hvězdy. Začni dalekohledem, nebo jdi do Akademie objevů.'); } else if (fresh.length) { save(); say('napad', 'Ve skříňce máš novou pomůcku. Zkus ji!'); } else say(...TALK[turn++ % TALK.length]);
 }

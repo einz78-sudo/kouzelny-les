@@ -7,8 +7,8 @@ import { lesson, sparing, rounds, listen, english } from '../lightkit.js';
 import { EN, lampFace, lampRow, tower } from '../lamps.js';
 
 const COLORS = { red: 'Červená', blue: 'Modrá', green: 'Zelená', yellow: 'Žlutá', orange: 'Oranžová' }; const ITEMS = Object.fromEntries(Object.entries(COLORS).map(([k, cz]) => [k, { en: k, cz, get face() { return lampFace(k); } }]));
-const NUMS = [2, 5, 3, 7, 10, 8]; // čtyři předvádí papoušek
-const SIGNALS = [[[2, 'red']], [[4, 'green']], [[1, 'yellow']], [[5, 'blue']], [[1, 'red'], [2, 'blue']]]; // tři oranžová předvádí papoušek
+const NUMS = [2, 5, 3, 7, 10, 8]; // čtyři předvádí průvodkyně
+const SIGNALS = [[[2, 'red']], [[4, 'green']], [[1, 'yellow']], [[5, 'blue']], [[1, 'red'], [2, 'blue']]]; // tři oranžová předvádí průvodkyně
 const phrase = (s) => `${s.map(([n, c]) => `${EN[n]} ${c} ${n > 1 ? 'lights' : 'light'}`).join(' and ')}, please.`;
 
 export const colorsLesson = () => partsLesson(lesson({

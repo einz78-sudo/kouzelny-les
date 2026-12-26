@@ -8,7 +8,7 @@ import { carrier } from '../musickit.js';
 import { globe, partAt } from '../globe.js';
 
 const FIND = [['more', 'Ťukni na moře.'], ['zeme', 'Ťukni na pevninu.'], ['druha', 'Otoč glóbem na druhou stranu a ťukni na moře tam.'], ['led', 'Najdi místo, kde je bílý led.'], ['zeme', 'A ještě jednou na pevninu, na jinou než předtím.']];
-const THINGS = [['🐳', 'velryba', 0], ['🚗', 'auto', 1], ['🐙', 'chobotnice', 0], ['🌳', 'strom', 1], ['⛵', 'plachetnice', 0], ['🐘', 'slon', 1], ['🐠', 'rybka', 0], ['🏠', 'dům', 1]]; // koně a rybu předvádí papoušek
+const THINGS = [['🐳', 'velryba', 0], ['🚗', 'auto', 1], ['🐙', 'chobotnice', 0], ['🌳', 'strom', 1], ['⛵', 'plachetnice', 0], ['🐘', 'slon', 1], ['🐠', 'rybka', 0], ['🏠', 'dům', 1]]; // koně a rybu předvádí průvodkyně
 const PINS = 10;
 
 export const earthLesson = () => partsLesson(lesson({

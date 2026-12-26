@@ -1,5 +1,5 @@
 // Kresby do zahrady a jejích lekcí: rostliny v pěti stupních růstu, semínka, části rostliny, postava, strašák a ikony lekcí.
-// Velké věci (krajina, kůlna, skleník, šnek) jsou malované obrázky v img/zahrada a img/snek, jejich předloha je tools/art-garden.js.
+// Velké věci (krajina, kůlna, skleník) jsou malované obrázky v img/zahrada, jejich předloha je tools/art-garden.js.
 import { draw, vol, line, el, box, at, still, stone, shadow } from './art.js';
 import { ZVIRATA } from './words/zvirata.js';
 import { JIDLO, PRIRODA } from './words/priroda.js';
@@ -48,7 +48,7 @@ const UNDER = [
 ];
 export const underPic = (k, s) => kept(`u${k}${s}`, () => draw('0 0 200 300', () => earth + UNDER[s](k), 'width="400" height="600"'));
 
-// ---------- Jablko od květu po plod (předvádí šnek) ----------
+// ---------- Jablko od květu po plod (předvádí průvodkyně) ----------
 export const applePic = (s) => kept(`a${s}`, () => draw('0 0 200 300', () => `<rect width="200" height="300" fill="#dff0f6"/>` + stalk('M-10 60Q90 70 150 30', 14, '#a9744f') + leaf(120, 48, 20, 1.1) + stalk('M90 66Q96 90 96 118', 4) + [() => rays(96, 150, 5, 8, 44, 17, '#ffd3e2') + V(el(96, 150, 12), '#ffd45e', { w: 3 }), () => berry(96, 146, 24, '#a9cf5a'), () => berry(96, 172, 54, '#e8483a')][s](), 'width="400" height="600"'));
 
 // ---------- Semínka a z čeho co vyroste (pole 120 × 120) ----------

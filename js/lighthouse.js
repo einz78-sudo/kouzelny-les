@@ -1,4 +1,4 @@
-// Ochoz majáku: moře s loděmi, papoušek, námořní škola a věci, které přibývají po lekcích (opens v js/data/lighthouse.js). Volné hraní bez bodů a bez limitu.
+// Ochoz majáku: moře s loděmi, průvodkyně, námořní škola a věci, které přibývají po lekcích (opens v js/data/lighthouse.js). Volné hraní bez bodů a bez limitu.
 // Načítá se až při vstupu do majáku (js/main.js), protože mapy světa jsou velké.
 import { h, show, cheer, wait } from './ui.js';
 import { save, personalize } from './state.js';
@@ -36,7 +36,7 @@ export function lighthouseScreen() {
   const doll = puppet(GUIDES.lighthouse.who, GUIDES.lighthouse.name); const text = h('span'); const tell = h('span.mj-tell'); // totéž v otevřeném panelu, který bublinu zakrývá
   let last = ''; let turn = 0; let guest = null;
   async function say(p, t) { last = t; text.textContent = tell.textContent = personalize(t); doll.pose(pose(p)); doll.react(); doll.talk(true); const ok = await speak(t, GUIDES.lighthouse.who); if (last === t) doll.talk(false); return ok; }
-  const en = async (t) => { doll.talk(false); return speakEnglish(t); }; // mluví námořník, papoušek mlčí
+  const en = async (t) => { doll.talk(false); return speakEnglish(t); }; // mluví námořník, průvodkyně mlčí
   const leave = (go) => () => { closeSheet(); stop(); sfx.tap(); go(); };
 
   // ---- Lodě na moři: pořád nějaká pluje, po ťuknutí zatroubí ----
@@ -99,7 +99,7 @@ export function lighthouseScreen() {
   const screen = h('div.screen.mj', beam, sea, mast, school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', 'Maják'), h('div.spacer')),
     h('div.mj-floor', boy, h('div.mj-side2', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h('div.mj-tools', ...tools))), sheet);
   show(screen);
-  // Co přibylo po lekci, papoušek jednou představí
+  // Co přibylo po lekci, průvodkyně jednou představí
   const NEW = { poklad: 'Na zábradlí máš papír na vlastní mapu. Kam schováš poklad?', globus: 'Glóbus je tvůj! Roztoč ho, jak chceš.', skladacka: 'Skládačka světa je připravená.', vlajky: 'Můžeš vyvěsit vlajku. Vybereš si?', vysilacka: 'Vysílačka funguje. Pozdrav nějakou loď!', svetla: 'Maják teď umí svítit barevně.', karticky: 'Tady máš kartičky zvířat.', lode: 'Lodě si u tebe můžou objednávat.' };
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   (async () => {

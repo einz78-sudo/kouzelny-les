@@ -1,5 +1,5 @@
-// Předloha zahrady: krajina s plotem, kůlna zahradní akademie, skleník, záhony, strom, hmyzí domeček a šnek s květináčem místo ulity.
-// Vykreslí tools/bake.js (node tools/bake.js zahrada/ a node tools/bake.js snek/), stejným stylem jako galerii a hudební sál.
+// Předloha zahrady: krajina s plotem, kůlna zahradní akademie, skleník, záhony, strom, hmyzí domeček.
+// Vykreslí tools/bake.js (node tools/bake.js zahrada/), stejným stylem jako galerii a hudební sál.
 import { draw, vol, box, line, at, shadow, lin, el, tree, grass, flower, cloud, hillPath, rng, lite } from '../js/art.js';
 
 const PLUM = '#2a2233'; const WOOD = '#c98f62'; const SOIL = '#8a5a3e'; const POT = '#e08a5a';
@@ -45,21 +45,3 @@ export const bugArt = () => draw('0 0 260 460', () => shadow(130, 444, 70, 12) +
   [[58, 214], [84, 208], [108, 220], [66, 240], [96, 246], [60, 268], [84, 270], [110, 268]].map(([x, y]) => vol(el(x, y, 13, 10), '#c98f62', { w: 3, sw: 3.5 })).join('') + [[152, 212], [178, 208], [204, 216], [160, 240], [190, 244], [152, 268], [178, 272], [206, 266]].map(([x, y], i) => vol(el(x, y, 12), ['#d8a86a', '#c9824e'][i % 2], { w: 3, sw: 3.5 }) + line(`M${x - 5} ${y}a5 5 0 0 1 9 2`, '#7a4d33', 3)).join(''));
 
 export const canArt = () => draw('0 0 300 260', () => line('M210 90Q292 60 280 150Q270 210 216 204', PLUM, 26) + line('M210 90Q292 60 280 150Q270 210 216 204', '#6fa8d8', 15) + vol('M98 160L34 92L54 78L122 128Z', '#7fb6e2', { w: 8 }) + vol('M16 92L58 52L72 70L32 110Z', '#9ccbee', { w: 5 }) + vol('M90 90H226L238 226Q160 246 80 226Z', '#7fb6e2', { w: 14, tex: line('M84 188Q160 204 234 188', '#fff', 6, 0.6) }) + vol(el(158, 90, 69, 17), '#a9d4f0', { w: 5 }) + vol(el(160, 146, 20), '#ffe07a', { w: 5, sw: 4 }));
-
-// ---- Šnek zahradník. Čtverec 500: tělo po zemi, vlevo hlava s velkýma očima, na zádech květináč se zahrádkou. ----
-const SKIN = '#f6cf9c'; const eyeAt = (x, y, shut) => (shut ? line(`M${x - 17} ${y}Q${x} ${y + 15} ${x + 17} ${y}`, PLUM, 8) : `<ellipse cx="${x}" cy="${y}" rx="20" ry="24" fill="#fff" stroke="${PLUM}" stroke-width="6"/><circle cx="${x - 2}" cy="${y + 4}" r="13" fill="#4a7a3c"/><circle cx="${x - 2}" cy="${y + 4}" r="7.5" fill="${PLUM}"/><circle cx="${x + 4}" cy="${y - 4}" r="5.5" fill="#fff"/>`);
-const garden = (up) => vol('M330 214Q292 176 268 190Q286 220 326 226Z', '#7cc05e', { w: 5 }) + vol('M348 214Q392 170 420 184Q404 222 352 226Z', '#8fcf6a', { w: 5 }) + line(`M300 214Q286 150 296 ${118 - up}M346 214V${84 - up}M388 214Q404 150 396 ${124 - up}`, '#4f9a47', 9) +
-  flower(296, 112 - up, '#ff8fb8', 2.1) + flower(346, 74 - up, '#ffd45e', 2.4) + flower(396, 118 - up, '#b79af0', 2.1);
-const potArt = () => vol('M262 246H430L406 410Q346 432 286 410Z', POT, { w: 16, tex: line('M352 330a18 18 0 1 0 -18 18a34 34 0 1 0 -34-38', '#b85f38', 8, 0.6) }) + vol(box(248, 208, 196, 46, 14), '#eb9c6c', { w: 9 });
-const feeler = (x, y, dx, dy) => line(`M${x} ${y}Q${x + dx * 0.2} ${y + dy * 0.7} ${x + dx} ${y + dy}`, PLUM, 19) + line(`M${x} ${y}Q${x + dx * 0.2} ${y + dy * 0.7} ${x + dx} ${y + dy}`, SKIN, 10) + vol(el(x + dx, y + dy, 13), '#f2b27c', { w: 4 });
-function snail({ shut = false, mouth = 'smile', up = 0, low = 0, tilt = 0, feel = [[-28, -74], [30, -78]], extra = '' }) {
-  const y = 190 + low; const smile = { smile: line(`M104 ${y + 44}Q132 ${y + 68} 160 ${y + 42}`, PLUM, 7), open: vol(`M100 ${y + 38}Q132 ${y + 44} 164 ${y + 36}Q160 ${y + 82} 132 ${y + 82}Q106 ${y + 80} 100 ${y + 38}Z`, '#b84a5e', { w: 3 }) + `<ellipse cx="134" cy="${y + 72}" rx="15" ry="8" fill="#ff9bab"/>`, small: line(`M118 ${y + 50}Q132 ${y + 58} 146 ${y + 48}`, PLUM, 7) }[mouth];
-  return shadow(250, 462, 220, 20) + garden(up) + vol(`M60 446Q84 414 92 360L86 ${y + 40}H186Q190 360 236 398Q300 412 400 404Q462 400 488 446Q486 464 460 464H88Q56 466 60 446Z`, SKIN, { w: 15, tex: line('M110 440Q250 420 460 444', '#d99a62', 5, 0.55) }) + potArt() +
-    `<g transform="rotate(${tilt} 134 ${y + 60})">` + feeler(108, y - 50, ...feel[0]) + feeler(162, y - 52, ...feel[1]) + vol(el(134, y, 84, 76), SKIN, { w: 17 }) + `<ellipse cx="74" cy="${y + 34}" rx="17" ry="11" fill="#f08a7a" opacity=".45"/><ellipse cx="194" cy="${y + 32}" rx="15" ry="11" fill="#f08a7a" opacity=".45"/>` + eyeAt(102, y, shut) + eyeAt(164, y - 2, shut) + smile + '</g>' + extra;
-}
-const canInFront = () => `<g transform="translate(6 268) scale(.62) rotate(-14 150 130)">${canArt().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>` + [[8, 392], [24, 420], [0, 436], [36, 446]].map(([x, y]) => vol(`M${x + 6} ${y - 14}q12 16 0 22q-13-5 0-22Z`, '#7cc7f0', { w: 2, sw: 3.5 })).join('');
-const bulb = () => `<g transform="translate(222 62)">${vol('M0-44A36 36 0 0 1 20 16V28H-20V16A36 36 0 0 1 0-44Z', '#ffe27a', { w: 7 })}${vol(box(-16, 28, 32, 16, 5), '#b9b3c4', { w: 4 })}${line('M-58-24l-16-8M58-24l16-8M0-66v-16', '#f2a93c', 7)}</g>`;
-export const snailArt = {
-  stoji: () => draw('0 0 500 480', () => snail({})), zaleva: () => draw('0 0 500 480', () => snail({ mouth: 'open', tilt: 4, extra: canInFront() })), napad: () => draw('0 0 500 480', () => snail({ mouth: 'open', up: 16, low: -14, tilt: -5, feel: [[-46, -62], [40, -52]], extra: bulb() })),
-  premysli: () => draw('0 0 500 480', () => snail({ mouth: 'small', tilt: 9, feel: [[-40, -58], [36, -86]] })), spi: () => draw('0 0 500 480', () => snail({ shut: true, mouth: 'small', low: 96, up: -14, feel: [[-46, -40], [44, -44]] })),
-};

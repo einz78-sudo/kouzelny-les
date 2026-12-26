@@ -8,7 +8,7 @@ import { boat } from '../lighthouse-art.js';
 
 const A = (en, cz, e) => ({ en, cz, get face() { return h('span.emoji', e); } });
 export const ANIMALS = { dog: A('dog', 'Pes', '🐕'), cat: A('cat', 'Kočka', '🐈'), fish: A('fish', 'Ryba', '🐟'), bird: A('bird', 'Pták', '🐦'), frog: A('frog', 'Žába', '🐸'), cow: A('cow', 'Kráva', '🐄'), duck: A('duck', 'Kachna', '🦆'), horse: A('horse', 'Kůň', '🐴'), mouse: A('mouse', 'Myš', '🐭') };
-const BOARD = [['cat', 'duck'], ['horse', 'dog'], ['frog', 'fish', 'cow'], ['bird', 'cat', 'horse']]; const ASK = ['dog', 'fish', 'duck', 'cat', 'frog', 'horse']; // myš předvádí papoušek
+const BOARD = [['cat', 'duck'], ['horse', 'dog'], ['frog', 'fish', 'cow'], ['bird', 'cat', 'horse']]; const ASK = ['dog', 'fish', 'duck', 'cat', 'frog', 'horse']; // myš předvádí průvodkyně
 
 export const animalsLesson = () => partsLesson(lesson({
   id: 'zvirata', names: ['Kdo je to?', 'Nástup na loď', 'Řekni to sama'], state: { known: 0, boarded: 0, told: 0 },
@@ -35,7 +35,7 @@ export const animalsLesson = () => partsLesson(lesson({
     present([() => L.say('Zvířata nastupují, jak je kapitán volá.', 'postoj'), () => english(L, 'mouse'), () => { crew = ['mouse']; paint(); sfx.pop(); return wait(500); }, () => english(L, 'mouse'), () => { crew = ['mouse', 'mouse']; paint(); sfx.pop(); return wait(700); }, () => L.say('Dvě myši jsou na palubě.', 'napad')], () => { st.met2 = 1; save(); deal(); });
   }
 
-  // ---- 3. Bibi zvíře pojmenuje, papoušek potom řekne totéž ----
+  // ---- 3. Bibi zvíře pojmenuje, průvodkyně potom řekne totéž ----
   function tell(again) {
     const r = rounds(L, 2, 'told', ASK.length); const big = h('div.mj-big'); const desk = h('div.mj-desk'); room.replaceChildren(big, desk, r.count, L.foot);
     function deal() {

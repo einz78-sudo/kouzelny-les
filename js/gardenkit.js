@@ -1,5 +1,5 @@
-// Pomůcky lekcí Zahradní akademie: úvod se šnekem, třídění do košíků, otázky s kartičkami, popisky a skládání na obrys.
-// Chybu pozná Bibi sama: věc nesedí do obrysu nebo ji na konci šnek vrátí s otázkou. Nic nebzučí.
+// Pomůcky lekcí Zahradní akademie: úvod s průvodkyní, třídění do košíků, otázky s kartičkami, popisky a skládání na obrys.
+// Chybu pozná Bibi sama: věc nesedí do obrysu nebo ji na konci průvodkyně vrátí s otázkou. Nic nebzučí.
 import { h, wait } from './ui.js';
 import { GARDEN } from './garden.js';
 import { STEPS } from './data/garden.js';
@@ -14,13 +14,13 @@ export const lesson = (o) => ({ school: GARDEN, exits: [[() => nav.garden(), 'im
 export const face = (q) => (q.e ? h('span.emoji', q.e) : pic(q.pic));
 export const card = (q, tap) => h('button.gd-card', { 'data-k': q.id, 'aria-label': q.name, onclick: tap }, face(q), q.name ? h('b', q.name) : null);
 
-// Šnek poprvé předvede jiný příklad, potom kdykoli na ťuknutí. flag = kam se zapíše, že už to Bibi viděla.
+// Průvodkyně poprvé předvede jiný příklad, potom kdykoli na ťuknutí. flag = kam se zapíše, že už to Bibi viděla.
 export function intro(L, flag, again, steps, start) { if (L.st[flag] && !again) return start(); L.present(steps, () => { L.st[flag] = 1; save(); start(); }); }
 // Konec jedné části: poslední věta a tlačítko dál
 export function ending(L, say, part, text) { L.locked = true; L.offer(part < 2 ? 'Další část ➜' : 'Mám hotovo'); say(text, 'napad'); }
 
 // ---- Třídění do košíků. V ruce je vždycky jen jedna věc. items: { id, name, e | pic, to, why } ----
-// why řekne šnek po položení (co je na věci zajímavé), po rozdání všeho se nehodící věci orámují a dají se přendat.
+// why řekne průvodkyně po položení (co je na věci zajímavé), po rozdání všeho se nehodící věci orámují a dají se přendat.
 export function sorter(L, say, { part, key, baskets, items, ask, off, done, tips }) {
   const { room } = L; const r = rounds(L, part, key, 1); const bank = h('div.gd-hand', { 'data-spot': 'bank' }); let queue = [...items]; const by = Object.fromEntries(items.map((q) => [q.id, q]));
   const box = Object.fromEntries(baskets.map((b) => [b.id, h('div.gd-basket', { 'data-spot': b.id }, h('div.gd-title', b.e || b.pic ? face(b) : null, h('b', b.name)), h('div.gd-in'))]));

@@ -32,7 +32,7 @@ export function globe({ turned = () => {}, allowed = () => true, house = true, w
 const Z = (id, spi) => `img/zviratka/${id}${spi ? '-spi' : ''}.webp`;
 const TIMES = [['Noc', 'Zastav Zemi tak, aby u domečku byla noc.'], ['Ráno', 'A teď ráno, když se u domečku teprve rozednívá.'], ['Večer', 'A teď večer, když se u domečku stmívá.']];
 const NAPS = [[['leo', 20], ['fanynka', 150], ['kuba', 205], ['zuzka', 318]], [['tonda', 60], ['gabinka', 125], ['misa', 235], ['verka', 340]], [['paja', 112], ['olinka', 180], ['pepik', 250], ['jenik', 0], ['cipik', 295]]];
-const DAY = [{ who: 'Bibi', items: [['🥣', 'snídaně'], ['🍲', 'oběd'], ['📖', 'pohádka před spaním'], ['🛏️', 'spánek']], ask: 'Co dělá Bibi ráno, v poledne, večer a v noci? Dej obrázky kolem Země.' }, { who: 'sova', items: [['img/zviratka/sofie.webp', 'sova letí domů'], ['img/zviratka/sofie-spi.webp', 'sova spí'], ['👀', 'sova se probouzí'], ['img/veci/dalekohled.webp', 'sova pozoruje hvězdy']], ask: 'A co já, sova? Já mám všechno naopak. Poslouchej: ve dne spím.' }];
+const DAY = [{ who: 'Bibi', items: [['🥣', 'snídaně'], ['🍲', 'oběd'], ['📖', 'pohádka před spaním'], ['🛏️', 'spánek']], ask: 'Co dělá Bibi ráno, v poledne, večer a v noci? Dej obrázky kolem Země.' }, { who: 'sova', items: [['img/zviratka/sofie.webp', 'sova letí domů'], ['img/zviratka/sofie-spi.webp', 'sova spí'], ['👀', 'sova se probouzí'], ['img/veci/dalekohled.webp', 'sova pozoruje hvězdy']], ask: 'A co sova? Ta má všechno naopak. Poslouchej: ve dne spí.' }];
 const PLACE = [[270, 'ráno'], [0, 'poledne'], [90, 'večer'], [180, 'noc']];
 
 export const dayLesson = () => partsLesson(lesson({
