@@ -1,0 +1,79 @@
+// Volné hraní na molu, které přibývá po lekcích: cenovky, zákazníci s lístky, tři sklenice, pec a kavárna.
+// Nic se nepočítá do plánu ani do bodů, zákazník počká, jak dlouho je potřeba, a vydělané mince platí jen tady.
+import { h, wait } from './ui.js';
+import { save } from './state.js';
+import { sfx, stop, speak } from './speech.js';
+import { puppet } from './puppet.js';
+import { harbour, clink } from './harbour.js';
+import { harbourPic } from './harbour-art.js';
+import { carrier } from './musickit.js';
+import { GOODS, PRICE } from './data/harbour.js';
+import { VALUES, coin, total } from './coins.js';
+import { ware, track, tray, btn, kc, big } from './harbour-kit.js';
+import { jar, JARS } from './modules/jarslesson.js';
+
+export const priceOf = (g) => harbour().prices?.[g]?.n || PRICE[g] || 3;
+// Okno přes celé molo; tell(text) píše radu dole a jednou ji řekne
+function panel(screen, title, cls = '') {
+  if (screen.querySelector('.hb-bank')) return null; stop(); sfx.tap(); const line = h('p'); const heard = new Set();
+  const el = h(`div.hb-bank${cls}`, h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { stop(); sfx.tap(); el.remove(); el.closed?.(); } }, '⬅️'), h('h2', title))); screen.append(el);
+  return { el, line, room: el, screen: el, locked: false, tell(t) { line.textContent = t; if (!heard.has(t)) { heard.add(t); speak(t, 'claudie'); } }, write(t) { line.textContent = t; }, hideNext() {}, run: 0, alive: () => el.isConnected };
+}
+
+// ---- Cenovka psaná tužkou ----
+const ink = (list) => `<svg viewBox="0 0 160 100">${(list || []).map((l) => `<polyline points="${l.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#5b3a52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
+export const priceTag = (g, on) => { const p = harbour().prices?.[g]; return h('button.hb-price', p?.ink?.length ? { 'aria-label': `Cenovka, ${priceOf(g)} Kč`, html: ink(p.ink), onclick: on } : { 'aria-label': `Cenovka, ${priceOf(g)} Kč`, onclick: on }, p?.ink?.length ? null : String(priceOf(g))); };
+export function pricePanel(screen, g, done) {
+  const P = panel(screen, `Cenovka: ${GOODS[g][0]}`); if (!P) return; const me = harbour(); let n = priceOf(g); let list = (me.prices?.[g]?.ink || []).map((l) => [...l]); let now = null;
+  const draw = h('div'); const ghost = h('b', String(n)); const pad = h('div.hb-pad', ghost, draw); const paint = () => { draw.innerHTML = ink(list); }; const at = (e) => { const r = pad.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * 160), Math.round(((e.clientY - r.top) / r.height) * 100)]; };
+  pad.addEventListener('pointerdown', (e) => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (err) { /* už je pryč */ } now = [at(e), at(e)]; now.id = e.pointerId; list.push(now); paint(); });
+  pad.addEventListener('pointermove', (e) => { if (!now || e.pointerId !== now.id) return; const p = at(e); const q = now.at(-1); if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5) { now.push(p); paint(); } }); for (const k of ['pointerup', 'pointercancel']) pad.addEventListener(k, () => { now = null; });
+  const item = h('div'); const set = (d) => { const was = n; n = Math.max(1, Math.min(10, n + d)); if (n !== was) list = []; ghost.textContent = n; const w = ware(g, n); w.beads(true); item.replaceChildren(w); paint(); }; set(0);
+  const step = (d) => h('button.icon-btn', { 'aria-label': d > 0 ? 'Dražší' : 'Levnější', onclick: () => { sfx.tap(); set(d); } }, h('span', d > 0 ? '+' : '−'));
+  P.el.append(h('div.hb-write', h('div', item, h('div.hb-pick', step(-1), step(1))), pad), P.line, h('div.hb-btns', btn('Smazat', () => { sfx.pop(); list = []; paint(); }), btn('Hotovo', () => { (me.prices ||= {})[g] = { n, ink: list.map((l) => [...l]) }; save(); sfx.ok(); stop(); P.el.remove(); done(); }, '.green'))); P.tell('Kolik to bude stát? Vyber číslo a napiš ho na cenovku.');
+}
+
+// ---- Zákazníci: přečíst lístek, podat zboží, vrátit peníze ----
+const GUESTS = [['posypka', 'Posypka'], ['kumula', 'Kumula'], ['postoj', 'Muchomůrka'], ['hranik', 'Hraník'], ['leo', 'Leo'], ['verka', 'Věrka'], ['tonda', 'Tonda'], ['misa', 'Míša'], ['sofie', 'Sofie'], ['pepik', 'Pepík']];
+const pick = (l) => l[Math.floor(Math.random() * l.length)]; let lastGuest = '';
+export const MENU = ['🍰', '🥛', '🍪', '🍫', '🍦', '🍓'];
+export function shopPanel(screen, goods, cafe) {
+  const P = panel(screen, cafe ? 'Kavárna' : 'Můj obchůdek', cafe ? '.hb-cafe' : ''); if (!P) return; const box = h('div.hb-serve'); P.el.append(box, P.line);
+  function come() {
+    if (!P.el.isConnected) return; const [who, name] = pick(GUESTS.filter((q) => q[1] !== lastGuest)); lastGuest = name; const doll = puppet(who, name); P.locked = false;
+    let want = []; for (const g of [...goods].sort(() => Math.random() - 0.5)) if (want.length < Math.min(cafe ? 3 : 2, goods.length) && total([...want, g].map(priceOf)) <= 18) want.push(g); if (!cafe && Math.random() < 0.4) want = want.slice(0, 1); const price = total(want.map(priceOf));
+    const slip = h('div.hb-slip', ...want.map((g) => h('div', { 'data-g': g }, h('i'), GOODS[g][0]))); const got = new Set(); const counter = h('div.hb-counter');
+    const shelf = h('div.hb-wares.small', ...goods.map((g) => ware(g, priceOf(g), (el) => { if (P.locked || got.has(g)) return; sfx.pop(); if (!want.includes(g)) return P.write(`Na lístku není ${GOODS[g][0]}. Přečti si ho ještě jednou.`); got.add(g); el.classList.add('taken'); slip.querySelector(`[data-g="${g}"]`).classList.add('on'); if (got.size === want.length) pay(); }))); counter.append(shelf);
+    box.replaceChildren(h('div.hb-client', doll.el, slip), counter); P.tell(cafe ? 'Máš hosta. Přečti lístek a připrav, co si dá.' : 'Přišel zákazník. Přečti lístek a podej mu zboží.');
+    async function pay() {
+      doll.react(); await wait(500); if (!P.el.isConnected) return; const paid = price <= 5 ? [5] : price <= 10 ? [10] : price <= 15 ? [10, 5] : [10, 10]; const back = total(paid) - price; const gave = h('div.hb-gave', h('span', `${want.length > 1 ? 'Dohromady' : 'Stojí'} ${kc(price)}, platí`), ...paid.map((v) => coin(v))); clink();
+      const bye = () => { P.locked = true; doll.react(); sfx.ok(); clink(2); P.tell('Děkuju, to se povedlo!'); counter.replaceChildren(btn(cafe ? 'Další host ➜' : 'Další zákazník ➜', () => { sfx.tap(); come(); }, '.green')); };
+      if (!back) { counter.replaceChildren(gave, btn('Děkuju!', bye, '.green')); return P.tell('Zaplaceno přesně. Není co vracet.'); }
+      const line = track(total(paid)); line.set(price); line.hidden = true; const t = tray(P, (_l, s) => { line.set(price, s); });
+      counter.replaceChildren(gave, line, t.el, t.bank, h('div.hb-line', btn('Korálky', () => { sfx.tap(); line.hidden = !line.hidden; }), btn('Vrátit', () => { if (P.locked) return; sfx.tap(); if (t.sum() === back) return bye(); line.hidden = false; P.write(t.sum() > back ? 'Korálky přečnívají. To je moc, něco uber.' : 'Do konce řady ještě něco chybí.'); }, '.green'))); t.set([1, 2, 5]); P.tell('Kolik vrátíš?');
+    }
+  }
+  come();
+}
+
+// ---- Tři sklenice ----
+export function jarsPanel(screen) {
+  const P = panel(screen, 'Tři sklenice'); if (!P) return; const me = harbour(); const jars = (me.jars ||= [[], [], []]); const els = [0, 1, 2].map(jar); const sums = els.map((e) => { const b = h('b.hb-sum'); e.append(b); return b; });
+  const carry = carrier(P, { tap: () => clink(), drop(el, s) {
+    const v = +el.dataset.v; const from = el.dataset.at; if (s.dataset.spot === from) return; if (s.dataset.spot !== 'purse' && from == null && total(jars.flat()) + v > 20) { sfx.pop(); return P.write('Do sklenic se vejde dvacet korun. Jednu minci vrať.'); }
+    if (from != null) jars[from].splice(jars[from].indexOf(v), 1); if (s.dataset.spot !== 'purse') jars[s.dataset.spot].push(v); save(); clink(); draw();
+  } });
+  const purse = h('div.hb-purse', { 'data-spot': 'purse' }); const make = (v, at) => { const c = carry.add(coin(v)); if (at != null) c.dataset.at = at; return c; };
+  function draw() { purse.replaceChildren(...VALUES.map((v) => make(v))); els.forEach((e, i) => { e.querySelector('.hb-in').replaceChildren(...jars[i].map((v) => make(v, i))); sums[i].textContent = kc(total(jars[i])); }); }
+  P.el.append(h('div.hb-jars', ...els), P.line, purse); draw(); P.tell(`Přetáhni minci do sklenice. ${JARS.map((j) => j[1]).join(', ')}?`);
+}
+
+// ---- Pec ----
+const RECIPES = [['🍞', ['🌾', '💧']], ['🍰', ['🥚', '🥛', '🍓']], ['🍕', ['🌾', '🧀', '🍅']]];
+export function ovenPanel(screen, done) {
+  const P = panel(screen, 'Pec'); if (!P) return; const me = harbour(); let mix = []; const bowl = h('div.hb-mix'); const oven = h('img.hb-oven', { src: harbourPic('odkud'), alt: '', draggable: 'false' });
+  const draw = () => bowl.replaceChildren(...mix.map((g, i) => h('button.hb-item.emoji', { onclick: () => { if (P.locked) return; sfx.pop(); mix.splice(i, 1); draw(); } }, g))); const same = (r) => r[1].length === mix.length && r[1].every((g) => mix.includes(g));
+  const bake = async () => { if (P.locked) return; const r = RECIPES.find(same); if (!r) { sfx.pop(); return P.write(mix.length ? 'Podle žádného receptu to není. Porovnej misku s recepty.' : 'Miska je prázdná.'); } P.locked = true; sfx.tap(); mix = []; draw(); oven.classList.add('hot'); await wait(1700); if (!P.el.isConnected) return; oven.classList.remove('hot'); sfx.ok(); P.locked = false; bowl.replaceChildren(h('div.hb-item.emoji.won', r[0])); me.baked ||= []; if (!me.baked.includes(r[0])) me.baked.push(r[0]); save(); P.tell(`${big(GOODS[r[0]][0])} je z pece. Najdeš to v bedně u stánku.`); };
+  P.el.closed = done; P.el.append(h('div.hb-recipes', ...RECIPES.map(([g, l]) => h('div.hb-recipe', ...l.flatMap((q, i) => [i ? h('span', '+') : null, h('span.emoji', q)]).filter(Boolean), h('span', '➜'), h('span.emoji', g)))), h('div.hb-ovenbox', bowl, oven), P.line,
+    h('div.hb-items.small', ...[...new Set(RECIPES.flatMap((r) => r[1]))].map((g) => h('button.hb-item.emoji', { onclick: () => { if (P.locked || mix.includes(g) || mix.length > 2) return; sfx.pop(); mix.push(g); draw(); } }, g))), h('div.hb-btns', btn('Upéct', bake, '.green'))); draw(); P.tell('Vyber recept, dej suroviny do misky a upeč to.');
+}

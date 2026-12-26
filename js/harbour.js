@@ -7,13 +7,18 @@ import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { academyScreen } from './academy.js';
 import { carrier } from './musickit.js';
-import { STEPS, GOODS } from './data/harbour.js';
+import { STEPS, GOODS, STOCK, MORE } from './data/harbour.js';
+import { priceTag, pricePanel, shopPanel, jarsPanel, ovenPanel, MENU } from './harbour-play.js';
 import { harbourPic } from './harbour-art.js';
+import { workDone } from './plan.js';
 import { VALUES, coin, bar, korun, total } from './coins.js';
 
 const POSE = { postoj: 'claudie', maluje: 'claudie-sedi', napad: 'claudie-skace', premysli: 'claudie-premysli', odpociva: 'claudie-spi' };
 export function harbour() { const s = S(); return (s.harbour ||= { seen: {}, prog: {}, done: {}, facts: {}, shown: {}, shelf: {}, pig: [], bowl: [] }); }
+// Kartičku Přístav v Mém plánu splní jedna dokončená část lekce, volné hraní ne.
+function planned(id, screen) { if (!workDone('harbour', 'harbour')) return; const note = h('div.newfriend.pop.hb-planned', h('span', 'Kartička Přístav je hotová')); screen.append(note); setTimeout(() => note.remove(), 4500); }
 export const HARBOUR = {
+  passed: planned,
   steps: STEPS, me: harbour, finished: (id) => { const m = harbour(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Claudie', who: 'claudie', pose: (p) => POSE[p] || p, icon: harbourPic, open: () => nav.harbourSchool(), lesson: (id) => nav.harbourLesson(id),
   title: '🎓 Lodní škola', back: ['Zpět na molo', () => nav.harbour()], pause: true, cls: '.hb-hall',
   hello: 'Vítej v Lodní škole! Tady zjistíme, k čemu jsou peníze. Začneme úplně bez nich.', soon: 'Tuhle lekci teprve chystám.',
@@ -40,7 +45,7 @@ export function harbourScreen() {
   const lockedBy = (what) => { sfx.pop(); say('premysli', `Tohle ti otevře lekce ${byOpen(what).name}.`); };
 
   // ---- Stánek: z beden na pultu se zboží přetahuje na police a zpátky ----
-  const stall = h('div.hb-stall'); const open = has('stanek'); const LIST = Object.keys(GOODS).filter((g) => g !== '🪙').slice(0, 16);
+  const stall = h('div.hb-stall'); const open = has('stanek'); const goods = () => [...STOCK, ...(has('zbozi') ? MORE : []), ...(me.baked || []).filter((g) => !STOCK.includes(g))]; let refill = () => {};
   if (open) {
     const L = { screen: stall, room: stall, locked: false }; const spots = Array.from({ length: 8 }, (_, i) => h('div.hb-spot', { 'data-spot': i })); let page = 0;
     const thing = (g) => carry.add(h('button.hb-thing.emoji', { 'data-g': g, 'aria-label': GOODS[g][0] }, g));
@@ -49,9 +54,10 @@ export function harbourScreen() {
         const there = me.shelf[to]; if (at === to) return; if (at != null) { if (there) me.shelf[at] = there; else delete me.shelf[at]; } me.shelf[to] = g; lay();
       } sfx.pop(); save();
     } });
-    const lay = () => spots.forEach((s, i) => { s.replaceChildren(); if (me.shelf[i]) { const t = thing(me.shelf[i]); t.dataset.at = i; s.append(t); } });
-    const crate = h('div.hb-crate', { 'data-spot': 'crate' }); const fill = () => crate.replaceChildren(...LIST.slice(page * 8, page * 8 + 8).map(thing));
-    stall.append(h('div.hb-shelves', ...spots), crate, h('button.icon-btn.hb-more', { 'aria-label': 'Další zboží', onclick: () => { sfx.tap(); carry.clear(); page = 1 - page; fill(); } }, '🔁')); lay(); fill();
+    const lay = () => spots.forEach((s, i) => { s.replaceChildren(); if (me.shelf[i]) { const t = thing(me.shelf[i]); t.dataset.at = i; s.append(t); if (has('cenovky')) s.append(priceTag(me.shelf[i], () => { sfx.tap(); pricePanel(screen, me.shelf[i], lay); })); } });
+    const crate = h('div.hb-crate', { 'data-spot': 'crate' }); const fill = () => crate.replaceChildren(...goods().slice(page * 8, page * 8 + 8).map(thing));
+    stall.append(h('div.hb-shelves', ...spots), crate, h('button.icon-btn.hb-more', { 'aria-label': 'Další zboží', onclick: () => { sfx.tap(); carry.clear(); page = (page + 1) % Math.ceil(goods().length / 8); fill(); } }, '🔁')); lay(); fill(); refill = fill;
+    if (has('objednavky')) stall.append(h('button.hb-bell', { onclick: () => { const shelf = [...new Set(Object.values(me.shelf))]; if (shelf.length < 2) { sfx.pop(); return void say('premysli', 'Narovnej na police aspoň dvě různé věci, ať mají zákazníci z čeho vybírat.'); } shopPanel(screen, shelf); } }, 'Zákazníci'));
   } else { stall.append(h('button.hb-shut', { 'aria-label': 'Stánek je zavřený', onclick: () => lockedBy('stanek') }, h('i.mu-lock', '🔒'))); }
 
   // ---- Pokladnička a miska ----
@@ -72,13 +78,17 @@ export function harbourScreen() {
     screen.append(panel); tell(me.bowl.length ? 'Tyhle mince jsou v misce od minula.' : 'Ťukni na minci a hoď ji do prasátka.'); draw();
   }
 
+  // Další pomůcky se na molu objeví, až když je otevře lekce
+  const more = (what, name, go) => (has(what) ? h(`button.hb-tool.${what}`, { 'aria-label': name, onclick: go }, h('img', { src: harbourPic({ sklenice: 'sklenice', dilna: 'odkud', kavarna: 'obchudek' }[what]), alt: '', draggable: 'false' })) : null);
+  const jars = more('sklenice', 'Tři sklenice', () => jarsPanel(screen)); const oven = more('dilna', 'Pec', () => ovenPanel(screen, () => refill())); const cafe = more('kavarna', 'Kavárna', () => shopPanel(screen, MENU, true)); const extra = [jars, oven, cafe].filter(Boolean);
   const ship = h('button.hb-ship', { 'aria-label': 'Lodní škola', onclick: leave(() => nav.harbourSchool()) }, h('img', { src: 'img/pristav/lod.webp', alt: '', draggable: 'false' }), h('b', 'Lodní škola'));
   const girl = h('button.mu-boy.hb-girl', { 'aria-label': 'Claudie', onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
   const screen = h('div.screen.hb', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', 'Přístav'), h('div.spacer')),
-    h('div.hb-stage', ship, stall), h('div.hb-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h('div.hb-tools', pig, bowl)));
+    h('div.hb-stage', ship, stall), h('div.hb-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h(`div.hb-tools${extra.length ? '.many' : ''}`, pig, bowl, ...extra)));
   show(screen);
   // Co přibylo po dokončené lekci, Claudie jednou představí.
-  const NEW = { stanek: ['Stánek je tvůj! Vyndej zboží z bedny a narovnej ho na police.', stall], prasatko: ['Tohle prasátko je pokladnička. Hoď do ní minci!', pig], miska: ['V misce můžeš mince rozměnit a zase spojit.', bowl] };
+  const NEW = { stanek: ['Stánek je tvůj! Vyndej zboží z bedny a narovnej ho na police.', stall], prasatko: ['Tohle prasátko je pokladnička. Hoď do ní minci!', pig], miska: ['V misce můžeš mince rozměnit a zase spojit.', bowl],
+    cenovky: ['Pod věcmi na polici jsou teď cenovky. Ťukni na ně a napiš vlastní.', stall], pokladna: ['Vracet už umíš. Brzy ti přijdou první zákazníci!', girl], zbozi: ['V bedně je nové zboží. Najdeš ho tlačítkem vedle.', stall], objednavky: ['Čekají zákazníci! Ťukni na žluté tlačítko u stánku.', stall], sklenice: ['Tady máš tři sklenice. Můžeš si mince rozdělit.', jars], dilna: ['V peci můžeš péct podle receptů.', oven], kavarna: ['Tvoje kavárna je otevřená! Pojď obsloužit hosty.', cafe] };
   async function present(list) { for (const w of list) { const [t, el] = NEW[w]; me.shown[w] = 1; save(); el.classList.add('new'); await say('napad', t); await wait(300); el.classList.remove('new'); if (!screen.isConnected) return; } }
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   if (!me.met) { me.met = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Claudie. Připlula jsem s lodí plnou zboží. Pojď ke mně do Lodní školy!'); } else if (fresh.length) present(fresh); else say(...TALK[Math.floor(Math.random() * TALK.length)]);
