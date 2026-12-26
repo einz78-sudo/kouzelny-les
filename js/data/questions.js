@@ -19,6 +19,7 @@ export const QUESTIONS = {
     vymena: 'Čím se platilo, když nebyly peníze?', mince: 'Která mince má větší cenu?', rozmena: 'Kolik malých mincí je v jedné velké?', platba: 'Poznáš, kolik korun máš v ruce?', cenovky: 'Jak poznáš, co kolik stojí?',
     vraceni: 'Proč ti v obchodě někdy vrátí peníze?', potrebuju: 'Co opravdu potřebuješ a co jenom chceš?', seznam: 'Jak v obchodě na nic nezapomenout?', sklenice: 'Co všechno se dá s penězi udělat?',
     odkud: 'Odkud se berou peníze?', obchudek: 'Jak se stará o vlastní obchůdek?',
+    pujcka: 'Co slíbíš, když si něco půjčíš?', banka: 'Kde mohou mince počkat, než na něco našetříš?',
   },
   garden: {
     zive: 'Jak poznáš, co je živé?', rust: 'Co se děje se semínkem pod zemí?', casti: 'K čemu má rostlina kořen?', potreby: 'Co má rostlina k obědu?', pomocnici: 'Kdo pomáhá zahradě, když se nikdo nedívá?',
