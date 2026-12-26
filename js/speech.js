@@ -219,6 +219,15 @@ function tone(freq, start, dur, type = 'sine', vol = 0.18) {
   o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05);
 }
 export const note = tone;
+// Nahrané zvuky (jídlo, pití) v audio/zvuky. Hrají zvlášť, takže se smí překrývat navzájem i s řečí.
+const sounds = {};
+export async function playSound(name, rate = 1, vol = 1) {
+  const c = ac(); if (!c || FAST) return;
+  try {
+    const buf = await (sounds[name] ||= fetch(`audio/zvuky/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${name}`); return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)));
+    const s = c.createBufferSource(); const g = c.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(c.destination); s.start();
+  } catch { delete sounds[name]; } // bez zvuku se hraje dál
+}
 export const sfx = {
   tap: () => tone(660, 0, 0.08, 'triangle', 0.12),
   ok: () => { tone(784, 0, 0.12, 'triangle'); tone(1046, 0.1, 0.18, 'triangle'); },

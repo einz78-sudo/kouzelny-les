@@ -1,11 +1,11 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v74'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
+const CACHE = 'kouzelny-les-v75'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
   'css/majak.css', 'js/lighthouse.js', 'js/lighthouse-art.js', 'js/plan-note.js', 'js/lightkit.js', 'js/lamps.js', 'js/maps.js', 'js/globe.js', 'js/puzzle.js', 'js/data/lighthouse.js', 'js/data/geo.js', 'js/modules/islelesson.js', 'js/modules/earthlesson.js', 'js/modules/partslesson.js', 'js/modules/europelesson.js', 'js/modules/hellolesson.js', 'js/modules/colorslesson.js', 'js/modules/animalslesson.js', 'js/modules/pleaselesson.js', 'img/majak/kajuta-vyska.webp', 'img/majak/kajuta.webp', 'img/majak/ochoz-vyska.webp', 'img/majak/ochoz.webp', 'img/majak/papousek-mluvi.webp', 'img/majak/papousek-premysli.webp', 'img/majak/papousek-raduje.webp', 'img/majak/papousek-spi.webp', 'img/majak/papousek-stoji.webp', 'img/majak/skola.webp',
   'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/face.js', 'js/photo/demo.js',
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json', 'audio/zvuky/jidlo.mp3', 'audio/zvuky/piti.mp3', 'audio/zvuky/brcko.mp3',
   'js/art.js', 'js/calm.js', 'js/show.js', 'js/words-num.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/practice.js', 'js/instruments.js', 'js/diploma.js', 'js/gallery.js', 'js/main.js', 'js/overview.js', 'js/sheets.js', 'js/sheet-screen.js', 'js/pdf.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',

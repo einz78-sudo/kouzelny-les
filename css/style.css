@@ -660,9 +660,9 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .fx.houba .fx-grow { transform: scale(calc(1.12 + var(--houba) * .1)); }
 .fx.pirko .fx-lift { transform: translateY(calc(-14% - var(--pirko) * 7%)); }
 .fx.siska .fx-spin { animation: whirl calc(1.7s - var(--siska) * .18s) linear infinite; transform-origin: 50% 50%; }
-.fx.jahoda .fx-tint { filter: hue-rotate(105deg) saturate(1.5) brightness(1.12); }
-.fx.vlocka .fx-tint { filter: hue-rotate(-28deg) saturate(.8) brightness(1.45); animation: shiver .18s linear infinite; }
-.fx.jahoda.vlocka .fx-tint { filter: hue-rotate(60deg) saturate(1) brightness(1.35); }
+.fx.jahoda .fx-tint { filter: brightness(1.7) sepia(.75) hue-rotate(285deg) saturate(2.6); } /* Posypka je černá, proto se nejdřív zesvětlí a pak obarví */
+.fx.vlocka .fx-tint { filter: brightness(1.9) sepia(.6) hue-rotate(160deg) saturate(1.9); animation: shiver .18s linear infinite; }
+.fx.jahoda.vlocka .fx-tint { filter: brightness(1.8) sepia(.7) hue-rotate(215deg) saturate(2.2); }
 .fx.hvezda .fx-lift { filter: drop-shadow(0 0 calc(8px + var(--hvezda) * 4px) #ffe14a) drop-shadow(0 0 12px #fff6b0); }
 .spark { position: absolute; font-style: normal; font-size: 30px; animation: twinkle 1s ease-in-out infinite; }
 @keyframes whirl { to { transform: rotate(360deg); } }

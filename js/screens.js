@@ -310,17 +310,17 @@ export function houseScreen(tab = null, id = homeId) {
   // Pokoj má souřadnice 1000 × 640. Věci se pokládají na nábytek (SURFACES) nebo na zem,
   // obrázky a balónky visí na zdi. Postavičky mají skutečnou velikost vůči nábytku.
   const place = (el, x, y) => { el.style.left = `${x / 10}%`; el.style.top = `${y / 6.4}%`; el.style.zIndex = el.dataset.kind === 'wall' ? 1 : Math.round(y); };
-  function snap(kind, x, y) {
+  function snap(kind, x, y, size) {
     x = Math.min(970, Math.max(30, x));
     if (kind === 'wall') return [x, Math.min(400, Math.max(50, y))];
     if (kind === 'small') {
-      let best = null;
-      for (const [x1, x2, sy] of home.surfaces) {
-        if (x < x1 + 8 || x > x2 - 8) continue;
-        const d = Math.abs(y - sy);
-        if (d < 70 && (!best || d < best[1])) best = [sy, d];
+      let best = null; const half = size * 0.45; // věc stojí na ploše celá, nic nečouhá přes hranu
+      for (const [x1, x2, y1, y2 = y1] of home.surfaces) {
+        const a = x1 + half; const b = x2 - half; const sx = a < b ? Math.min(b, Math.max(a, x)) : (x1 + x2) / 2;
+        const sy = y1 + ((sx - x1) / (x2 - x1)) * (y2 - y1); const d = Math.hypot(sx - x, sy - y);
+        if (Math.abs(sx - x) < 50 && Math.abs(sy - y) < 70 && (!best || d < best[2])) best = [sx, sy, d];
       }
-      if (best) return [x, best[0]];
+      if (best) return best.slice(0, 2);
     }
     return [x, Math.min(floor[1], Math.max(floor[0], y))]; // jinak spadne na zem
   }
@@ -328,6 +328,7 @@ export function houseScreen(tab = null, id = homeId) {
     el.dataset.kind = kind;
     el.style.setProperty('--size', size);
     let [x, y] = s.itemPos2[key] || def;
+    if (kind === 'small') [x, y] = snap(kind, x, y, size); // i dřív uložené věci si stoupnou přesně na nábytek
     place(el, x, y);
     let drag = null; let moved = false; let hit = null; let guest = null; // guest = kde je věc jen na návštěvě (tanec, hostina)
     el.moveTo = (gx, gy) => { guest = [gx, gy]; place(el, gx, gy); };
@@ -349,7 +350,7 @@ export function houseScreen(tab = null, id = homeId) {
       if (moved) {
         if (el.onDrop?.(e)) { drag = null; el.goHome(); return; }
         const [px, py] = toRoom(e);
-        [x, y] = snap(kind, px + drag[2], py + drag[3]);
+        [x, y] = snap(kind, px + drag[2], py + drag[3], size);
         el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 300);
         s.itemPos2[key] = [Math.round(x), Math.round(y)]; save(); sfx.pop();
         el.onMoved?.();
