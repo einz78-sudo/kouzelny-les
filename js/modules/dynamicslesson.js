@@ -5,25 +5,30 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { bar } from '../tones.js';
 import { loudness } from '../music-art.js';
+import { fresh, moreTunes, moreGuesses, moreScenes, moreHills } from '../music-tasks.js';
 import { lesson, sparing, rounds, pic, quiet } from '../musickit.js';
 import { parse, playNotes } from '../notes.js';
 
-const TUNE = parse('0 2 4 2 5 4 2 0:2'); export const VOL = [0.09, 0.32, 0.9]; export const BEAT = [0.72, 0.42, 0.22];
-const WHO = { mys: ['🐭', 'myška', 0, 2], medved: ['🐻', 'medvěd', 2, 0], snek: ['🐌', 'šnek', 0, 0], kun: ['🐴', 'kůň', 2, 2] }; const GUESS = ['medved', 'mys', 'kun', 'snek'];
-const SET = [['🐱', 'Teď ty. Kočka se pomalu plíží a nikdo ji nesmí slyšet. Jak bude znít?', 0, 0], ['🚂', 'Kolem se řítí vlak.', 2, 2], ['🐘', 'Slon si vykračuje a dupe.', 2, 0], ['🐝', 'Maličká včelka spěchá na květinu.', 0, 2]];
+const TUNE1 = parse('0 2 4 2 5 4 2 0:2'); export const VOL = [0.09, 0.32, 0.9]; export const BEAT = [0.72, 0.42, 0.22];
+const WHO = { mys: ['🐭', 'myška', 0, 2], medved: ['🐻', 'medvěd', 2, 0], snek: ['🐌', 'šnek', 0, 0], kun: ['🐴', 'kůň', 2, 2] }; const GUESS1 = ['medved', 'mys', 'kun', 'snek'];
+const SET1 = [['🐱', 'Teď ty. Kočka se pomalu plíží a nikdo ji nesmí slyšet. Jak bude znít?', 0, 0], ['🚂', 'Kolem se řítí vlak.', 2, 2], ['🐘', 'Slon si vykračuje a dupe.', 2, 0], ['🐝', 'Maličká včelka spěchá na květinu.', 0, 2]];
 const up = (l) => l[0] === 0 && l[3] === 2 && l.every((v, i) => !i || v >= l[i - 1]);
-const HILL = [['Teď ty. Průvod je daleko a pomalu jde až k nám. Nastav, jak bude sílit.', up, 'Průvod má začít potichu a u nás být nejhlasitější.'], ['Bouřka odchází. Začni nahlas a postupně zeslabuj.', (l) => up([...l].reverse()), 'Na začátku burácí a na konci už je skoro ticho.'], ['Ozvěna v horách: zavoláš nahlas a ozve se potichu. Dvakrát za sebou.', (l) => l.join() === '2,0,2,0', 'Zavolání je nahlas, ozvěna potichu.']];
+const HILL1 = [
+  { say: 'Teď ty. Průvod je daleko a pomalu jde až k nám. Nastav, jak bude sílit.', ok: up, miss: 'Průvod má začít potichu a u nás být nejhlasitější.', tip: 'První kousek dej na nejslabší a poslední na nejsilnější.' },
+  { say: 'Bouřka odchází. Začni nahlas a postupně zeslabuj.', ok: (l) => up([...l].reverse()), miss: 'Na začátku burácí a na konci už je skoro ticho.', tip: 'První kousek dej na nejsilnější a poslední na nejslabší.' },
+  { say: 'Ozvěna v horách: zavoláš nahlas a ozve se potichu. Dvakrát za sebou.', ok: (l) => l.join() === '2,0,2,0', miss: 'Zavolání je nahlas, ozvěna potichu.', tip: 'Silně, slabě, silně, slabě.' },
+];
 const PHRASE = ['0 2 4', '2 4 5', '4 5 4', '2 1 0:2'].map(parse);
 
 export const dynamicsLesson = () => partsLesson(lesson({
   id: 'sila', names: ['Myška, nebo medvěd?', 'Nastav hudbu', 'Zesiluj a zeslabuj'], state: { guessed: 0, set: 0, shaped: 0 },
   learned: 'Lekce je hotová. V altánu teď můžeš měnit sílu i rychlost.', again: 'Potichu se hudebně řekne piano a nahlas forte.',
 }), (L) => {
-  const { st, room, present, offer } = L; const say = sparing(L); const tune = (v, t, run, on) => playNotes(L, run, TUNE, { beat: BEAT[t], hit: (n, at) => bar(n, at, VOL[v]), on });
+  const { st, room, present, offer } = L; const TUNE = L.me.done.sila ? moreTunes() : TUNE1; const say = sparing(L); const tune = (v, t, run, on) => playNotes(L, run, TUNE, { beat: BEAT[t], hit: (n, at) => bar(n, at, VOL[v]), on });
 
   // ---- 1. Kdo takhle chodí ----
   function guess(again) {
-    const r = rounds(L, 0, 'guessed', GUESS.length); const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout melodii', onclick: () => { if (!L.locked) hear(); } }, h('span', '🎵'));
+    const GUESS = fresh(L, 0, GUESS1, moreGuesses); const r = rounds(L, 0, 'guessed', GUESS.length); const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout melodii', onclick: () => { if (!L.locked) hear(); } }, h('span', '🎵'));
     const cards = Object.entries(WHO).map(([k, [e, name]]) => h('button.mu-card', { 'data-k': k, 'aria-label': name, onclick: () => { if (!L.locked) pick(k); } }, h('span.emoji', e))); const card = (k) => cards.find((c) => c.dataset.k === k);
     async function hear() { const run = ++L.run; ear.classList.add('on'); await quiet(250); if (L.alive(run)) await tune(WHO[GUESS[r.k]][2], WHO[GUESS[r.k]][3], run); ear.classList.remove('on'); }
     async function pick(k) {
@@ -39,7 +44,7 @@ export const dynamicsLesson = () => partsLesson(lesson({
 
   // ---- 2. Nastavení síly a tempa podle obrázku ----
   function control(again) {
-    const r = rounds(L, 1, 'set', SET.length); let v = 1; let t = 1; const pet = h('span.mu-pet'); const track = h('div.mn-road', pet); const place = (i, ms = 0) => { pet.style.transition = `left ${ms}ms linear`; pet.style.left = `${6 + (i / TUNE.length) * 84}%`; };
+    const SET = fresh(L, 1, SET1, moreScenes); const r = rounds(L, 1, 'set', SET.length); let v = 1; let t = 1; const pet = h('span.mu-pet'); const track = h('div.mn-road', pet); const place = (i, ms = 0) => { pet.style.transition = `left ${ms}ms linear`; pet.style.left = `${6 + (i / TUNE.length) * 84}%`; };
     const knob = (label, faces, set) => { const bs = faces.map((f, i) => h('button', { 'aria-label': `${label} ${i + 1}`, onclick: () => { if (L.locked) return; sfx.pop(); set(i); paint(); } }, f)); return Object.assign(h('div.mn-knob', h('b', label), ...bs), { bs }); };
     const force = knob('Síla', [1, 2, 3].map((n) => pic(loudness(n))), (i) => { v = i; }); const tempo = knob('Tempo', ['🐌', '🐴', '🐰'].map((e) => h('span.emoji', e)), (i) => { t = i; }); const paint = () => { force.bs.forEach((b, i) => b.classList.toggle('on', i === v)); tempo.bs.forEach((b, i) => b.classList.toggle('on', i === t)); };
     const go = h('button.btn.green.mu-more', { onclick: () => { if (!L.locked) test(); } }, '▶ Zahrát'); room.replaceChildren(track, h('div.mn-ctrl', force, tempo), go, r.count, L.foot);
@@ -56,11 +61,11 @@ export const dynamicsLesson = () => partsLesson(lesson({
 
   // ---- 3. Čtyři kousky melodie, každý s vlastní silou ----
   function shape(again) {
-    const r = rounds(L, 2, 'shaped', HILL.length); let l = [1, 1, 1, 1]; const cols = l.map((_, i) => h('div.mn-vol', { 'data-i': i }, ...[2, 1, 0].map((n) => h('button', { 'data-n': n, 'aria-label': `Kousek ${i + 1}, síla ${n + 1}`, onclick: () => { if (L.locked) return; l[i] = n; paint(); playNotes(L, ++L.run, PHRASE[i], { beat: 0.3, hit: (q, at) => bar(q, at, VOL[n]), tail: 0 }); } })))); const paint = () => cols.forEach((c, i) => [...c.children].forEach((b) => b.classList.toggle('on', +b.dataset.n <= l[i])));
+    const HILL = fresh(L, 2, HILL1, moreHills); const r = rounds(L, 2, 'shaped', HILL.length); let l = [1, 1, 1, 1]; const cols = l.map((_, i) => h('div.mn-vol', { 'data-i': i }, ...[2, 1, 0].map((n) => h('button', { 'data-n': n, 'aria-label': `Kousek ${i + 1}, síla ${n + 1}`, onclick: () => { if (L.locked) return; l[i] = n; paint(); playNotes(L, ++L.run, PHRASE[i], { beat: 0.3, hit: (q, at) => bar(q, at, VOL[n]), tail: 0 }); } })))); const paint = () => cols.forEach((c, i) => [...c.children].forEach((b) => b.classList.toggle('on', +b.dataset.n <= l[i])));
     const go = h('button.btn.green.mu-more', { onclick: () => { if (!L.locked) test(); } }, '▶ Zahrát celé'); room.replaceChildren(h('div.mn-vols', ...cols), go, r.count, L.foot);
     async function sing(run) { for (const [i, p] of PHRASE.entries()) { cols.forEach((c, k) => c.classList.toggle('now', k === i)); if (!await playNotes(L, run, p, { beat: 0.38, hit: (n, at) => bar(n, at, VOL[l[i]]), tail: 0 })) return false; } cols.forEach((c) => c.classList.remove('now')); await wait(400); return L.alive(run); }
-    async function test() { const run = ++L.run; L.locked = true; if (!await sing(run)) return; if (!HILL[r.k][1](l)) { L.locked = false; return void say(HILL[r.k][2], 'premysli'); } const more = r.won(); await say('To bylo slyšet!', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Mám hotovo'); say('Když hudba postupně sílí, říká se tomu crescendo.', 'postoj'); }
-    const deal = () => { l = [1, 1, 1, 1]; paint(); L.tips(['Víc barevných políček znamená větší sílu.', HILL[r.k][2], ['První kousek dej na nejslabší a poslední na nejsilnější.', 'První kousek dej na nejsilnější a poslední na nejslabší.', 'Silně, slabě, silně, slabě.'][r.k]]); say(HILL[r.k][0], 'postoj'); };
+    async function test() { const run = ++L.run; L.locked = true; if (!await sing(run)) return; if (!HILL[r.k].ok(l)) { L.locked = false; return void say(HILL[r.k].miss, 'premysli'); } const more = r.won(); await say('To bylo slyšet!', 'napad'); await wait(300); if (!L.alive(run)) return; L.locked = false; if (more) return deal(); L.locked = true; offer('Mám hotovo'); say('Když hudba postupně sílí, říká se tomu crescendo.', 'postoj'); }
+    const deal = () => { l = [1, 1, 1, 1]; paint(); L.tips(['Víc barevných políček znamená větší sílu.', HILL[r.k].miss, HILL[r.k].tip]); say(HILL[r.k].say, 'postoj'); };
     if (st.met3 && !again) return deal();
     l = [1, 1, 1, 1]; paint(); present([() => L.say('Tahle melodie má čtyři kousky a každý může být jinak silný.', 'postoj'), () => { l[1] = 2; l[2] = 2; paint(); sfx.pop(); return wait(500); }, () => sing(L.run), () => L.say('Uprostřed to bylo nejsilnější.', 'napad')], () => { st.met3 = 1; save(); deal(); });
   }

@@ -2,7 +2,7 @@
 // Lekce je hotová až po všech částech. Rozdělaná práce se ukládá do academy()[id] a příště se na ni naváže.
 import { h, show } from './ui.js';
 import { save } from './state.js';
-import { speak, sfx, stop } from './speech.js';
+import { speak, sfx, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { ART, wholeWay } from './academy.js';
@@ -16,8 +16,8 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   stop(); const me = school.me(); const step = school.steps.find((t) => t.id === id); const st = me[id] ||= { part: 0, ...state };
   const doll = puppet(school.pose('postoj'), school.name); const text = h('span'); const room = h('div.wc-main'); let last = ''; let now = 0; let cleanUp = () => {};
   const L = { me, st, doll, room, locked: false, run: 0 }; // run = číslo běžícího děje, změnou se zastaví
-  L.say = async (t, pose) => { last = t; text.textContent = t; if (pose) doll.pose(school.pose(pose)); doll.talk(true); const ok = await speak(t, school.who); if (last === t) doll.talk(false); return ok; };
-  L.write = (t, pose) => { stop(); last = t; text.textContent = t; if (pose) doll.pose(school.pose(pose)); doll.talk(false); }; // jen napíše, bez hlasu
+  L.say = async (t, pose) => { last = t; text.textContent = joinParts(t); if (pose) doll.pose(school.pose(pose)); doll.talk(true); const ok = await speak(t, school.who); if (last === t) doll.talk(false); return ok; };
+  L.write = (t, pose) => { stop(); last = t; text.textContent = joinParts(t); if (pose) doll.pose(school.pose(pose)); doll.talk(false); }; // jen napíše, bez hlasu
   // Rada po tahu: text se v bublině ukáže vždy, nahlas zazní jen jednou za čas a nikdy neskočí do rozmluvené věty
   const heard = new Map(); let talking = 0;
   const speakUp = L.say; L.say = async (t, pose) => { talking++; try { return await speakUp(t, pose); } finally { talking--; } };

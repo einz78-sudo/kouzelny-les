@@ -7,13 +7,14 @@ import { partsLesson } from '../parts.js';
 import { bar, now, until } from '../tones.js';
 import { tune } from '../music-art.js';
 import { stone } from '../xylophone.js';
+import { fresh, morePairs, moreRows, moreWays } from '../music-tasks.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
 // Čísla jsou kameny 0 až 7 (C až horní C). Co předvede Hraník, se v úlohách neopakuje.
-const PAIR_SHOW = [2, 7]; const PAIRS = [[0, 3, 6], [1, 4, 6, 3], [0, 1, 4, 5]];
-const ROW_SHOW = [1, 6]; const ROWS = [[0, 4, 7], [1, 3, 5, 7], [0, 2, 3, 4, 6]];
+const PAIR_SHOW = [2, 7]; const PAIRS1 = [[0, 3, 6], [1, 4, 6, 3], [0, 1, 4, 5]];
+const ROW_SHOW = [1, 6]; const ROWS1 = [[0, 4, 7], [1, 3, 5, 7], [0, 2, 3, 4, 6]];
 const WAY_SHOW = [2, 5]; // skok nahoru
-const WAYS = [[[6, 3, 0], [[0, 3, 6]]], [[1, 3, 5], [[5, 3, 1], [3, 3, 3]]], [[4, 4, 4], [[2, 4, 6], [6, 4, 2]]], [[0, 5, 0], [[5, 0, 5], [0, 3, 5]]], [[7, 2, 7], [[2, 7, 2], [7, 4, 2]]], [[0, 2, 4, 1], [[4, 2, 0, 3], [0, 2, 4, 6]]]]; // [melodie, jiné čáry na výběr]
+const WAYS1 = [[[6, 3, 0], [[0, 3, 6]]], [[1, 3, 5], [[5, 3, 1], [3, 3, 3]]], [[4, 4, 4], [[2, 4, 6], [6, 4, 2]]], [[0, 5, 0], [[5, 0, 5], [0, 3, 5]]], [[7, 2, 7], [[2, 7, 2], [7, 4, 2]]], [[0, 2, 4, 1], [[4, 2, 0, 3], [0, 2, 4, 6]]]]; // [melodie, jiné čáry na výběr]
 
 export const pitchLesson = () => partsLesson(lesson({
   id: 'vyska', names: ['Najdi dvojici', 'Postav řadu', 'Kudy jde melodie?'], state: { paired: 0, lined: 0, ways: 0 },
@@ -32,7 +33,7 @@ export const pitchLesson = () => partsLesson(lesson({
 
   // ---- 1. Dvojice stejných tónů ----
   function pairs(again) {
-    let k = done(0) ? 0 : st.paired; const count = tally(PAIRS.length); const top = h('div.mu-pairs'); const bank = h('div.mu-bank.stones', { 'data-spot': 'bank' }); let b = null; let fixed = []; let open = false; room.replaceChildren(top, bank, count, L.foot); count.set(k);
+    const PAIRS = fresh(L, 0, PAIRS1, morePairs); let k = done(0) ? 0 : st.paired; const count = tally(PAIRS.length); const top = h('div.mu-pairs'); const bank = h('div.mu-bank.stones', { 'data-spot': 'bank' }); let b = null; let fixed = []; let open = false; room.replaceChildren(top, bank, count, L.foot); count.set(k);
     function lay(set, loose) { open = false; fixed = set.map((n) => stone(n, true)); const spots = fixed.map((f, i) => h('div.mu-spot', { 'data-spot': i })); top.replaceChildren(...fixed.map((f, i) => h('div.mu-pair', f, spots[i]))); fixed.forEach((f) => { f.onclick = () => { if (!L.locked) f.ring(); }; }); const own = loose.map((n) => stone(n, true)); bank.replaceChildren(...own); b = board(spots, bank, settled); own.forEach(b.add); return { spots, own }; }
     async function settled(on, at) {
       L.hideNext(); const all = Object.keys(on).length === fixed.length; if (open && !all) return; const run = ++L.run;
@@ -50,7 +51,7 @@ export const pitchLesson = () => partsLesson(lesson({
 
   // ---- 2. Řada od nejhlubšího tónu k nejvyššímu ----
   function line(again) {
-    let k = done(1) ? 0 : st.lined; const count = tally(ROWS.length); const row = h('div.mu-row'); const bank = h('div.mu-bank.stones', { 'data-spot': 'bank' }); let b = null; let size = 0; let open = false; const say2 = (p) => say(p, 'postoj');
+    const ROWS = fresh(L, 1, ROWS1, moreRows); let k = done(1) ? 0 : st.lined; const count = tally(ROWS.length); const row = h('div.mu-row'); const bank = h('div.mu-bank.stones', { 'data-spot': 'bank' }); let b = null; let size = 0; let open = false; const say2 = (p) => say(p, 'postoj');
     const listen = h('button.btn.mu-more', { onclick: async () => { if (L.locked) return; const run = ++L.run; const set = Array.from({ length: size }, (_, i) => b.on[i]).filter(Boolean); if (set.length) await chord(set, run, 0.42); } }, '▶ Zahrát řadu');
     room.replaceChildren(row, bank, listen, count, L.foot); count.set(k);
     function lay(set) { open = false; size = set.length; const spots = set.map((_, i) => h('div.mu-spot', { 'data-spot': i })); row.replaceChildren(h('b.mu-end', 'hluboko'), ...spots, h('b.mu-end', 'vysoko')); const own = set.map((n) => stone(n, true)); bank.replaceChildren(...own); b = board(spots, bank, settled); own.forEach(b.add); return { spots, own }; }
@@ -68,7 +69,7 @@ export const pitchLesson = () => partsLesson(lesson({
 
   // ---- 3. Kudy jde melodie: každá čára po ťuknutí zahraje, jak zní, takže ji Bibi porovná sama ----
   function ways(again) {
-    let k = done(2) ? 0 : st.ways; const count = tally(WAYS.length); const bank = h('div.mu-ways'); const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout melodii', onclick: () => { if (!L.locked) hear(); } }, h('span', '🎵')); room.replaceChildren(ear, bank, count, L.foot); count.set(k);
+    const WAYS = fresh(L, 2, WAYS1, moreWays); let k = done(2) ? 0 : st.ways; const count = tally(WAYS.length); const bank = h('div.mu-ways'); const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout melodii', onclick: () => { if (!L.locked) hear(); } }, h('span', '🎵')); room.replaceChildren(ear, bank, count, L.foot); count.set(k);
     const way = (hs) => h('button.mu-way', { 'aria-label': 'Čára melodie' }, pic(tune(hs)));
     async function play(hs, run, el) { const from = now() + 0.1; el?.classList.add('on'); for (const [i, n] of hs.entries()) bar(n, from + i * 0.52); await until(from + hs.length * 0.52 + 0.35); el?.classList.remove('on'); return L.alive(run); }
     async function hear() { const run = ++L.run; L.locked = true; if (!await say('Poslouchej melodii.', 'premysli') || !L.alive(run)) return; await quiet(300); if (!L.alive(run) || !await play(WAYS[k][0], run, ear)) return; L.locked = false; say('Která čára ukazuje, kudy melodie šla?', 'postoj'); }

@@ -15,7 +15,7 @@ export const STEPS = [
   { id: 'shapes', name: 'Kreslení z tvarů', lesson: 1, need: 'mix', fact: 'Malíř Vasilij Kandinskij skládal obrazy z kruhů, čar a trojúhelníků.',
     real: { say: 'Vystřihni z barevných papírů různé tvary a slep z nich obrázek.', have: [['barevne', 'barevné papíry'], ['nuzky', 'nůžky'], ['lepidlo', 'lepidlo'], ['papir', 'papír']], adult: 'S nůžkami ti může pomoct někdo dospělý.' } },
   { id: 'water', name: 'Vodovky', lesson: 1, need: 'mix', fact: 'Albrecht Dürer namaloval vodovými barvami zajíce, na kterém je vidět skoro každý chlup.',
-    real: { say: 'Namaluj na papír velkou mokrou skvrnu a posyp ji špetkou soli. Až uschne, sůl smeť a podívej se, co se stalo.', have: [['vodovky', 'vodovky'], ['stetec', 'štětec'], ['papir', 'papír'], ['sul', 'sůl']] } },
+    real: { say: 'Namaluj na papír velkou mokrou skvrnu a posyp ji špetkou soli. Až papír uschne, sůl smeť a podívej se, co se stalo.', have: [['vodovky', 'vodovky'], ['stetec', 'štětec'], ['papir', 'papír'], ['sul', 'sůl']] } },
   { id: 'faces', name: 'Obličeje a nálady', lesson: 1, need: 'mix', fact: 'Malíř Rembrandt zkoušel různé výrazy před zrcadlem a kreslil podle nich sám sebe.',
     real: { say: 'Posaď se naproti někomu z rodiny a dobře si ho prohlédni. Pak nakresli, jak se zrovna tváří.', have: [['rodina', 'někdo z rodiny'], ['papir', 'papír'], ['tuzka', 'tužka']] } },
   { id: 'print', img: 'razitko', name: 'Otisky', lesson: 1, need: 'mix', fact: 'V jeskyních se našly obrysy dlaní, které tam lidé udělali před desítkami tisíc let.',

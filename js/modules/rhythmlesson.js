@@ -6,12 +6,13 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { drum, now, lag, until } from '../tones.js';
 import { musicPic } from '../music-art.js';
+import { fresh, moreWalks, moreEchoes } from '../music-tasks.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
 // ---- 1. část: koho Bibi doprovází. [zvíře, věta, sekundy na krok]; medvěda předvede Hraník ----
-const BEAR = ['🐻', 'Medvěd', 0.85]; const WALK = [['🐌', 'Šnek se plazí pomalu. Ťukej s ním.', 1.25], ['🐴', 'Kůň kluše. Ťukej s ním.', 0.68], ['🐰', 'Zajíc běží rychle. Ťukej s ním.', 0.5]]; const STEPS = 8; const ENOUGH = 6;
+const BEAR = ['🐻', 'Medvěd', 0.85]; const WALK1 = [['🐌', 'Šnek se plazí pomalu. Ťukej s ním.', 1.25], ['🐴', 'Kůň kluše. Ťukej s ním.', 0.68], ['🐰', 'Zajíc běží rychle. Ťukej s ním.', 0.5]]; const STEPS = 8; const ENOUGH = 6;
 // ---- 2. část: rytmy, 1 = krok, 0.5 = běh ----
-const SHOW = [1, 1, 1]; const ECHO = [[1, 1, 0.5, 0.5], [0.5, 0.5, 1, 1], [1, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 1], [1, 0.5, 0.5, 0.5, 0.5, 1]]; const BEAT = 0.72;
+const SHOW = [1, 1, 1]; const ECHO1 = [[1, 1, 0.5, 0.5], [0.5, 0.5, 1, 1], [1, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 1], [1, 0.5, 0.5, 0.5, 0.5, 1]]; const BEAT = 0.72;
 // ---- 3. část: kartičky, každá trvá jednu dobu ----
 const CARDS = { krok: ['Krok', [0]], beh: ['Běh', [0, 0.5]], pst: ['Ticho', []] };
 
@@ -24,7 +25,7 @@ export const rhythmLesson = () => partsLesson(lesson({
 
   // ---- 1. Tep: zvíře jde po stopách a Bibi ťuká s ním. Stopa se vybarví, když úder padne blízko kroku. ----
   function pulse(again) {
-    let k = done(0) ? 0 : st.walked; const count = tally(WALK.length); let beats = []; let gap = 1; const feet = Array.from({ length: STEPS }, () => h('i.mu-foot', pic(musicPic('krok')))); const pet = h('span.mu-pet'); const track = h('div.mu-track', ...feet, pet);
+    const WALK = fresh(L, 0, WALK1, moreWalks); let k = done(0) ? 0 : st.walked; const count = tally(WALK.length); let beats = []; let gap = 1; const feet = Array.from({ length: STEPS }, () => h('i.mu-foot', pic(musicPic('krok')))); const pet = h('span.mu-pet'); const track = h('div.mu-track', ...feet, pet);
     const drumBtn = skin((t) => { let best = -1; beats.forEach((b, i) => { if (best < 0 || Math.abs(b - t) < Math.abs(beats[best] - t)) best = i; }); if (best >= 0 && Math.abs(beats[best] + lag() - t) < Math.max(0.17, gap * 0.3)) feet[best].classList.add('on'); });
     const stand = (i, ms = 0) => { pet.style.transition = `left ${ms}ms linear`; pet.style.left = `${((i + 0.5) / STEPS) * 100}%`; };
     // Napřed čtyři tiché kroky na místě, aby Bibi tep ucítila, potom osm po stopách.
@@ -50,7 +51,7 @@ export const rhythmLesson = () => partsLesson(lesson({
 
   // ---- 2. Opakování podle sluchu ----
   function echo(again) {
-    let k = done(1) ? 0 : st.echoed; const count = tally(ECHO.length); const his = h('div.mu-beats', { 'aria-label': 'Hraníkův rytmus' }); const hers = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let tries = 0;
+    const ECHO = fresh(L, 1, ECHO1, moreEchoes); let k = done(1) ? 0 : st.echoed; const count = tally(ECHO.length); const his = h('div.mu-beats', { 'aria-label': 'Hraníkův rytmus' }); const hers = h('div.mu-beats.mine', { 'aria-label': 'Tvůj rytmus' }); let taps = []; let timer = 0; let tries = 0;
     const dots = (box, times, total) => box.replaceChildren(...times.map((t) => h('i', { style: `left:${4 + (t / total) * 88}%` }))); const starts = (r) => r.map((_, i) => r.slice(0, i).reduce((a, b) => a + b, 0));
     const drumBtn = skin((t) => { clearTimeout(timer); if (taps.length >= ECHO[k].length) taps = []; taps.push(t); const len = ECHO[k].reduce((a, b) => a + b, 0) * BEAT; dots(hers, taps.map((q) => Math.min(len * 1.05, q - taps[0])), len); if (taps.length === ECHO[k].length) { L.run++; timer = setTimeout(judge, 550); } else timer = setTimeout(() => { if (room.isConnected && !L.locked) { say('Těch úderů bylo víc. Poslechni si je ještě jednou.', 'premysli'); taps = []; } }, 3200); });
     async function beat(r, run, see) { const from = now() + 0.15; const at = starts(r); if (see) dots(his, at, r.reduce((a, b) => a + b, 0)); for (const t of at) drum(from + t * BEAT); for (const [i, t] of at.entries()) { await until(from + t * BEAT + lag()); if (!L.alive(run)) return false; drumBtn.flash(); if (see) his.children[i]?.classList.add('on'); } await wait(BEAT * 1000 * 0.9); return L.alive(run); }

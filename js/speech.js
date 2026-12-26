@@ -15,7 +15,7 @@ const VOICE_STYLE = {
   kumula: { pitch: 0.95, rate: 0.95 },
   muchomurka: { pitch: 1.25, rate: 0.95 }, // hlas Pipinka, iPad čte jen to, co nemá nahrávku
   claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, hlas Nikol
-  hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu, nahrává se hlas Adam
+  hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, hlas Adam
   snek: { pitch: 0.9, rate: 0.88 }, // průvodce zahradou mluví pomalu, zatím hlas iPadu
   sova: { pitch: 1.18, rate: 0.92 }, // průvodkyně hvězdárnou, zatím hlas iPadu
   papousek: { pitch: 1.3, rate: 0.97 }, // průvodce majákem, zatím hlas iPadu

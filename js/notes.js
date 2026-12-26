@@ -37,19 +37,20 @@ export const beats = wide;
 const Y = (n) => 96 - (n - 2) * 7;
 const CLEF = `<path d="M27 118Q19 121 18 113Q20 106 26 110M27 118Q34 116 32 104L25 40Q22 24 32 18Q40 26 32 40L16 60Q4 76 14 90Q26 100 38 90Q44 76 32 72Q20 72 20 82" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 const LEFT = 52;
-// list = [[tón, délka, {color, dim}]…], step = šířka jednoho sloupce, bars = kolik dob má takt (kreslí taktové čáry)
-export function staff({ list = [], cols = list.length, step = 40, color = false, bars = 0, on = -1, clef = true } = {}) {
-  const left = clef ? LEFT : 14; const w = left + cols * step + 10; const X = (i) => left + (i + 0.5) * step; let out = ''; let t = 0;
+// list = [[tón, délka, {color, dim}]…], step = šířka jednoho sloupce, bars = kolik dob má takt (kreslí taktové čáry), words = slabiky pod notami
+export function staff({ list = [], cols = list.length, step = 40, color = false, bars = 0, up = 0, on = -1, clef = true, words = null } = {}) {
+  const left = clef ? LEFT : 14; const w = left + cols * step + 10; const X = (i) => left + (i + 0.5) * step; let out = ''; let t = up ? bars - up : 0; // up = kolik dob má předtaktí
   for (let i = 0; i < list.length; i++) {
     const it = list[i]; if (!it) continue; const [n, d] = it; const x = X(i); const c = color || it[2]?.color ? COLORS[n] : INK;
     if (i === on) out += `<rect x="${x - step / 2 + 2}" y="14" width="${step - 4}" height="108" rx="10" fill="#ffd84d" opacity=".5"/>`;
     if (n === null) out += rest(x, 68); else {
       if (n === 0) out += `<path d="M${x - 17} 110H${x + 17}" stroke="${INK}" stroke-width="2.4"/>`;
-      const nx = list[i + 1]; if (d === 0.5 && nx && nx[1] === 0.5 && !it.beamed) { const top = Math.min(Y(n), Y(nx[0])) - 40; nx.beamed = top; out += sign(x, Y(n), d, c, { top }) + beam(x + 8, X(i + 1) + 10, top + 3); } else { out += sign(x, Y(n), d, c, { top: it.beamed }); delete it.beamed; }
+      const nx = list[i + 1]; if (d === 0.5 && nx && nx[1] === 0.5 && !it.beamed) { const top = Math.min(Y(n), Y(nx[0])) - 40; nx.beamed = top; out += sign(x, Y(n), d, c, { top }) + beam(x + 8, X(i + 1) + 10, top + 3); } else { out += sign(x, Y(n), d, c, { top: it.beamed }); if (d === 0.5 && !it.beamed) out += `<path d="M${x + 9} ${Y(n) - 46}q2 13 11 18q6 6 1 15" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`; delete it.beamed; }
     }
     t += d; if (bars && t % bars === 0 && i < list.length - 1) out += `<path d="M${x + step / 2} 40V96" stroke="${INK}" stroke-width="2.4"/>`;
   }
-  return `<svg viewBox="0 0 ${w} 130">${[40, 54, 68, 82, 96].map((y) => `<path d="M6 ${y}H${w - 6}" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}${clef ? CLEF : ''}${bars ? `<path d="M${w - 6} 40V96" stroke="${INK}" stroke-width="5"/>` : ''}${out}</svg>`;
+  if (words) words.forEach((s, i) => { out += `<text x="${X(i)}" y="147" text-anchor="middle" font-size="17" font-weight="800" fill="${i === on ? '#c2410c' : INK}">${s}</text>`; });
+  return `<svg viewBox="0 0 ${w} ${words ? 156 : 130}">${[40, 54, 68, 82, 96].map((y) => `<path d="M6 ${y}H${w - 6}" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}${clef ? CLEF : ''}${bars ? `<path d="M${w - 6} 40V96" stroke="${INK}" stroke-width="5"/>` : ''}${out}</svg>`;
 }
 
 // Osnova, na kterou Bibi píše prstem: každý sloupec drží jednu notu, při posouvání nahoru a dolů zní.
@@ -78,18 +79,18 @@ export function keys(L, { which = [0, 1, 2, 3, 4, 5, 6, 7], letters = false, hit
 }
 
 // ---- Přehrávání: on(pořadí) při každém tónu, hit = čím hrát. Vrátí false, když ho něco přerušilo. ----
-export async function playNotes(L, run, list, { beat = 0.5, on = () => {}, hit = (n, t) => bar(n, t), tail = 0.5 } = {}) {
+export async function playNotes(L, run, list, { beat = 0.5, on = () => {}, hit = (n, t) => bar(n, t), each, tail = 0.5 } = {}) { // each se volá i u pomlky, třeba kvůli doprovodu
   let t = now() + 0.12;
-  for (const [i, [n, d]] of list.entries()) { if (n !== null) hit(n, t, d * beat, i); await until(t); if (!L.alive(run)) return false; on(i, n); t += d * beat; }
+  for (const [i, [n, d]] of list.entries()) { if (n !== null) hit(n, t, d * beat, i); each?.(n, t, d); await until(t); if (!L.alive(run)) return false; on(i, n); t += d * beat; }
   await until(t + tail); if (!L.alive(run)) return false; on(-1, null); return true;
 }
 
 // Hraní podle not nebo písmen: čeká na správný kámen, jiný jen zazní. Po třech omylech správný kámen zasvítí.
 export function follower(kb, mark, help = () => {}) {
-  let list = []; let i = 0; let miss = 0; let done = null;
+  let list = []; let i = 0; let miss = 0; let done = null; const skip = (k) => { while (k < list.length && list[k] === null) k++; return k; }; // pomlka se nehraje
   return {
-    start(l, fn) { list = l; i = 0; miss = 0; done = fn; kb.glow(null); mark(0); }, stop() { done = null; kb.glow(null); }, get next() { return list[i]; },
-    hit(n) { if (!done) return; if (n === list[i]) { miss = 0; kb.glow(null); mark(++i); if (i === list.length) { const f = done; done = null; f(); } } else if (++miss >= 3) { kb.glow(list[i]); help(list[i]); } },
+    start(l, fn) { list = l; i = skip(0); miss = 0; done = fn; kb.glow(null); mark(i); }, stop() { done = null; kb.glow(null); }, get next() { return list[i]; },
+    hit(n) { if (!done) return; if (n === list[i]) { miss = 0; kb.glow(null); i = skip(i + 1); mark(i); if (i === list.length) { const f = done; done = null; f(); } } else if (++miss >= 3) { kb.glow(list[i]); help(list[i]); } },
   };
 }
 // Kámen o výšce k půltónů: ty mezi barevnými kameny nemají barvu. Délka odpovídá výšce.
