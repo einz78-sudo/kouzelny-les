@@ -11,6 +11,7 @@ import { coin, korun, total } from './coins.js';
 import { track, btn, kc, big } from './harbour-kit.js';
 import { jar } from './modules/jarslesson.js';
 import { panel, shopPanel, MENU } from './harbour-play.js';
+import { bankPanel, saved } from './harbour-bank.js';
 
 export const RECIPES = [['🍞', ['🌾', '💧']], ['🍰', ['🥚', '🥛', '🍓']], ['🍕', ['🌾', '🧀', '🍅']]];
 const COST = { '🌾': 1, '💧': 1, '🥚': 1, '🥛': 2, '🍓': 1, '🧀': 2, '🍅': 1 }; const NAME = { '🌾': 'mouka', '🍅': 'rajče' }; const PIECES = 3; // z jednoho pečení
@@ -48,7 +49,7 @@ export function jarsPanel(screen, go) {
     const line = ADVICE[tip++ % ADVICE.length]; P.said = line; P.tell(line);
   });
   function draw() { purse.replaceChildren(...me.purse.map((v) => make(v))); purse.classList.toggle('empty', !me.purse.length); els.forEach((e, i) => { e.querySelector('.hb-in').replaceChildren(...me.jars[i].map((v) => make(v, i))); sums[i].textContent = kc(total(me.jars[i])); }); split.hidden = !me.purse.some((v) => v > 1); pig.hidden = !!me.purse.length || !total(me.pig); gift.classList.toggle('ready', total(me.jars[2]) >= GIFT); }
-  P.el.append(h('div.hb-jars', ...cols), P.line, purse, h('div.hb-btns', advise, split, pig)); draw();
+  P.el.append(h('div.hb-jars', ...cols), P.line, purse, h('div.hb-btns', advise, split, go.bank ? btn('Banka', leave(() => bankPanel(screen, go))) : null, pig)); draw();
   P.tell(me.purse.length ? 'Rozděl mince do sklenic. Když si nejsi jistá, ťukni na Poradit.' : total(me.pig) ? 'V prasátku čekají mince. Vysyp ho a pak je tu rozdělíš.' : me.jars.flat().length ? 'Pod každou sklenicí je tlačítko, na co její mince použít.' : 'Sklenice čekají na mince. Něco prodej a pak se vrať.');
 }
 
@@ -92,6 +93,7 @@ export function nextStep(has) {
   const me = stores(); const t = me.jars.map(total); const shelf = Object.values(me.shelf); const goal = SHOPS.find((q) => !me.owned[q.id]); if (!has('sklenice')) return null;
   if (me.purse.length) return ['V peněžence máš mince. Rozděl je do sklenic.', 'sklenice'];
   if (goal && t[1] >= goal.price) return ['Máš našetřeno na nový podnik! Podívej se do Podniků.', 'podniky'];
+  if (me.bank && goal && t[1] + saved(me) >= goal.price) return ['S mincemi z banky máš dost na nový podnik. Vyber je u sklenic.', 'sklenice'];
   if (total(me.pig) + total(me.out || []) >= 10) return ['V prasátku to pěkně cinká. Vysyp ho a spočítej, kolik v něm je.', 'prasatko'];
   if (has('dilna')) { if (Object.entries(me.baked).some(([g, n]) => n && !shelf.includes(g))) return ['V bedně je něco z pece. Dej to na polici a prodej.', 'stanek'];
     if (!Object.values(me.baked).some(Boolean)) { if (RECIPES.some((r) => r[1].every((g) => me.pantry[g]))) return ['Suroviny máš. Co kdybys něco upekla?', 'dilna']; if (t[0] >= 2) return ['Za mince ze sklenice Utratit můžeš nakoupit suroviny do pece.', 'sklenice']; } }

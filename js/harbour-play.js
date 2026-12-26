@@ -44,7 +44,7 @@ export function shopPanel(screen, goods, cafe, how = {}) {
     const slip = h('div.hb-slip', ...want.map((g) => h('div', { 'data-g': g }, h('i'), GOODS[g][0]))); const got = new Set(); const counter = h('div.hb-counter');
     const shelf = h('div.hb-wares.small', ...goods.map((g) => ware(g, priceOf(g), (el) => { if (P.locked || got.has(g)) return; sfx.pop(); if (!want.includes(g)) return P.write(`Na lístku není ${GOODS[g][0]}. Přečti si ho ještě jednou.`); got.add(g); el.classList.add('taken'); slip.querySelector(`[data-g="${g}"]`).classList.add('on'); if (got.size === want.length) pay(); }))); counter.append(shelf);
     box.replaceChildren(h('div.hb-client', doll.el, slip), counter); P.tell(cafe ? 'Máš hosta. Přečti lístek a připrav, co si dá.' : 'Přišel zákazník. Přečti lístek a podej mu zboží.');
-    const bye = () => { P.locked = true; doll.react(); sfx.ok(); clink(2); if (!how.swap) earn(price); if (how.sold) goods = how.sold(want); P.tell('Děkuju, to se povedlo!'); counter.replaceChildren(btn(cafe ? 'Další host ➜' : 'Další zákazník ➜', () => { sfx.tap(); come(); }, '.green')); };
+    const bye = () => { P.locked = true; doll.react(); sfx.ok(); clink(2); if (!how.swap) earn(price); const mine = harbour(); mine.sales = (mine.sales || 0) + 1; save(); if (how.sold) goods = how.sold(want); P.tell('Děkuju, to se povedlo!'); counter.replaceChildren(btn(cafe ? 'Další host ➜' : 'Další zákazník ➜', () => { sfx.tap(); come(); }, '.green')); };
     // Výměna: zákazník nabídne dvě věci, Bibi si jednu vybere a ta zůstane na polici
     function swap() {
       const two = STOCK.filter((g) => !goods.includes(g)).sort(() => Math.random() - 0.5).slice(0, 2);

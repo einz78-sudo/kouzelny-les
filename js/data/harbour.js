@@ -12,6 +12,8 @@ export const STEPS = [
   { id: 'sklenice', name: 'Tři sklenice', lesson: 1, need: 'seznam', opens: 'sklenice', fact: 'Pokladničky bývaly z hlíny. Aby se člověk dostal k penězům, musel je rozbít.' },
   { id: 'odkud', name: 'Odkud jsou peníze', lesson: 1, need: 'sklenice', opens: 'dilna', fact: 'Pekaři vstávají v noci, aby byl chleba ráno čerstvý.' },
   { id: 'obchudek', name: 'Můj obchůdek', lesson: 1, need: 'odkud', opens: 'kavarna', fact: 'Tomu, co obchodu zbude po zaplacení všech výdajů, se říká zisk.' },
+  { id: 'pujcka', name: 'Půjčit a vrátit', lesson: 1, need: 'obchudek', opens: 'sesit', fact: 'V knihovně si můžeš půjčit knihu domů. Knihovna si zapíše, kdo ji má a kdy ji vrátí.' },
+  { id: 'banka', name: 'Banka hlídá mince', lesson: 1, need: 'pujcka', opens: 'banka', fact: 'Banka nenechává mince jen ležet, půjčuje je dál. Za to, že jí je svěříš, ti kousek přidá.' },
 ];
 // Zboží v přístavu: znak (obrázek je v js/words/) → jméno a čtvrtý pád
 export const GOODS = {
