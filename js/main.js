@@ -18,6 +18,7 @@ import { shapesLesson } from './modules/shapeslesson.js';
 import { faceLesson } from './modules/facelesson.js';
 import { mirrorLesson } from './modules/mirrorlesson.js';
 import { printLesson } from './modules/printlesson.js';
+import { challengesScreen, challengeScreen, challengeDone } from './challenges.js';
 import { sketchbook, sketchScreen } from './sketchbook.js';
 import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
@@ -40,6 +41,7 @@ nav.photo = () => { inParent = false; photoScreen(); };
 nav.gallery = (fresh, news) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null, news); };
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
 nav.academy = (paper) => { inParent = false; academyScreen(undefined, paper === true); };
+nav.challenges = () => { inParent = false; challengesScreen(); }; nav.challenge = (id) => { away = true; inParent = false; challengeScreen(id); }; nav.challengeDone = (id, pic) => { inParent = false; challengeDone(id, pic); };
 nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, back) => { inParent = false; sketchScreen(id, back); };
 nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, print: printLesson, mirror: mirrorLesson, water: waterLesson }[id] || mixLesson)(id); };
 // Hudební altán je jako galerie: volné hraní bez limitu a vedle něj akademie.

@@ -7,7 +7,7 @@ import { planOn, playState, sand, secondsLeft, spend } from '../plan.js';
 import { glassSvg } from '../plan-art.js';
 import { AREAS } from '../data/curriculum.js';
 import { PETS } from '../data/pets.js';
-import { areaOpen, isUnlocked } from '../progress.js';
+import { areaOpen, nextNode } from '../progress.js';
 import { speak, note, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
 import { pic } from '../pics.js';
@@ -30,7 +30,7 @@ export function letterDone() { rest = over = 0; sent = yawned = false; choice = 
 // Dva další úkoly, každý z jiného předmětu. Přednost má to, co dítě nedělalo nejdéle.
 export function invitations() {
   const s = S(); const last = (a) => Math.max(0, ...a.nodes.map((n) => s.nodes[n.id]?.firstAt || 0));
-  const list = Object.values(AREAS).filter((a) => areaOpen(a.id)).map((a) => ({ area: a, node: a.nodes.find((n, k) => !s.nodes[n.id]?.stars && isUnlocked(a, k)), at: last(a) }));
+  const list = Object.values(AREAS).filter((a) => areaOpen(a.id)).map((a) => ({ area: a, node: nextNode(a), at: last(a) }));
   // Všechno hotovo: pozvat k opakování toho, co se hrálo nejméně.
   const open = list.some((x) => x.node) ? list.filter((x) => x.node) : list.map((x) => ({ ...x, node: [...x.area.nodes].sort((p, q) => (s.nodes[p.id]?.plays || 0) - (s.nodes[q.id]?.plays || 0))[0] }));
   const out = [];
@@ -42,7 +42,7 @@ export function invitations() {
 
 // Další úkol daného předmětu.
 export function nextOf(kind) {
-  const s = S(); const list = Object.values(AREAS).filter((a) => a.kind === kind && areaOpen(a.id)).map((a) => ({ area: a, node: a.nodes.find((n, k) => !s.nodes[n.id]?.stars && isUnlocked(a, k)) }));
+  const s = S(); const list = Object.values(AREAS).filter((a) => a.kind === kind && areaOpen(a.id)).map((a) => ({ area: a, node: nextNode(a) }));
   const x = list.find((q) => q.node); if (x) return x;
   const area = list[0].area; return { area, node: [...area.nodes].sort((p, q) => (s.nodes[p.id]?.plays || 0) - (s.nodes[q.id]?.plays || 0))[0] };
 }
