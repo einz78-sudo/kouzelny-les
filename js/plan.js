@@ -1,6 +1,7 @@
-// Výprava po ostrově: dítě si na mapě vybere tři zastávky a jejich pořadí, jedna z nich je Kouzelný les. Zastávku splní jedna lekce (v lese jeden úkol), v jakémkoli pořadí.
+// Výprava po ostrově: dítě si na mapě vybere zastávky a jejich pořadí, jedna z nich je Kouzelný les. Zastávku splní jedna lekce (v lese jeden úkol), v jakémkoli pořadí.
 // Domeček a Palouček zastávka není: otevřou se po první splněné a čas na hraní si dítě zvolí předem.
 import { S, save, today } from './state.js';
+import { guideReady } from './guides.js';
 
 export const CARDS = {
   map: { name: 'Kouzelný les' }, gallery: { name: 'Galerie' }, gazebo: { name: 'Altán' }, garden: { name: 'Zahrada' }, harbour: { name: 'Přístav' }, observatory: { name: 'Hvězdárna' }, lighthouse: { name: 'Maják' },
@@ -9,7 +10,9 @@ export const CARDS = {
 };
 const IN_FOREST = ['reading', 'writing', 'math', 'practice'];
 export const TIMES = [5, 10, 15]; // minuty hraní na výběr
-const STOPS = 3; const LOG = 14; // kolik minulých plánů se pamatuje
+const SPOTS = ['map', 'gallery', 'gazebo', 'garden', 'harbour', 'observatory', 'lighthouse'];
+// Zastávky jsou tři. Dokud jsou otevřená jen tři místa, stačí dvě, jinak by nebylo z čeho vybírat a každý den by vypadal stejně.
+const stops = () => (SPOTS.filter(guideReady).length > 3 ? 3 : 2); const LOG = 14; // kolik minulých plánů se pamatuje
 
 export const planOn = () => S().settings.plan !== false;
 const weekend = (date) => { const [y, m, d] = date.split('-').map(Number); return [0, 6].includes(new Date(y, m - 1, d).getDay()); };
@@ -17,10 +20,14 @@ const weekend = (date) => { const [y, m, d] = date.split('-').map(Number); retur
 // Dnešní výprava. Nový den začíná čistou mapou; co se včera nestihlo, nikam nemizí, lekce i otázky čekají na svém místě.
 export function plan() {
   const s = S(); const last = s.plan;
-  if (last?.v === 2 && last.date === today()) return last;
+  if (last?.v === 2 && last.date === today()) {
+    // Místo, které se mezitím schovalo do mlhy, z výpravy zmizí a dítě si vybere jiné.
+    const gone = (c) => !c.did && !guideReady(c.k); if (last.todo.some(gone)) { last.todo = last.todo.filter((c) => !gone(c)); last.size = Math.max(last.todo.length, Math.min(last.size, stops())); if (last.todo.length < last.size || !last.todo.length) last.started = false; save(); }
+    return last;
+  }
   if (s.playLeft != null) { s.bonus = Math.min(30, Math.round(s.playLeft / 60)); s.playLeft = null; } // minuty ze starého „hraní za úkoly“ se nabídnou jednou navíc
   if (last?.begun) s.planLog = [...(s.planLog || []), logged(last)].slice(-LOG);
-  s.plan = { v: 2, date: today(), todo: [], size: STOPS, from: 0, round: 0, started: false, begun: false, fun: null, play: null }; save(); return s.plan;
+  s.plan = { v: 2, date: today(), todo: [], size: stops(), from: 0, round: 0, started: false, begun: false, fun: null, play: null }; save(); return s.plan;
 }
 // Zápis pro rodičovský koutek. Umí i plány uložené starší verzí (hotové kartičky měla zvlášť v done).
 export function logged(p) { const all = [...(p.done || []).map((c) => ({ ...c, did: true })), ...p.todo.filter(Boolean)]; return { date: p.date, done: all.filter((c) => c.did).map((c) => c.k), left: all.filter((c) => !c.did).map((c) => c.k), fun: p.fun }; }
@@ -54,9 +61,9 @@ export function workDone(kind, at) {
   const s = S(); (s.visited ||= {})[k] = Date.now(); const c = plan().todo.find((x) => x.k === k && !x.did); if (!c || !plan().begun) { save(); return null; }
   c.did = true; c.at = at; save(); return c;
 }
-// Kdo se dnes ptá: nejvýš dva kamarádi, u kterých Bibi dlouho nebyla (nebo ještě vůbec). Kde bývá často, tam ji nikdo volat nemusí.
-// Když nikde dlouho nechybí, zeptá se jen ten, u koho nebyla nejdéle. Výběr se přes den nemění, po návštěvě otázka zmizí.
-const LONG = 3; const CALLERS = 2; // po kolika dnech je to dlouho a kolik kamarádů se ptá naráz
+// Kdo se dnes ptá: nejvýš dva kamarádi (u tří otevřených míst jeden), u kterých Bibi dlouho nebyla (nebo ještě vůbec). Kde bývá často, tam ji nikdo volat nemusí.
+// Když nikde dlouho nechybí, jednou za tři dny se zeptá ten, u koho nebyla nejdéle, a jinak nikdo. Výběr se přes den nemění, po návštěvě otázka zmizí.
+const LONG = 3; // po kolika dnech je to dlouho
 const daysSince = (t) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
 export function askers(places) {
   if (!planOn()) return [];
@@ -65,7 +72,7 @@ export function askers(places) {
   const seen = s.visited; const turn = p.date.split('-').reduce((n, x) => n * 31 + Number(x), p.round); // kde ještě nebyla vůbec, tam se den po dni střídají
   if (!p.ask) {
     const list = places.map((k, i) => ({ k, t: seen[k] || 0, i: (i + turn) % places.length })).filter((c) => !c.t || daysSince(c.t) > 0).sort((a, b) => a.t - b.t || a.i - b.i);
-    const long = list.filter((c) => !c.t || daysSince(c.t) >= LONG); p.ask = (long.length ? long.slice(0, CALLERS) : list.slice(0, 1)).map((c) => c.k); save();
+    const long = list.filter((c) => !c.t || daysSince(c.t) >= LONG); p.ask = (long.length ? long.slice(0, places.length > 3 ? 2 : 1) : Math.round(Date.parse(p.date) / 864e5) % 3 ? [] : list.filter((c) => daysSince(c.t) > 1).slice(0, 1)).map((c) => c.k); save();
   }
   return p.ask.filter((k) => places.includes(k) && !(seen[k] && daysSince(seen[k]) === 0));
 }

@@ -33,9 +33,9 @@ const [MW, MH] = MAP.size; let PLACES = [];
 const board = (x, y, t, sub) => `<g class="wm-sign"><rect x="${x - 160}" y="${y - 38}" width="320" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
 const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y}" r="36" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y + 16}" font-size="46" font-weight="900">?</text></g>`;
 
-// Kdo Bibi dlouho neviděl, má u hlavy bublinu s otazníkem.
+// Kdo Bibi dlouho neviděl, má u hlavy bublinu, že by se rád na něco zeptal. Otazník mají místa v mlze.
 const calling = () => askers(PLACES.filter((s) => s.go).map((s) => s.id));
-const wonder = ([, x, y, ht]) => `<g class="wm-wonder" transform="translate(${x + 40} ${y - ht - 14})"><path d="M-16 20L-30 46L8 27Z" fill="#fff" stroke="${PLUM}" stroke-width="4" stroke-linejoin="round"/><circle r="29" fill="#fff" stroke="${PLUM}" stroke-width="4"/><path d="M-14 17L-25 38L4 23Z" fill="#fff"/><text y="14" font-size="40" font-weight="900">?</text></g>`;
+const wonder = ([, x, y, ht]) => `<g class="wm-wonder" transform="translate(${x + 40} ${y - ht - 14})"><path d="M-16 20L-30 46L8 27Z" fill="#fff" stroke="${PLUM}" stroke-width="4" stroke-linejoin="round"/><circle r="29" fill="#fff" stroke="${PLUM}" stroke-width="4"/><path d="M-14 17L-25 38L4 23Z" fill="#fff"/>${[-13, 0, 13].map((d) => `<circle class="dot" cx="${d}" r="5"/>`).join('')}</g>`;
 
 // Cedule, tabule s plánem a plochy na ťuknutí. Všechno ostatní jsou prvky pod nimi.
 function signs() {

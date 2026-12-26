@@ -9,7 +9,7 @@ import { ROADS } from './island.js';
 
 const PLUM = '#5b3a52';
 const SAY = {
-  hello: 'Kam se dnes vydáme? Vyber si tři zastávky.', two: 'Kam půjdeme potom?', one: 'Ještě jedna zastávka.', another: 'Vyber si ještě jednu zastávku.',
+  hello: 'Kam se dnes vydáme? Vyber si tři zastávky.', hello2: 'Kam se dnes vydáme? Vyber si dvě zastávky.', two: 'Kam půjdeme potom?', one: 'Ještě jedna zastávka.', another: 'Vyber si ještě jednu zastávku.',
   forest: 'Jedna zastávka má být v Kouzelném lese. Kterou za ni vyměníš?', ready: 'Výprava je připravená!', weekend: 'Je víkend, můžeš si ještě jednu zastávku přidat.', full: 'Nejdřív jednu zastávku vyndej.',
   next: 'Teď nás čeká', play: 'A taky si můžeme jít hrát.', fun: 'Celá výprava je hotová! Co tě dnes nejvíc bavilo?', end: 'To byl krásný den na ostrově!',
 };
@@ -37,9 +37,9 @@ export function tripBar({ ids, redraw, open }) {
   function words() {
     const p = plan(); const now = nextCard();
     if (needsForest()) return SAY.forest;
-    if (picking()) return missing() ? (p.round ? SAY.another : [SAY.hello, SAY.two, SAY.one][p.todo.length] || SAY.one) : canAddMore() ? [SAY.ready, SAY.weekend] : SAY.ready;
+    if (picking()) return missing() ? (p.round ? SAY.another : !p.todo.length ? (p.size < 3 ? SAY.hello2 : SAY.hello) : missing() > 1 ? SAY.two : SAY.one) : canAddMore() ? [SAY.ready, SAY.weekend] : SAY.ready;
     if (finished()) return p.fun ? SAY.end : SAY.fun;
-    return [SAY.next, `${CARDS[now.k].name}.`, ...(playState('house') === 'time' ? [SAY.play] : [])];
+    return [`${SAY.next} ${CARDS[now.k].name}.`, ...(playState('house') === 'time' ? [SAY.play] : [])];
   }
   function draw(loud = true) {
     const p = plan(); const now = nextCard(); const end = finished(); const b = []; const run = playing();

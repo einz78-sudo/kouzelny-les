@@ -30,6 +30,7 @@ import { gardenScreen, gardenAcademy } from './garden.js';
 import { GARDEN_LESSONS } from './modules/gardenlessons.js';
 import { skyScreen, skyAcademy } from './sky.js';
 import { LESSONS as SKY_LESSONS } from './modules/skylessons.js';
+import { guideReady } from './guides.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -65,6 +66,9 @@ const tower = (f) => import('./lighthouse.js').then((m) => { inParent = false; f
 nav.lighthouse = () => { away = true; tower((m) => m.lighthouseScreen()); };
 nav.lightSchool = (paper) => tower((m) => m.lightSchool(paper));
 nav.lightLesson = (id) => tower((m) => m.LESSONS[id]());
+// Místo v mlze se neotevře žádnou cestou, vždycky se zůstane na ostrově.
+for (const [place, ways] of Object.entries({ harbour: ['harbour', 'harbourSchool', 'harbourLesson'], garden: ['garden', 'gardenAcademy', 'gardenLesson'], observatory: ['sky', 'skyAcademy', 'skyLesson'], lighthouse: ['lighthouse', 'lightSchool', 'lightLesson'] }))
+  for (const w of ways) { const open = nav[w]; nav[w] = (...a) => (guideReady(place) ? open(...a) : nav.world()); }
 // Po návratu z úkolu nebo z hraní mapa jednou připomene, že je zastávka v lese hotová.
 let away = false;
 nav.map = (ch, hint) => {

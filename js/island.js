@@ -26,8 +26,9 @@ export const ROADS = {
 };
 export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
 
-// Jak vypadá místo v mlze, dokud nemá svoji postavičku (js/guides.js)
+// Jak vypadá místo, které je celé v mlze (seznam je v js/guides.js)
 const MIST = {
+  harbour: { sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   observatory: { sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
   lighthouse: { sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
   garden: { sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },

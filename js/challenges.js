@@ -27,7 +27,11 @@ export async function challengesScreen() {
     return h('button.vz-card', { onclick: () => leave(() => nav.challenge(c.id)) }, h('span.vz-tools', ...c.need.map((t) => h('img', { src: `img/technika/${t === 'print' ? 'razitko' : t}.webp`, alt: '', draggable: 'false' }))),
       h('b', c.name), h('span.vz-pic', pic ? h('img', { src: urls[urls.length - 1], alt: 'Tvůj obrázek', draggable: 'false' }) : null));
   };
-  const girl = talker('postoj'); show(h('div.screen.sk.vz', top(() => leave(() => nav.gallery()), 'Výzvy'), h('div.vz-cards', ...openChallenges().map(card)), girl.el));
+  // Nejvýš tři kartičky najednou, napřed ty, které Bibi ještě nemalovala; ostatní se vytáhnou tlačítkem.
+  const mine = (c) => pics.some((p) => p.challenge === c.id); const all = openChallenges(); const deck = [...all.filter((c) => !mine(c)), ...all.filter(mine)].map(card); const cards = h('div.vz-cards'); let at = 0;
+  const deal = () => { cards.replaceChildren(...deck.slice(at, at + 3)); cards.scrollTop = 0; at = at + 3 < deck.length ? at + 3 : 0; }; deal();
+  const bar = top(() => leave(() => nav.gallery()), 'Výzvy'); if (deck.length > 3) bar.append(h('button.btn.vz-more', { onclick: () => { sfx.tap(); deal(); } }, 'Jiné kartičky'));
+  const girl = talker('postoj'); show(h('div.screen.sk.vz', bar, cards, girl.el));
   girl.say('Každá kartička spojuje dvě věci, které už znáš. Kterou si vybereš?');
 }
 
