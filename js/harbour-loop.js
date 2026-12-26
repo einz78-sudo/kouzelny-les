@@ -38,7 +38,7 @@ const SNACK = { id: 'svacina', name: 'Svačina', who: 'pro Claudii', price: 5, g
 export const giftPic = (id) => `img/pristav/dar-${id}.webp`;
 // Co přibude každý den. Vrací věty pro Claudii, prázdné pole = dnes už bylo nebo není z čeho.
 const BRINGS = { jablon: () => { const me = harbour(); me.stock['🍎'] = (me.stock['🍎'] || 0) + 3; return 'Na jabloňce dozrála tři jablka.'; }, lodka: () => { const me = harbour(); me.stock['🐟'] = (me.stock['🐟'] || 0) + 2; return 'Rybář přivezl dvě ryby.'; },
-  vozik: () => { const me = harbour(); const l = [...new Set(running().flatMap(raws))].filter((g) => COST[g]).sort(() => Math.random() - 0.5).slice(0, 3); if (!l.length) { me.stock['🥕'] = (me.stock['🥕'] || 0) + 3; return 'Vozíkem jsem přivezla tři mrkve.'; } for (const g of l) me.pantry[g] = (me.pantry[g] || 0) + 1; return 'Vozíkem jsem přivezla suroviny na vyrábění.'; } };
+  vozik: () => { const me = harbour(); const l = [...new Set(running().flatMap(raws))].filter((g) => COST[g]).sort(() => Math.random() - 0.5).slice(0, 3); if (!l.length) { me.stock['🥕'] = (me.stock['🥕'] || 0) + 3; return 'Přivezla jsem ti tři mrkve.'; } for (const g of l) me.pantry[g] = (me.pantry[g] || 0) + 1; return 'Přivezla jsem ti suroviny.'; } };
 export function morning() { const me = stores(); visits(); if (me.day.got) return []; me.day.got = 1; const l = GIFTS.filter((g) => me.given[g.id] && BRINGS[g.id]).map((g) => BRINGS[g.id]()); save(); return l; }
 const PART = 100; // výrobna se staví po dílech za sto korun
 const RENT = 5; const RENT_EVERY = 10; // nájem stánku po deseti zákaznících, platí se s nejbližším nákupem zboží
