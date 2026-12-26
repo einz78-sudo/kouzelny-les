@@ -7,6 +7,7 @@ import { clink, fewest } from './harbour.js';
 import { harbourPic } from './harbour-art.js';
 import { GOODS } from './data/harbour.js';
 import { coin, korun, total } from './coins.js';
+import { entry } from './harbour-book.js';
 import { track, btn } from './harbour-kit.js';
 import { tally } from './musickit.js';
 import { panel, GUESTS } from './harbour-play.js';
@@ -23,7 +24,7 @@ export function bankPanel(screen, go) {
     const n = saved(me); const jar = total(me.jars[1]); const line = track(n ? Math.min(20, n + 1) : PUT); line.set(n ? PUT : 0, n ? n - PUT : 0); const dots = tally(EVERY); if (n) dots.set(n < 20 ? gone(me) % EVERY : EVERY);
     inside.replaceChildren(h('img.hb-house', { src: harbourPic('banka'), alt: '', draggable: 'false' }), h('div.hb-vaultin', h('b.hb-cash', n ? `V bance ${n} Kč` : 'V bance zatím nic není'), line, ...(n && n < 20 ? [h('div.hb-until', h('span', 'Do další koruny'), dots)] : []), h('span', `Ve sklenici Ušetřit máš ${jar} Kč`)));
     const put = btn('Uložit 10 Kč', () => { if (jar < PUT) { sfx.pop(); return P.tell('Do banky se ukládá deset korun. Ve sklenici Ušetřit jich zatím tolik není.'); } me.jars[1] = fewest(jar - PUT); me.bank = { at: me.sales || 0 }; save(); clink(3); draw(); P.tell('Uloženo! Banka přidá korunu vždycky, když obsloužíš tři zákazníky.'); }, jar < PUT ? '.far' : '.green');
-    const take = btn(`Vybrat ${n} Kč`, () => { me.purse.push(...fewest(n)); me.bank = null; save(); clink(4); toJars(); }, '.green'); btns.replaceChildren(btn('Do sklenic', () => { sfx.tap(); toJars(); }), n ? take : put);
+    const take = btn(`Vybrat ${n} Kč`, () => { me.purse.push(...fewest(n)); if (n > PUT) entry(n - PUT, ['🪙'], 'Úrok z banky'); me.bank = null; save(); clink(4); toJars(); }, '.green'); btns.replaceChildren(btn('Do sklenic', () => { sfx.tap(); toJars(); }), n ? take : put);
   }
   P.el.append(inside, P.line, btns); draw(); const n = saved(me);
   P.tell(!n ? 'Co si uložíš, to ti banka pohlídá a po čase přidá korunu navíc.' : n === 20 ? 'Víc už se sem nevejde. Mince si můžeš vybrat.' : n > PUT ? `Banka už přidala ${korun(n - PUT).replace('jedna koruna', 'jednu korunu')}. Můžeš vybírat, nebo ještě počkat.` : 'Mince jsou v bezpečí. Obsluž pár zákazníků a uvidíš, co přibude.');

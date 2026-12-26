@@ -1,13 +1,14 @@
 // Koloběh obchůdku: co Bibi prodá, padá do prasátka, odtud do tří sklenic a z nich na suroviny, na další podnik nebo na dárek pro přístav.
-// Zboží z bedny je vždycky zadarmo, takže se hra nemůže zaseknout. Mince platí jen v přístavu a za úkoly se nedostávají.
+// Prodává se jen to, co Bibi nakoupila nebo upekla. Když nemá zboží ani mince, Claudie jí dá pár věcí, takže se hra nemůže zaseknout. Mince platí jen v přístavu a za úkoly se nedostávají.
 import { h, wait } from './ui.js';
 import { save } from './state.js';
 import { sfx } from './speech.js';
 import { harbour, clink, fewest } from './harbour.js';
 import { harbourPic } from './harbour-art.js';
 import { carrier } from './musickit.js';
-import { GOODS } from './data/harbour.js';
+import { GOODS, STOCK, PRICE } from './data/harbour.js';
 import { coin, korun, total } from './coins.js';
+import { entry } from './harbour-book.js';
 import { track, btn, kc, big } from './harbour-kit.js';
 import { jar } from './modules/jarslesson.js';
 import { panel, shopPanel, MENU } from './harbour-play.js';
@@ -23,8 +24,19 @@ export const baked = (g) => RECIPES.some((r) => r[0] === g);
 // Doplní, co starší postup nemá: do začátku je v peci od každé suroviny jedna
 export function stores() {
   const me = harbour(); if (!me.baked || Array.isArray(me.baked)) me.baked = Object.fromEntries((me.baked || ['🍞']).map((g) => [g, PIECES]));
-  me.pantry ||= Object.fromEntries(Object.keys(COST).map((g) => [g, 1])); me.jars ||= [[], [], []]; me.purse ||= []; me.owned ||= {}; me.gifts ||= 0; return me;
+  me.pantry ||= Object.fromEntries(Object.keys(COST).map((g) => [g, 1])); me.jars ||= [[], [], []]; me.purse ||= []; me.owned ||= {}; me.gifts ||= 0;
+  if (!me.stock) { const old = [...new Set(Object.values(me.shelf))]; me.shelf = Object.fromEntries(old.map((g, i) => [i, g])); me.stock = {}; for (const g of old.length ? old : START) if (!me.baked[g]) me.stock[g] = 2; }
+  return me;
 }
+// Zásoby: kolik kusů které věci Bibi má. Nakoupené a upečené se počítá dohromady, prodává se napřed upečené.
+const START = ['🍎', '🥕', '🍪', '🎈', '🌻'];
+export const count = (g) => { const me = harbour(); return (me.stock?.[g] || 0) + (me.baked?.[g] || 0); };
+export const owns = () => { const me = stores(); return [...new Set([...Object.keys(me.baked), ...Object.keys(me.stock)])].filter(count); };
+export function sell(list) { const me = stores(); for (const g of list) { const from = me.baked[g] ? me.baked : me.stock; from[g] = Math.max(0, (from[g] || 0) - 1); if (!count(g)) for (const k in me.shelf) if (me.shelf[k] === g) delete me.shelf[k]; } save(); }
+const cash = (me) => [me.pig, me.out || [], me.purse, ...me.jars].reduce((a, l) => a + total(l), me.bank ? 10 : 0);
+// Bez zboží i bez mincí: tři věci do začátku
+export function rescue(trading) { const me = stores(); if (owns().length > 1 || (trading && cash(me) > 3)) return false; for (const g of STOCK.filter((q) => !count(q) && !baked(q)).sort(() => Math.random() - 0.5).slice(0, 3)) me.stock[g] = 1; save(); return true; }
+export const costOf = (g) => COST[g] && !PRICE[g] ? COST[g] : Math.max(1, Math.ceil((PRICE[g] || 3) / 2)); // nákup vyjde asi na polovinu obvyklé ceny
 const pay = (i, n) => { const me = stores(); me.jars[i] = fewest(total(me.jars[i]) - n); save(); clink(3); };
 
 // ---- Tři sklenice: rozcestník. Každá sklenice vede tam, kde se její mince použijí ----
@@ -32,8 +44,8 @@ const ADVICE = ['Nejdřív si řekni, na co chceš šetřit. Kolik to stojí a k
 export function jarsPanel(screen, go) {
   const P = panel(screen, 'Tři sklenice'); if (!P) return; const me = stores(); let tip = 0; P.el.closed = go.back;
   const leave = (next) => () => { sfx.tap(); P.el.remove(); next(); };
-  const market = go.oven ? btn('Nakoupit', leave(() => marketPanel(screen, go))) : null; const shops = btn('Podniky', leave(() => shopsPanel(screen, go)));
-  const gift = btn(`Dárek za ${kc(GIFT)}`, () => { if (total(me.jars[2]) < GIFT) { sfx.pop(); return P.tell('Dárek pro přístav stojí pět korun. Zatím jich tu tolik není.'); } pay(2, GIFT); const g = GIFTS[me.gifts++ % GIFTS.length]; save(); sfx.ok(); draw(); go.gift?.(); P.el.append(h('div.hb-gift.emoji', { onanimationend: (e) => e.currentTarget.remove() }, g)); P.tell('Děkujeme! Dárek najdeš na molu, udělá radost všem.'); });
+  const market = btn('Nakoupit', leave(() => marketPanel(screen, go))); const shops = btn('Podniky', leave(() => shopsPanel(screen, go)));
+  const gift = btn(`Dárek za ${kc(GIFT)}`, () => { if (total(me.jars[2]) < GIFT) { sfx.pop(); return P.tell('Dárek pro přístav stojí pět korun. Zatím jich tu tolik není.'); } pay(2, GIFT); entry(-GIFT, [GIFTS[me.gifts % GIFTS.length]], 'Dárek'); const g = GIFTS[me.gifts++ % GIFTS.length]; save(); sfx.ok(); draw(); go.gift?.(); P.el.append(h('div.hb-gift.emoji', { onanimationend: (e) => e.currentTarget.remove() }, g)); P.tell('Děkujeme! Dárek najdeš na molu, udělá radost všem.'); });
   const els = [0, 1, 2].map(jar); const sums = els.map((e) => { const b = h('b.hb-sum'); e.append(b); return b; }); const cols = els.map((e, i) => h('div.hb-jarcol', e, [market, shops, gift][i]));
   const purse = h('div.hb-purse.hb-share', { 'data-spot': 'purse' }); const make = (v, at) => { const c = carry.add(coin(v)); if (at != null) c.dataset.at = at; return c; };
   const carry = carrier(P, { tap: () => clink(), drop(el, s) {
@@ -53,13 +65,20 @@ export function jarsPanel(screen, go) {
   P.tell(me.purse.length ? 'Rozděl mince do sklenic. Když si nejsi jistá, ťukni na Poradit.' : total(me.pig) ? 'V prasátku čekají mince. Vysyp ho a pak je tu rozdělíš.' : me.jars.flat().length ? 'Pod každou sklenicí je tlačítko, na co její mince použít.' : 'Sklenice čekají na mince. Něco prodej a pak se vrať.');
 }
 
-// ---- Nákup surovin za mince ze sklenice Utratit ----
-export function marketPanel(screen, go) {
-  const P = panel(screen, 'Nákup surovin'); if (!P) return; const me = stores(); const have = total(me.jars[0]); let cart = []; P.el.closed = go.back; const cost = () => cart.reduce((a, g) => a + COST[g], 0);
-  const line = track(have); const sum = h('b.hb-cash'); const basket = h('div.hb-mix'); const ok = btn('Zaplatit', () => { pay(0, cost()); for (const g of cart) me.pantry[g] = (me.pantry[g] || 0) + 1; save(); sfx.ok(); P.el.remove(); ovenPanel(screen, go, 'Nakoupeno! Teď můžeš péct.'); }, '.green');
-  const tiles = Object.keys(COST).map((g) => h('button.hb-item.emoji', { 'data-g': g, 'aria-label': `${name(g)}, ${COST[g]} Kč`, onclick: () => { if (cost() + COST[g] > have) { sfx.pop(); return P.tell(have ? 'Na to už mince nestačí. Něco vrať, nebo napřed víc prodej.' : 'Ve sklenici Utratit nic není. Napřed do ní dej mince.'); } if (cart.length >= 9) return void sfx.pop(); sfx.pop(); cart.push(g); draw(); } }, g, h('b.hb-tagged', kc(COST[g]))));
-  function draw() { const c = cost(); line.set(have - c, 0); basket.replaceChildren(...cart.map((g, i) => h('button.hb-item.emoji', { 'aria-label': `Vrátit: ${name(g)}`, onclick: () => { sfx.pop(); cart.splice(i, 1); draw(); } }, g))); sum.textContent = `Nákup ${kc(c)}, zbude ti ${kc(have - c)}`; ok.disabled = !c; }
-  P.el.append(recipes(), basket, line, sum, P.line, h('div.hb-items.small', ...tiles), h('div.hb-btns', btn('Do sklenic', () => { sfx.tap(); P.el.remove(); jarsPanel(screen, go); }), ok)); draw(); P.tell(have ? 'Co budeš péct? Podívej se na recepty a nakup, co chybí.' : 'Ve sklenici Utratit nic není. Napřed do ní dej mince.');
+// ---- Nákup: zboží k prodeji a suroviny do pece. Platí se ze sklenice Utratit, dokud nejsou sklenice, tak z prasátka ----
+// only = nabídka jednoho podniku, raw = suroviny
+export function marketPanel(screen, go, { raw = false, only = null } = {}) {
+  const P = panel(screen, raw ? 'Nákup surovin' : 'Nákup zboží'); if (!P) return; const me = stores(); const money = () => (go.jars ? me.jars[0] : me.pig); const have = Math.min(MAX, total(money())); const from = go.jars ? 'Ve sklenici Utratit' : 'V prasátku'; let cart = []; let page = 0; P.el.closed = go.back;
+  const price = raw ? (g) => COST[g] : costOf; const list = raw ? Object.keys(COST) : only || go.goods(); const PAGE = 10; const cost = () => cart.reduce((a, g) => a + price(g), 0); const swap = (next) => () => { sfx.tap(); P.el.remove(); next(); };
+  const line = track(have); const sum = h('b.hb-cash'); const basket = h('div.hb-mix.hb-cart');
+  const ok = btn('Zaplatit', () => {
+    const c = cost(); if (go.jars) pay(0, c); else { me.pig = fewest(total(me.pig) - c); clink(3); } const to = raw ? me.pantry : me.stock; for (const g of cart) to[g] = (to[g] || 0) + 1; entry(-c, [...cart], raw ? 'Suroviny' : 'Zboží'); save(); sfx.ok(); P.el.remove(); if (raw) ovenPanel(screen, go, 'Nakoupeno! Teď můžeš péct.'); else go.back(true);
+  }, '.green');
+  const shelf = h('div.hb-items.small'); const tile = (g) => h('button.hb-item.emoji', { 'data-g': g, 'aria-label': `${name(g)}, ${price(g)} Kč`, onclick: () => { if (cost() + price(g) > have) { sfx.pop(); return P.tell(have ? 'Na to už mince nestačí. Něco vrať, nebo napřed víc prodej.' : `${from} nic není. Napřed potřebuješ mince.`); } if (cart.length >= 9) return void sfx.pop(); sfx.pop(); cart.push(g); draw(); } }, g, h('b.hb-tagged', kc(price(g))));
+  const lay = () => shelf.replaceChildren(...list.slice(page * PAGE, page * PAGE + PAGE).map(tile));
+  function draw() { const c = cost(); line.set(have - c, 0); basket.replaceChildren(...(cart.length ? cart.map((g, i) => h('button.hb-item.emoji', { 'aria-label': `Vrátit: ${name(g)}`, onclick: () => { sfx.pop(); cart.splice(i, 1); draw(); } }, g)) : [h('span', 'Nákupní košík')])); sum.textContent = `Nákup ${kc(c)}, zbude ti ${kc(have - c)}`; ok.disabled = !c; }
+  P.el.append(...[raw ? recipes() : null, basket, line, sum, P.line, shelf, h('div.hb-btns', go.jars ? btn('Do sklenic', swap(() => jarsPanel(screen, go))) : null, list.length > PAGE ? btn('Další zboží', () => { sfx.tap(); page = (page + 1) % Math.ceil(list.length / PAGE); lay(); }) : null, go.oven && go.jars ? raw ? btn('Zboží k prodeji', swap(() => marketPanel(screen, go))) : btn('Suroviny do pece', swap(() => marketPanel(screen, go, { raw: true }))) : null, ok)].filter(Boolean)); lay(); draw();
+  P.tell(!have ? `${from} nic není. Napřed potřebuješ mince.` : raw ? 'Co budeš péct? Podívej se na recepty a nakup, co chybí.' : 'Co by si zákazníci chtěli koupit? Vyber a zaplať.');
 }
 const recipes = () => h('div.hb-recipes', ...RECIPES.map(([g, l]) => h('div.hb-recipe', ...l.flatMap((q, i) => [i ? h('span', '+') : null, h('span.emoji', q)]).filter(Boolean), h('span', '➜'), h('span.emoji', g))));
 
@@ -72,17 +91,19 @@ export function ovenPanel(screen, go, hello) {
     if (P.locked) return; const r = RECIPES.find(same); if (!r) { sfx.pop(); return P.write(mix.length ? 'Podle žádného receptu to není. Porovnej misku s recepty.' : 'Miska je prázdná.'); }
     P.locked = true; sfx.tap(); for (const g of mix) me.pantry[g]--; me.baked[r[0]] = (me.baked[r[0]] || 0) + PIECES; save(); mix = []; draw(); oven.classList.add('hot'); await wait(1700); if (!P.el.isConnected) return; oven.classList.remove('hot'); sfx.ok(); P.locked = false; bowl.replaceChildren(...Array.from({ length: PIECES }, () => h('div.hb-item.emoji.won', r[0]))); P.tell('Z pece jsou tři kusy. Najdeš je v bedně u obchůdku a můžeš je prodat.');
   };
-  P.el.closed = go.back; P.el.append(recipes(), h('div.hb-ovenbox', bowl, oven), P.line, h('div.hb-items.small', ...tiles), h('div.hb-btns', go.jars ? btn('Nakoupit', () => { if (P.locked) return; sfx.tap(); P.el.remove(); marketPanel(screen, go); }) : null, btn('Upéct', bake, '.green'))); draw(); P.tell(hello || 'Vyber recept a upeč ho. Hotové jídlo pak můžeš prodávat v obchůdku.');
+  P.el.closed = go.back; P.el.append(recipes(), h('div.hb-ovenbox', bowl, oven), P.line, h('div.hb-items.small', ...tiles), h('div.hb-btns', go.jars ? btn('Nakoupit', () => { if (P.locked) return; sfx.tap(); P.el.remove(); marketPanel(screen, go, { raw: true }); }) : null, btn('Upéct', bake, '.green'))); draw(); P.tell(hello || 'Vyber recept a upeč ho. Hotové jídlo pak můžeš prodávat v obchůdku.');
 }
 
 // ---- Podniky: kavárna z lekce a další, na které si Bibi našetří ----
 export function shopsPanel(screen, go) {
-  const P = panel(screen, 'Moje podniky'); if (!P) return; const me = stores(); P.el.closed = go.back; const row = h('div.hb-shops'); const open = (goods, cafe, title) => () => { sfx.tap(); P.el.remove(); shopPanel(screen, goods, cafe, cafe ? {} : { ...go.level(), swap: false, title }); };
-  const card = (id, title, goods, ...rest) => h('div.hb-biz', { 'data-id': id }, h('b', title), h('div.hb-bizgoods', ...goods.slice(0, 4).map((g) => h('span.emoji', g))), ...rest);
+  const P = panel(screen, 'Moje podniky'); if (!P) return; const me = stores(); P.el.closed = go.back; const row = h('div.hb-shops'); const left = (goods) => goods.filter(count);
+  // Podnik prodává jen to ze své nabídky, co má Bibi v zásobě
+  const open = (goods, cafe, title) => () => { sfx.tap(); if (!left(goods).length) { if (P.empty === title) { P.el.remove(); return marketPanel(screen, go, { only: goods.filter((g) => !(go.oven && baked(g))) }); } P.empty = title; return P.tell('Tady zatím není co prodávat. Ťukni ještě jednou a nakoupíš zboží.'); } P.el.remove(); shopPanel(screen, left(goods), cafe, { ...(cafe ? {} : { ...go.level(), swap: false }), title, sold: (l) => { sell(l); return left(goods); } }); screen.querySelector('.hb-bank').closed = go.back; };
+  const card = (id, title, goods, ...rest) => h('div.hb-biz', { 'data-id': id }, h('b', title), h('div.hb-bizgoods', ...goods.slice(0, 5).map((g) => h(`span.emoji${count(g) ? '' : '.out'}`, g))), ...rest);
   function draw() {
-    const saved = total(me.jars[1]); row.replaceChildren(card('kavarna', 'Kavárna', MENU, go.cafe ? btn('Otevřít', open(MENU, true), '.green') : h('p', 'Otevře ji lekce Můj obchůdek')), ...SHOPS.map((q) => {
+    const saved = total(me.jars[1]); row.replaceChildren(card('kavarna', 'Kavárna', MENU, go.cafe ? btn('Otevřít', open(MENU, true, 'Kavárna'), '.green') : h('p', 'Otevře ji lekce Můj obchůdek')), ...SHOPS.map((q) => {
       if (me.owned[q.id]) return card(q.id, q.name, q.goods, btn('Otevřít', open(q.goods, false, q.name), '.green')); const line = track(q.price); line.set(Math.min(saved, q.price)); const enough = saved >= q.price;
-      const buy = btn(`Koupit za ${kc(q.price)}`, () => { if (!enough) { sfx.pop(); return P.write(`Ještě chybí ${korun(q.price - saved)}. Šetří se do sklenice Ušetřit.`); } pay(1, q.price); me.owned[q.id] = 1; save(); sfx.ok(); draw(); P.tell('Máš nový podnik! Otevři ho a obsluž první zákazníky.'); }, enough ? '.green' : ''); buy.classList.toggle('far', !enough); return card(q.id, q.name, q.goods, line, buy);
+      const buy = btn(`Koupit za ${kc(q.price)}`, () => { if (!enough) { sfx.pop(); return P.write(`Ještě chybí ${korun(q.price - saved)}. Šetří se do sklenice Ušetřit.`); } pay(1, q.price); entry(-q.price, [q.goods[0]], q.name); me.owned[q.id] = 1; save(); sfx.ok(); draw(); P.tell('Máš nový podnik! Otevři ho a obsluž první zákazníky.'); }, enough ? '.green' : ''); buy.classList.toggle('far', !enough); return card(q.id, q.name, q.goods, line, buy);
     }));
   }
   P.el.append(row, P.line, h('div.hb-btns', go.jars ? btn('Do sklenic', () => { sfx.tap(); P.el.remove(); jarsPanel(screen, go); }) : null)); draw(); P.tell('Na nový podnik si našetříš ve sklenici Ušetřit. Korálky ukazují, kolik už máš.');
@@ -94,8 +115,9 @@ export function nextStep(has) {
   if (me.purse.length) return ['V peněžence máš mince. Rozděl je do sklenic.', 'sklenice'];
   if (goal && t[1] >= goal.price) return ['Máš našetřeno na nový podnik! Podívej se do Podniků.', 'podniky'];
   if (me.bank && goal && t[1] + saved(me) >= goal.price) return ['S mincemi z banky máš dost na nový podnik. Vyber je u sklenic.', 'sklenice'];
+  if (owns().some((g) => !shelf.includes(g)) && shelf.length < 8) return ['V bedně je zboží. Dej ho na polici a prodej.', 'stanek'];
   if (total(me.pig) + total(me.out || []) >= 10) return ['V prasátku to pěkně cinká. Vysyp ho a spočítej, kolik v něm je.', 'prasatko'];
-  if (has('dilna')) { if (Object.entries(me.baked).some(([g, n]) => n && !shelf.includes(g))) return ['V bedně je něco z pece. Dej to na polici a prodej.', 'stanek'];
-    if (!Object.values(me.baked).some(Boolean)) { if (RECIPES.some((r) => r[1].every((g) => me.pantry[g]))) return ['Suroviny máš. Co kdybys něco upekla?', 'dilna']; if (t[0] >= 2) return ['Za mince ze sklenice Utratit můžeš nakoupit suroviny do pece.', 'sklenice']; } }
+  if (shelf.length < 3 && t[0] >= 2) return ['Zboží ubývá. Za mince ze sklenice Utratit nakoupíš nové.', 'sklenice'];
+  if (has('dilna') && !Object.values(me.baked).some(Boolean) && RECIPES.some((q) => q[1].every((g) => me.pantry[g]))) return ['Suroviny máš. Co kdybys něco upekla?', 'dilna'];
   return null;
 }
