@@ -70,7 +70,7 @@ export function planScreen() {
     }) : h('span', String(p.done.length + i + 1))));
     slots.forEach((el, i) => { if (p.todo[i]) el.firstChild.dataset.k = p.todo[i].k; });
     const all = Object.keys(CARDS).filter((k) => inPlan(k) || (k === 'practice' ? canPractise() : k !== 'harbour' || S().settings.unlockAll || bossBeaten('bridge')));
-    const shelf = h('div.pln-shelf', { style: `--n:${all.length}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
+    const shelf = h('div.pln-shelf' + (all.length > 7 ? '.many' : ''), { style: `--n:${all.length};--half:${Math.ceil(all.length / 2)}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
       tap: () => place(k), drop: (el) => { const i = slotOf(el); if (i !== undefined) place(k, Number(i)); }, extra: p.old.includes(k) && !p.done.some((c) => c.k === k) ? h('i.pln-leaf', '🍃') : null,
     }))));
     board.replaceChildren(h('div.pln-main', h('div.pln-row', ...slots), shelf), ...(p.done.length ? [doneSide(p)] : []));

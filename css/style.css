@@ -1250,6 +1250,11 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
   .pln-times { gap: 8px; } .pln-time { width: 27vw; max-width: 130px; height: 150px; font-size: 17px; padding: 8px; } .pln-time svg { height: calc(94px * var(--g)); } .pln-glass { width: 34px; height: 48px; margin: 0; pointer-events: auto; }
 }
 @media (max-height: 500px) and (orientation: landscape) { .planscr { --w: min(15vw, 26vh); } .pln-shelf { --w: min(11vw, 21vh); padding: 5px 8px; border-bottom-width: 5px; } .pln-board { padding: 12px; } .pln-time { height: 130px; } .pln-time svg { height: calc(74px * var(--g)); } }
+/* Když je kartiček na výběr hodně (nová místa ostrova), polička má dvě řady, na výšku čtyři sloupce */
+@media (orientation: landscape) and (min-height: 501px) { .planscr:has(.pln-shelf.many) { --w: min(15vw, 21vh, 190px); } .pln-shelf.many { grid-template-columns: repeat(var(--half), 1fr); gap: 10px 14px; padding: 10px 14px 12px; --w: min(calc(62vw / var(--half)), 14.5vh, 150px); } .pln-board:has(> .pln-done) .pln-shelf.many { --w: min(calc(50vw / var(--half)), 14.5vh, 150px); } }
+@media (orientation: portrait) { .pln-shelf.many { grid-template-columns: repeat(4, 1fr); --w: min(18vw, 14vh, 150px); gap: min(14px, 1.4vw); } .planscr:has(.pln-done):has(.pln-shelf.many) { --w: min(25vw, 14.5vh, 210px); } .pln-board:has(> .pln-done) .pln-shelf.many { --w: min(18vw, 10vh, 150px); } }
+@media (orientation: portrait) and (min-width: 501px) { .pln-board:has(> .pln-done) .pln-shelf.many { grid-template-columns: repeat(var(--half), 1fr); --w: min(calc(70vw / var(--half)), 10vh, 150px); } }
+@media (max-height: 500px) and (orientation: landscape) { .pln-shelf.many { --w: min(calc(70vw / var(--n)), 21vh); gap: 6px; } .pln-board:has(> .pln-done) .pln-shelf.many { --w: min(calc(54vw / var(--n)), 21vh); } }
 @media (prefers-reduced-motion: reduce) { .pln-card.did { animation: none; } }
 
 /* Plán v lese (js/plan-strip.js): proužek kartiček vlevo dole a praporky na mapě */
