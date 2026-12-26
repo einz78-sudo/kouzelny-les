@@ -110,3 +110,15 @@
 .hb-paid { display: inline-flex; gap: 6px; }
 /* Hodně mincí na váze: menší, ať nesahají na poličku nad ní */
 .hb-pan + .hb-pan:has(.hb-coin:nth-child(7)) { --coin: min(52px, 6.4vh); } @media (max-width: 500px) { .hb-pan + .hb-pan:has(.hb-coin:nth-child(7)) { --coin: 8vw; } }
+.hb-fill[hidden], .hb-nums[hidden], .hb-purse[hidden] { display: none; }
+/* Jména věcí na molu */
+.hb-tool { flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; } .hb-tool > img { min-height: 0; object-fit: contain; } .hb-tool > b { flex: none; font-size: min(18px, 2.3vh); line-height: 1.15; background: #fdf1d6; border: 3px solid #5b3a52; border-radius: 11px; padding: 1px 8px; white-space: nowrap; } .hb-tool .mu-lock { bottom: 24px; }
+.hb-more { right: 1%; bottom: -5%; font-size: min(18px, 3.1cqw); font-weight: 800; background: #fffdf8; border: 3px solid #5b3a52; border-radius: 14px; padding: 4px 10px; z-index: 2; }
+/* Prasátko a miska */
+.hb-pig { transition: transform .4s; } .hb-pig.tip { transform: rotate(38deg) translateY(-4%); } .hb-coin.spill { animation: hb-pour .5s ease-out both; } @keyframes hb-pour { from { transform: translate(-22vw, -12vh) rotate(-140deg); opacity: 0; } } .hb-dish .hb-coin { touch-action: manipulation; } .hb-bowl.wide { flex-direction: column; flex-basis: 720px; border-radius: 30px 30px 90px 90px; } .hb-bank > .hb-btns { min-height: 52px; }
+/* Na výšku mají věci na molu vlastní řádek pod Claudií */
+@media (orientation: portrait) { .hb-floor:has(.many) { flex-wrap: wrap; height: 27vh; align-content: flex-end; row-gap: 1vh; padding: 14px 14px 12px; } .hb-tools.many { display: flex; flex: 1 0 100%; height: auto; justify-content: space-around; align-items: flex-end; flex-direction: row; } .hb-tools.many .hb-tool { height: auto; } .hb-tools.many .hb-tool > img, .hb-tools.many .hb-tool.miska > img { width: 12vw; max-height: 7vh; } .hb-floor:has(.many) .hb-girl .pup, .hb-floor:has(.many) .hb-girl img { width: 17vw; } .hb-stage:has(+ .hb-floor .many) .hb-ship { width: min(40vw, 23vh); } }
+@media (max-width: 500px) { .hb-tool > b { font-size: 12px; padding: 0 5px; border-width: 2px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hb-more { right: -19%; bottom: 5%; font-size: 12px; padding: 3px 6px; } .hb-tool > b { font-size: 11px; padding: 0 5px; border-width: 2px; } }
+@media (orientation: portrait) { .hb-floor:has(.many) .hb-girl { height: 11vh; width: auto; } .hb-floor:has(.many) .hb-girl .pup, .hb-floor:has(.many) .hb-girl img { height: 11vh; width: auto; } }
+.hb-stall .hb-more { width: auto; height: auto; white-space: nowrap; }
