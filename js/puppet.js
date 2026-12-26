@@ -5,17 +5,12 @@ import { renderer, N } from './puppet-gl.js';
 import { GUARDS } from './pics.js';
 
 // část: [střed x, y, poloměr x, y, osa x, y, výkyv ve stupních, rychlost, posun] + role: 'head' se kouká za prstem, 'arm' víc mává při radosti
-// Pět nálad z jednoho obrázku: stojí, dělá (víc hýbe rukou), má nápad (poskakuje), přemýšlí (pomalá hlava) a odpočívá (zavřené oči).
-function moods(id, eyes, { head, arm, rest }) {
-  const at = (turn, speed, wave, pace, more) => ({ src: `img/pruvodci/${id}.webp`, lash: '#4a3226', eyes, parts: [[...head, turn, speed, 0, 'head'], [...arm.slice(0, 6), arm[6] * wave, arm[7] * pace, 0, 'arm'], ...rest], ...more });
-  return { [id]: at(2.4, 1.1, 0.6, 0.7), [`${id}-dela`]: at(2.4, 1.3, 1.3, 1.1), [`${id}-napad`]: at(3, 1.9, 1.5, 1.4, { hop: 1 }), [`${id}-premysli`]: at(4, 0.8, 0.3, 0.6), [`${id}-spi`]: at(2, 0.6, 0.2, 0.5, { slow: 1, deep: 1, shut: 1 }) };
-}
 const M = '#e9e0f4';
 export const POSES = {
   postoj: { src: 'img/postavicky/muchomurka-stoji.webp', lid: M, eyes: [[0.426, 0.399, 0.052, 0.044], [0.661, 0.376, 0.052, 0.044]], parts: [
     [0.5, 0.25, 0.48, 0.3, 0.52, 0.53, 2.4, 1.1, 0, 'head'], [0.93, 0.45, 0.14, 0.17, 0.76, 0.56, 7, 2.6, 0, 'arm'], [0.1, 0.82, 0.16, 0.12, 0.3, 0.84, 8, 1.8, 0], [0.1, 0.54, 0.14, 0.1, 0.28, 0.56, 4, 3.4, 0]] },
-  maluje: { src: 'img/postavicky/muchomurka-dela.webp', lid: M, eyes: [[0.438, 0.38, 0.042, 0.044], [0.641, 0.382, 0.042, 0.044]], still: [0.73, 0.82, 0.3, 0.24], parts: [
-    [0.48, 0.25, 0.46, 0.3, 0.5, 0.52, 2.2, 1, 0, 'head'], [0.55, 0.67, 0.13, 0.12, 0.42, 0.62, 5, 3, 0, 'arm'], [0.06, 0.72, 0.1, 0.12, 0.2, 0.82, 8, 1.8, 0], [0.12, 0.5, 0.14, 0.12, 0.26, 0.54, 4, 3.4, 0]] },
+  maluje: { src: 'img/postavicky/muchomurka-dela.webp', lid: M, eyes: [[0.337, 0.38, 0.044, 0.044], [0.529, 0.359, 0.044, 0.044]], still: [0.78, 0.8, 0.27, 0.2], parts: [
+    [0.38, 0.25, 0.37, 0.27, 0.42, 0.5, 2.2, 1, 0, 'head'], [0.67, 0.52, 0.1, 0.1, 0.58, 0.55, 3, 2.6, 0, 'arm'], [0.07, 0.77, 0.09, 0.1, 0.2, 0.83, 8, 1.8, 0], [0.07, 0.54, 0.1, 0.1, 0.2, 0.58, 4, 3.4, 0]] },
   napad: { src: 'img/postavicky/muchomurka-napad.webp', lid: M, hop: 1, eyes: [[0.363, 0.37, 0.048, 0.044], [0.604, 0.389, 0.048, 0.044]], parts: [
     [0.52, 0.25, 0.46, 0.3, 0.5, 0.53, 3, 2, 0, 'head'], [0.07, 0.42, 0.16, 0.2, 0.26, 0.56, 8, 3.4, 0, 'arm'], [0.88, 0.85, 0.15, 0.12, 0.72, 0.84, -9, 2.6, 0], [0.9, 0.53, 0.14, 0.1, 0.74, 0.56, -5, 5, 0]] },
   premysli: { src: 'img/postavicky/muchomurka-premysli.webp', lid: M, eyes: [[0.441, 0.398, 0.05, 0.044], [0.682, 0.368, 0.05, 0.044]], parts: [
@@ -78,8 +73,24 @@ export const POSES = {
     [0.5, 0.22, 0.46, 0.26, 0.5, 0.48, 2.6, 0.8, 0, 'head'], [0.92, 0.53, 0.1, 0.09, 0.82, 0.42, -5, 1.3, 1], [0.64, 0.84, 0.07, 0.05, 0.63, 0.78, 5, 1.2, 0]] },
   'namornice-spi': { src: 'img/postavicky/locht-spi.webp', slow: 1, deep: 1, parts: [[0.75, 0.36, 0.09, 0.08, 0.64, 0.3, 4, 0.8, 0]] },
   // Průvodci zahrady, hvězdárny a majáku mají zatím jeden obrázek, nálady rozlišuje pohyb. Až přijdou další pózy, stačí změnit src, oči a části.
-  ...moods('zahradnice', [[0.412, 0.407, 0.046, 0.029], [0.604, 0.39, 0.046, 0.029]], { head: [0.5, 0.26, 0.4, 0.3, 0.5, 0.53], arm: [0.92, 0.45, 0.14, 0.11, 0.72, 0.55, 11, 3.2], rest: [[0.1, 0.8, 0.16, 0.12, 0.24, 0.72, 2.4, 1.2, 0], [0.8, 0.7, 0.1, 0.08, 0.7, 0.68, 5, 1.9, 1], [0.5, 0.8, 0.3, 0.07, 0.5, 0.68, 1.6, 1.4, 0.5]] }),
-  ...moods('hvezdar', [[0.425, 0.232, 0.047, 0.027], [0.65, 0.231, 0.047, 0.027]], { head: [0.52, 0.17, 0.4, 0.21, 0.52, 0.36], arm: [0.15, 0.4, 0.16, 0.13, 0.24, 0.52, 5, 1.6], rest: [[0.35, 0.65, 0.07, 0.05, 0.4, 0.59, 7, 1.8, 0], [0.84, 0.68, 0.11, 0.07, 0.76, 0.6, 2.6, 1.3, 1], [0.5, 0.82, 0.4, 0.06, 0.5, 0.64, 1.4, 1.1, 0.6]] }),
+  zahradnice: { src: 'img/postavicky/beata-stoji.webp', lash: '#3a3420', eyes: [[0.353, 0.416, 0.056, 0.04], [0.605, 0.386, 0.056, 0.04]], parts: [
+    [0.45, 0.27, 0.44, 0.33, 0.46, 0.53, 2.4, 1.1, 0, 'head'], [0.15, 0.56, 0.11, 0.1, 0.28, 0.61, 7, 2.6, 0, 'arm'], [0.83, 0.7, 0.16, 0.32, 0.72, 0.66, 1.6, 1.2, 0], [0.22, 0.77, 0.14, 0.1, 0.26, 0.69, 3, 1.6, 1]] },
+  'zahradnice-dela': { src: 'img/postavicky/beata-dela.webp', lash: '#3a3420', eyes: [[0.432, 0.412, 0.054, 0.042], [0.659, 0.425, 0.046, 0.042]], parts: [
+    [0.5, 0.27, 0.46, 0.33, 0.5, 0.53, 2.2, 1.2, 0, 'head'], [0.63, 0.73, 0.2, 0.12, 0.5, 0.64, 2.6, 1.8, 0, 'arm']] },
+  'zahradnice-napad': { src: 'img/postavicky/beata-napad.webp', lash: '#3a3420', hop: 1, eyes: [[0.334, 0.388, 0.058, 0.042], [0.613, 0.394, 0.058, 0.042]], parts: [
+    [0.5, 0.26, 0.4, 0.32, 0.5, 0.53, 3, 1.9, 0, 'head'], [0.09, 0.47, 0.13, 0.11, 0.25, 0.58, 8, 3.4, 0, 'arm'], [0.86, 0.5, 0.13, 0.1, 0.72, 0.58, -8, 3.4, 0, 'arm']] },
+  'zahradnice-premysli': { src: 'img/postavicky/beata-premysli.webp', lash: '#3a3420', eyes: [[0.352, 0.41, 0.056, 0.04], [0.6, 0.386, 0.056, 0.04]], parts: [
+    [0.45, 0.27, 0.44, 0.33, 0.46, 0.53, 2.6, 0.8, 0, 'head'], [0.83, 0.7, 0.16, 0.32, 0.72, 0.66, 1.4, 1, 0], [0.22, 0.77, 0.14, 0.1, 0.26, 0.69, 3, 1.4, 1]] },
+  'zahradnice-spi': { src: 'img/postavicky/beata-spi.webp', slow: 1, deep: 1, parts: [[0.47, 0.28, 0.45, 0.32, 0.48, 0.58, 1.6, 0.8, 0]] },
+  hvezdar: { src: 'img/postavicky/harry-stoji.webp', lid: '#bfdcea', lash: '#4a3226', eyes: [[0.402, 0.348, 0.046, 0.04], [0.641, 0.359, 0.046, 0.04]], parts: [
+    [0.55, 0.24, 0.42, 0.28, 0.53, 0.5, 2.4, 1.1, 0, 'head'], [0.12, 0.54, 0.15, 0.17, 0.25, 0.66, 4, 1.8, 0, 'arm']] },
+  'hvezdar-dela': { src: 'img/postavicky/harry-dela.webp', lid: '#bfdcea', lash: '#4a3226', eyes: [[0.574, 0.363, 0.048, 0.04], [0.574, 0.363, 0.048, 0.04]], parts: [
+    [0.5, 0.26, 0.5, 0.3, 0.55, 0.52, 1.8, 0.9, 0, 'head']] },
+  'hvezdar-napad': { src: 'img/postavicky/harry-napad.webp', lid: '#bfdcea', lash: '#4a3226', hop: 1, eyes: [[0.311, 0.353, 0.052, 0.04], [0.569, 0.361, 0.052, 0.04]], parts: [
+    [0.5, 0.24, 0.46, 0.28, 0.47, 0.5, 3, 1.9, 0, 'head'], [0.07, 0.48, 0.13, 0.09, 0.1, 0.58, 7, 3.2, 0, 'arm']] },
+  'hvezdar-premysli': { src: 'img/postavicky/harry-premysli.webp', lid: '#bfdcea', lash: '#4a3226', eyes: [[0.261, 0.34, 0.052, 0.042], [0.542, 0.357, 0.052, 0.042]], parts: [
+    [0.48, 0.24, 0.46, 0.28, 0.45, 0.5, 2.4, 0.8, 0, 'head']] },
+  'hvezdar-spi': { src: 'img/postavicky/harry-spi.webp', slow: 1, deep: 1, parts: [[0.46, 0.28, 0.32, 0.3, 0.46, 0.55, 1.6, 0.8, 0]] },
   rostlina1: { src: 'img/rostlina-1.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.9, 0, 'arm']] },
   rostlina2: { src: 'img/rostlina-2.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.8, 2, 'arm']] },
   kelimek: { src: 'img/kelimek.webp', plant: 1, parts: [[0.18, 0.3, 0.16, 0.34, 0.36, 0.66, 1.6, 0.9, 0, 'arm'], [0.5, 0.28, 0.14, 0.34, 0.5, 0.66, 1.4, 1.1, 2, 'arm'], [0.82, 0.3, 0.16, 0.34, 0.64, 0.66, 1.6, 0.8, 4, 'arm']] },
