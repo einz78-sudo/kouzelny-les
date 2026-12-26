@@ -40,7 +40,7 @@ export function harbourScreen() {
   stop(); const me = harbour(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]); stores(); const byOpen = (what) => STEPS.find((t) => t.opens === what);
   const doll = puppet('claudie', 'Claudie'); const text = h('span'); let last = ''; let turn = 0;
   async function say(pose, t) { last = t; text.textContent = personalize(t); doll.pose(POSE[pose]); doll.react(); doll.talk(true); await speak(t, 'claudie'); if (last === t) doll.talk(false); }
-  const write = (pose, t) => { stop(); last = t; text.textContent = t; doll.pose(POSE[pose]); doll.talk(false); };
+  const write = (pose, t) => { stop(); last = t; text.textContent = personalize(t); doll.pose(POSE[pose]); doll.talk(false); };
   const leave = (go) => () => { stop(); sfx.tap(); go(); };
   const lockedBy = (what) => { sfx.pop(); say('premysli', `Tohle ti otevře lekce ${byOpen(what).name}.`); };
 

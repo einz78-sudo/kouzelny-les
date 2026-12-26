@@ -2,7 +2,7 @@
 // Volné mixování: ťuknutí dílek zapne, další ťuknutí ho vypne, změna naskočí vždycky na začátku taktu.
 // Slož stejný mix: Hraník zahraje svůj a Bibi ho po sluchu složí ze stejných dílků. Nic se neboduje, porovnává se poslechem.
 import { h, wait } from './ui.js';
-import { save } from './state.js';
+import { save, personalize } from './state.js';
 import { sfx, stop as hush, joinParts, speak } from './speech.js';
 import { drum, now, until } from './tones.js';
 import { chordAt, bass, play, chord, preloadInstruments } from './instruments.js';
@@ -67,8 +67,8 @@ export function mixer({ me, screen }) {
   // ---- Slož stejný mix ----
   const ready = () => task.rows.every((r) => state[r] !== null && state[r] !== undefined);
   const text = h('span'); let last = ''; const bubble = h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { if (last) { quiet(); speak(last, 'hranik'); } } }, '🔊'), text);
-  async function say(t) { const my = ++words; last = t; text.textContent = joinParts(t); await speak(t, 'hranik'); return my === words && sheet.isConnected; }
-  const write = (t) => { words++; hush(); last = t; text.textContent = joinParts(t); };
+  async function say(t) { const my = ++words; last = t; text.textContent = personalize(joinParts(t)); await speak(t, 'hranik'); return my === words && sheet.isConnected; }
+  const write = (t) => { words++; hush(); last = t; text.textContent = personalize(joinParts(t)); };
   const his = h('button.btn', { onclick: () => { if (!task || task.busy) return; if (which === 'on') return quiet(); start('on', { bars: 4 }); } }); const mine = h('button.btn.green', { onclick: () => { if (task?.busy) return; if (which === 'ja') return quiet(); if (!ROWS.some(([r]) => state[r] !== null && state[r] !== undefined)) return; start('ja'); } });
   const ask = h('button.btn.orange', { onclick: () => compare() }, 'Porovnat'); const more = h('button.btn.orange', { onclick: () => { sfx.tap(); deal(); } }, 'Další mix ➜');
   const swap = h('button.btn', { onclick: () => { sfx.tap(); quiet(); if (task) free(); else { level = Math.min(level, 2); deal(true); } } });

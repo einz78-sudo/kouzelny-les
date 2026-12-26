@@ -1,5 +1,5 @@
 import { puppet, doll, petDoll, guardMoves } from './puppet.js';
-import { h, show, guide, confetti, cheer, wait, setRich } from './ui.js';
+import { h, show, guide, confetti, cheer, wait, setRich, wiggle } from './ui.js';
 import { S, save, playedToday, resetAll, today, giveBadge } from './state.js';
 import { diploma } from './diploma.js';
 import { cardUrl } from './plan-art.js';
@@ -39,9 +39,12 @@ const discIcon = (a, n) => { const t = n.icon === '🔟' ? '10' : n.icon; return
 export function startScreen() {
   const go = h('button.btn.big.pink', 'Hrát ▶');
   const ask = S().name ? null : h('input', { placeholder: 'Jak se jmenuješ?', style: 'font-size:28px;padding:12px 20px;border-radius:999px;border:4px solid #2a2233;text-align:center;font-family:inherit;width:340px' });
+  // Jak dítě oslovovat. Ptá se jen spolu se jménem, později se to dá změnit v Rodičovském koutku.
+  const who = S().name ? null : h('div.st-who', ...[['holka', 'Jsem holka'], ['kluk', 'Jsem kluk']].map(([k, t]) => h('button.btn', { 'aria-pressed': String(S().who === k), onclick: (e) => { sfx.tap(); S().who = k; save(); for (const b of who.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, t)));
   const friends = [['posypka', ''], ['postoj', '.mid'], ['kumula', '']].map(([p, c]) => { const d = puppet(p); return h(`button.st-friend${c}`, { 'aria-label': 'Kamarád', onclick: () => { sfx.pop(); d.react(); } }, d.el); });
-  const screen = h('div.screen.start', h('h1', 'Kouzelný ostrov'), h('div.st-trio', ...friends), ask, go);
+  const screen = h('div.screen.start', h('h1', 'Kouzelný ostrov'), h('div.st-trio', ...friends), ask, who, go);
   go.addEventListener('click', () => {
+    if (who && !S().who) { sfx.unlock(); return void wiggle(who); }
     if (ask && ask.value.trim()) { S().name = ask.value.trim(); save(); }
     sfx.unlock(); sfx.tap();
     const s = S();
@@ -560,7 +563,9 @@ export async function parentScreen() {
   const extra = h('button.btn', { onclick: () => { s.settings.extraToday = today(); s.settings.extraFrom = playedToday(); save(); setRich(extra, '✔ Ještě 10 minut'); } }, '+10 minut hned teď');
   const zero = h('button.btn', { onclick: () => { s.days[today()] = 0; s.settings.extraToday = ''; save(); setRich(zero, '✔ Dnešní čas je 0 min'); } }, 'Vynulovat dnešní čas');
   const name = h('input', { value: s.name, style: 'width:160px' });
-  name.addEventListener('change', () => { s.name = name.value.trim(); save(); });
+  name.addEventListener('change', () => { const was = s.name; s.name = name.value.trim(); if (s.name !== was) s.bibi = false; save(); }); // jiné jméno = hlas už neříká Bibi
+  const kid = h('select', ...[['holka', 'jako holku'], ['kluk', 'jako kluka']].map(([k, t]) => { const o = h('option', { value: k }, t); if ((s.who || 'holka') === k) o.selected = true; return o; }));
+  kid.addEventListener('change', () => { s.who = kid.value; save(); });
   let armed = false;
   const reset = h('button.btn', { style: 'background:#ffd9d9' }, 'Smazat celý postup');
   reset.addEventListener('click', () => {
@@ -580,7 +585,7 @@ export async function parentScreen() {
     h('label', 'Hlas iPadu:', vsel, h('button.btn', { onclick: () => speak('Mňau! Ahoj {jmeno}, já jsem Posypka.', 'posypka') }, '▶ Posypka'), h('button.btn', { onclick: () => speak('Vrrr! A já jsem Kumula.', 'kumula') }, '▶ Kumula')),
     h('div', { style: 'font-size:15px;opacity:.7' }, voices.length ? 'Tip: kvalitnější český hlas stáhneš v Nastavení iPadu → Zpřístupnění → Mluvený obsah → Hlasy → Čeština.' : 'Na tomto zařízení není český hlas. Na iPadu ho stáhneš v Nastavení → Zpřístupnění → Mluvený obsah → Hlasy.'),
     h('label', unlock, 'Odemknout všechny úkoly ({jmeno} může přeskakovat)'),
-    h('label', 'Jméno hráčky:', name),
+    h('label', 'Jméno dítěte:', name, 'Oslovovat:', kid),
     h('div', { style: 'margin-top:14px' }, reset)),
     h('p', { style: 'font-size:14px;opacity:.7' }, 'Nahrávky nástrojů ve Zpívajícím altánu: tonejs-instruments, Nicholaus P. Brosowsky, licence CC BY 3.0, upravené.'));
 }
