@@ -6,6 +6,7 @@ import { partsLesson } from '../parts.js';
 import { lesson, sparing, rounds, listen, english, speakUp, sailor, lightPic, pic } from '../lightkit.js';
 import { slots } from '../musickit.js';
 import { boat } from '../lighthouse-art.js';
+import { GUIDES } from '../guides.js';
 
 const GREET = {
   hello: { en: 'Hello!', cz: 'Ahoj', face: pic(lightPic('priplouva')) }, bye: { en: 'Goodbye!', cz: 'Na shledanou', face: pic(lightPic('odplouva')) },
@@ -51,7 +52,7 @@ export const helloLesson = () => partsLesson(lesson({
     const r = rounds(L, 2, 'spoken', SAY.length); const bay = h('div.mj-bay'); const desk = h('div.mj-desk'); room.replaceChildren(bay, desk, r.count, L.foot);
     const arrive = (who, k) => { const s = sailor({ boat: boat(...SAILS[k % SAILS.length]), who }); bay.replaceChildren(h('div.mj-port', s)); return s; };
     async function deal() {
-      const [en, task, answer, who] = SAY[r.k]; const s = arrive(who, r.k < 2 ? 0 : r.k); const run = ++L.run; desk.replaceChildren(); L.tips(['Ťukni na Poslechnout. Papoušek ti to řekne.', 'Řekni to třeba i potichu. Námořník má dobré uši.']);
+      const [en, task, answer, who] = SAY[r.k]; const s = arrive(who, r.k < 2 ? 0 : r.k); const run = ++L.run; desk.replaceChildren(); L.tips([GUIDES.lighthouse.says, 'Řekni to třeba i potichu. Námořník má dobré uši.']);
       if (!await say(task, 'postoj') || !L.alive(run)) return; await english(L, en); if (!L.alive(run)) return; L.write('Teď ty. Řekni to nahlas.', 'premysli');
       desk.replaceChildren(speakUp(L, { en, async done() { const my = ++L.run; L.locked = true; desk.replaceChildren(); s.classList.add('happy'); await english(L, answer, 'napad'); const more = r.won(); await wait(500); if (!L.alive(my)) return; if (more) { L.locked = false; return deal(); } offer('Mám hotovo'); say('Mluvila jsi anglicky a námořníci ti rozuměli.', 'napad'); } }));
     }

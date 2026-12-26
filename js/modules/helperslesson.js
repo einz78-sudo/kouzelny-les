@@ -4,6 +4,7 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { bit, flowerArt } from '../garden-art.js';
 import { lesson, sparing, rounds, intro, ending, asker, face, pic } from '../gardenkit.js';
+import { GUIDES } from '../guides.js';
 
 const WHO = { vcela: { id: 'vcela', name: 'včela', e: '🐝' }, zizala: { id: 'zizala', name: 'žížala', pic: bit('zizala') }, beruska: { id: 'beruska', name: 'beruška', e: '🐞' }, jezek: { id: 'jezek', name: 'ježek', e: '🦔' }, motyl: { id: 'motyl', name: 'motýl', e: '🦋' } };
 // [x, y v procentech, čím je přikrytý, kdo tam je (nikdo = prázdno)]
@@ -47,7 +48,7 @@ export const helpersLesson = () => partsLesson(lesson({
       async function end() { const run = ++L.run; L.locked = true; const more = r.won(); await L.say(j.done, 'napad'); await wait(700); if (!L.alive(run)) return; if (more) return deal(); ending(L, say, 1, 'Včela opyluje, žížala kypří a beruška loví mšice.'); }
       L.tips(['Polož prst na pomocníka a posouvej ho.', 'Na každém místě se zastav, dokud se něco nezmění.', () => ['Ještě sem.', goals.find((g) => !g.did)]]); room.replaceChildren(field, r.count, L.foot); say(j.ask, 'postoj');
     }
-    intro(L, 'sawWork', again, [() => { room.replaceChildren(h('div.gd-field.f-leafy', h('span.gd-hero', { style: 'left:20%;top:50%' }, pic('img/snek/stoji.webp')), h('span.gd-goal', { style: 'left:74%;top:52%' }, h('span.emoji', '🍃'))), L.foot); return L.say('Já v zahradě taky pracuju. Zvolna si dolezu pro spadaný list.', 'postoj'); }, async () => { const m = room.querySelector('.gd-hero'); m.style.transition = 'left 1.6s'; m.style.left = '70%'; await wait(1700); room.querySelector('.gd-goal').replaceChildren(); sfx.pop(); await wait(400); }, () => L.say('Snědl jsem ho a zahrada je zase uklizená.', 'napad')], deal);
+    intro(L, 'sawWork', again, [() => { room.replaceChildren(h('div.gd-field.f-leafy', h('span.gd-hero', { style: 'left:20%;top:50%' }, pic(GUIDES.garden.pic)), h('span.gd-goal', { style: 'left:74%;top:52%' }, h('span.emoji', '🍃'))), L.foot); return L.say('Já v zahradě taky pracuju. Zvolna si dolezu pro spadaný list.', 'postoj'); }, async () => { const m = room.querySelector('.gd-hero'); m.style.transition = 'left 1.6s'; m.style.left = '70%'; await wait(1700); room.querySelector('.gd-goal').replaceChildren(); sfx.pop(); await wait(400); }, () => L.say('Snědl jsem ho a zahrada je zase uklizená.', 'napad')], deal);
   }
 
   // ---- 3. Koho zavoláš? ----

@@ -6,6 +6,7 @@ import { partsLesson } from '../parts.js';
 import { doll } from '../puppet.js';
 import { bodyScene } from '../garden-art.js';
 import { lesson, sparing, rounds, intro, ending, sorter, asker, carrier } from '../gardenkit.js';
+import { GUIDES } from '../guides.js';
 
 const NEED = [{ id: 'jidlo', name: 'Jídlo a pití', e: '🍲' }, { id: 'pohyb', name: 'Pohyb', e: '🏃' }, { id: 'klid', name: 'Odpočinek', e: '💤' }];
 const THINGS = [{ id: 'chleba', name: 'chléb', e: '🍞', to: 'jidlo' }, { id: 'kolo', name: 'jízda na kole', e: '🚲', to: 'pohyb' }, { id: 'pohadka', name: 'pohádka', e: '📖', to: 'klid' }, { id: 'voda', name: 'voda', e: '💧', to: 'jidlo' }, { id: 'spanek', name: 'spánek', e: '💤', to: 'klid' }, { id: 'kolobezka', name: 'koloběžka', e: '🛴', to: 'pohyb' }, { id: 'jablko', name: 'jablko', e: '🍎', to: 'jidlo' }, { id: 'mic', name: 'hra s míčem', e: '🏀', to: 'pohyb' }, { id: 'medvidek', name: 'mazlení', e: '🧸', to: 'klid' }];
@@ -39,7 +40,7 @@ export const dayLesson = () => partsLesson(lesson({
       const late = plan[5] !== 'spanek'; r.won(); girl.mood('raduje'); await L.say(late ? 'Tělo má všechno. V noci by sice radši spalo, ale den to byl pěkný.' : 'V takovém dni má tělo všechno, co potřebuje.', 'napad'); if (!L.alive(run)) return; ending(L, say, 1, 'Každý den může vypadat jinak. Důležité je na nic nezapomenout.');
     }
     const deal = () => { L.locked = false; room.replaceChildren(h('div.gd-daytop', h('div.gd-girl', girl), h('div.gd-hours', ...spots)), h('div.gd-table', bank), h('div.gd-table', meter, go), L.foot); paint(); L.tips(['Co děláš ty hned po probuzení?', 'Obrázky dole svítí, když je na ně v tvém dni místo.', () => { const k = NEEDS.find((x) => !has(x)); const i = TIMES.findIndex((_, n) => !plan[n]); return k ? [`V tvém dni ještě chybí ${DO[k][0]}.`, bank.querySelector(`[data-k=${k}]`), spots[k === 'spanek' ? 5 : i < 0 ? 4 : i]] : i >= 0 ? ['Tady je ještě volno.', spots[i]] : ['Vyzkoušej ho.', go]; }]); say('Teď ty. Slož Bibi celý den, jak chceš. Kartičky se dají použít víckrát.', 'postoj'); };
-    intro(L, 'sawDay', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: 'img/snek/spi.webp', alt: '' })), L.foot); return L.say('Můj den: ráno list, potom se pomalu plazím a v poledne spím pod kamenem.', 'postoj'); }, () => L.say('Jídlo, pohyb i odpočinek. Víc šnek nepotřebuje.', 'napad')], deal);
+    intro(L, 'sawDay', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: 'img/snek/spi.webp', alt: '' })), L.foot); return L.say('Můj den: ráno list, potom se pomalu plazím a v poledne spím pod kamenem.', 'postoj'); }, () => L.say(GUIDES.garden.day, 'napad')], deal);
   }
   function signals(again) {
     const body = (at) => h('div.gd-signal', { html: bodyScene(undefined, [], at ? `<circle class="gd-pulse" cx="${at[0]}" cy="${at[1]}" r="${at[2]}" fill="#ff9d2e" fill-opacity=".35" stroke="#ff8c28" stroke-width="6"/>` : '') });

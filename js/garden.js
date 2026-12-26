@@ -11,18 +11,19 @@ import { STEPS } from './data/garden.js';
 import { KINDS, FLOWERS, plantPic, flowerArt, gardenPic, scarecrow, SCARE, HERBS, herbPic, bit } from './garden-art.js';
 import { carrier } from './musickit.js';
 import { breather } from './gardenkit.js';
+import { GUIDES } from './guides.js';
 
-const POSE = { postoj: 'snek', maluje: 'snek-zaleva', napad: 'snek-napad', premysli: 'snek-premysli', odpociva: 'snek-spi' };
+const POSE = GUIDES.garden.pose;
 const WET = 15000; // jak dlouho je hlína po zalití mokrá, než jde zalít znovu
 export function garden() { const s = S(); return (s.garden ||= { seen: {}, prog: {}, done: {}, facts: {}, beds: [], glass: [], shown: {} }); }
 // Jedna dokončená část lekce splní kartičku Zahrada v Mém plánu, i když je lekce opakovaná.
 function planned(id, screen) { if (!workDone('garden', 'garden')) return; const note = h('div.newfriend.pop.gd-planned', h('span', 'Kartička Zahrada je hotová')); screen.append(note); setTimeout(() => note.remove(), 4500); }
 export const GARDEN = {
   passed: planned,
-  steps: STEPS, me: garden, finished: (id) => { const g = garden(); g.done[id] = 1; g.prog[id] = 1; save(); }, name: 'Šnek zahradník', who: 'snek', pose: (p) => POSE[p] || p, icon: gardenPic, open: (paper) => nav.gardenAcademy(paper), lesson: (id) => nav.gardenLesson(id),
+  steps: STEPS, me: garden, finished: (id) => { const g = garden(); g.done[id] = 1; g.prog[id] = 1; save(); }, name: GUIDES.garden.name, who: GUIDES.garden.who, pose: (p) => POSE[p] || p, icon: gardenPic, open: (paper) => nav.gardenAcademy(paper), lesson: (id) => nav.gardenLesson(id),
   title: '🎓 Zahradní akademie', back: ['Zpět na zahradu', () => nav.garden()], pause: true, cls: '.gd-hall',
   hello: 'Vítej v Zahradní akademii! Budeme zkoumat rostliny, naše tělo i to, jak se cítíme. Začneme tím, co je živé.', soon: 'Tuhle lekci teprve chystám.',
-  diploma: { id: 'zahrada', title: 'Diplom ze Zahradní akademie', text: 'umí se starat o rostliny, zná svoje tělo a ví, co pomáhá, když je někomu smutno.', sign: 'Šnek zahradník', pose: 'napad', img: 'img/snek/zaleva.webp', say: 'Prošla jsi celou Zahradní akademii. Tenhle diplom je tvůj. Zahrada už na tebe čeká celá.' },
+  diploma: { id: 'zahrada', title: 'Diplom ze Zahradní akademie', text: 'umí se starat o rostliny, zná svoje tělo a ví, co pomáhá, když je někomu smutno.', sign: GUIDES.garden.name, pose: 'napad', img: GUIDES.garden.diploma, say: 'Prošla jsi celou Zahradní akademii. Tenhle diplom je tvůj. Zahrada už na tebe čeká celá.' },
 };
 export const gardenAcademy = (paper) => academyScreen(GARDEN, paper);
 
@@ -42,8 +43,8 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function gardenScreen() {
   stop(); const me = garden(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]); const stepOf = (what) => STEPS.find((t) => t.opens === what).name;
-  const guide = puppet('snek', 'Šnek zahradník'); const text = h('span'); let last = ''; let turn = 0;
-  async function say(pose, t) { last = t; text.textContent = personalize(t); guide.pose(POSE[pose]); guide.react(); guide.talk(true); await speak(t, 'snek'); if (last === t) guide.talk(false); }
+  const guide = puppet(GUIDES.garden.who, GUIDES.garden.name); const text = h('span'); let last = ''; let turn = 0;
+  async function say(pose, t) { last = t; text.textContent = personalize(t); guide.pose(POSE[pose]); guide.react(); guide.talk(true); await speak(t, GUIDES.garden.who); if (last === t) guide.talk(false); }
   function note(pose, t) { stop(); last = t; text.textContent = personalize(t); guide.pose(POSE[pose]); guide.talk(false); } // jen napíše
   const told = new Set(); const once = (pose, t) => { if (told.has(t)) return note(pose, t); told.add(t); say(pose, t); }; // stejnou radu nahlas jen jednou
   const leave = (go) => () => { stop(); sfx.tap(); go(); }; const locked = (what, name) => { sfx.pop(); once('premysli', `${name} ti otevře lekce ${stepOf(what)}.`); };
@@ -120,7 +121,7 @@ export function gardenScreen() {
   const can = place('can', 'button.gd-can', { 'aria-label': 'Konev' }, art('img/zahrada/konev.webp')); can.hidden = !has('zahon');
   const flies = has('hmyz') && !calm() ? ['🐝', '🦋', '🐞'].map((e, i) => h(`i.gd-fly.f${i}`, h('span.emoji', e))) : [];
   const land = h('div.gd-land', oak, glass, school, bug, scare, swing, bed, ...herbs, can, ...flies); land.addEventListener('click', (e) => { if (!e.target.closest('.gd-menu')) shut(); });
-  const boy = h('button.gd-boy', { 'aria-label': 'Šnek zahradník', onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, guide.el);
+  const boy = h('button.gd-boy', { 'aria-label': GUIDES.garden.name, onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, guide.el);
   const screen = h('div.screen.gdn', land, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🌱 Zahrada'), h('div.spacer'), bouq),
     h('div.gd-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
   const hand = { screen, room: land, locked: false }; const carry = carrier(hand, { keep: true, tap: () => { shut(); if (can.classList.contains('held')) once('maluje', 'Konev je plná. Ťukni na rostlinu, kterou chceš zalít.'); }, drop: (el, s) => { carry.hold(null); water(spots[+s.dataset.spot]); } }); carry.add(can);
@@ -129,7 +130,7 @@ export function gardenScreen() {
   const NEW = { zahon: [bed, 'Záhon je tvůj! Ťukni na volné místo, vyber semínko a zalij ho.'], seminka: [bed, 'Mám pro tebe nová semínka: fazoli a slunečnici.'], popisky: [bed, 'K rostlinám teď můžeš psát popisky. Ťukni na rostlinu a vyber tužku.'], sklenik: [glass, 'Skleník je otevřený! Mám pro tebe rajče, jahodu a tulipán.'], hmyz: [bug, 'V hmyzím domečku už někdo bydlí. Podívej, kdo tu létá!'], strasak: [scare, 'Strašák je tvůj. Ťukni na něj a oblékni ho, jak chceš.'], bylinky: [herbs[1], 'Bylinky vyrostly! Ťukni na ně a dozvíš se, jak voní.'], houpacka: [swing, 'Houpačka je hotová. Ťukni a houpej se!'], strom: [oak, 'Pod stromem je tiché místo. Přijď si tam sednout, kdykoli chceš.'], kytice: [bouq, 'Teď můžeš uvázat kytici a darovat ji kamarádovi.'] };
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   (async () => {
-    if (!me.met) { me.met = 1; save(); return say('postoj', has('zahon') ? 'Ahoj {jmeno}! Já jsem šnek zahradník. Tohle je naše zahrada.' : 'Ahoj {jmeno}! Já jsem šnek zahradník. V kůlně je Zahradní akademie. Po první lekci ti otevřu záhon.'); }
+    if (!me.met) { me.met = 1; save(); return say('postoj', has('zahon') ? `${GUIDES.garden.hello} Tohle je naše zahrada.` : `${GUIDES.garden.hello} V kůlně je Zahradní akademie. Po první lekci ti otevřu záhon.`); }
     if (!fresh.length) return say(...TALK[Math.floor(Math.random() * TALK.length)]);
     for (const w of fresh) { const [el, t] = NEW[w]; me.shown[w] = 1; save(); el.classList.add('fresh'); await say('napad', t); el.classList.remove('fresh'); if (last !== t || !screen.isConnected) return; }
   })();

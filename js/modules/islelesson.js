@@ -8,6 +8,7 @@ import { lesson, sparing, rounds, lightPic, pic } from '../lightkit.js';
 import { slots } from '../musickit.js';
 import { MAP } from '../island.js';
 import { SPOTS, sidePic, topPic, isleSvg } from '../maps.js';
+import { GUIDES } from '../guides.js';
 
 const VIEW = [['majak', 'galerie', 'dum'], ['galerie', 'zahrada', 'hvezdarna'], ['dum', 'majak', 'zahrada'], ['zahrada', 'dum', 'les'], ['hvezdarna', 'majak', 'galerie']]; // první je správně; altán předvádí papoušek
 const PLACE = ['majak', 'les', 'galerie', 'pristav', 'zahrada', 'hvezdarna'];
@@ -66,13 +67,13 @@ export const isleLesson = () => partsLesson(lesson({
     room.replaceChildren(strip, field, h('div.mj-row', back, dig), r.count, L.foot); let path = []; let task = null; const cells = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const c = h('button.mj-cell', { 'aria-label': `Políčko ${x + 1}, ${y + 1}`, onclick: () => { if (!L.locked) step(x, y); } }); cells.push(c); field.append(c); }
     const cell = ([x, y]) => cells[y * COLS + x]; const goal = ([[x, y], way]) => [...way].reduce(([a, b], d) => [a + DIRS[d][0], b + DIRS[d][1]], [x, y]); const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-    const bird = h('img.mj-bird', { src: 'img/majak/papousek-stoji.webp', alt: 'Papoušek', draggable: 'false' });
+    const bird = h('img.mj-bird', { src: GUIDES.lighthouse.pic, alt: GUIDES.lighthouse.name, draggable: 'false' });
     function lay(t) {
       task = t; path = [t[0]]; strip.replaceChildren(...[...t[1]].map((d) => h('b.mj-arrow', { 'aria-label': DIRS[d][2], 'data-d': d }, h('i', '➜')))); const way = [t[0]]; [...t[1]].forEach((d) => way.push([way.at(-1)[0] + DIRS[d][0], way.at(-1)[1] + DIRS[d][1]]));
       let n = 0; cells.forEach((c, i) => { c.className = 'mj-cell'; const free = !way.some((w) => same(w, [i % COLS, (i / COLS) | 0])); c.replaceChildren(...(free && (i * 7 + t[1].length) % 3 === 0 ? [h('span.emoji', DECOR[n++ % DECOR.length])] : [])); }); paint();
     }
     function paint() { cells.forEach((c) => c.classList.remove('went', 'now')); path.forEach((p) => cell(p).classList.add('went')); cell(path.at(-1)).classList.add('now'); cell(path.at(-1)).append(bird); [...strip.children].forEach((a, i) => { a.classList.toggle('done', i < path.length - 1); a.classList.toggle('now', i === path.length - 1); }); dig.disabled = path.length - 1 !== task[1].length; back.disabled = path.length < 2; }
-    const step = (x, y) => { const [a, b] = path.at(-1); if (Math.abs(a - x) + Math.abs(b - y) !== 1) return void L.write('Papoušek udělá vždycky jen jeden krok na vedlejší políčko.', 'premysli'); if (path.length > task[1].length) return void L.write('Šipky už došly. Můžeš kopat.', 'postoj'); path.push([x, y]); sfx.pop(); paint(); };
+    const step = (x, y) => { const [a, b] = path.at(-1); if (Math.abs(a - x) + Math.abs(b - y) !== 1) return void L.write(GUIDES.lighthouse.step, 'premysli'); if (path.length > task[1].length) return void L.write('Šipky už došly. Můžeš kopat.', 'postoj'); path.push([x, y]); sfx.pop(); paint(); };
     async function open(show = false) {
       const run = show ? L.run : ++L.run; L.locked = true; const c = cell(path.at(-1)); const good = same(path.at(-1), goal(task)); c.classList.add('dug'); const find = pic(lightPic(good ? 'poklad' : 'musle'), '.mj-find'); c.append(find); if (good) sfx.win(); await wait(show ? 900 : 700); if (show || !L.alive(run)) return;
       if (!good) { await say('Tady je jen mušle. Projdi šipky ještě jednou od začátku.', 'premysli'); await wait(300); if (!L.alive(run)) return; find.remove(); c.classList.remove('dug'); path = [task[0]]; paint(); L.locked = false; return; }

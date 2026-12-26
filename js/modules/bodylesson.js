@@ -4,6 +4,7 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { BODY, bodyPart, bodyScene, ORGANS, organPic, insides } from '../garden-art.js';
 import { lesson, sparing, intro, builder, labels, pic } from '../gardenkit.js';
+import { GUIDES } from '../guides.js';
 
 const HOLE = { nohy: [50, 77, 46, 38], ruce: [50, 47, 92, 26], trup: [50, 48, 32, 28], hlava: [50, 17, 56, 30] }; const SAY = { nohy: 'Nohy nás nosí.', ruce: 'Ruce drží, hladí a píšou.', trup: 'V trupu je srdce, plíce i žaludek.', hlava: 'Hlava je nahoře.' };
 const NAMES = [[['hlava', 'hlava', 50, 9], ['bricho', 'břicho', 50, 55], ['koleno', 'koleno', 42, 75], ['loket', 'loket', 23, 49]], [['krk', 'krk', 50, 32], ['rameno', 'rameno', 66, 38], ['dlan', 'dlaň', 84, 60], ['chodidlo', 'chodidlo', 63, 93]]];
@@ -16,7 +17,7 @@ export const bodyLesson = () => partsLesson(lesson({
 }), (L) => {
   const { st, room } = L; const say = sparing(L); const figure = (html, ...more) => h('div.gd-pair.body', h('div.gd-scene', h('div.gd-art', { html }), ...more));
   function build(again) {
-    const me = h('div.gd-self', pic('img/snek/stoji.webp')); intro(L, 'sawBuild', again, [() => { room.replaceChildren(me, L.foot); return L.say('Já mám hlavu, dvě tykadla a jednu velkou nohu. Po ní lezu.', 'postoj'); }, () => L.say('Tvoje tělo vypadá jinak. Podívej se na sebe do zrcadla.', 'premysli')], () => builder(L, say, {
+    const me = h('div.gd-self', pic(GUIDES.garden.pic)); intro(L, 'sawBuild', again, [() => { room.replaceChildren(me, L.foot); return L.say(GUIDES.garden.body, 'postoj'); }, () => L.say('Tvoje tělo vypadá jinak. Podívej se na sebe do zrcadla.', 'premysli')], () => builder(L, say, {
       part: 0, key: 'built', cls: '.body', parts: ['ruce', 'trup', 'nohy', 'hlava'].map((k) => ({ id: k, name: BODY[k].name, pic: bodyPart(k), at: HOLE[k], also: k === 'ruce' ? ['trup'] : k === 'trup' ? ['ruce'] : [], say: SAY[k] })), scene: (have) => bodyScene(have, Object.keys(BODY).filter((k) => !have.includes(k))),
       ask: 'Teď ty. Slož dívku. Obrys ti napoví, co kam patří.', done: 'Je celá: hlava, trup, ruce a nohy.', tips: ['Co máš ty úplně nahoře?', 'Porovnej tvar dílu s bledým obrysem.'],
     }));

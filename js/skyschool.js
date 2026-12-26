@@ -3,25 +3,26 @@ import { h } from './ui.js';
 import { S, save } from './state.js';
 import { speak, sfx } from './speech.js';
 import { nav } from './nav.js';
-import { GUIDE, STEPS } from './data/sky.js';
+import { STEPS } from './data/sky.js';
 import { skyPic } from './sky-art.js';
 import { rounds, pic } from './musickit.js';
 import { cardDone } from './plan-note.js';
+import { GUIDES } from './guides.js';
 
-export const POSE = { postoj: 'sova', maluje: 'sova-ukazuje', napad: 'sova-napad', premysli: 'sova-premysli', odpociva: 'sova-spi' };
+export const POSE = GUIDES.observatory.pose;
 export function sky() { const s = S(); return (s.sky ||= { seen: {}, prog: {}, done: {}, facts: {}, own: [] }); }
 function finished(id) { const m = sky(); m.done[id] = 1; m.prog[id] = 1; save(); homeTip(id); }
 // Pokus na displeji skutečný nenahradí, proto po každé dokončené lekci zůstane na ploše nápad na doma.
 function homeTip(id) {
   const room = document.querySelector('.hv-hall .wc-main'); if (!room || room.querySelector('.hv-home')) return; const { home } = STEPS.find((t) => t.id === id);
-  room.prepend(h('div.hv-home', h('span', '🏡'), h('div', h('b', 'Zkus to doma'), h('p', home)), h('button.say', { 'aria-label': 'Přečíst nápad na doma', onclick: () => { sfx.tap(); speak(home, 'sova'); } }, '🔊')));
+  room.prepend(h('div.hv-home', h('span', '🏡'), h('div', h('b', 'Zkus to doma'), h('p', home)), h('button.say', { 'aria-label': 'Přečíst nápad na doma', onclick: () => { sfx.tap(); speak(home, GUIDES.observatory.who); } }, '🔊')));
 }
 export const SKY = {
   passed: cardDone('observatory'),
-  steps: STEPS, me: sky, finished, name: GUIDE, who: 'sova', pose: (p) => POSE[p] || p, icon: skyPic, open: (paper) => nav.skyAcademy(paper), lesson: (id) => nav.skyLesson(id),
+  steps: STEPS, me: sky, finished, name: GUIDES.observatory.name, who: GUIDES.observatory.who, pose: (p) => POSE[p] || p, icon: skyPic, open: (paper) => nav.skyAcademy(paper), lesson: (id) => nav.skyLesson(id),
   title: '🎓 Akademie objevů', back: ['Zpět do hvězdárny', () => nav.sky()], pause: true, cls: '.mu-hall.hv-hall',
   hello: 'Vítej v Akademii objevů! Vědci nejdřív hádají, potom zkouší a nakonec se dívají, co se stalo. Začneme vodou.', soon: 'Tuhle lekci teprve chystám.',
-  diploma: { id: 'hvezdarna', title: 'Diplom z Akademie objevů', text: 'umí hádat, zkoušet a pozorovat, pozná planety a najde Velký vůz.', sign: 'Sova', pose: 'napad', img: 'img/veci/dalekohled.webp', say: 'Prošla jsi celou Akademii objevů. Tenhle diplom je tvůj. Celá hvězdárna na tebe čeká.' },
+  diploma: { id: 'hvezdarna', title: 'Diplom z Akademie objevů', text: 'umí hádat, zkoušet a pozorovat, pozná planety a najde Velký vůz.', sign: GUIDES.observatory.name, pose: 'napad', img: 'img/veci/dalekohled.webp', say: 'Prošla jsi celou Akademii objevů. Tenhle diplom je tvůj. Celá hvězdárna na tebe čeká.' },
 };
 export const lesson = (o) => ({ school: SKY, exits: [[() => nav.sky(), 'img/veci/dalekohled.webp', 'Do hvězdárny']], ...o });
 

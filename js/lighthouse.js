@@ -21,6 +21,7 @@ import { helloLesson } from './modules/hellolesson.js';
 import { colorsLesson } from './modules/colorslesson.js';
 import { animalsLesson, ANIMALS } from './modules/animalslesson.js';
 import { pleaseLesson, crate, order, GOODS } from './modules/pleaselesson.js';
+import { GUIDES } from './guides.js';
 
 export const LESSONS = { mapa: isleLesson, zeme: earthLesson, svetadily: partsOfWorld, evropa: europeLesson, pozdravy: helloLesson, barvy: colorsLesson, zvirata: animalsLesson, prosim: pleaseLesson };
 export const lightSchool = (paper) => academyScreen(LIGHT, paper);
@@ -32,9 +33,9 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 export function lighthouseScreen() {
   stop(); const me = light(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]);
-  const doll = puppet('papousek', 'Papoušek'); const text = h('span'); const tell = h('span.mj-tell'); // totéž v otevřeném panelu, který bublinu zakrývá
+  const doll = puppet(GUIDES.lighthouse.who, GUIDES.lighthouse.name); const text = h('span'); const tell = h('span.mj-tell'); // totéž v otevřeném panelu, který bublinu zakrývá
   let last = ''; let turn = 0; let guest = null;
-  async function say(p, t) { last = t; text.textContent = tell.textContent = personalize(t); doll.pose(pose(p)); doll.react(); doll.talk(true); const ok = await speak(t, 'papousek'); if (last === t) doll.talk(false); return ok; }
+  async function say(p, t) { last = t; text.textContent = tell.textContent = personalize(t); doll.pose(pose(p)); doll.react(); doll.talk(true); const ok = await speak(t, GUIDES.lighthouse.who); if (last === t) doll.talk(false); return ok; }
   const en = async (t) => { doll.talk(false); return speakEnglish(t); }; // mluví námořník, papoušek mlčí
   const leave = (go) => () => { closeSheet(); stop(); sfx.tap(); go(); };
 
@@ -94,7 +95,7 @@ export function lighthouseScreen() {
   const tools = TOOLS.map(([what, img, name]) => { const open = has(what); const step = STEPS.find((t) => t.opens === what); const b = h(`button.mj-tool${open ? '' : '.later'}`, { 'data-w': what, 'aria-label': name, onclick: () => { stop(); if (!open) { cheer(b, false); sfx.pop(); return void say('premysli', `${name}: tohle ti otevře lekce ${step.name}.`); } sfx.tap(); const again = !sheet.hidden; closeSheet(); if (again) guest?.el.remove(); PLAY[what](); } }, pic(lightPic(img)), h('b', name), open ? null : h('i.mu-lock', '🔒')); return b; });
   const beam = h('div.mj-ray'); const mast = h('div.mj-mast', h('div.mj-cloth')); const fly = () => { mast.hidden = !me.flag; if (me.flag) mast.firstChild.innerHTML = flagSvg(me.flag); }; fly();
   const school = h('button.gal-academy.mj-school', { 'aria-label': 'Námořní škola', onclick: leave(() => nav.lightSchool()) }, h('img', { src: 'img/majak/skola.webp', alt: '', draggable: 'false' }), h('b', 'Námořní škola'));
-  const boy = h('button.mj-boy', { 'aria-label': 'Papoušek', onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
+  const boy = h('button.mj-boy', { 'aria-label': GUIDES.lighthouse.name, onclick: () => { sfx.tap(); say(...TALK[turn++ % TALK.length]); } }, doll.el);
   const screen = h('div.screen.mj', beam, sea, mast, school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', 'Maják'), h('div.spacer')),
     h('div.mj-floor', boy, h('div.mj-side2', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), h('div.mj-tools', ...tools))), sheet);
   show(screen);
@@ -102,7 +103,7 @@ export function lighthouseScreen() {
   const NEW = { poklad: 'Na zábradlí máš papír na vlastní mapu. Kam schováš poklad?', globus: 'Glóbus je tvůj! Roztoč ho, jak chceš.', skladacka: 'Skládačka světa je připravená.', vlajky: 'Můžeš vyvěsit vlajku. Vybereš si?', vysilacka: 'Vysílačka funguje. Pozdrav nějakou loď!', svetla: 'Maják teď umí svítit barevně.', karticky: 'Tady máš kartičky zvířat.', lode: 'Lodě si u tebe můžou objednávat.' };
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   (async () => {
-    if (!me.met) { me.met = 1; save(); return void say('postoj', 'Ahoj {jmeno}! Vítej na majáku. Jsem papoušek a hlídám lodě. Ťukni na některou, zatroubí ti.'); }
+    if (!me.met) { me.met = 1; save(); return void say('postoj', GUIDES.lighthouse.hello + ' Ťukni na některou, zatroubí ti.'); }
     if (!fresh.length) return void say(...pick(TALK));
     for (const w of fresh) { const el = tools.find((b) => b.dataset.w === w); me.shown[w] = 1; save(); el.classList.add('new'); const ok = await say('napad', NEW[w]); el.classList.remove('new'); if (!ok || !screen.isConnected) return; }
   })();

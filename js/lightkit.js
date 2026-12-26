@@ -7,16 +7,17 @@ import { STEPS } from './data/lighthouse.js';
 import { lightPic } from './lighthouse-art.js';
 import { rounds, pic, sparing } from './musickit.js';
 import { cardDone } from './plan-note.js';
+import { GUIDES } from './guides.js';
 
-const POSE = { postoj: 'papousek', maluje: 'papousek-mluvi', napad: 'papousek-raduje', premysli: 'papousek-premysli', odpociva: 'papousek-spi' };
+const POSE = GUIDES.lighthouse.pose;
 export const pose = (p) => POSE[p] || p;
 export function light() { const s = S(); return (s.light ||= { seen: {}, prog: {}, done: {}, facts: {}, shown: {} }); }
 export const LIGHT = {
   passed: cardDone('lighthouse'),
-  steps: STEPS, me: light, finished: (id) => { const m = light(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Papoušek', who: 'papousek', pose, icon: lightPic, open: (paper) => nav.lightSchool(paper), lesson: (id) => nav.lightLesson(id),
+  steps: STEPS, me: light, finished: (id) => { const m = light(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: GUIDES.lighthouse.name, who: GUIDES.lighthouse.who, pose, icon: lightPic, open: (paper) => nav.lightSchool(paper), lesson: (id) => nav.lightLesson(id),
   title: '⚓ Námořní škola', back: ['Zpět na ochoz', () => nav.lighthouse()], pause: true, cls: '.mu-hall.mj-hall',
   hello: 'Vítej v Námořní škole! Začneme mapou.', soon: 'Tuhle lekci teprve chystám.',
-  diploma: { id: 'majak', title: 'Diplom z Námořní školy', text: 'umí číst mapu, zná sedm světadílů a domluví se s námořníky anglicky.', sign: 'Papoušek', pose: 'napad', img: 'img/majak/papousek-mluvi.webp', say: 'Prošla jsi celou Námořní školu. Tenhle diplom je tvůj. Na ochozu na tebe čekají lodě z celého světa.' },
+  diploma: { id: 'majak', title: 'Diplom z Námořní školy', text: 'umí číst mapu, zná sedm světadílů a domluví se s námořníky anglicky.', sign: GUIDES.lighthouse.name, pose: 'napad', img: GUIDES.lighthouse.diploma, say: 'Prošla jsi celou Námořní školu. Tenhle diplom je tvůj. Na ochozu na tebe čekají lodě z celého světa.' },
 };
 export const lesson = (o) => ({ school: LIGHT, exits: [[() => nav.lighthouse(), 'img/majak/skola.webp', 'Na ochoz majáku']], ...o });
 export { rounds, pic, sparing, lightPic };

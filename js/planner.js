@@ -3,6 +3,7 @@ import { h, show, cheer, wiggle } from './ui.js';
 import { S, save, today, limitReached } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
+import { guideReady } from './guides.js';
 import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot, needsForest } from './plan.js';
 import { cardUrl, glassSvg } from './plan-art.js';
 import { canPractise } from './practice.js';
@@ -69,7 +70,7 @@ export function planScreen() {
       drop: (el) => { const i2 = slotOf(el); if (i2 !== undefined) place(c.k, Number(i2)); else if (el?.closest('.pln-shelf') && takeOut(c.k)) { sfx.tap(); draw(); } },
     }) : h('span', String(p.done.length + i + 1))));
     slots.forEach((el, i) => { if (p.todo[i]) el.firstChild.dataset.k = p.todo[i].k; });
-    const all = Object.keys(CARDS).filter((k) => inPlan(k) || (k === 'practice' ? canPractise() : k !== 'harbour' || S().settings.unlockAll || bossBeaten('bridge')));
+    const all = Object.keys(CARDS).filter((k) => inPlan(k) || (guideReady(k) && (k === 'practice' ? canPractise() : k !== 'harbour' || S().settings.unlockAll || bossBeaten('bridge'))));
     const shelf = h('div.pln-shelf' + (all.length > 7 ? '.many' : ''), { style: `--n:${all.length};--half:${Math.ceil(all.length / 2)}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
       tap: () => place(k), drop: (el) => { const i = slotOf(el); if (i !== undefined) place(k, Number(i)); }, extra: p.old.includes(k) && !p.done.some((c) => c.k === k) ? h('i.pln-leaf', '🍃') : null,
     }))));

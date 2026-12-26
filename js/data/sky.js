@@ -1,6 +1,5 @@
 // Hvězdárna: lekce po lekci. Pořadí = cesta v Akademii objevů (js/academy.js), obrázky kreslí js/sky-art.js.
 // need = kterou lekci dokončit dřív, opens = co po ní přibude ve hvězdárně (js/sky.js), fact = zajímavost, home = nápad na skutečný pokus doma.
-export const GUIDE = 'Sova'; // jméno průvodkyně, zatím jen „sova“; vlastní jméno stačí změnit tady
 export const STEPS = [
   { id: 'plave', name: 'Plave, nebo se potopí?', lesson: 1, opens: 'nadrz', fact: 'Ledovec v moři plave, ale většina z něj je schovaná pod vodou.', home: 'Napusť si misku vody a zkus korek, lžičku a jablko. Nejdřív hádej, potom zkoušej.' },
   { id: 'magnet', name: 'Magnet', lesson: 1, need: 'plave', opens: 'magnet', fact: 'Celá Země je jeden obrovský magnet. Proto střelka kompasu ukazuje na sever.', home: 'Vezmi magnet z lednice a přilož ho ke korunám, ke klíčům a ke lžičce. K tabletu a telefonu ho nedávej.' },

@@ -9,19 +9,21 @@ import { planOn, plan } from './plan.js';
 import { planBoard } from './plan-art.js';
 import { bossBeaten } from './progress.js';
 import { S } from './state.js';
+import { GUIDES, guideReady } from './guides.js';
 import { MAP, places, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
 
 const PLUM = '#5b3a52';
 
 // Kdo se na místě představí: dolls = postavičky na kartě, text = co se tam dělá, lines = [kdo, věta] nahlas.
+const hello = (k) => ({ dolls: [GUIDES[k].who], text: GUIDES[k].about, lines: [[GUIDES[k].who, GUIDES[k].invite]] });
 const ABOUT = {
   map: { dolls: ['posypka', 'kumula'], text: 'Posypka a Kumula tě vezmou do lesa. Čte se tam, píše a počítá.', lines: [['posypka', 'Mňau! Ahoj {jmeno}! Já jsem Posypka.'], ['kumula', 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.']] },
   gallery: { dolls: ['postoj'], text: 'U Muchomůrky se maluje a kreslí. V Akademii umění ti ukáže, jak na to.', lines: [['muchomurka', 'Ahoj {jmeno}! Já jsem Muchomůrka. Pojď se mnou malovat. V Akademii umění ti ukážu, jak na to.']] },
   gazebo: { dolls: ['hranik'], text: 'Hraník má ocas jako xylofon. Můžeš si na něj hrát a v Hudební akademii zjistíš, jak hudba funguje.', lines: [['hranik', 'Ahoj {jmeno}! Já jsem Hraník. Pojď si se mnou zahrát. Můj ocas je xylofon!']] },
   harbour: { dolls: ['claudie'], text: 'Claudie připlula s lodí plnou zboží. Zjistíš u ní, k čemu jsou peníze, a otevřeš si stánek.', lines: [['claudie', 'Ahoj {jmeno}! Já jsem Claudie. Pojď se podívat, co jsem přivezla.']] },
-  garden: { dolls: ['snek'], text: 'Šnek má na zádech květináč. Naučí tě starat se o rostliny, o tělo i o to, jak se cítíš.', lines: [['snek', 'Ahoj {jmeno}! Já jsem šnek zahradník. Pojď se mnou na zahradu. Něco si spolu zasadíme.']] },
-  observatory: { dolls: ['sova'], text: 'Se sovou se zkouší pokusy a pozorují hvězdy. V Akademii objevů zjistíš, proč je noc a co plave.', lines: [['sova', 'Ahoj {jmeno}! Já jsem sova. Pojď se mnou dělat pokusy a dívat se na hvězdy.']] },
-  lighthouse: { dolls: ['papousek'], text: 'Papoušek hlídá lodě z celého světa. Naučí tě číst mapu a pozdravit námořníky anglicky.', lines: [['papousek', 'Ahoj {jmeno}! Já jsem papoušek z majáku. Pojď nahoru, je odsud vidět celý svět!']] },
+  garden: hello('garden'),
+  observatory: hello('observatory'),
+  lighthouse: hello('lighthouse'),
   fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
 };
 
@@ -53,7 +55,7 @@ const RISE = [7.8, 7.1, 6.2, 6.1, 5.2, 4.9, 5.1, 5.8, 6.6, 7.3, 7.1, 7.8]; const
 export const isNight = (d = new Date()) => { const t = d.getHours() + d.getMinutes() / 60; return t < RISE[d.getMonth()] || t >= SET[d.getMonth()]; };
 
 export function worldScreen() {
-  stop(); PLACES = places((area) => S().settings.unlockAll || bossBeaten(area)); // co je po posledním strážci otevřené
+  stop(); PLACES = places((area) => S().settings.unlockAll || bossBeaten(area), guideReady); // co je po posledním strážci otevřené
   const folk = PLACES.flatMap((s) => (s.folk || []).map(([p, x, y, height]) => { const doll = puppet(p); Object.assign(doll.el.style, { left: `${(x / MW) * 100}%`, top: `${(y / MH) * 100}%`, height: `${(height / MH) * 100}%` }); return { id: s.id, doll }; }));
   const clouds = [0, 1].map((k) => h('img.wm-cloud', { src: 'img/mrak.webp', alt: '', style: `top:${[2, 88][k]}%;width:${[130, 110][k]}px;animation-duration:${[110, 140][k]}s;animation-delay:-${[20, 95][k]}s` }));
   const land = h('div.wm-land', h('img.wm-art', { src: MAP.src, alt: '', draggable: 'false' }), ...life(), ...folk.map((f) => f.doll.el), ...PLACES.filter((s) => s.fog).map(fogOver), spot('wm-beam', ...BEAM, 420), h('div', { html: signs() }));
