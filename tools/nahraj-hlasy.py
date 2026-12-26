@@ -2,7 +2,7 @@
 # Co je v mezískladu nebo v audio/manifest.json, znovu neplatí. {jmeno} se namluví jako Bibi, cizí jména podle SAID v js/speech.js.
 import sys,json,hashlib,subprocess,os,re,concurrent.futures as cf
 G,L,C=sys.argv[1:4]; os.makedirs(C,exist_ok=True)
-VOICE={'muchomurka':'3FbNtU0SWoXyAlLXAVK6','claudie':'rzXoRmg4FUzl6HJkxCnF','hranik':'FIZvRDw8uSn8zhHXF8X1'} # vybral Zdendacz 26. 12. 2026
+VOICE={'muchomurka':'3FbNtU0SWoXyAlLXAVK6','claudie':'rzXoRmg4FUzl6HJkxCnF','hranik':'FIZvRDw8uSn8zhHXF8X1','zahradnice':'MpbYQvoTmXjHkaxtLiSh','hvezdar':'y90NC4B8Kxa2k1x5JZNK','namornice':'ddTFUOkzYhNsqPMyUMfA'} # vybral Zdendacz 26. 12. 2026
 js=open(f'{G}/js/speech.js').read(); body=re.search(r'const SAID = \{(.*?)\};',js)[1]
 SAID=[(a or b,c) for a,b,c in re.findall(r"(?:'([^']+)'|([\w\u00c0-\u017f]+)): '([^']*)'",body)]
 TON=dict(re.findall(r"(\w): '([^']+)'",re.search(r'const TON = \{(.*?)\};',js)[1]))
