@@ -37,7 +37,7 @@ def cut(name):
     if name == 'hranik':
         return paper(Image.open(f'{SRC}/hudba.jpg').crop((40, 240, 1240, 1480)))
     if name in MUCH:
-        im = Image.open(f'img/muchomurka/{name}.webp').convert('RGBA')
+        im = Image.open(f'/mnt/project-files/avatary/muchomurka-puvodni/{name}.webp').convert('RGBA')
         a = im.getchannel('A')
         if name == 'napad':  # bez žárovky a jiskřiček: ty si dítě domyslí
             ImageDraw.Draw(a).rectangle((130, 0, 330, 122), fill=0)

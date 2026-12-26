@@ -92,7 +92,7 @@ export function mixer({ me, screen }) {
   }
 
   const title = h('h2', 'Hraníkův mix');
-  const sheet = h('div.ac-facts.mu-songs.mu-mix', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); close(); } }, '⬅️'), title, h('div.spacer'), swap), h('div.dj-body', h('div.dj-say', h('img', { src: 'img/hranik/hraje.webp', alt: '' }), bubble), h('div.dj-dots', ...dots), wrap), h('div.dj-go', knobs, h('div.mn-ctrl', his, mine, ask, more)));
+  const sheet = h('div.ac-facts.mu-songs.mu-mix', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); close(); } }, '⬅️'), title, h('div.spacer'), swap), h('div.dj-body', h('div.dj-say', h('img', { src: 'img/postavicky/hranik-dela.webp', alt: '' }), bubble), h('div.dj-dots', ...dots), wrap), h('div.dj-go', knobs, h('div.mn-ctrl', his, mine, ask, more)));
   const close = () => { task = null; words++; loop++; hush(); sheet.remove(); };
   screen.append(sheet); layout(); wait(200).then(() => { if (sheet.isConnected && !task) say(me.mixed ? 'Ťukej na dílky a poslouchej, jak se skládají dohromady.' : 'Tohle je můj mix. V každé řadě si vyber jeden dílek a poslouchej, jak hrají spolu.'); me.mixed = 1; save(); });
   return { close };
