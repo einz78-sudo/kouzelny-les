@@ -70,8 +70,9 @@ const SHOWS = {
     await d.asked; await d.say('Začnu u čtyřky a skočím o dvě čísla dál.'); await d.tap(at(d, 6, 1));
   } }),
   // ---------- Kouzelná knihovna ----------
-  phono: ({ set }) => ({ 1: [soft(['kotě', '🐱', 'tě', 'te'])], 2: [soft(['pěna', '🫧', 'pě', 'pje'])],
-    3: [soft(['nit', '🧵', 'ni', 'ny']), soft(['růže', '🌹', 'ů', 'ú'], 'Uprostřed slova píšeme u s kroužkem.')] }[set]),
+  phono: ({ set }) => ({ 1: [soft(['kotě', '🐱', 'tě', 'te'])], 2: [soft(['pěna', '🫧', 'pě', 'pje'], 'Píše se to jinak, než se to říká. Píšeme pě.')],
+    3: [soft(['nit', '🧵', 'ni', 'ny'])],
+    4: [soft(['růže', '🌹', 'ů', 'ú'], 'Uprostřed slova píšeme u s kroužkem.')] }[set]),
 };
 const soft = (row, rule = `Slyšíš to měkce. Píšeme ${row[2]}.`) => ({ tape: [row], id: `ph:${row[0]}`, async play(d) {
   await d.asked; await d.say(rule); await d.tap(lit(d, 'button.card.wide').find((b) => b.textContent === row[2]));

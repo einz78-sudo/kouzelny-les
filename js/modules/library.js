@@ -6,6 +6,7 @@ import { SYL_PICS, SYL_WORDS, LONG_WORDS, PHONO, PHONO_MORE, VOWELS } from '../d
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
+import { covered } from '../progress.js';
 import { potion } from './potion.js';
 import { plates } from '../tiles.js';
 
@@ -191,7 +192,7 @@ export function phonoRound(stage, api, set) {
     c.addEventListener('click', () => {
       if (o === right) { gap.textContent = right; gap.classList.add('ok'); c.classList.add('ok'); api.ok(`ph:${right}`, ['Ano!', `${w}.`]); } else {
         wiggle(c);
-        const rule = right.length === 2 && o[0] !== right[0] ? 'Poslechni si slovo ještě jednou. Kterou hláskou ta slabika začíná?' : right === 'ů' ? 'Uprostřed slova píšeme u s kroužkem.' : right === 'ú' ? 'Na začátku slova píšeme u s čárkou.' : `Slyšíš to měkce. Píšeme ${right}.`;
+        const rule = right.length === 2 && o[0] !== right[0] ? 'Poslechni si slovo ještě jednou. Kterou hláskou ta slabika začíná?' : right === 'ů' ? 'Uprostřed slova píšeme u s kroužkem.' : right === 'ú' ? 'Na začátku slova píšeme u s čárkou.' : set === 2 ? `Píše se to jinak, než se to říká. Píšeme ${right}.` : `Slyšíš to měkce. Píšeme ${right}.`;
         api.miss(`ph:${right}`, rule);
       }
     });
@@ -199,7 +200,7 @@ export function phonoRound(stage, api, set) {
   })));
 }
 export function phono(node) {
-  const intro = { 1: 'Mňau! Dě, tě, ně se čtou měkce. Poslouchej pozorně.', 2: 'Prrr. Bě, pě, vě, mě. Píše se to jinak, než se to říká!', 3: 'Mňau! Di, ti, ni zní měkce. A u s kroužkem nebo s čárkou?' }[node.set];
+  const intro = { 1: 'Mňau! Dě, tě, ně se čtou měkce. Poslouchej pozorně.', 2: 'Prrr. Bě, pě, vě, mě. Píše se to jinak, než se to říká!', 3: 'Mňau! Slabiky di, ti, ni se čtou měkce.', 4: 'Mňau! Píše se u s kroužkem, nebo s čárkou?' }[node.set];
   runExercise({ area: node.area, node, rounds: 5, intro, round: (s, i, api) => phonoRound(s, api, node.set) });
 }
 
@@ -209,7 +210,7 @@ const KINDS = {
   sylbuild: (s, a, n) => sylbuildRound(s, a, n.known),
   long: (s, a) => longRound(s, a, pick([1, 2])),
   objbox: (s, a) => objboxRound(s, a),
-  phono: (s, a) => phonoRound(s, a, pick([1, 2, 3])),
+  phono: (s, a) => phonoRound(s, a, pick([1, 2, 3, 4].filter((k) => covered('library', (n) => n.type === 'phono' && n.set === k)))),
 };
 export const libraryBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api, node);
 export const LIBRARY = { syl, sylpic, sylbuild, long, objbox, phono, potion };

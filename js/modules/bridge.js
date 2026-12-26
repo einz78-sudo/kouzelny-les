@@ -101,7 +101,7 @@ export function add20(node) {
 export function sub20Round(stage, api) {
   const [a, b] = pickNew(pairs(range(12, 19), (x) => range(1, x - 10)), ([x, y]) => `ex:${x}-${y}`); const u = a - 10;
   const row = h('div.bead-row.small'); for (let k = 0; k < u; k++) row.append(h('div.bead' + (k >= u - b ? '.gone' : '')));
-  api.say(['Kolik je', NUM[a], 'bez', `${NUM[b]}?`]);
+  api.say(['Kolik je', NUM[a], 'mínus', `${NUM[b]}?`]);
   stage.append(h('div.teenview.small', tenBar(true), row), h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?')));
   numberButtons(stage, api, a - b, numberChoices(a - b, 10, 19), `ex:${a}-${b}`, () => 'Desítka zůstává. Spočítej korálky, které svítí.', `${a} − ${b} = ${a - b}`);
 }
@@ -163,7 +163,7 @@ export function crosssubRound(stage, api) {
   };
   view.addEventListener('click', () => { if (gone >= b) { wiggle(view); return; } gone++; sfx.pop(); redraw(); });
   redraw();
-  api.say(['Kolik je', NUM[a], 'bez', `${NUM[b]}?`, 'Nejdřív odeber korálky, pak sáhni do desítky.']);
+  api.say(['Kolik je', NUM[a], 'mínus', `${NUM[b]}?`, 'Nejdřív odeber korálky, pak sáhni do desítky.']);
   stage.append(view, hint, h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?')));
   numberButtons(stage, api, a - b, numberChoices(a - b, 1, 9), `ex:${a}-${b}`, () => (gone < b ? 'Nejdřív odeber korálky, pak sáhni do desítky.' : ['Z desítky ubereš ještě', `${NUM[more]}.`]), `${a} − ${b} = ${a - b}`);
 }

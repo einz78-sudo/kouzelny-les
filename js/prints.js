@@ -58,7 +58,7 @@ export function printOn(ctx, o, map = (x, y) => [x, y]) {
 // Tiskátko se chová jako tah v editoru: dokud se nepustí, jezdí za prstem
 export function stampStroke(ctx, o, maps) {
   const R = o.w * 0.72; const list = maps.map(() => ({ box: [0, 0, 0, 0] }));
-  return { tool: 'tiskatko', list, end() {}, add(x, y) { ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); maps.forEach((m, i) => { const [a, b] = m(x, y); list[i].box = [a - R, b - R, a + R, b + R]; printOn(ctx, { ...o, x, y }, m); }); } };
+  return { tool: 'tiskatko', list, item: o, maps, end() {}, add(x, y) { this.at = [x, y]; ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); maps.forEach((m, i) => { const [a, b] = m(x, y); list[i].box = [a - R, b - R, a + R, b + R]; printOn(ctx, { ...o, x, y }, m); }); } };
 }
 // Vrstva nad papírem w × ht: prst nese tiskátko, po puštění zavolá onPrint({ x, y }). item() = co se tiskne, null = nic
 export function stampLayer(w, ht, { item, locked, onPrint, onEmpty }) {
