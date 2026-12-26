@@ -6,7 +6,7 @@ import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet, doll } from './puppet.js';
 import { academyScreen } from './academy.js';
-import { workDone } from './plan.js';
+import { cardDone } from './plan-note.js';
 import { STEPS } from './data/garden.js';
 import { KINDS, FLOWERS, plantPic, flowerArt, gardenPic, scarecrow, SCARE, HERBS, herbPic, bit } from './garden-art.js';
 import { carrier } from './musickit.js';
@@ -16,10 +16,8 @@ import { GUIDES } from './guides.js';
 const POSE = GUIDES.garden.pose;
 const WET = 15000; // jak dlouho je hlína po zalití mokrá, než jde zalít znovu
 export function garden() { const s = S(); return (s.garden ||= { seen: {}, prog: {}, done: {}, facts: {}, beds: [], glass: [], shown: {} }); }
-// Jedna dokončená část lekce splní kartičku Zahrada v Mém plánu, i když je lekce opakovaná.
-function planned(id, screen) { if (!workDone('garden', 'garden')) return; const note = h('div.newfriend.pop.gd-planned', h('span', 'Kartička Zahrada je hotová')); screen.append(note); setTimeout(() => note.remove(), 4500); }
 export const GARDEN = {
-  passed: planned,
+  passed: cardDone('garden'),
   steps: STEPS, me: garden, finished: (id) => { const g = garden(); g.done[id] = 1; g.prog[id] = 1; save(); }, name: GUIDES.garden.name, who: GUIDES.garden.who, pose: (p) => POSE[p] || p, icon: gardenPic, open: (paper) => nav.gardenAcademy(paper), lesson: (id) => nav.gardenLesson(id),
   title: '🎓 Zahradní akademie', back: ['Zpět na zahradu', () => nav.garden()], pause: true, cls: '.gd-hall',
   hello: 'Vítej v Zahradní akademii! Budeme zkoumat rostliny, naše tělo i to, jak se cítíme. Začneme tím, co je živé.', soon: 'Tuhle lekci teprve chystám.',
