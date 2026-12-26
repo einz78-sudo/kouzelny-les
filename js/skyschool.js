@@ -31,6 +31,7 @@ export function glide(el, area, at, allowed = () => true) {
   el.addEventListener('pointerdown', (e) => { if (!allowed() || id !== null) return; e.preventDefault(); id = e.pointerId; try { el.setPointerCapture(id); } catch (err) { /* už je pryč */ } send(e, false); });
   el.addEventListener('pointermove', (e) => { if (e.pointerId === id) send(e, false); });
   for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, (e) => { if (e.pointerId === id) { id = null; send(e, true); } });
+  return () => { id = null; }; // pustí, co prst zrovna drží (třeba když začne další úloha)
 }
 // Pokusy „hádám, zkusím, podívám se“: list = věci, says = [popisek ano, popisek ne], truth(věc) = jak to dopadne, stage.ready(věc) ji připraví, stage.test(věc) počká, až ji Bibi vyzkouší.
 // Špatný odhad není chyba, jen se do sešitu zapíše, co se doopravdy stalo.
