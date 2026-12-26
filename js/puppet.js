@@ -5,6 +5,11 @@ import { renderer, N } from './puppet-gl.js';
 import { GUARDS } from './pics.js';
 
 // část: [střed x, y, poloměr x, y, osa x, y, výkyv ve stupních, rychlost, posun] + role: 'head' se kouká za prstem, 'arm' víc mává při radosti
+// Pět nálad z jednoho obrázku: stojí, dělá (víc hýbe rukou), má nápad (poskakuje), přemýšlí (pomalá hlava) a odpočívá (zavřené oči).
+function moods(id, eyes, { head, arm, rest }) {
+  const at = (turn, speed, wave, pace, more) => ({ src: `img/pruvodci/${id}.webp`, lash: '#4a3226', eyes, parts: [[...head, turn, speed, 0, 'head'], [...arm.slice(0, 6), arm[6] * wave, arm[7] * pace, 0, 'arm'], ...rest], ...more });
+  return { [id]: at(2.4, 1.1, 0.6, 0.7), [`${id}-dela`]: at(2.4, 1.3, 1.3, 1.1), [`${id}-napad`]: at(3, 1.9, 1.5, 1.4, { hop: 1 }), [`${id}-premysli`]: at(4, 0.8, 0.3, 0.6), [`${id}-spi`]: at(2, 0.6, 0.2, 0.5, { slow: 1, deep: 1, shut: 1 }) };
+}
 const M = '#e9e0f4';
 export const POSES = {
   postoj: { src: 'img/muchomurka/postoj.webp', lid: M, eyes: [[0.402, 0.336, 0.054, 0.05], [0.605, 0.322, 0.056, 0.05]], parts: [
@@ -62,33 +67,10 @@ export const POSES = {
   'claudie-premysli': { src: 'img/claudie/premysli.webp', eyes: [[0.624, 0.315, 0.038, 0.046], [0.885, 0.268, 0.028, 0.044]], parts: [
     [0.68, 0.28, 0.36, 0.32, 0.56, 0.56, 3, 0.9, 0, 'head'], [0.09, 0.4, 0.14, 0.2, 0.19, 0.53, 9, 1.8, 0]] },
   'claudie-spi': { src: 'img/claudie/spi.webp', slow: 1, deep: 1, parts: [[0.88, 0.76, 0.14, 0.26, 0.86, 0.5, 5, 0.9, 0]] },
-  snek: { src: 'img/snek/stoji.webp', eyes: [[0.204, 0.396, 0.042, 0.052], [0.328, 0.392, 0.042, 0.052]], lid: '#f6cf9c', parts: [
-    [0.27, 0.36, 0.24, 0.28, 0.27, 0.62, 3, 1, 0, 'head'], [0.17, 0.17, 0.08, 0.11, 0.21, 0.28, 8, 1.6, 0], [0.38, 0.17, 0.08, 0.11, 0.33, 0.28, 8, 1.4, 1.5], [0.7, 0.24, 0.24, 0.24, 0.7, 0.46, 2.6, 0.9, 0.6, 'arm']] },
-  'snek-zaleva': { src: 'img/snek/zaleva.webp', parts: [
-    [0.27, 0.36, 0.24, 0.26, 0.27, 0.6, 3, 1.2, 0, 'head'], [0.17, 0.17, 0.08, 0.11, 0.21, 0.28, 8, 1.8, 0], [0.7, 0.24, 0.24, 0.24, 0.7, 0.46, 2.6, 0.9, 0.6, 'arm'], [0.2, 0.72, 0.18, 0.12, 0.3, 0.7, 4, 1.6, 0]] },
-  'snek-napad': { src: 'img/snek/napad.webp', hop: 1, parts: [
-    [0.27, 0.34, 0.24, 0.28, 0.27, 0.6, 3.6, 1.8, 0, 'head'], [0.12, 0.18, 0.08, 0.11, 0.2, 0.28, 9, 2.4, 0], [0.74, 0.22, 0.2, 0.24, 0.7, 0.46, 3, 1.6, 0.6, 'arm']] },
-  'snek-premysli': { src: 'img/snek/premysli.webp', eyes: [[0.21, 0.39, 0.042, 0.052], [0.332, 0.408, 0.042, 0.052]], lid: '#f6cf9c', parts: [
-    [0.28, 0.36, 0.24, 0.28, 0.28, 0.62, 2.8, 0.8, 0, 'head'], [0.7, 0.24, 0.24, 0.24, 0.7, 0.46, 2.4, 0.8, 0.6, 'arm']] },
-  'snek-spi': { src: 'img/snek/spi.webp', slow: 1, deep: 1, parts: [[0.7, 0.24, 0.24, 0.24, 0.7, 0.46, 2, 0.6, 0]] },
-  sova: { src: 'img/sova/stoji.webp', lid: '#f6ead0', eyes: [[0.396, 0.376, 0.05, 0.052], [0.605, 0.376, 0.05, 0.052]], parts: [
-    [0.5, 0.3, 0.36, 0.26, 0.5, 0.56, 3.2, 1, 0, 'head'], [0.2, 0.66, 0.13, 0.17, 0.3, 0.54, 6, 1.9, 0, 'arm'], [0.8, 0.66, 0.13, 0.17, 0.7, 0.54, -6, 1.9, 0, 'arm']] },
-  'sova-ukazuje': { src: 'img/sova/ukazuje.webp', lid: '#f6ead0', eyes: [[0.4, 0.376, 0.05, 0.052], [0.61, 0.376, 0.05, 0.052]], parts: [
-    [0.5, 0.3, 0.34, 0.26, 0.5, 0.56, 2.8, 1.1, 0, 'head'], [0.2, 0.66, 0.13, 0.17, 0.3, 0.54, 5, 1.7, 0, 'arm'], [0.88, 0.43, 0.13, 0.14, 0.72, 0.54, 8, 2.6, 0, 'arm']] },
-  'sova-napad': { src: 'img/sova/napad.webp', lid: '#f6ead0', hop: 1, eyes: [[0.396, 0.376, 0.05, 0.052], [0.605, 0.376, 0.05, 0.052]], parts: [
-    [0.5, 0.3, 0.32, 0.26, 0.5, 0.56, 3, 1.8, 0, 'head'], [0.12, 0.44, 0.13, 0.14, 0.28, 0.54, 11, 4.4, 0, 'arm'], [0.88, 0.44, 0.13, 0.14, 0.72, 0.54, -11, 4.4, 0, 'arm'], [0.5, 0.06, 0.08, 0.07, 0.5, 0.06, 14, 2.4, 0]] },
-  'sova-premysli': { src: 'img/sova/premysli.webp', lid: '#f6ead0', eyes: [[0.396, 0.376, 0.05, 0.052], [0.605, 0.376, 0.05, 0.052]], parts: [
-    [0.5, 0.3, 0.36, 0.26, 0.5, 0.56, 5, 0.7, 0, 'head'], [0.2, 0.66, 0.13, 0.17, 0.3, 0.54, 4, 1.3, 0, 'arm'], [0.8, 0.66, 0.13, 0.17, 0.7, 0.54, -4, 1.3, 0, 'arm']] },
-  'sova-spi': { src: 'img/sova/spi.webp', slow: 1, deep: 1, parts: [] },
-  papousek: { src: 'img/majak/papousek-stoji.webp', lid: '#fff2dc', eyes: [[0.4216, 0.317, 0.042, 0.049], [0.578, 0.317, 0.042, 0.049]], parts: [
-    [0.5, 0.26, 0.24, 0.26, 0.5, 0.46, 3, 1.2, 0, 'head'], [0.24, 0.66, 0.14, 0.22, 0.34, 0.5, 4, 1.7, 0, 'arm'], [0.76, 0.66, 0.14, 0.22, 0.66, 0.5, -4, 1.7, 0, 'arm']] },
-  'papousek-mluvi': { src: 'img/majak/papousek-mluvi.webp', lid: '#fff2dc', eyes: [[0.4165, 0.327, 0.042, 0.049], [0.5727, 0.313, 0.042, 0.049]], parts: [
-    [0.5, 0.26, 0.22, 0.26, 0.5, 0.46, 3, 1.5, 0, 'head'], [0.86, 0.42, 0.16, 0.2, 0.68, 0.55, 9, 3.6, 0, 'arm'], [0.24, 0.68, 0.14, 0.22, 0.34, 0.52, 4, 1.7, 0]] },
-  'papousek-raduje': { src: 'img/majak/papousek-raduje.webp', hop: 1, lid: '#fff2dc', eyes: [[0.4205, 0.313, 0.042, 0.049], [0.578, 0.321, 0.042, 0.049]], parts: [
-    [0.5, 0.26, 0.2, 0.26, 0.5, 0.46, 3, 2, 0, 'head'], [0.14, 0.42, 0.16, 0.2, 0.32, 0.55, -10, 5, 0, 'arm'], [0.86, 0.42, 0.16, 0.2, 0.68, 0.55, 10, 5, 0, 'arm']] },
-  'papousek-premysli': { src: 'img/majak/papousek-premysli.webp', lid: '#fff2dc', eyes: [[0.428, 0.31, 0.042, 0.049], [0.583, 0.336, 0.042, 0.049]], parts: [
-    [0.5, 0.26, 0.24, 0.26, 0.5, 0.46, 2.8, 0.9, 0, 'head'], [0.24, 0.68, 0.14, 0.22, 0.34, 0.52, 3, 1.4, 0]] },
-  'papousek-spi': { src: 'img/majak/papousek-spi.webp', slow: 1, deep: 1, parts: [[0.5, 0.28, 0.24, 0.26, 0.5, 0.48, 2.4, 0.7, 0, 'head']] },
+  // Průvodci zahrady, hvězdárny a majáku mají zatím jeden obrázek, nálady rozlišuje pohyb. Až přijdou další pózy, stačí změnit src, oči a části.
+  ...moods('zahradnice', [[0.412, 0.407, 0.046, 0.029], [0.604, 0.39, 0.046, 0.029]], { head: [0.5, 0.26, 0.4, 0.3, 0.5, 0.53], arm: [0.92, 0.45, 0.14, 0.11, 0.72, 0.55, 11, 3.2], rest: [[0.1, 0.8, 0.16, 0.12, 0.24, 0.72, 2.4, 1.2, 0], [0.8, 0.7, 0.1, 0.08, 0.7, 0.68, 5, 1.9, 1], [0.5, 0.8, 0.3, 0.07, 0.5, 0.68, 1.6, 1.4, 0.5]] }),
+  ...moods('hvezdar', [[0.425, 0.232, 0.047, 0.027], [0.65, 0.231, 0.047, 0.027]], { head: [0.52, 0.17, 0.4, 0.21, 0.52, 0.36], arm: [0.15, 0.4, 0.16, 0.13, 0.24, 0.52, 5, 1.6], rest: [[0.35, 0.65, 0.07, 0.05, 0.4, 0.59, 7, 1.8, 0], [0.84, 0.68, 0.11, 0.07, 0.76, 0.6, 2.6, 1.3, 1], [0.5, 0.82, 0.4, 0.06, 0.5, 0.64, 1.4, 1.1, 0.6]] }),
+  ...moods('namornice', [[0.426, 0.297, 0.046, 0.034], [0.645, 0.279, 0.036, 0.034]], { head: [0.5, 0.2, 0.38, 0.24, 0.5, 0.46], arm: [0.76, 0.56, 0.24, 0.18, 0.52, 0.58, 2.6, 1.7], rest: [[0.07, 0.45, 0.1, 0.08, 0.18, 0.38, 8, 1.6, 0], [0.84, 0.36, 0.1, 0.06, 0.72, 0.38, 7, 1.8, 1], [0.32, 0.77, 0.08, 0.06, 0.33, 0.7, 5, 1.5, 0]] }),
   rostlina1: { src: 'img/rostlina-1.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.9, 0, 'arm']] },
   rostlina2: { src: 'img/rostlina-2.webp', plant: 1, parts: [[0.5, 0.3, 0.62, 0.42, 0.5, 0.74, 2.6, 0.8, 2, 'arm']] },
   kelimek: { src: 'img/kelimek.webp', plant: 1, parts: [[0.18, 0.3, 0.16, 0.34, 0.36, 0.66, 1.6, 0.9, 0, 'arm'], [0.5, 0.28, 0.14, 0.34, 0.5, 0.66, 1.4, 1.1, 2, 'arm'], [0.82, 0.3, 0.16, 0.34, 0.64, 0.66, 1.6, 0.8, 4, 'arm']] },
@@ -251,7 +233,7 @@ export function puppet(first, alt = '') {
     }
     if (worker && !given) { const canvas = cv.transferControlToOffscreen(); given = true; worker.postMessage({ id: me.id, canvas }, [canvas]); }
     return {
-      id: me.id, pose: cur, W, H, ell, rot, asp: s.img.naturalWidth / s.img.naturalHeight, shut: !!(ms < blink || (def.eyes && el.closest('.asleep'))), fix: def.still || [0, 0, 0, 0],
+      id: me.id, pose: cur, W, H, ell, rot, asp: s.img.naturalWidth / s.img.naturalHeight, shut: !!(def.shut || ms < blink || (def.eyes && el.closest('.asleep'))), fix: def.still || [0, 0, 0, 0],
       box: [(PAD + (1 - iw) / 2) / f, (PAD + 1 - ih) / f, iw / f, ih / f],
       dim: room.dark && el.closest('.wm-night') ? 0.88 : 1, drop: room.shade ? 6 / (ht * f) : 0, // večer na ostrově a stín v pokoji; filtr v CSS by se počítal v každém snímku znovu
       breath: def.plant ? 0 : (def.deep ? 0.022 : 0.009) * Math.sin(q * (def.slow ? 1.3 : 2)) + 0.01 * talking * Math.sin(q * 9), sway: def.plant ? 0 : 0.012 * Math.sin(q * 0.9),

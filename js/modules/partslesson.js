@@ -8,8 +8,8 @@ import { carrier } from '../musickit.js';
 import { PARTS, WORLD, worldSvg } from '../maps.js';
 import { puzzle } from '../puzzle.js';
 
-const FIND = [['ev', 'af', 'as'], ['sa', 'ja', 'au', 'an'], ['ja', 'as', 'an', 'ev', 'au', 'sa', 'af']]; // papoušek skupinu představí a Bibi hledá, naposledy všechny bez představení
-const HOME = [['klokan', 'Klokan', 'au', 'Klokan skáče'], ['tucnak', 'Tučňák', 'an', 'Tučňák chodí po ledu'], ['🐼', 'Panda', 'as', 'Panda jí bambus'], ['🦙', 'Lama', 'ja', 'Lama šplhá v horách'], ['myval', 'Mýval', 'sa', 'Mýval loví v potoce'], ['🦔', 'Ježek', 'ev', 'Ježek dupe na zahradě']]; // zebru předvádí papoušek
+const FIND = [['ev', 'af', 'as'], ['sa', 'ja', 'au', 'an'], ['ja', 'as', 'an', 'ev', 'au', 'sa', 'af']]; // průvodkyně skupinu představí a Bibi hledá, naposledy všechny bez představení
+const HOME = [['klokan', 'Klokan', 'au', 'Klokan skáče'], ['tucnak', 'Tučňák', 'an', 'Tučňák chodí po ledu'], ['🐼', 'Panda', 'as', 'Panda jí bambus'], ['🦙', 'Lama', 'ja', 'Lama šplhá v horách'], ['myval', 'Mýval', 'sa', 'Mýval loví v potoce'], ['🦔', 'Ježek', 'ev', 'Ježek dupe na zahradě']]; // zebru předvádí průvodkyně
 
 export const partsOfWorld = () => partsLesson(lesson({
   id: 'svetadily', names: ['Jména světadílů', 'Skládačka světa', 'Kdo kde žije'], state: { named: 0, fitted: '', homes: 0 },

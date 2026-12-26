@@ -75,7 +75,7 @@ export function hopAddRound(stage, api, max) {
 }
 export function hopSubRound(stage, api, max) {
   const [a, b] = pickNew(pairs(range(2, max), (x) => range(1, x - 1)), ([x, y]) => `ex:${x}-${y}`);
-  return hop(stage, api, { max, from: a, goal: a - b, hops: b, key: `ex:${a}-${b}`, label: `${a} − ${b} = ${a - b}`, top: [h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'bez', `${NUM[b]}?`, 'Skákej se mnou po kamenech zpátky.'], wrong: HOP_AGAIN });
+  return hop(stage, api, { max, from: a, goal: a - b, hops: b, key: `ex:${a}-${b}`, label: `${a} − ${b} = ${a - b}`, top: [h('div.eq', ...numbers(`${a} − ${b} = `), h('div.q', '?'))], ask: ['Kolik je', NUM[a], 'mínus', `${NUM[b]}?`, 'Skákej se mnou po kamenech zpátky.'], wrong: HOP_AGAIN });
 }
 const HOP_AGAIN = 'Každý korálek je jeden skok. Zkus to ještě jednou.';
 

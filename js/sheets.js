@@ -235,7 +235,7 @@ export const SHEETS = [
     } },
   { id: 'mekke', subject: 'Čtení', name: 'Slabiky dě, tě, ně a ú, ů', about: 'Která slabika ve slově chybí.', ready: 'l-phono-1',
     make(focus) {
-      const sets = [1, 2, 3].filter((k) => done(`l-phono-${k}`)); const { sample, items } = choose((sets.length ? sets : [1]).flatMap((k) => PHONO[k]).concat(Object.values(PHONO).flat().filter((x) => focus.includes(x[2]))), 6, focus, (x) => x[0]);
+      const sets = [1, 2, 3, 4].filter((k) => done(`l-phono-${k}`)); const { sample, items } = choose((sets.length ? sets : [1]).flatMap((k) => PHONO[k]).concat(Object.values(PHONO).flat().filter((x) => focus.includes(x[2]))), 6, focus, (x) => x[0]);
       const rows = items.map((x) => [x, shuffle([x[2], x[3]])]); const gap = ([w, , s]) => w.replace(s, '__');
       return async (p) => {
         await head(p, 'posypka', 'Která slabika chybí', 'Řekni slovo nahlas a zakroužkuj, co do něj patří.', async (x, y) => { await p.pic(sample[1], x + 8, y, 15); p.text(gap(sample), x + 22, y + 3, 9, { font: READ }); p.text(sample[2], x + 88, y + 3, 9, { align: 'center', font: READ }); p.text(sample[3], x + 116, y + 3, 9, { align: 'center', font: READ }); loop(p, x + 88, y, 9, 7); });

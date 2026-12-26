@@ -1,4 +1,4 @@
-// Akademie objevů ve hvězdárně: průvodkyně sova, uložený postup a společný základ lekcí. Obrazovka cesty (js/academy.js) a základ lekcí (js/parts.js) jsou stejné jako v ostatních akademiích.
+// Akademie objevů ve hvězdárně: průvodce, uložený postup a společný základ lekcí. Obrazovka cesty (js/academy.js) a základ lekcí (js/parts.js) jsou stejné jako v ostatních akademiích.
 import { h } from './ui.js';
 import { S, save } from './state.js';
 import { speak, sfx } from './speech.js';

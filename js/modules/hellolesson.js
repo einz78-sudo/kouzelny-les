@@ -12,7 +12,7 @@ const GREET = {
   hello: { en: 'Hello!', cz: 'Ahoj', face: pic(lightPic('priplouva')) }, bye: { en: 'Goodbye!', cz: 'Na shledanou', face: pic(lightPic('odplouva')) },
   morning: { en: 'Good morning!', cz: 'Dobré ráno', face: pic(lightPic('rano')) }, night: { en: 'Good night!', cz: 'Dobrou noc', face: pic(lightPic('noc')) },
 };
-// Jména se anglicky čtou jinak, jen Tom a Ben skoro stejně. Sama předvádí papoušek.
+// Jména se anglicky čtou jinak, jen Tom a Ben skoro stejně. Sama předvádí průvodkyně.
 const MEET = [['Ben', '🐻', ['Ben', 'Tom', 'Eva']], ['Lucy', '🦊', ['Lucy', 'Ben', 'Anna']], ['Tom', '🐸', ['Tom', 'Lucy', 'Adam']], ['Anna', '🐰', ['Anna', 'Emma', 'Tom']], ['Oliver', '🦉', ['Oliver', 'Emma', 'Lucy']]];
 const SAY = [['Hello!', 'Loď připlouvá. Pozdrav anglicky: ahoj!', 'Hello! Nice to meet you!', '🐻'], ['My name is {jmeno}.', 'Medvěd by rád věděl, jak se jmenuješ. Řekni mu to anglicky.', 'Hello, {jmeno}! I am Ben.', '🐻'], ['Good morning!', 'Je ráno a žabák vstává. Popřej mu dobré ráno.', 'Good morning!', '🐸'], ['Goodbye!', 'Loď odplouvá. Rozluč se.', 'Goodbye, {jmeno}!', '🦊']];
 const SAILS = [['#fffaf0', '#3f7fd8'], ['#f7cf4c', '#46a857'], ['#f6b7c8', '#8d63c9'], ['#bfe4f4', '#e0574f'], ['#fffaf0', '#e8a04a']];
@@ -24,7 +24,7 @@ export const helloLesson = () => partsLesson(lesson({
   const { st, room, present, offer } = L; const say = sparing(L);
 
   const greet = (again) => listen(L, { part: 0, key: 'heard', items: GREET, again,
-    decks: [{ cards: ['hello', 'bye', 'morning', 'night'], order: ['bye', 'hello', 'morning', 'hello', 'bye', 'morning'] }], // dobrou noc předvádí papoušek, proto se na ni neptá
+    decks: [{ cards: ['hello', 'bye', 'morning', 'night'], order: ['bye', 'hello', 'morning', 'hello', 'bye', 'morning'] }], // dobrou noc předvádí průvodkyně, proto se na ni neptá
     demo: { show: ['morning', 'night'], steps: ({ hear }) => [() => L.say('Námořníci na cizích lodích mluví anglicky. Umím to taky.', 'postoj'), () => L.say('Dobrou noc se řekne takhle.', 'premysli'), hear('night'), () => L.say('Ještě jednou.', 'napad'), hear('night')] },
     start: 'Teď ty. Ťukni na každou kartičku a poslechni si, jak se zdraví.', quiz: 'Teď řeknu jeden pozdrav. Poznáš, ke které kartičce patří?', end: 'Pozdravy už poznáš. Loď připlouvá: ahoj. Loď odplouvá: na shledanou.' });
 

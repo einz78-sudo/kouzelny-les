@@ -10,7 +10,7 @@ import { MAP } from '../island.js';
 import { SPOTS, sidePic, topPic, isleSvg } from '../maps.js';
 import { GUIDES } from '../guides.js';
 
-const VIEW = [['majak', 'galerie', 'dum'], ['galerie', 'zahrada', 'hvezdarna'], ['dum', 'majak', 'zahrada'], ['zahrada', 'dum', 'les'], ['hvezdarna', 'majak', 'galerie']]; // první je správně; altán předvádí papoušek
+const VIEW = [['majak', 'galerie', 'dum'], ['galerie', 'zahrada', 'hvezdarna'], ['dum', 'majak', 'zahrada'], ['zahrada', 'dum', 'les'], ['hvezdarna', 'majak', 'galerie']]; // první je správně; altán předvádí průvodkyně
 const PLACE = ['majak', 'les', 'galerie', 'pristav', 'zahrada', 'hvezdarna'];
 const DIRS = { '→': [1, 0, 'doprava'], '←': [-1, 0, 'doleva'], '↑': [0, -1, 'nahoru'], '↓': [0, 1, 'dolů'] };
 const COLS = 6; const ROWS = 4; // [start, šipky, věci na mapě]

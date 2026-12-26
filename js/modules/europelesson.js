@@ -10,9 +10,9 @@ import { landsSvg } from '../maps.js';
 import { FLAGS, INKS, flagSvg } from '../lighthouse-art.js';
 
 const LAND = { 203: ['Česko', 'Česko'], 616: ['Polsko', 'Polsko'], 276: ['Německo', 'Německo'], 40: ['Rakousko', 'Rakousko'], 703: ['Slovensko', 'Slovensko'], 380: ['Itálie', 'Itálii'], 724: ['Španělsko', 'Španělsko'], 826: ['Velká Británie', 'Velkou Británii'], 250: ['Francie', 'Francii'], 372: ['Irsko', 'Irsko'], 578: ['Norsko', 'Norsko'], 752: ['Švédsko', 'Švédsko'], 246: ['Finsko', 'Finsko'], 348: ['Maďarsko', 'Maďarsko'], 300: ['Řecko', 'Řecko'], 804: ['Ukrajina', 'Ukrajinu'], 642: ['Rumunsko', 'Rumunsko'], 756: ['Švýcarsko', 'Švýcarsko'], 191: ['Chorvatsko', 'Chorvatsko'], 620: ['Portugalsko', 'Portugalsko'], 208: ['Dánsko', 'Dánsko'], 643: ['Rusko', 'Rusko'], 792: ['Turecko', 'Turecko'], 528: ['Nizozemsko', 'Nizozemsko'], 705: ['Slovinsko', 'Slovinsko'] };
-const nameOf = (id) => LAND[+id]?.[0]; const FIND = ['203', '616', '724', '826', '250']; // Itálii předvádí papoušek
+const nameOf = (id) => LAND[+id]?.[0]; const FIND = ['203', '616', '724', '826', '250']; // Itálii předvádí průvodkyně
 const NEXT = { 276: '#f3cc52', 616: '#e58b86', 703: '#8fb6e6', '040': '#9fd08c' }; const CZ = '#f0953f';
-const FLAG = ['polsko', 'nemecko', 'cesko', 'slovensko']; // Rakousko předvádí papoušek
+const FLAG = ['polsko', 'nemecko', 'cesko', 'slovensko']; // Rakousko předvádí průvodkyně
 const INKNAME = { bila: 'bílá', cervena: 'červená', modra: 'modrá', cerna: 'černá', zluta: 'žlutá' };
 
 export const europeLesson = () => partsLesson(lesson({

@@ -6,7 +6,7 @@ import { partsLesson } from '../parts.js';
 import { bit, plantPic } from '../garden-art.js';
 import { lesson, sparing, rounds, intro, ending, sorter, face } from '../gardenkit.js';
 
-// [jméno, teď, za rok, vyroste?]; štěně předvádí šnek
+// [jméno, teď, za rok, vyroste?]; štěně předvádí průvodkyně
 const YEAR = {
   stene: ['štěně', { e: '🐶' }, { e: '🐕' }, 1], lopatka: ['lopatka', { pic: bit('lopatka') }, null, 0],
   kote: ['kotě', { e: '🐱' }, { e: '🐈' }, 1], kamen: ['kámen', { pic: bit('kamen') }, null, 0], strom: ['stromek', { e: '🌳', small: 1 }, { e: '🌳' }, 1], bota: ['bota', { e: '👢' }, null, 0], tele: ['tele', { e: '🐮' }, { e: '🐄' }, 1],

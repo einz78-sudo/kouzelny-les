@@ -78,7 +78,7 @@ export const starLesson = () => partsLesson(lesson({
   function mine() {
     const r = rounds(L, 2, 'made', 1); const o = ownSky({ allowed: () => !L.locked, ready(p) { undo.disabled = wipe.disabled = !p.length; go.hidden = p.length < 4; } }); const undo = h('button.btn', { onclick: () => { sfx.tap(); o.back(); } }, '↩️ Zpět'); const wipe = h('button.btn', { onclick: () => { sfx.tap(); o.wipe(); } }, '🧽 Smazat');
     const go = h('button.btn.green', { onclick: () => { sfx.tap(); L.locked = true; tools.replaceWith(names); say('Co v tom vidíš ty? Vyber mu jméno.', 'premysli'); } }, 'Pojmenovat ➜'); const tools = h('div.hv-row', undo, wipe, go); undo.disabled = wipe.disabled = true; go.hidden = true;
-    const names = nameRow(async (k) => { const run = ++L.run; sfx.ok(); keepOwn(o.get(), k); o.ghost([NAMES[k][0], 400, 235, 260]); names.replaceWith(h('div.hv-riddle.small', `Souhvězdí ${NAMES[k][1]}`)); r.won(); await say('Tohle souhvězdí je jen tvoje. Uložila jsem ho na oblohu.', 'napad'); if (L.alive(run)) offer('Hotovo ➜'); });
+    const names = nameRow(async (k) => { const run = ++L.run; sfx.ok(); keepOwn(o.get(), k); o.ghost([NAMES[k][0], 400, 235, 260]); names.replaceWith(h('div.hv-riddle.small', `Souhvězdí ${NAMES[k][1]}`)); r.won(); await say('Tohle souhvězdí je jen tvoje. Uložil jsem ho na oblohu.', 'napad'); if (L.alive(run)) offer('Hotovo ➜'); });
     room.replaceChildren(h('div.hv-solo', o.el), tools, r.count, L.foot); say('Teď si vymysli vlastní souhvězdí. Ťukni na oblohu a rozsviť hvězdu, další se s ní spojí.', 'postoj'); L.tips(['Rozsviť aspoň čtyři hvězdy. Obrázek může být, jaký chceš.']);
   }
   return [join, find, mine];

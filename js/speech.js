@@ -16,9 +16,9 @@ const VOICE_STYLE = {
   muchomurka: { pitch: 1.25, rate: 0.95 }, // hlas Pipinka, iPad čte jen to, co nemá nahrávku
   claudie: { pitch: 1.2, rate: 0.97 }, // průvodkyně přístavem, hlas Nikol
   hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, hlas Adam
-  snek: { pitch: 0.9, rate: 0.88 }, // průvodce zahradou mluví pomalu, zatím hlas iPadu
-  sova: { pitch: 1.18, rate: 0.92 }, // průvodkyně hvězdárnou, zatím hlas iPadu
-  papousek: { pitch: 1.3, rate: 0.97 }, // průvodce majákem, zatím hlas iPadu
+  zahradnice: { pitch: 1.15, rate: 0.93 }, // průvodkyně zahradou, nahraná (Anet)
+  hvezdar: { pitch: 0.92, rate: 0.92 }, // průvodce hvězdárnou, nahraný (Vojta)
+  namornice: { pitch: 1.08, rate: 0.96 }, // průvodkyně majákem, nahraná (Kristýna)
   english: { pitch: 1.05, rate: 0.82 }, // anglická slova říká anglický hlas iPadu
   narrator: { pitch: 1.0, rate: 0.95 },
 };

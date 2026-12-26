@@ -48,3 +48,6 @@ export const potArt = (c) => draw('0 0 200 220', () => shadow(100, 206, 78, 10) 
   `<ellipse cx="100" cy="62" rx="74" ry="24" fill="#fff" stroke="${PLUM}" stroke-width="6"/><ellipse cx="100" cy="64" rx="60" ry="17" fill="${c}" stroke="${PLUM}" stroke-width="3"/>` + line('M62 60Q84 50 108 52', '#fff', 5, 0.7));
 export const brushArt = () => draw('0 0 120 300', () => vol(box(50, 0, 20, 190, 8), '#c98f62', { w: 5 }) + vol(box(44, 180, 32, 40, 6), '#c9d2de', { w: 5 }) + vol('M44 218H76Q86 256 60 296Q34 256 44 218Z', '#9a6fd0', { w: 6 }));
 export const jarArt = () => draw('-60 -175 120 190', () => jar(0, 0, 1));
+// Krabice s kartičkami výzev (js/challenges.js)
+export const boxArt = () => draw('0 0 420 330', () => { const card = (x, y, r, c) => `<g transform="translate(${x} ${y}) rotate(${r})">${vol(box(-52, -74, 104, 150, 12), '#fffdf6', { w: 8 })}${vol(el(0, -28, 25), c, { w: 5 })}</g>`;
+  return shadow(210, 312, 190, 13) + vol(box(42, 112, 336, 60, 10), '#8a5632', { w: 6 }) + card(112, 104, -13, '#8fc4ee') + card(208, 84, 2, '#e8584a') + card(304, 104, 14, '#9fd3a0') + vol(box(26, 148, 368, 164, 20), '#9a6fd0', { w: 14, tex: line('M26 186H394', '#fff', 5, 0.35) }) + vol(box(74, 202, 272, 78, 14), '#fff6e4', { w: 6 }); });

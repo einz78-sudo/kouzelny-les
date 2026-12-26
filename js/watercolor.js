@@ -46,6 +46,13 @@ export class Wash {
     }
     box[0] = Math.min(box[0], x1); box[1] = Math.min(box[1], y1); box[2] = Math.max(box[2], x2); box[3] = Math.max(box[3], y2); this.wet = true;
   }
+  // Otisk do mokrého papíru: barva z plátna c (stejně velkého jako mřížka) se rozpije tam, kde stojí voda
+  print(c, color) {
+    const { gw, gh, a, w, box } = this; const ink = inkOf(color); const p = c.getContext('2d').getImageData(0, 0, gw, gh).data;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const o = j * gw + i; const m = p[o * 4 + 3] / 255; if (m < 0.02) continue; for (let q = 0; q < 3; q++) a[o * 3 + q] = Math.min(4, a[o * 3 + q] + ink[q] * m); box[0] = Math.min(box[0], i); box[1] = Math.min(box[1], j); box[2] = Math.max(box[2], i); box[3] = Math.max(box[3], j); }
+  }
+  // Jak velká část kruhu kolem bodu je mokrá
+  wetAt(x, y, r) { const { gw, gh, k, w } = this; let n = 0; let wet = 0; for (let j = Math.max(0, Math.floor((y - r) * k)); j < Math.min(gh, (y + r) * k); j++) for (let i = Math.max(0, Math.floor((x - r) * k)); i < Math.min(gw, (x + r) * k); i++) { if (Math.hypot(i / k - x, j / k - y) > r) continue; n++; if (w[j * gw + i] > 0.5) wet++; } return n ? wet / n : 0; }
   // Jeden krok (60 za vteřinu). air = kolik vody uschne: 0 během tahu, 1 samo, 14 na sluníčku
   step(air = 1) {
     if (!this.wet) return; const { gw, a, w, box } = this; const { rough } = this.paper; const [x1, y1, x2, y2] = box;

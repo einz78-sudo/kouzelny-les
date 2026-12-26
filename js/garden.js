@@ -28,7 +28,7 @@ export const GARDEN = {
 export const gardenAcademy = (paper) => academyScreen(GARDEN, paper);
 
 const TALK = [
-  ['postoj', 'Já jsem pomalý. A rostliny taky. Spolu máme dost času.'],
+  ['postoj', 'Rostliny nikam nespěchají. My taky ne.'],
   ['premysli', 'Která rostlina už povyrostla? Podívej se na záhon.'],
   ['odpociva', 'Někdy je nejlepší jen chvíli sedět a dívat se.'],
 ];
@@ -126,7 +126,7 @@ export function gardenScreen() {
     h('div.gd-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text)));
   const hand = { screen, room: land, locked: false }; const carry = carrier(hand, { keep: true, tap: () => { shut(); if (can.classList.contains('held')) once('maluje', 'Konev je plná. Ťukni na rostlinu, kterou chceš zalít.'); }, drop: (el, s) => { carry.hold(null); water(spots[+s.dataset.spot]); } }); carry.add(can);
   show(screen);
-  // Co přibylo po dokončené lekci, šnek jednou představí
+  // Co přibylo po dokončené lekci, průvodkyně jednou představí
   const NEW = { zahon: [bed, 'Záhon je tvůj! Ťukni na volné místo, vyber semínko a zalij ho.'], seminka: [bed, 'Mám pro tebe nová semínka: fazoli a slunečnici.'], popisky: [bed, 'K rostlinám teď můžeš psát popisky. Ťukni na rostlinu a vyber tužku.'], sklenik: [glass, 'Skleník je otevřený! Mám pro tebe rajče, jahodu a tulipán.'], hmyz: [bug, 'V hmyzím domečku už někdo bydlí. Podívej, kdo tu létá!'], strasak: [scare, 'Strašák je tvůj. Ťukni na něj a oblékni ho, jak chceš.'], bylinky: [herbs[1], 'Bylinky vyrostly! Ťukni na ně a dozvíš se, jak voní.'], houpacka: [swing, 'Houpačka je hotová. Ťukni a houpej se!'], strom: [oak, 'Pod stromem je tiché místo. Přijď si tam sednout, kdykoli chceš.'], kytice: [bouq, 'Teď můžeš uvázat kytici a darovat ji kamarádovi.'] };
   const fresh = Object.keys(NEW).filter((w) => has(w) && !me.shown[w]);
   (async () => {

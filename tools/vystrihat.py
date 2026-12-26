@@ -30,6 +30,9 @@ SHEETS = {
     'kolo': (f'{G}/kola.jpg', None, 440),
     'strazci-les': (f'{G}/strazci-les.jpg', None, 440),
     'hranik': (f'{G}/hudba.jpg', None, 640),
+    'zahradnice': (f'{A}/zahrada-dryada-predloha.jpg', None, 820),
+    'hvezdar': (f'{A}/hvezdarna-elf-predloha.jpg', None, 820),
+    'namornice': (f'{A}/majak-namornice-predloha.jpg', None, 820),
     'claudie': (f'{A}/claudie-predloha.jpg', None, 640),
     'nastroje': (f'{G}/hudba-nastroje.jpg', None, 460),
     'strazci-jaro': (f'{G}/strazci-2.jpg', None, 440),
@@ -41,6 +44,7 @@ SHEETS = {
 }
 # postavy stojí v archu volně: rámeček [x0, y0, x1, y1] v podílech archu
 BOXES = {
+    'zahradnice': {'zahradnice': [0, 0, 1, 1]}, 'hvezdar': {'hvezdar': [0, 0, 1, 1]}, 'namornice': {'namornice': [0, 0, 1, 1]},
     'bibi': {'stoji': [.04, .11, .4, .92], 'sedi': [.41, .07, .64, .52], 'skace': [.66, .06, .97, .65], 'premysli': [.37, .53, .58, .97], 'spi': [.6, .64, .98, .93]},
     'kumula': {'stoji': [.03, .19, .45, .85], 'sedi': [.49, .19, .7, .515], 'leti': [.7, .17, .97, .49], 'premysli': [.455, .57, .672, .9], 'spi': [.7, .635, .98, .9]},
     'posypka': {'stoji': [.065, .25, .475, .85], 'sedi': [.495, .22, .71, .52], 'skace': [.735, .2, .97, .487], 'premysli': [.46, .6, .672, .9], 'spi': [.7, .67, .98, .9]},
@@ -63,7 +67,7 @@ BOXES = {
     'tabor-veci': {'ohnik': [.03, .2, .265, .46], 'lodka': [.51, .2, .745, .44], 'klada': [.745, .19, .965, .45], 'burty': [.03, .62, .27, .86], 'buben': [.285, .57, .495, .87], 'udice': [.51, .55, .725, .885], 'svetylka': [.725, .6, .975, .79]},
     'karavan-male': {'palacinky': [.04, .12, .34, .49], 'limonada': [.38, .08, .62, .49], 'tulipany': [.7, .07, .92, .505], 'dalekohled': [.225, .54, .46, .945], 'zabka': [.54, .55, .78, .94]},
 }
-FOLDER = {'nastroje': 'hudba', 'volant-auto': 'veci', 'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'strazci-jaro': 'straznici', 'karavan-velke': 'veci', 'karavan-male': 'veci', 'tabor-stan': 'veci', 'tabor-veci': 'veci', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
+FOLDER = {'zahradnice': 'pruvodci', 'hvezdar': 'pruvodci', 'namornice': 'pruvodci', 'nastroje': 'hudba', 'volant-auto': 'veci', 'bibi-2': 'bibi', 'strazci': 'straznici', 'veci-2': 'veci', 'strazci-zima': 'straznici', 'strazci-les': 'straznici', 'strazci-jaro': 'straznici', 'karavan-velke': 'veci', 'karavan-male': 'veci', 'tabor-stan': 'veci', 'tabor-veci': 'veci', 'srub-nabytek': 'veci', 'srub-veci': 'veci', 'srub-veci-2': 'veci', 'kolo': 'veci'} # jinak se složka jmenuje podle archu
 MANY = {'bublifuk', 'chobotnicka', 'vydra', 'ohen', 'ficak'} # má i kousky, které se jí nedotýkají (bubliny, kapka)
 GLOW = {'zmatlik': [.68, .04, 1, .46], 'zmatlik-listi': [.68, .04, 1, .4], 'trpaslik': [0, .4, .28, .9], 'lampicka': [0, .5, 1, .86], 'svicka': [0, 0, 1, .24, 170]}
 THIN = {'triangl', 'tycka', 'radio', 'lucerna'} # tenká anténa a drátěné ucho
@@ -71,7 +75,7 @@ CROP = {'hamaka': .925} # kolik výšky shora zůstane: tráva u kůlů do karav
 FLIP = {'vlacek'} # ve hře jezdí doprava
 TALL = {'krb': [.055, .26, 2]} # rovný kus komína [od, do] v podílech výšky se nahoru přidá ještě n×, ať komín dosáhne ke stropu
 # otvory: [x, y] v podílech výřezu
-HOLES = {'volant-auto': [(.43, .24), (.36, .43), (.64, .76), (.42, .55), (.77, .6)], 
+HOLES = {'zahradnice': [(.4062, .645), (.6262, .6571)], 'volant-auto': [(.43, .24), (.36, .43), (.64, .76), (.42, .55), (.77, .6)], 
     'hudba/triangl': [[.502, .131]], 'hudba/tycka': [[.865, .245]],
     'hranik/hraje': [[.156, .497]], 'hranik/troubi': [[.186, .594], [.864, .663]], 'hranik/posloucha': [[.182, .44], [.153, .571], [.164, .698], [.358, .827], [.8, .529]], 'hranik/spi': [[.648, .158], [.731, .18], [.806, .236]],
     'palanda': [[.843, .322], [.143, .317], [.227, .32], [.42, .372], [.259, .391], [.423, .642], [.843, .598], [.146, .593], [.245, .604], [.245, .68]], 'kakao': [[.795, .626]], 'svicka': [[.82, .611]],

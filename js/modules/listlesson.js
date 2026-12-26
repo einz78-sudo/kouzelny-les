@@ -15,7 +15,7 @@ const CHOOSE = [[10, { '🍞': 5, '🍓': 3, '🎈': 4, '🍎': 2 }], [20, { '�
 
 export const listLesson = () => partsLesson(lesson({
   id: 'seznam', names: ['Přečti lístek', 'Zaplať nákup', 'Všechno se nevejde'], state: { read: 0, paid: 0, chose: 0 },
-  learned: 'Lekce je hotová. K tvému stánku začnou chodit zákazníci s lístky.', again: 'Peníze na všechno nestačí, a tak si vybíráme.',
+  learned: 'Lekce je hotová. Zákazníci u tvého stánku teď nosí delší lístky.', again: 'Peníze na všechno nestačí, a tak si vybíráme.',
 }), (L) => {
   const { st, room, present } = L; const say = sparing(L);
   const slip = (list) => { const el = h('div.hb-slip', ...list.map((g) => h('div', { 'data-g': g }, h('i'), GOODS[g][0]))); el.tick = (g) => el.querySelector(`[data-g="${g}"]`)?.classList.add('on'); return el; };

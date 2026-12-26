@@ -1,4 +1,4 @@
-// Pomůcky lekcí v majáku: škola s papouškem, angličtina a poslech s výběrem.
+// Pomůcky lekcí v majáku: škola s průvodkyní, angličtina a poslech s výběrem.
 import { h, wait, shuffle } from './ui.js';
 import { S, save } from './state.js';
 import { sfx, speakEnglish } from './speech.js';
@@ -22,7 +22,7 @@ export const LIGHT = {
 export const lesson = (o) => ({ school: LIGHT, exits: [[() => nav.lighthouse(), 'img/majak/skola.webp', 'Na ochoz majáku']], ...o });
 export { rounds, pic, sparing, lightPic };
 
-// Anglická slova se zatím nepíšou, aby se nepletla se čtením v češtině: papoušek je jen říká a v bublině zůstává česká věta.
+// Anglická slova se zatím nepíšou, aby se nepletla se čtením v češtině: průvodkyně je jen říká a v bublině zůstává česká věta.
 // Vrátí false, když řeč něco přerušilo.
 export async function english(L, text, how = 'maluje') { L.doll.pose(pose(how)); L.doll.talk(true); const ok = await speakEnglish(text); L.doll.talk(false); return ok; }
 
@@ -45,7 +45,7 @@ export function listen(L, { part, key, items, decks, demo, start, quiz, end, las
     if (!more) { L.locked = true; clear(); L.offer(last ? 'Mám hotovo' : 'Další část ➜'); return void say(end, 'postoj'); }
     if (flat[r.k].first) return deal(); ask();
   }
-  function ask() { asking = true; ear.classList.remove('wait'); L.tips(['Ťukni na ucho a poslechni si slovo ještě jednou.', 'Ťukej na kartičky. Každá řekne svoje slovo. Které zní stejně?', () => ['Je to tahle kartička.', of(flat[r.k].id)]]); L.write('Co jsem řekl? Ťukni na kartičku.', 'premysli'); hear(); }
+  function ask() { asking = true; ear.classList.remove('wait'); L.tips(['Ťukni na ucho a poslechni si slovo ještě jednou.', 'Ťukej na kartičky. Každá řekne svoje slovo. Které zní stejně?', () => ['Je to tahle kartička.', of(flat[r.k].id)]]); L.write('Co jsem řekla? Ťukni na kartičku.', 'premysli'); hear(); }
   function deal(intro = false) {
     const d = decks[flat[r.k].deck]; met = new Set(); asking = false; cards = shuffle(d.cards).map(make); bank.replaceChildren(...cards);
     if (!flat[r.k].first && !intro) return ask(); ear.classList.add('wait'); L.tips(['Ťukni na každou kartičku a poslechni si ji.', () => ['Tuhle jsi ještě neslyšela.', cards.find((c) => !met.has(c.dataset.k))]]); say(r.k ? 'Teď poznáš další slova. Ťukni na každou kartičku.' : start, 'postoj');
@@ -55,7 +55,7 @@ export function listen(L, { part, key, items, decks, demo, start, quiz, end, las
   L.present(demo.steps({ card: (id) => demoCards.find((c) => c.dataset.k === id), hear: (id) => async (alive) => { demoCards.forEach((c) => c.classList.toggle('on', c.dataset.k === id)); tasted(id); await english(L, items[id].en); if (alive()) await wait(500); } }), () => { st[`${key}Met`] = 1; save(); deal(true); });
 }
 
-// Teď mluví Bibi: řekne slovo nahlas, může se nahrát a porovnat s papouškem. Hra výslovnost nehodnotí a nahrávka se nikam neukládá.
+// Teď mluví Bibi: řekne slovo nahlas, může se nahrát a porovnat s průvodkyní. Hra výslovnost nehodnotí a nahrávka se nikam neukládá.
 // Bez mikrofonu (nebo když ho rodič nepovolí) stačí říct slovo nahlas a ťuknout.
 export function speakUp(L, { en, done, model = true }) {
   let rec = null; let mine = null; let closed = false; const el = h('div.mj-speak'); const can = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder) && !speakUp.denied;

@@ -54,7 +54,7 @@ export const feelLesson = () => partsLesson(lesson({
       const yes = h('button.btn.green', { disabled: true, onclick: () => { if (!L.locked) done(['radost', 'teseni', 'klid'].includes(k) ? 'Děkuju, že jsi mi to řekla. Nikam si to nezapíšu.' : 'Děkuju, že jsi mi to řekla. Nikam si to nezapíšu. Jestli chceš, řekni to i někomu, komu věříš.'); } }, 'Takhle mi je');
       room.replaceChildren(view, h('div.gd-feels.many', ...list), force, h('div.gd-row', h('button.btn', { onclick: () => { if (!L.locked) done('To je v pořádku. Říkat to nemusíš.'); } }, 'Nechci říct'), yes), L.foot); L.tips(null); say('Jak je teď tobě? Vyber si, nebo ťukni, že to říct nechceš.', 'premysli');
     };
-    intro(L, 'sawNow', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: GUIDES.garden.pic, alt: '' })), L.foot); return L.say('Já teď cítím klid. Jen trochu, protože jsem zvědavý.', 'postoj'); }, () => L.say('Dva pocity najednou, to se stává.', 'napad')], deal);
+    intro(L, 'sawNow', again, [() => { room.replaceChildren(h('div.gd-self', h('img', { src: GUIDES.garden.pic, alt: '' })), L.foot); return L.say('Já teď cítím klid. A taky trochu zvědavosti.', 'postoj'); }, () => L.say('Dva pocity najednou, to se stává.', 'napad')], deal);
   }
   return [tales, where, now];
 });
