@@ -924,7 +924,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .wm-fog { position: absolute; inset: 0; } .wm-haze { border-radius: 50%; background: radial-gradient(closest-side, rgba(246, 248, 255, .86), rgba(246, 248, 255, .72) 45%, rgba(246, 248, 255, 0)); animation: wm-fog 13s ease-in-out infinite alternate; }
 .wm-puff { background: url(../img/mrak.webp) center / contain no-repeat; opacity: .8; animation: wm-fog 17s ease-in-out infinite alternate-reverse; }
 @keyframes wm-fog { from { transform: translateX(-7%) scale(.97); } to { transform: translateX(7%) scale(1.05); } }
-.wm-fog.stir { animation: wm-stir 2.6s ease-in-out; } @keyframes wm-stir { 35%, 55% { opacity: .62; } }
+.wm-fog.lift { opacity: 0; scale: 1.12; transition: opacity 3s ease-in, scale 3s ease-in; } .wm-fog.stir { animation: wm-stir 2.6s ease-in-out; } @keyframes wm-stir { 35%, 55% { opacity: .62; } }
 .wm-window, .wm-lamp, .wm-beam { opacity: 0; transition: opacity 1.5s; } .wm-night .wm-window { opacity: 1; } .wm-night .wm-lamp { opacity: .95; }
 .wm-window { border-radius: 22%; background: rgba(255, 214, 96, .5); box-shadow: 0 0 9px 4px rgba(255, 206, 92, .55), 0 0 28px 12px rgba(255, 190, 80, .26); }
 .wm-lamp { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 170, .95), rgba(255, 205, 100, .45) 30%, rgba(255, 190, 80, 0)); }

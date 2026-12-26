@@ -1,5 +1,8 @@
 // Průvodci zahradou, hvězdárnou a majákem. Vymyslela je Bibi, předlohy jsou v /avatary, výřezy dělá tools/vystrihat.py.
 // Jména jsou jen tady (NAME) a ve větách about, invite a hello, jinde ve hře jméno není.
+import { S } from './state.js';
+import { bossBeaten } from './progress.js';
+
 const NAME = { garden: 'Beáta', observatory: 'Harry', lighthouse: 'Locht' };
 const FILE = { zahradnice: 'beata', hvezdar: 'harry', namornice: 'locht' };
 const guide = (place, who, more) => ({ who, name: NAME[place], pic: `img/postavicky/${FILE[who]}-stoji.webp`, diploma: `img/postavicky/${FILE[who]}-stoji.webp`, pose: { postoj: who, maluje: `${who}-dela`, napad: `${who}-napad`, premysli: `${who}-premysli`, odpociva: `${who}-spi` }, ...more });
@@ -26,5 +29,7 @@ export const GUIDES = {
 };
 // Místa, která jsou zatím celá v mlze: nejde do nich vejít odnikud a v plánu dne nejsou. Uložený postup v nich zůstává.
 // Otevřít místo = vyndat ho odsud. Ukázka si je otevře sama (window.ukazkaMist).
-const MIST = ['harbour', 'garden', 'observatory', 'lighthouse'];
-export const guideReady = (place) => !MIST.includes(place) || !!window.ukazkaMist;
+const MIST = ['garden', 'observatory', 'lighthouse'];
+// Tahle místa z mlhy vystoupí, až hráčka porazí posledního strážce dané části lesa (přístav po Trolu Mostníkovi, počítá se v něm do dvaceti).
+export const AFTER = { harbour: 'bridge' };
+export const guideReady = (place) => !!window.ukazkaMist || (AFTER[place] ? S().settings.unlockAll || bossBeaten(AFTER[place]) : !MIST.includes(place));
