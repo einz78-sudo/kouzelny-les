@@ -5,6 +5,7 @@ import { speak, sfx, note, stop } from './speech.js';
 import { nav } from './nav.js';
 import { listPics, listGone, getPic, throwPic, returnPic, daysLeft } from './pictures.js';
 import { puppet } from './puppet.js';
+import { openChallenges } from './challenges.js';
 
 // Omalovánky: soubor img/omalovanky/<id>.webp (2048 × 1536, černé obrysy na bílé). Dělají je tools/omalovanky.py a tools/bake.js.
 export const PAGES = [
@@ -116,9 +117,10 @@ export async function galleryScreen(fresh = null, news = '') {
   const easel = h('button.gal-easel', { onclick: () => choose() }, h('span.gal-sheet', h('b', '+'), 'Nový obrázek'));
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
   const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/skicak/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
-  const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
+  const box = openChallenges().length ? h('button.gal-box', { 'aria-label': 'Výzvy', onclick: () => leave(nav.challenges) }, h('img', { src: 'img/vyzvy.webp', alt: '', draggable: 'false' }), h('b', 'Výzvy')) : null;
+  const screen = h(`div.screen.gal${box ? '.boxed' : ''}`, garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer'), gone.length ? h('button.icon-btn.gal-bin', { 'aria-label': 'Koš', onclick: () => bin() }, '🗑️') : null),
-    wall, ...arrows, book, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
+    wall, ...arrows, book, box, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 
   // Na co se bude malovat: čistý papír je vždy první, omalovánky jsou nabídka.

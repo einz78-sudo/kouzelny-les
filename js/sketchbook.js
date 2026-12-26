@@ -40,8 +40,9 @@ export function sketchbook() {
   speak('Tohle je můj skicák. Vyber si obrázek a já ti ukážu, jak jsem ho malovala.', 'muchomurka');
 }
 
+// id = obrázek ze skicáku, nebo rovnou kroky { name, steps, idea, go }: připomenutí před výzvou (js/challenges.js), go = co udělá tlačítko
 export function sketchScreen(id, back = () => nav.sketchbook()) {
-  stop(); const sketch = SKETCHES.find((s) => s.id === id); const seed = SKETCHES.indexOf(sketch) + 1; const { steps } = sketch; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stop(); const sketch = id.steps ? id : SKETCHES.find((s) => s.id === id); const seed = SKETCHES.indexOf(sketch) + 1; const { steps } = sketch; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hand = new Hand(); hand.view.className = 'sk-paper'; const guides = h('div.sk-guide'); const doll = puppet('maluje', 'Muchomůrka'); const text = h('span'); const caption = h('b.sk-cap');
   let now = 0; let run = 0; let held = false; let ended = false; const snaps = [hand.snap()]; let last = '';
   const alive = (r) => r === run && screen.isConnected;
@@ -57,10 +58,11 @@ export function sketchScreen(id, back = () => nav.sketchbook()) {
   const hold = btn('Zastavit', PAUSE, () => { if (ended) return play(0); held = !held; if (held) { stop(); doll.talk(false); } face(); });
   function face() { hold.firstChild.innerHTML = ended ? AGAIN : held ? PLAY : PAUSE; const n = ended ? 'Přehrát znovu' : held ? 'Pokračovat' : 'Zastavit'; hold.setAttribute('aria-label', n); hold.title = n; next.disabled = ended; prev.disabled = !now && !ended; }
   const tryIt = h('button.btn.green.sk-try', { onclick: () => {
+    if (sketch.go) return leave(sketch.go);
     const k = KIT[steps[now].kit]; const lesson = STEPS.find((t) => t.id === k.need);
     if (k.need && !academy().done[k.need]) { sfx.pop(); run++; held = false; ended = true; hand.back(finalOf()); face(); doll.pose('premysli'); say(`${k.name}: tenhle nástroj na tebe čeká v Akademii umění, v lekci ${lesson.name}.`); return; }
     leave(() => nav.paint(null, null, { ...k.open, size: steps[now].size, idea: sketch.idea }));
-  } }, 'Zkusit nástroj');
+  } }, sketch.go ? 'Jdu malovat' : 'Zkusit nástroj');
 
   const listOf = (i) => (steps[i].draw ? plan(steps[i].draw, seed * 20 + i) : []);
   function upTo(i) { while (snaps.length <= i) { hand.back(snaps[snaps.length - 1]); hand.all(listOf(snaps.length - 1)); snaps.push(hand.snap()); } return snaps[i]; } // papír před krokem i
@@ -74,12 +76,12 @@ export function sketchScreen(id, back = () => nav.sketchbook()) {
       if (list.length) { if (calm) hand.all(list); else if (!(await hand.play(list, ms, () => alive(r), () => held))) return; } else await wait(ms);
       await words; while (held && alive(r)) await wait(120); if (!alive(r)) return; if (snaps.length === i + 1) snaps.push(hand.snap()); await wait(500); while (held && alive(r)) await wait(120); if (!alive(r)) return;
     }
-    ended = true; face(); doll.pose('napad'); doll.react(); say(`Hotovo! A teď ty. ${sketch.idea}`);
+    ended = true; face(); doll.pose('napad'); doll.react(); say(`${sketch.go ? '' : 'Hotovo! '}A teď ty. ${sketch.idea}`);
   }
-  function skip() { if (now + 1 < steps.length) return play(now + 1); run++; stop(); hand.back(finalOf()); showGuide(guideAt(now)); held = false; ended = true; face(); doll.pose('napad'); say(`Hotovo! A teď ty. ${sketch.idea}`); }
+  function skip() { if (now + 1 < steps.length) return play(now + 1); run++; stop(); hand.back(finalOf()); showGuide(guideAt(now)); held = false; ended = true; face(); doll.pose('napad'); say(`${sketch.go ? '' : 'Hotovo! '}A teď ty. ${sketch.idea}`); }
   const leave = (f) => { run++; stop(); sfx.tap(); f(); hand.free(); snaps.forEach((c) => { c.width = c.height = 0; }); };
 
-  const screen = h('div.screen.mx.wc.skp', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => leave(back) }, '⬅️'), h('div.chip', sketch.name), brushes(sketch.level), h('div.spacer')),
+  const screen = h('div.screen.mx.wc.skp', h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => leave(back) }, '⬅️'), h('div.chip', sketch.name), sketch.level ? brushes(sketch.level) : null, h('div.spacer')),
     h('div.wc-room', h('div.mx-side', h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say(last); } }, '🔊'), text), h('div.mx-girl', doll.el)),
       h('div.wc-main', h('div.sk-frame', hand.view, guides), h('div.sk-now', chips, caption), dots, h('div.sk-go', prev, hold, next, tryIt))));
   show(screen); play(0);
