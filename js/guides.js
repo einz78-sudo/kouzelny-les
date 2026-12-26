@@ -2,7 +2,8 @@
 // Jména jsou jen tady (NAME) a ve větách about, invite a hello, jinde ve hře jméno není.
 // Zbývají hlasy (VOICE_STYLE v js/speech.js, nahrávky) a ready: true. Dokud není ready, drží místo na ostrově mlha a jeho kartička není v Mém plánu. Ukázka si je otevře sama (window.ukazkaMist).
 const NAME = { garden: 'Beáta', observatory: 'Harry', lighthouse: 'Locht' };
-const guide = (place, who, more) => ({ ready: false, who, name: NAME[place], pic: `img/pruvodci/${who}.webp`, diploma: `img/pruvodci/${who}.webp`, pose: { postoj: who, maluje: `${who}-dela`, napad: `${who}-napad`, premysli: `${who}-premysli`, odpociva: `${who}-spi` }, ...more });
+const FILE = { zahradnice: 'beata', hvezdar: 'harry', namornice: 'locht' };
+const guide = (place, who, more) => ({ ready: false, who, name: NAME[place], pic: `img/postavicky/${FILE[who]}-stoji.webp`, diploma: `img/postavicky/${FILE[who]}-stoji.webp`, pose: { postoj: who, maluje: `${who}-dela`, napad: `${who}-napad`, premysli: `${who}-premysli`, odpociva: `${who}-spi` }, ...more });
 export const GUIDES = {
   garden: guide('garden', 'zahradnice', {
     about: 'Beáta nosí na hlavě květináč. Naučí tě starat se o rostliny, o tělo i o to, jak se cítíš.',

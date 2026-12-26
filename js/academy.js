@@ -21,7 +21,7 @@ export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] =
 export const ART = {
   steps: STEPS, me: academy, finished, name: 'Muchomůrka', who: 'muchomurka', pose: (p) => p, icon: (id) => `img/technika/${STEPS.find((t) => t.id === id).img || id}.webp`, open: (paper) => nav.academy(paper), lesson: (id) => nav.lesson(id),
   title: '🎓 Akademie umění', back: ['Zpět do galerie', () => nav.gallery()],
-  diploma: { id: 'umeni', title: 'Diplom z Akademie umění', text: 'umí míchat barvy, stínovat, malovat vodovkami, tisknout i kreslit v zrcadle.', sign: 'Muchomůrka', pose: 'napad', img: 'img/muchomurka/maluje.webp', say: 'Prošla jsi celou akademii. Tenhle diplom je tvůj. Všechny nástroje na tebe čekají v editoru.' }, // ukáže se za celou cestu
+  diploma: { id: 'umeni', title: 'Diplom z Akademie umění', text: 'umí míchat barvy, stínovat, malovat vodovkami, tisknout i kreslit v zrcadle.', sign: 'Muchomůrka', pose: 'napad', img: 'img/postavicky/muchomurka-dela.webp', say: 'Prošla jsi celou akademii. Tenhle diplom je tvůj. Všechny nástroje na tebe čekají v editoru.' }, // ukáže se za celou cestu
   hello: 'Vítej v Akademii umění! Tady ti ukážu, jak se maluje. Začneme mícháním barev.', soon: 'Tuhle lekci teprve chystám.',
 };
 

@@ -30,7 +30,7 @@ export function songbook({ me, has, locked, screen }) {
     // Poslech a zpívání spouští stejné tlačítko, které je pak i zastaví
     const player = (what, label, act) => { const b = h('button.btn.green', { onclick: async () => { if (free === what) { L.run++; end(); return; } if (free) return; free = what; b.textContent = 'Zastavit'; others(b, true); L.locked = true; f.stop(); const run = ++L.run; await act(run, (line, i) => { k = line; num.textContent = lines.length > 1 ? `${k + 1} / ${lines.length}` : ''; paint(i); }, (n, t) => kb.ring(n, t)); if (run === L.run) end(); } }, label); b.label = label; return b; };
     const others = (b, yes) => buttons.forEach((q) => { if (q !== b) q.disabled = yes; }); const end = () => { free = false; verse = 0; stop(); buttons.forEach((q) => { q.textContent = q.label; q.disabled = false; }); guide.classList.remove('sings'); body.classList.remove('singing'); L.locked = false; k = 0; turn(); };
-    const guide = h('img.mu-singer', { src: 'img/hranik/stoji.webp', alt: 'Hraník' }); const buttons = [player('poslech', '▶ Poslechnout', listen)];
+    const guide = h('img.mu-singer', { src: 'img/postavicky/hranik-stoji.webp', alt: 'Hraník' }); const buttons = [player('poslech', '▶ Poslechnout', listen)];
     if (words) buttons.push(player('zpev', '▶ Zpívat', async (run, on, ring) => {
       paint(); await speak(words.length > 1 ? 'Nadechni se a zpívej se mnou. Písnička má dvě sloky.' : 'Nadechni se a zpívej se mnou.', 'hranik'); if (!L.alive(run)) return; guide.classList.add('sings'); body.classList.add('singing');
       for (verse = 0; verse < words.length; verse++) { k = 0; paint(); if (!await countIn(run) || !await sing(run, on, ring)) return; } verse = 0;
