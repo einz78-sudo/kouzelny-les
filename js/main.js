@@ -37,7 +37,7 @@ nav.start = () => { inParent = false; startScreen(); };
 nav.world = () => { inParent = false; worldScreen(); };
 // Malování se do denního limitu nepočítá a je otevřené i po něm.
 nav.photo = () => { inParent = false; photoScreen(); };
-nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
+nav.gallery = (fresh, news) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null, news); };
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
 nav.academy = (paper) => { inParent = false; academyScreen(undefined, paper === true); };
 nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, back) => { inParent = false; sketchScreen(id, back); };

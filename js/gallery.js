@@ -1,9 +1,9 @@
 // Kouzelná galerie: na stěnách visí obrázky, Muchomůrka tu žije a u stojanu se maluje.
-import { h, show, setRich } from './ui.js';
+import { h, show } from './ui.js';
 import { S, save, personalize } from './state.js';
 import { speak, sfx, note, stop } from './speech.js';
 import { nav } from './nav.js';
-import { listPics, getPic, deletePic } from './pictures.js';
+import { listPics, listGone, getPic, throwPic, returnPic, daysLeft } from './pictures.js';
 import { puppet } from './puppet.js';
 
 // Omalovánky: soubor img/omalovanky/<id>.webp (2048 × 1536, černé obrysy na bílé). Dělají je tools/omalovanky.py a tools/bake.js.
@@ -68,9 +68,10 @@ function drops(screen, from) {
   }
 }
 
-export async function galleryScreen(fresh = null) {
+// fresh = obrázek, který má na stěně zazářit; news = proč: 'thrown' vyhozený do koše, 'back' vrácený z koše
+export async function galleryScreen(fresh = null, news = '') {
   stop();
-  const s = S(); const pics = await listPics().catch(() => []); const urls = [];
+  const s = S(); const pics = await listPics().catch(() => []); const gone = await listGone().catch(() => []); const urls = [];
   const url = (blob) => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
   const leave = (go) => { stop(); sfx.tap(); urls.forEach((u) => URL.revokeObjectURL(u)); go(); };
 
@@ -116,7 +117,7 @@ export async function galleryScreen(fresh = null) {
   const academy = h('button.gal-academy', { 'aria-label': 'Akademie umění', onclick: () => leave(nav.academy) }, h('img', { src: 'img/akademie.webp', alt: '', draggable: 'false' }), h('b', 'Akademie umění'));
   const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/skicak/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
   const screen = h('div.screen.gal', garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer')),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer'), gone.length ? h('button.icon-btn.gal-bin', { 'aria-label': 'Koš', onclick: () => bin() }, '🗑️') : null),
     wall, ...arrows, book, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 
@@ -130,20 +131,30 @@ export async function galleryScreen(fresh = null) {
     screen.append(panel); speak('Vyber si čistý papír, nebo omalovánku. Můžeš do ní i něco přikreslit.', 'muchomurka');
   }
 
-  // Obrázek zblízka: domalovat, nebo vyhodit (na dvě ťuknutí).
+  // Koš: vyhozené obrázky tu 30 dní počkají a dají se vrátit na stěnu.
+  function bin() {
+    if (screen.querySelector('.gal-pick')) return; sfx.tap();
+    const left = (p) => { const n = daysLeft(p); return n === 1 ? 'ještě 1 den' : `ještě ${n} ${n < 5 ? 'dny' : 'dní'}`; };
+    const panel = h('div.gal-pick', h('div.gal-pickhead', h('button.icon-btn', { 'aria-label': 'Zpět', onclick: () => { sfx.tap(); stop(); panel.remove(); } }, '⬅️'), h('h2', 'Koš')),
+      h('div.gal-pages', ...gone.map((p) => h('button.gal-page', { 'aria-label': `Vyhozený obrázek, ${left(p)}`, onclick: () => { sfx.tap(); open(p); } }, h('img', { src: url(p.thumb), alt: '', draggable: 'false' }), h('b', left(p))))));
+    screen.append(panel); speak('Tady jsou vyhozené obrázky. Který chceš vrátit na stěnu?', 'muchomurka');
+  }
+
+  // Obrázek zblízka: domalovat, vyhodit do koše, nebo z koše vrátit.
   async function open(p) {
     if (screen.querySelector('.gal-view')) return;
-    const full = (await getPic(p.id).catch(() => p)) || p; let sure = false;
-    const bin = h('button.btn', { onclick: async () => {
-      sfx.tap(); if (!sure) { sure = true; setRich(bin, '🗑️ Opravdu vyhodit?'); bin.classList.add('sure'); setTimeout(() => { sure = false; setRich(bin, '🗑️ Vyhodit'); bin.classList.remove('sure'); }, 4000); return; }
-      await deletePic(p.id).catch(() => {}); leave(() => nav.gallery());
-    } }, '🗑️ Vyhodit');
+    const full = (await getPic(p.id).catch(() => p)) || p;
+    const move = (label, act, news) => { let busy = false; return h(`button.btn${p.gone ? '.green' : ''}`, { onclick: async () => {
+      if (busy) return; busy = true; try { await act(p.id); } catch (e) { busy = false; return; } leave(() => nav.gallery(p.gone ? p.id : null, news));
+    } }, label); };
     const view = h('div.gal-view', h('div.gal-big', h('img', { src: url(full.blob), alt: 'Obrázek' }), full.page || full.lines ? h('img.pt-lines', { src: full.lines ? url(full.lines) : `img/omalovanky/${full.page}.webp`, alt: '' }) : null), h('div.row',
-      h('button.btn', { onclick: () => { sfx.tap(); view.remove(); } }, '← Zpět'), bin, h('button.btn.green', { onclick: () => leave(() => nav.paint(p.id)) }, '✏️ Malovat dál')));
+      h('button.btn', { onclick: () => { sfx.tap(); view.remove(); } }, '← Zpět'), ...(p.gone ? [move('🖼️ Vrátit na stěnu', returnPic, 'back')] : [move('🗑️ Do koše', throwPic, 'thrown'), h('button.btn.green', { onclick: () => leave(() => nav.paint(p.id)) }, '✏️ Malovat dál')])));
     screen.append(view);
   }
 
   if (!s.galleryMet) { s.galleryMet = 1; save(); say('postoj', 'Ahoj {jmeno}! Já jsem Muchomůrka. Maluj, co chceš, nebo pojď do Akademie umění.'); }
+  else if (news === 'thrown') say('postoj', 'Obrázek je v koši. Kdyby ti chyběl, můžeš si ho vzít zpátky.');
+  else if (news === 'back') say('napad', 'Obrázek už zase visí na stěně.');
   else if (fresh) say('napad', 'Tvůj obrázek už visí na stěně. Pojď si ho prohlédnout!');
   else say('postoj', 'Vítej v galerii, {jmeno}! Co dnes namaluješ?');
 }
