@@ -58,6 +58,11 @@ nav.gardenLesson = (id) => { inParent = false; GARDEN_LESSONS[id](); };
 nav.sky = () => { away = true; inParent = false; skyScreen(); };
 nav.skyAcademy = (paper) => { inParent = false; skyAcademy(paper); };
 nav.skyLesson = (id) => { inParent = false; SKY_LESSONS[id](); };
+// Maják se načte, až když se do něj jde (mapy světa jsou velké).
+const tower = (f) => import('./lighthouse.js').then((m) => { inParent = false; f(m); }).catch((e) => { console.error(e); nav.world(); });
+nav.lighthouse = () => { away = true; tower((m) => m.lighthouseScreen()); };
+nav.lightSchool = (paper) => tower((m) => m.lightSchool(paper));
+nav.lightLesson = (id) => tower((m) => m.LESSONS[id]());
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
@@ -88,7 +93,7 @@ let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
   // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
-  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.hb, .screen.gdn, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.hb, .screen.gdn, .screen.mj, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;

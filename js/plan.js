@@ -7,6 +7,7 @@ export const CARDS = {
   reading: { name: 'Čtení', work: true }, writing: { name: 'Psaní', work: true }, math: { name: 'Počítání', work: true }, practice: { name: 'Opakování', work: true },
   harbour: { name: 'Přístav', work: true, away: true }, // away = mimo les
   garden: { name: 'Zahrada', work: true, away: true }, // away = mimo les
+  observatory: { name: 'Hvězdárna', work: true, away: true }, lighthouse: { name: 'Maják', work: true, away: true },
   house: { name: 'Domeček' }, meadow: { name: 'Palouček' },
 };
 export const TIMES = [5, 10, 15]; // minuty hraní na výběr

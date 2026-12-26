@@ -6,6 +6,7 @@ import { nav } from './nav.js';
 import { GUIDE, STEPS } from './data/sky.js';
 import { skyPic } from './sky-art.js';
 import { rounds, pic } from './musickit.js';
+import { cardDone } from './plan-note.js';
 
 export const POSE = { postoj: 'sova', maluje: 'sova-ukazuje', napad: 'sova-napad', premysli: 'sova-premysli', odpociva: 'sova-spi' };
 export function sky() { const s = S(); return (s.sky ||= { seen: {}, prog: {}, done: {}, facts: {}, own: [] }); }
@@ -16,6 +17,7 @@ function homeTip(id) {
   room.prepend(h('div.hv-home', h('span', '🏡'), h('div', h('b', 'Zkus to doma'), h('p', home)), h('button.say', { 'aria-label': 'Přečíst nápad na doma', onclick: () => { sfx.tap(); speak(home, 'sova'); } }, '🔊')));
 }
 export const SKY = {
+  passed: cardDone('observatory'),
   steps: STEPS, me: sky, finished, name: GUIDE, who: 'sova', pose: (p) => POSE[p] || p, icon: skyPic, open: (paper) => nav.skyAcademy(paper), lesson: (id) => nav.skyLesson(id),
   title: '🎓 Akademie objevů', back: ['Zpět do hvězdárny', () => nav.sky()], pause: true, cls: '.mu-hall.hv-hall',
   hello: 'Vítej v Akademii objevů! Vědci nejdřív hádají, potom zkouší a nakonec se dívají, co se stalo. Začneme vodou.', soon: 'Tuhle lekci teprve chystám.',

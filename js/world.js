@@ -21,6 +21,7 @@ const ABOUT = {
   harbour: { dolls: ['claudie'], text: 'Claudie připlula s lodí plnou zboží. Zjistíš u ní, k čemu jsou peníze, a otevřeš si stánek.', lines: [['claudie', 'Ahoj {jmeno}! Já jsem Claudie. Pojď se podívat, co jsem přivezla.']] },
   garden: { dolls: ['snek'], text: 'Šnek má na zádech květináč. Naučí tě starat se o rostliny, o tělo i o to, jak se cítíš.', lines: [['snek', 'Ahoj {jmeno}! Já jsem šnek zahradník. Pojď se mnou na zahradu. Něco si spolu zasadíme.']] },
   observatory: { dolls: ['sova'], text: 'Se sovou se zkouší pokusy a pozorují hvězdy. V Akademii objevů zjistíš, proč je noc a co plave.', lines: [['sova', 'Ahoj {jmeno}! Já jsem sova. Pojď se mnou dělat pokusy a dívat se na hvězdy.']] },
+  lighthouse: { dolls: ['papousek'], text: 'Papoušek hlídá lodě z celého světa. Naučí tě číst mapu a pozdravit námořníky anglicky.', lines: [['papousek', 'Ahoj {jmeno}! Já jsem papoušek z majáku. Pojď nahoru, je odsud vidět celý svět!']] },
   fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
 };
 

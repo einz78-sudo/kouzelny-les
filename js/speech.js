@@ -6,7 +6,7 @@ import { listRecs } from './rec.js';
 
 const VOICES = 'kouzelny-les-hlasy-2'; // uložené nahrávky, stejné jméno jako v sw.js
 let manifest = {};
-let voices = [];
+let voices = []; let english = []; // české a anglické hlasy zařízení
 const own = {}; // hlásky namluvené doma: písmeno -> adresa nahrávky
 let hush = null; // umlčí nahrávku, která právě hraje
 
@@ -18,6 +18,8 @@ const VOICE_STYLE = {
   hranik: { pitch: 1.12, rate: 0.95 }, // průvodce hudbou, zatím hlas iPadu
   snek: { pitch: 0.9, rate: 0.88 }, // průvodce zahradou mluví pomalu, zatím hlas iPadu
   sova: { pitch: 1.18, rate: 0.92 }, // průvodkyně hvězdárnou, zatím hlas iPadu
+  papousek: { pitch: 1.3, rate: 0.97 }, // průvodce majákem, zatím hlas iPadu
+  english: { pitch: 1.05, rate: 0.82 }, // anglická slova říká anglický hlas iPadu
   narrator: { pitch: 1.0, rate: 0.95 },
 };
 
@@ -37,7 +39,7 @@ export async function initSpeech() {
     setTimeout(saveVoices, 8000);
     navigator.serviceWorker?.addEventListener('controllerchange', () => setTimeout(saveVoices, 3000)); // při prvním spuštění se hra ukládá až po chvíli
   } catch (e) { /* bez nahrávek */ }
-  const load = () => { voices = (window.speechSynthesis?.getVoices() || []).filter((v) => v.lang && v.lang.toLowerCase().startsWith('cs')); };
+  const load = () => { const all = window.speechSynthesis?.getVoices() || []; const by = (l) => all.filter((v) => v.lang?.toLowerCase().startsWith(l)); voices = by('cs'); english = by('en'); };
   load();
   window.speechSynthesis?.addEventListener?.('voiceschanged', load);
 }
@@ -171,13 +173,21 @@ export async function speak(text, who = 'narrator', slow) {
   return seq === my;
 }
 
+// Anglická věta (maják): vždycky zvlášť, nikdy uprostřed české. Vrací totéž co speak.
+export async function speakEnglish(text) {
+  stop(); if (FAST) return true;
+  const my = seq; await tts(personalize(text), 'english');
+  return seq === my;
+}
+const englishVoice = () => { const gb = english.filter((v) => /en.gb/i.test(v.lang)); const at = (l) => l.find((v) => /premium|enhanced|vylepš/i.test(v.name)) || l.find((v) => /serena|kate|daniel|samantha/i.test(v.name)); return at(gb) || gb[0] || at(english) || english[0] || null; };
+
 function tts(text, who) {
   const synth = window.speechSynthesis;
   if (!synth) return Promise.resolve();
   return new Promise((res) => {
-    const u = new SpeechSynthesisUtterance(said(text));
-    u.lang = 'cs-CZ';
-    const v = pickVoice();
+    const u = new SpeechSynthesisUtterance(who === 'english' ? text : said(text));
+    u.lang = who === 'english' ? 'en-GB' : 'cs-CZ';
+    const v = who === 'english' ? englishVoice() : pickVoice();
     if (v) u.voice = v;
     const st = VOICE_STYLE[who] || VOICE_STYLE.narrator;
     u.pitch = st.pitch; u.rate = st.rate;
