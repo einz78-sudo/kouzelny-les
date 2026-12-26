@@ -1,7 +1,7 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v82'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
+const CACHE = 'kouzelny-les-v84'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
-const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
+const PICKER = 'kouzelny-les-v84yber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
   'css/majak.css', 'js/lighthouse.js', 'js/lighthouse-art.js', 'js/plan-note.js', 'js/lightkit.js', 'js/lamps.js', 'js/maps.js', 'js/globe.js', 'js/puzzle.js', 'js/data/lighthouse.js', 'js/data/geo.js', 'js/modules/islelesson.js', 'js/modules/earthlesson.js', 'js/modules/partslesson.js', 'js/modules/europelesson.js', 'js/modules/hellolesson.js', 'js/modules/colorslesson.js', 'js/modules/animalslesson.js', 'js/modules/pleaselesson.js', 'img/majak/kajuta-vyska.webp', 'img/majak/kajuta.webp', 'img/majak/ochoz-vyska.webp', 'img/majak/ochoz.webp', 'img/majak/skola.webp',
   'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/face.js', 'js/photo/demo.js',
