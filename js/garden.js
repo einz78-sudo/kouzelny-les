@@ -54,7 +54,7 @@ export function gardenScreen() {
     el.addEventListener('click', (e) => { if (can.classList.contains('held')) return; e.stopPropagation(); sfx.tap(); list[i] ? care(el) : plant(el); }); el.paint(); return el;
   }
   let menu = null; const shut = () => { menu?.remove(); menu = null; };
-  function open(el, ...kids) { shut(); menu = h('div.gd-menu', ...kids); const a = el.getBoundingClientRect(); const b = land.getBoundingClientRect(); menu.style.setProperty('--mx', `${Math.max(20, Math.min(80, ((a.left + a.width / 2 - b.left) / b.width) * 100))}%`); menu.style.top = `${Math.max(16, ((a.top - b.top) / b.height) * 100 - 2)}%`; land.append(menu); }
+  function open(el, ...kids) { shut(); menu = h('div.gd-menu', ...kids); const a = el.getBoundingClientRect(); const b = land.getBoundingClientRect(); menu.style.setProperty('--mx', `${Math.max(20, Math.min(80, ((a.left + a.width / 2 - b.left) / b.width) * 100))}%`); menu.style.top = `${Math.max(16, ((a.top - b.top) / b.height) * 100 - 2)}%`; land.append(menu); const m = menu.getBoundingClientRect(); const push = Math.max(8 - m.left, 0) || Math.min(innerWidth - 8 - m.right, 0); if (push) menu.style.marginLeft = `${push}px`; }
   function plant(el) {
     if (!has('zahon')) return locked('zahon', 'Záhon');
     open(el, ...seeds().map((k) => h('button.gd-seed', { 'aria-label': KINDS[k][0], onclick: (e) => { e.stopPropagation(); shut(); el.list[el.i] = { k, s: 0 }; save(); el.paint(); cheer(el, false); sfx.pop(); once('maluje', `Zasadila jsi ${KINDS[k][1]}. Teď ji zalij konví.`.replace('ji zalij', { rajce: 'ho zalij', tulipan: 'ho zalij' }[k] || 'ji zalij')); } }, art(plantPic(k, 4)), h('b', KINDS[k][0]))));
