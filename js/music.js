@@ -13,6 +13,8 @@ import { fan } from './xylophone.js';
 import { drum, triangle } from './tones.js';
 import { bandstand } from './bandstand.js';
 import { songbook } from './songbook.js';
+import { mixer } from './mixer.js';
+import { preloadInstruments } from './instruments.js';
 
 const POSE = { postoj: 'hranik', maluje: 'hranik-hraje', napad: 'hranik-troubi', premysli: 'hranik-posloucha', odpociva: 'hranik-spi' };
 export function music() { const s = S(); return (s.music ||= { seen: {}, prog: {}, done: {}, facts: {}, song: null }); }
@@ -40,7 +42,7 @@ function staff(list) {
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function musicScreen() {
-  stop(); const me = music(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]);
+  stop(); const me = music(); preloadInstruments(); const has = (what) => STEPS.some((t) => t.opens === what && me.done[t.id]);
   const doll = puppet('hranik', 'Hraník'); const text = h('span'); let last = ''; let turn = 0;
   async function say(pose, t) { last = t; text.textContent = personalize(t); doll.pose(POSE[pose]); doll.react(); doll.talk(true); await speak(t, 'hranik'); if (last === t) doll.talk(false); }
   const leave = (go) => () => { halt(); stop(); sfx.tap(); go(); };
@@ -86,16 +88,17 @@ export function musicScreen() {
   const anyBand = ['hlasy', 'akordy', 'ovladani', 'doprovod', 'smycka'].some(has); const anySong = has('zpevnik') || me.songs?.length;
   const bandBtn = h('button.gal-lesson.mu-bandbtn', { 'aria-label': 'Kapela', onclick: () => { sfx.tap(); if (!anyBand) return say('premysli', 'Kapelu ti otevřou další lekce v akademii. První bude Noty pro rytmus.'); band.el.hidden = !band.el.hidden; screen.classList.toggle('banded', !band.el.hidden); if (band.el.hidden) band.stop(); } }, '🎵 ', h('b', 'Kapela'), anyBand ? null : h('i.mu-lock', '🔒'));
   const bookBtn = h('button.gal-lesson.mu-bookbtn', { 'aria-label': 'Zpěvník', onclick: () => { sfx.tap(); if (!anySong) return say('premysli', 'Zpěvník ti otevře lekce Písničky podle not.'); halt(); stop(); if (!screen.querySelector('.mu-songs')) songbook({ me, has, locked: lockedBy, screen }); } }, '📖 ', h('b', 'Zpěvník'), anySong ? null : h('i.mu-lock', '🔒'));
-  const screen = h('div.screen.mus', garland(), school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🎵 Hudební altán'), h('div.spacer'), bookBtn, bandBtn),
+  const hasMix = has('skladatelna'); const mixBtn = h('button.gal-lesson.mu-mixbtn', { 'aria-label': 'Mix', onclick: () => { sfx.tap(); if (!hasMix) return say('premysli', 'Mix ti otevře lekce Moje písnička.'); halt(); stop(); if (!screen.querySelector('.mu-mix')) mixer({ me, screen }); } }, '🎶 ', h('b', 'Mix'), hasMix ? null : h('i.mu-lock', '🔒'));
+  const screen = h('div.screen.mus', garland(), school, h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: leave(() => nav.world()) }, '🏝️'), h('div.chip', '🎵 Hudební altán'), h('div.spacer'), mixBtn, bookBtn, bandBtn),
     h('div.mu-stage', h('div.mu-show', tools.triangl, xylo.el, tools.buben)), band.el, h('div.mu-floor', boy, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); if (last) say('postoj', last); } }, '🔊'), text), stand));
   show(screen); labels();
   // Co přibylo po dokončené lekci, Hraník jednou představí a sám na to zahraje.
   const NEW = {
     triangl: ['Podívej, triangl je tvůj! Poslouchej, jak dlouho cinká.', ['t'], 1900], buben: ['Bubínek je tvůj! Poslouchej, jak drží rytmus.', ['b', 'b', 'b'], 420], nahravani: ['Teď si můžeš nahrát vlastní písničku. Uvidíš ji na stojanu jako noty.', [], 0],
-    pismena: ['Kameny mají svá písmena.', [0, 1, 2], 350], smycka: ['V kapele si teď napíšeš vlastní rytmus a bude hrát pořád dokola.', [], 0], zapis: ['Zkus něco zahrát. Stojan to hned zapíše do not.', [], 0], zpevnik: ['Zpěvník je otevřený! Najdeš v něm šest písniček.', [], 0],
-    doprovod: ['Kapela umí doprovod k pochodu i valčíku.', [], 0], ovladani: ['V kapele teď změníš sílu i tempo.', [], 0], akordy: ['V kapele najdeš akordy. Zkus je hrát k melodii.', [], 0], hlasy: ['Kameny teď umí znít i jako flétna, housle nebo trubka. Vyber si v kapele.', [], 0], skladatelna: ['Tvoje písnička je ve zpěvníku, ve Skladatelně.', [], 0],
-  }; const PLACE = { nahravani: stand, zapis: stand, zpevnik: bookBtn, skladatelna: bookBtn };
-  const fresh = Object.keys(NEW).filter((w) => has(w) && !(me.shown ||= {})[w]);
+    pismena: ['Kameny mají svá písmena.', [0, 1, 2], 350], smycka: ['V kapele si teď napíšeš vlastní rytmus a bude hrát pořád dokola.', [], 0], zapis: ['Zkus něco zahrát. Stojan to hned zapíše do not.', [], 0], zpevnik: ['Zpěvník je otevřený! Písničky jsou v něm od jednoduchých po složité.', [], 0],
+    doprovod: ['Kapela umí doprovod k pochodu i valčíku.', [], 0], ovladani: ['V kapele teď změníš sílu i tempo.', [], 0], akordy: ['V kapele najdeš akordy. Zkus je hrát k melodii.', [], 0], hlasy: ['Kameny teď umí znít i jako flétna, housle nebo trubka. Vyber si v kapele.', [], 0], skladatelna: ['Tvoje písnička je ve zpěvníku, ve Skladatelně.', [], 0], mix: ['A tohle je můj mix. Skládej v něm rytmus, basu, akordy a melodii dohromady.', [], 0],
+  }; const PLACE = { nahravani: stand, zapis: stand, zpevnik: bookBtn, skladatelna: bookBtn, mix: mixBtn };
+  const fresh = Object.keys(NEW).filter((w) => (w === 'mix' ? hasMix : has(w)) && !(me.shown ||= {})[w]);
   async function present() {
     const run = (playing = -1);
     for (const w of fresh) {

@@ -34,7 +34,7 @@ export const silenceLesson = () => partsLesson(lesson({
       const run = ++L.run; L.locked = true; room.classList.add('hush'); picked = new Set(); bank.querySelectorAll('.on').forEach((c) => c.classList.remove('on'));
       if (more) { L.write('Poslouchej.', 'premysli'); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; }
       await quiet(1600); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
-      room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? `Ozvaly se ${n} zvuky. Najdi je na kartičkách. Každá ti zahraje, jak zní.` : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
+      room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? ['Ozvaly se', n === 2 ? 'dva zvuky.' : 'tři zvuky.', 'Najdi je na kartičkách. Každá ti zahraje, jak zní.'] : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
     }
     function deal() {
       bank.replaceChildren(...shuffle(HEAR[k].flat()).map((s) => { const c = card(s); c.onclick = () => { if (!L.locked) choose(c, s); }; return c; })); ask();

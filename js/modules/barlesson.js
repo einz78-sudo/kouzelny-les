@@ -5,7 +5,7 @@ import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { drum, triangle, now, lag, until } from '../tones.js';
-import { play as tone, pulse } from '../instruments.js';
+import { play as tone, pulse, preloadInstruments } from '../instruments.js';
 import { lesson, sparing, rounds, measures, quiet } from '../musickit.js';
 import { CARD, SEMI, parse, onsets, playNotes } from '../notes.js';
 
@@ -19,7 +19,7 @@ export const barLesson = () => partsLesson(lesson({
   id: 'takt', names: ['Najdi těžkou dobu', 'Pochod, nebo valčík?', 'Naplň takty'], state: { heavy: 0, danced: 0, filled: 0 },
   learned: 'Lekce je hotová. V altánu ti teď zahraju doprovod k pochodu i valčíku.', again: 'První doba v taktu je těžká, ostatní jsou lehké.',
 }), (L) => {
-  const { st, room, present, offer } = L; const say = sparing(L);
+  const { st, room, present, offer } = L; const say = sparing(L); preloadInstruments();
 
   // ---- 1. Které doby jsou těžké ----
   function heavy(again) {

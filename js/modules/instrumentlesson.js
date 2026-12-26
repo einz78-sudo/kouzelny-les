@@ -4,7 +4,7 @@ import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { bar, drum, triangle, now, until } from '../tones.js';
-import { play } from '../instruments.js';
+import { play, preloadInstruments } from '../instruments.js';
 import { musicPic } from '../music-art.js';
 import { lesson, sparing, rounds, pic, carrier } from '../musickit.js';
 import { parse, SEMI } from '../notes.js';
@@ -28,7 +28,7 @@ export const instrumentLesson = () => partsLesson(lesson({
   id: 'nastroje', names: ['Kdo hraje?', 'Rodiny nástrojů', 'Kdo přestal hrát?'], state: { known: 0, sorted: 0, missed: 0 },
   learned: 'Lekce je hotová. V altánu si teď můžeš vybrat, jestli zahraje xylofon, flétna, housle, nebo trubka.', again: 'Nástroje mají tři rodiny: dechové, strunné a bicí.',
 }), (L) => {
-  const { st, room, present, offer } = L; const say = sparing(L);
+  const { st, room, present, offer } = L; const say = sparing(L); preloadInstruments();
   const card = (w, tap) => h('button.mu-card.mn-inst', { 'data-w': w, 'aria-label': WHO[w][0], onclick: () => { if (!L.locked) tap(w); } }, pic(WHO[w][1]), h('b', WHO[w][0]));
   const show = async (el, w, run) => { el?.classList.add('on'); await wait(sample(w) * 1000); el?.classList.remove('on'); return L.alive(run); };
 

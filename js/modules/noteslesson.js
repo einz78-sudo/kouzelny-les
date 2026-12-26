@@ -5,7 +5,7 @@ import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { drum, now, lag, until } from '../tones.js';
-import { play as tone } from '../instruments.js';
+import { play as tone, preloadInstruments } from '../instruments.js';
 import { lesson, sparing, rounds, slots, measures, pic, quiet } from '../musickit.js';
 import { CARD, cardPic, ribbon, onsets, beats, sameRhythm } from '../notes.js';
 
@@ -20,7 +20,7 @@ export const notesLesson = () => partsLesson(lesson({
   id: 'noty', names: ['Kartičky a noty', 'Zahraj noty', 'Napiš, co slyšíš'], state: { matched: 0, read: 0, wrote: 0 },
   learned: 'Lekce je hotová. V altánu si teď napíšeš rytmus, který hraje pořád dokola.', again: 'Podle tvaru noty poznáš, jak dlouho zní.',
 }), (L) => {
-  const { st, room, present, offer } = L; const say = sparing(L);
+  const { st, room, present, offer } = L; const say = sparing(L); preloadInstruments();
   const blow = (list, at = now() + 0.05) => { for (const [t, d] of onsets(list)) tone('trubka', 7, at + t * BEAT, d * BEAT * 0.92, 1.5); return beats(list) * BEAT; };
 
   const legend = (tap) => { const by = Object.fromEntries(Object.entries(MEAN).map(([c, [short]]) => [c, h('button.mn-mean', { 'aria-label': `${CARD[c].name}: ${short}`, onclick: () => tap(c) }, cardPic(c), h('b', CARD[c].name), ribbon(c, 2), h('span', short))])); return { by, el: h('div.mn-legend', ...Object.values(by)) }; };
