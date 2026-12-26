@@ -42,7 +42,7 @@ export function begin() { if (!ready()) return false; const p = plan(); p.starte
 export const canEdit = () => { const p = plan(); return p.started && p.todo.some((c) => !c.did); };
 export function edit() { plan().started = false; save(); }
 // Po celé výpravě si dítě může přidat další zastávku a s ní další hraní.
-export function addStop() { const p = plan(); Object.assign(p, { size: p.todo.length + 1, from: p.todo.length, round: p.round + 1, started: false, play: null }); save(); }
+export function addStop() { const p = plan(); Object.assign(p, { size: p.todo.length + 1, from: p.todo.length, round: p.round + 1, started: false, play: null, ask: null }); save(); }
 
 export const remaining = () => { const p = plan(); return p.started ? p.todo.filter((c) => !c.did) : []; };
 export const nextCard = () => remaining()[0];
@@ -54,8 +54,21 @@ export function workDone(kind, at) {
   const s = S(); (s.visited ||= {})[k] = Date.now(); const c = plan().todo.find((x) => x.k === k && !x.did); if (!c || !plan().begun) { save(); return null; }
   c.did = true; c.at = at; save(); return c;
 }
-// Místo, kde Bibi nebyla nejdéle. Mapa ho při vybírání jemně připomene.
-export const longAgo = (places) => { const seen = S().visited || {}; return places.filter((k) => !inPlan(k)).sort((a, b) => (seen[a] || 0) - (seen[b] || 0))[0]; };
+// Kdo se dnes ptá: nejvýš dva kamarádi, u kterých Bibi dlouho nebyla (nebo ještě vůbec). Kde bývá často, tam ji nikdo volat nemusí.
+// Když nikde dlouho nechybí, zeptá se jen ten, u koho nebyla nejdéle. Výběr se přes den nemění, po návštěvě otázka zmizí.
+const LONG = 3; const CALLERS = 2; // po kolika dnech je to dlouho a kolik kamarádů se ptá naráz
+const daysSince = (t) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+export function askers(places) {
+  if (!planOn()) return [];
+  const s = S(); const p = plan();
+  if (!s.visited) s.visited = { map: Math.max(0, ...Object.values(s.nodes).map((n) => n.firstAt || 0)) }; // kdo už v lese hrál, toho les napoprvé nevolá
+  const seen = s.visited; const turn = p.date.split('-').reduce((n, x) => n * 31 + Number(x), p.round); // kde ještě nebyla vůbec, tam se den po dni střídají
+  if (!p.ask) {
+    const list = places.map((k, i) => ({ k, t: seen[k] || 0, i: (i + turn) % places.length })).filter((c) => !c.t || daysSince(c.t) > 0).sort((a, b) => a.t - b.t || a.i - b.i);
+    const long = list.filter((c) => !c.t || daysSince(c.t) >= LONG); p.ask = (long.length ? long.slice(0, CALLERS) : list.slice(0, 1)).map((c) => c.k); save();
+  }
+  return p.ask.filter((k) => places.includes(k) && !(seen[k] && daysSince(seen[k]) === 0));
+}
 
 // ---------- Čas v domečku a na Paloučku ----------
 const active = (k) => { const c = plan().play; return c && c.k === k && c.left > 0 ? c : null; };

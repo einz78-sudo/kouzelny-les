@@ -3,7 +3,7 @@ import { h, cheer } from './ui.js';
 import { save } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
-import { CARDS, plan, picking, missing, ready, needsForest, canAddMore, begin, edit, canEdit, finished, nextCard, addStop, playState, playing, longAgo } from './plan.js';
+import { CARDS, plan, picking, missing, ready, needsForest, canAddMore, begin, edit, canEdit, finished, nextCard, addStop, playState, playing } from './plan.js';
 import { cardUrl } from './plan-art.js';
 import { ROADS } from './island.js';
 
@@ -24,8 +24,6 @@ export function mark(id, [x, y]) {
   const i = plan().todo.findIndex((c) => c.k === id); if (i < 0) return ''; const c = plan().todo[i]; const cx = x - 172; const cy = y - 38;
   return `<g class="wm-mark${c === nextCard() ? ' now' : ''}"><circle cx="${cx}" cy="${cy}" r="33" fill="${c.did ? '#6bb56e' : c === nextCard() ? '#ffcf3a' : '#ff8bbd'}" stroke="${PLUM}" stroke-width="4"/>${c.did ? `<path d="M${cx - 15} ${cy}l11 13l20-25" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="${cx}" y="${cy + 14}" font-size="40" font-weight="900">${i + 1}</text>`}</g>`;
 }
-// Místo, kam Bibi dlouho nešla, se při vybírání jemně připomene
-export const lure = (ids) => (picking() && missing() ? longAgo(ids) : null);
 
 let told = ''; // Posypka řekne každou věc jednou, další návrat na mapu ji už neopakuje
 
@@ -35,7 +33,7 @@ export function tripBar({ ids, redraw, open }) {
   const cat = h('button.trip-cat', { 'aria-label': 'Posypka', onclick: () => { sfx.tap(); cheer(cat); speak(last, 'posypka'); } }, h('img', { src: 'img/postavicky/posypka-dela.webp', alt: '', draggable: 'false' }));
   const el = h('div.trip', cat, h('div.trip-say', text, row), acts);
   const btn = (cls, label, on, aria) => h(`button.btn${cls}`, { ...(aria ? { 'aria-label': aria } : {}), onclick: () => { stop(); sfx.tap(); on(); } }, label);
-  const say = (parts, loud = true) => { last = [parts].flat(); text.textContent = last.join(' '); const key = `${plan().date}${last.join()}`; if (loud && told !== key) { told = key; speak(last, 'posypka'); } };
+  const say = (parts, loud = true) => { last = [parts].flat(); text.textContent = last.join(' '); const key = `${plan().date}${last.join()}`; if (loud && told !== key) { told = key; return speak(last, 'posypka'); } return null; };
   function words() {
     const p = plan(); const now = nextCard();
     if (needsForest()) return SAY.forest;
@@ -55,5 +53,5 @@ export function tripBar({ ids, redraw, open }) {
   }
   const refresh = () => { draw(); redraw(); };
   draw(false);
-  return { el, refresh, repeat: () => { cheer(cat); speak(last, 'posypka'); }, full: () => say(SAY.full), start: () => { const w = last; last = []; say(w); } };
+  return { el, refresh, repeat: () => { cheer(cat); speak(last, 'posypka'); }, full: () => say(SAY.full), start: () => { const w = last; last = []; return say(w); } };
 }

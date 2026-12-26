@@ -5,8 +5,8 @@ import { puppet } from './puppet.js';
 import { stop, speak, sfx } from './speech.js';
 import { nav } from './nav.js';
 import { parentGear } from './screens.js';
-import { planOn, plan, picking, inPlan, toggle } from './plan.js';
-import { roads, mark, lure, tripBar } from './trip.js';
+import { planOn, plan, picking, inPlan, toggle, askers } from './plan.js';
+import { roads, mark, tripBar } from './trip.js';
 import { questionFor } from './questions.js';
 import { planBoard } from './plan-art.js';
 import { bossBeaten } from './progress.js';
@@ -33,11 +33,15 @@ const [MW, MH] = MAP.size; let PLACES = [];
 const board = (x, y, t, sub) => `<g class="wm-sign"><rect x="${x - 160}" y="${y - 38}" width="320" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
 const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y}" r="36" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y + 16}" font-size="46" font-weight="900">?</text></g>`;
 
+// Kdo Bibi dlouho neviděl, má u hlavy bublinu s otazníkem.
+const calling = () => askers(PLACES.filter((s) => s.go).map((s) => s.id));
+const wonder = ([, x, y, ht]) => `<g class="wm-wonder" transform="translate(${x + 40} ${y - ht - 14})"><path d="M-16 20L-30 46L8 27Z" fill="#fff" stroke="${PLUM}" stroke-width="4" stroke-linejoin="round"/><circle r="29" fill="#fff" stroke="${PLUM}" stroke-width="4"/><path d="M-14 17L-25 38L4 23Z" fill="#fff"/><text y="14" font-size="40" font-weight="900">?</text></g>`;
+
 // Cedule, tabule s plánem a plochy na ťuknutí. Všechno ostatní jsou prvky pod nimi.
 function signs() {
-  const on = planOn(); const call = on && lure(PLACES.filter((s) => s.go).map((s) => s.id));
+  const on = planOn(); const asks = calling();
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wm" viewBox="0 0 ${MW} ${MH}" fill="${PLUM}" text-anchor="middle">` + PLACES.map((s) => { const [x, y, w, ht] = s.hit;
-    return `<g class="wm-place${s.id === call ? ' lure' : ''}" data-id="${s.id}" ${s.go ? `data-go="${s.go}" role="button" aria-label="${s.title}"` : 'data-fog="1" role="button" aria-label="Místo v mlze"'}>${s.go ? board(...s.sign, s.title, s.sub) : riddle(...s.sign)}${on && s.go ? mark(s.id, s.sign) : ''}<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill-opacity="0"/></g>`; }).join('') +
+    return `<g class="wm-place${asks.includes(s.id) ? ' lure' : ''}" data-id="${s.id}" ${s.go ? `data-go="${s.go}" role="button" aria-label="${s.title}"` : 'data-fog="1" role="button" aria-label="Místo v mlze"'}>${s.go ? board(...s.sign, s.title, s.sub) : riddle(...s.sign)}${on && s.go ? mark(s.id, s.sign) : ''}${asks.includes(s.id) ? wonder(s.folk[0]) : ''}<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill-opacity="0"/></g>`; }).join('') +
     (on ? `<g transform="translate(${PLAN.at.join(' ')}) scale(${PLAN.scale})">${planBoard(0, 0, plan().todo, plan().size)}</g>` : '') + '</svg>';
 }
 
@@ -77,18 +81,26 @@ export function worldScreen() {
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř, při vybírání výpravy přidá zastávku.
   const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0; let calm = 0; // chvilku po vybrání zastávky myš novou kartu neotevře, jinak by zakryla lištu
   function tell(id) {
-    if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
+    if (shown === id) return; land.querySelector('.wm-call')?.remove(); shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
     const met = (S().met ||= {}); // kdo na místě bydlí, se napoprvé představí, potom už se jen ptá
-    // Výprava: místo, kde ještě není hotovo, láká otázkou. Odpověď je v lekci, do které vede tlačítko.
-    const q = planOn() && s.go && !plan().todo.some((c) => c.k === id && c.did) ? questionFor(id) : null; const trip = q && picking();
+    // Otázkou láká jen místo, kde Bibi dlouho nebyla. Odpověď je v lekci, do které vede tlačítko.
+    const q = s.go && calling().includes(id) ? questionFor(id) : null; const trip = s.go && picking() && !plan().todo.some((c) => c.k === id && c.did);
     const lines = q ? [...(met[id] ? [] : who.lines), [who.lines[0][0], q.text]] : who.lines; if (q && !met[id]) { met[id] = 1; save(); }
     const pickIt = () => { const r = toggle(id); if (r === 'full') { shut(); return bar.full(); } sfx.pop(); shut(); calm = Date.now() + 700; redraw(); bar.refresh(); };
-    const into = h(`button.btn${q ? '' : '.green'}`, { onclick: () => enter(id) }, 'Vejít ▶');
+    const into = h(`button.btn${q || trip ? '' : '.green'}`, { onclick: () => enter(id) }, 'Vejít ▶');
     card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h(`p${q ? '.wm-ask' : ''}`, q ? q.text : who.text)),
       ...(s.go ? [h('div.wm-acts', trip ? h(`button.btn${inPlan(id) ? '' : '.green'}`, { onclick: pickIt }, inPlan(id) ? '✕ Vyndat' : '➕ Do výpravy') : q ? h('button.btn.green', { onclick: () => { stop(); sfx.tap(); q.go(); } }, 'Zjistit to ➜') : null, into)] : [])); act = trip ? pickIt : null;
     card.classList.toggle('low', s.sign[1] < MH / 2); card.classList.add('on'); // karta nezakryje místo, o kterém mluví
     (async () => { for (const [k, t] of lines) { const d = dolls[Math.min(lines.findIndex((l) => l[0] === k), dolls.length - 1)]; d.talk(true); const ok = await speak(t, k); d.talk(false); if (!ok || shown !== id) return; } })();
+  }
+  // Po Posypce se jednou za den ozve ten, kdo Bibi neviděl nejdéle: řekne svou otázku a chvilku ji má v bublině.
+  async function callOut() {
+    const id = calling()[0]; const p = plan(); const s = PLACES.find((q) => q.id === id); const q = id && !p.called && picking() && questionFor(id); if (!q) return;
+    const f = folk.find((x) => x.id === id); const r = f.doll.el.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth) return; // na telefonu může být mimo obraz
+    p.called = true; save(); const [, x, y, ht] = s.folk[0]; const say = h('div.wm-call', { style: `left:${(x / MW) * 100}%;top:${((y - ht) / MH) * 100}%` }, q.text); land.append(say);
+    const half = say.offsetWidth / 2; const box = land.getBoundingClientRect(); const mid = box.left + (x / MW) * box.width; const by = Math.max(half + 8 - mid, Math.min(0, innerWidth - half - 8 - mid)); say.style.setProperty('--by', `${by}px`); // ať nevyčnívá z obrazovky
+    const end = Date.now() + 7000; f.doll.talk(true); await speak(q.text, ABOUT[id].lines[0][0]); f.doll.talk(false); setTimeout(() => say.remove(), Math.max(0, end - Date.now()));
   }
   const shut = () => { shown = ''; act = null; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); };
   function enter(id) {
@@ -105,7 +117,7 @@ export function worldScreen() {
   sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || Date.now() < calm) return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
   const bar = planOn() ? tripBar({ ids: PLACES.filter((s) => s.go).map((s) => s.id), redraw, open: (id) => { shut(); const r = sea.querySelector(`[data-id=${id}] .wm-sign`).getBoundingClientRect(); sea.scrollBy({ left: r.left + r.width / 2 - innerWidth / 2, top: r.top - sea.clientHeight / 2, behavior: 'smooth' }); tell(id); } }) : null; redraw();
   const screen = h(`div.screen.worldscr${bar ? '.has-trip' : ''}`, { 'data-day': today(), style: `--sea:${MAP.sea}` }, h('div.wm-waves'), ...clouds, sea, birds(), h('div.wm-title', 'Kouzelný ostrov'), bar?.el, card, parentGear());
-  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) bar.start(); }
+  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) { const said = bar.start(); setTimeout(async () => { await said; if (sea.isConnected && !shown) callOut(); }, 900); } }
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
   const clock = setInterval(() => { if (sea.isConnected) dusk(); else clearInterval(clock); }, 60000);
 }
