@@ -1,5 +1,6 @@
 // Lekce s miskou: Míchání barev, Víc barev, Světlejší a tmavší. Podle Montessori: Muchomůrka pojmenuje a jednou předvede, pak Bibi zkoumá sama.
 // Nic se neboduje. Kartičky si jen pamatují, co už v misce vzniklo, a míchat se dá cokoli.
+import { tripButton } from '../plan-note.js';
 import { h, show, wait } from '../ui.js';
 import { save } from '../state.js';
 import { speak, sfx, stop } from '../speech.js';
@@ -61,9 +62,10 @@ export function mixLesson(id) {
   async function ready(n) {
     later(); if (locked()) return; const c = mixColor(n); const r = key(n); doll.react(); const had = L.cards.every((q) => me.made[q]); const first = L.cards.includes(r) && !me.made[r];
     if (first) { me.made[r] = c; me.prog[id] = L.cards.filter((q) => me.made[q]).length / L.cards.length; save(); fill(); level = 0; }
+    if (had && L.cards.includes(r)) ART.passed(id, screen); // opakovaná lekce splní zastávku jednou namíchanou barvou
     if (row && !tones.includes(c)) { tones.push(c); if (tones.length > 7) tones.shift(); lineUp(); }
     const t = `Vznikla ${mixName(n).name}.`;
-    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; finished(id); clearTimeout(idle); helpB.hidden = true; go.hidden = !me.done.mix; real.hidden = false; if (await say([t, L.all, L.tool].filter(Boolean).join(' '), 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
+    if (!had && L.cards.every((q) => me.made[q])) { me.facts[id] = 1; finished(id); clearTimeout(idle); helpB.hidden = true; go.hidden = !me.done.mix; real.hidden = false; const home = tripButton('.mx-go'); if (home) go.before(home); if (await say([t, L.all, L.tool].filter(Boolean).join(' '), 'napad') && screen.isConnected && !locked()) say(`A víš, co je zajímavé? ${step.fact}`, 'premysli'); } else say(t, first ? 'napad' : 'postoj');
   }
 
   // ---- Předvedení ----

@@ -7,6 +7,7 @@ import { puppet } from './puppet.js';
 import { diploma } from './diploma.js';
 import { STEPS } from './data/academy.js';
 import { realButton } from './real.js';
+import { cardDone } from './plan-note.js';
 
 const PAINT = ['#e8584a', '#f29a3c', '#f2c84e', '#8cc152', '#4bb58f', '#64aee6', '#6a7fe0', '#a070e0', '#e07ac0', '#e8584a'];
 // seen = předvedeno, prog = jak velký kus lekce je hotový (0 až 1), done = dokončeno. Fajfka a nový nástroj patří k done.
@@ -15,10 +16,11 @@ export function academy() {
   if (!a.done) { a.done = {}; for (const id of ['mix', 'more', 'shade']) if (a.facts[id]) a.done[id] = 1; } // starší postup: zajímavost se dávala za všechny kartičky
   return a;
 }
-export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] = 1; save(); }
+export function finished(id) { const a = academy(); a.done[id] = 1; a.prog[id] = 1; save(); cardDone('gallery')(id, document.querySelector('.screen')); }
 
 // Akademie = průvodce, seznam lekcí a uložený postup. Hudební akademie (js/music.js) má vlastní, obrazovka i základ lekcí (js/parts.js) jsou společné.
 export const ART = {
+  passed: cardDone('gallery'),
   steps: STEPS, me: academy, finished, name: 'Muchomůrka', who: 'muchomurka', pose: (p) => p, icon: (id) => `img/technika/${STEPS.find((t) => t.id === id).img || id}.webp`, open: (paper) => nav.academy(paper), lesson: (id) => nav.lesson(id),
   title: '🎓 Akademie umění', back: ['Zpět do galerie', () => nav.gallery()],
   diploma: { id: 'umeni', title: 'Diplom z Akademie umění', text: 'umí míchat barvy, stínovat, malovat vodovkami, tisknout i kreslit v zrcadle.', sign: 'Muchomůrka', pose: 'napad', img: 'img/postavicky/muchomurka-dela.webp', say: 'Prošla jsi celou akademii. Tenhle diplom je tvůj. Všechny nástroje na tebe čekají v editoru.' }, // ukáže se za celou cestu

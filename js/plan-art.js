@@ -30,6 +30,13 @@ const ART = {
   meadow: () => glow(100, 60, 80, '#fff6c8', 0.7) + vol('M6 144Q14 84 100 80Q186 84 194 144Q100 156 6 144Z', '#a9dc74', { w: 9 }) + at(52, 118, 0.62, mushroom('#e8584a')) + flower(152, 98, '#f7a3cb', 0.95) + flower(174, 114, '#f7d86a', 0.7) + grass(24, 128, 0.8) + grass(186, 138, 0.7) +
     `<g fill="${PLUM}" opacity=".82"><ellipse cx="102" cy="122" rx="14" ry="11"/><circle cx="84" cy="108" r="6"/><circle cx="96" cy="100" r="6.4"/><circle cx="109" cy="100" r="6.4"/><circle cx="120" cy="108" r="6"/></g>`,
 };
+// Místa na ostrově, která kartičku dřív neměla
+Object.assign(ART, {
+  map: () => glow(100, 70, 90, '#fff6c8', 0.7) + at(38, 134, 0.62, tree('#f0995a', 3)) + at(164, 136, 0.6, tree('#f0c25a', 6)) + at(100, 146, 0.78, tree('#8fce62', 4)),
+  gallery: () => glow(100, 60, 84, '#fff6c8', 0.7) + vol('M62 74Q58 120 50 146H132Q124 120 122 74Z', '#fff1dc', { w: 8, sw: 4 }) + vol('M78 146V118Q92 100 106 118V146Z', '#a9744f', { w: 4, sw: 4 }) + vol('M12 84Q18 12 92 10Q166 12 172 84Q92 100 12 84Z', '#e8584a', { w: 9, sw: 4 }) +
+    [[52, 48, 11], [94, 30, 12], [134, 50, 11], [84, 68, 8]].map(([x, y, r]) => vol(el(x, y, r), '#fffaf0', { w: 2, sw: 3 })).join('') + line('M150 146L166 92L184 146', '#a9744f', 6) + vol(box(146, 92, 42, 34, 4), '#fffaf0', { w: 3, sw: 4 }) + vol(el(160, 106, 7), '#5c8fe6', { w: 1, sw: 0 }) + vol(el(174, 114, 6), '#f2c84e', { w: 1, sw: 0 }),
+  gazebo: () => glow(100, 60, 84, '#fff6c8', 0.7) + [38, 80, 120, 162].map((x) => vol(box(x - 5, 64, 10, 64, 3), '#d9a06c', { w: 3, sw: 3 })).join('') + vol(box(30, 104, 140, 12, 4), '#c98f62', { w: 3, sw: 3 }) + vol(box(18, 126, 164, 18, 6), '#a9744f', { w: 5, sw: 4 }) + vol('M12 70Q58 56 90 16H110Q142 56 188 70Q100 82 12 70Z', '#c9804f', { w: 8, sw: 4 }) + bead(100, 12, '#f2c84e') + line('M92 118V88L116 82V112', PLUM, 5) + vol(el(86, 118, 8, 6), '#e8584a', { w: 1, sw: 3 }) + vol(el(110, 112, 8, 6), '#e8584a', { w: 1, sw: 3 }),
+});
 const cache = {};
 export const cardUrl = (k) => (cache[k] ||= still(soft(draw('0 0 200 156', ART[k], 'width="400" height="312"'))));
 
@@ -42,10 +49,10 @@ export function glassSvg(part) {
     `<path d="M10 12Q10 40 28 52Q10 64 10 92M54 12Q54 40 36 52Q54 64 54 92" fill="none" stroke="${PLUM}" stroke-width="4"/><rect x="4" y="4" width="56" height="10" rx="5" fill="#c98f62" stroke="${PLUM}" stroke-width="4"/><rect x="4" y="90" width="56" height="10" rx="5" fill="#c98f62" stroke="${PLUM}" stroke-width="4"/></svg>`;
 }
 
-// Tabulka na mapě světa: malý obrázek dnešního plánu (střed x, y).
-export function planBoard(x, y, todo, done) {
-  const cards = [...done.map((c) => ({ ...c, did: true })), ...todo].slice(-4); const n = Math.max(3, cards.length); const W = n * 88 + 36;
+// Tabule na náměstíčku: malý obrázek dnešní výpravy (střed x, y), n = kolik má mít zastávek.
+export function planBoard(x, y, todo, size) {
+  const n = Math.min(4, Math.max(size, todo.length)); const cards = todo.slice(-n); const W = n * 88 + 36;
   const cell = (k) => { const cx = x - ((n - 1) * 88) / 2 + k * 88; const c = cards[k];
     return `<rect x="${cx - 38}" y="${y - 32}" width="76" height="66" rx="12" fill="${c ? '#fffdf8' : '#f3e3c2'}" stroke="${PLUM}" stroke-width="3" ${c ? '' : 'stroke-dasharray="7 7"'}/>` + (c ? `<image href="${cardUrl(c.k)}" x="${cx - 35}" y="${y - 27}" width="70" height="55" opacity="${c.did ? 0.5 : 1}"/>` : '') + (c?.did ? `<circle cx="${cx + 26}" cy="${y + 24}" r="14" fill="#6bb56e" stroke="${PLUM}" stroke-width="3"/><path d="M${cx + 19} ${y + 24}l5 6l9-11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''); };
-  return `<g class="wm-place" data-go="plan" role="button" aria-label="Můj plán"><g class="wm-sign"><rect x="${x - W / 2}" y="${y - 50}" width="${W}" height="102" rx="20" fill="#c98f62" stroke="${PLUM}" stroke-width="4"/><rect x="${x - W / 2 + 9}" y="${y - 41}" width="${W - 18}" height="84" rx="13" fill="#fdf1d6"/>${Array.from({ length: n }, (_, k) => cell(k)).join('')}</g><rect x="${x - W / 2 - 14}" y="${y - 60}" width="${W + 28}" height="124" fill-opacity="0"/></g>`;
+  return `<g class="wm-place" data-go="plan" role="button" aria-label="Dnešní výprava"><g class="wm-sign"><rect x="${x - W / 2}" y="${y - 50}" width="${W}" height="102" rx="20" fill="#c98f62" stroke="${PLUM}" stroke-width="4"/><rect x="${x - W / 2 + 9}" y="${y - 41}" width="${W - 18}" height="84" rx="13" fill="#fdf1d6"/>${Array.from({ length: n }, (_, k) => cell(k)).join('')}</g><rect x="${x - W / 2 - 14}" y="${y - 60}" width="${W + 28}" height="124" fill-opacity="0"/></g>`;
 }

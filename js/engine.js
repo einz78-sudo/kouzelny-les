@@ -7,6 +7,7 @@ import { AREAS, BOSSES, BADGES } from './data/curriculum.js';
 import { sfx, speak, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { workDone, playState, CARDS } from './plan.js';
+import { tripButton } from './plan-note.js';
 import { calm, calmMath } from './calm.js';
 import { present, showsFor } from './show.js';
 import { rescueScene } from './modules/rescue.js';
@@ -135,7 +136,7 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
   if (boss && !s.bosses.includes(boss)) s.bosses.push(boss);
   s.lastArea = areaId;
   save();
-  const planned = workDone(area.kind, area.id); // splní kartičku v plánu dne
+  const planned = workDone(area.kind, area.id); // splní zastávku ve výpravě
 
   const newBadges = [];
   if (giveBadge('first')) newBadges.push('first');
@@ -147,9 +148,9 @@ export function finish(areaId, node, { boss = null, pet = null, clean = false, l
   showReward({ area, node, boss, newBadges, log, bud: rec.bud, opened: wasBud && !rec.bud, planned });
 }
 
-// Po splněné kartičce se jde do lesa, kde na ni čeká proužek s plánem.
-const onward = (area, planned) => h('button.btn.big.green', { onclick: () => { stop(); if (planned) nav.map(area.chapter, { why: 'back' }); else if (limitReached()) nav.enough(); else nav.area(area.id); } }, planned ? 'Do lesa ➜' : 'Dál ➜');
-const planNote = (c) => h('div.newfriend.pop', h('span.e', '🗓️'), h('span', `Kartička ${CARDS[c.k].name} je hotová`));
+// Po splněné zastávce se jde na ostrov, kde čeká další.
+const onward = (area, planned) => (planned && tripButton('.big')) || h('button.btn.big.green', { onclick: () => { stop(); if (limitReached()) nav.enough(); else nav.area(area.id); } }, 'Dál ➜');
+const planNote = (c) => h('div.newfriend.pop', h('span.e', '🗓️'), h('span', `Zastávka ${CARDS[c.k].name} je hotová`));
 
 async function showReward({ area, node, boss, newBadges, log, bud, opened, planned }) {
   const who = area.guide;

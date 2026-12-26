@@ -12,6 +12,7 @@ import { musicPic } from './music-art.js';
 import { fan } from './xylophone.js';
 import { drum, triangle } from './tones.js';
 import { bandstand } from './bandstand.js';
+import { cardDone } from './plan-note.js';
 import { songbook } from './songbook.js';
 import { mixer } from './mixer.js';
 import { preloadInstruments } from './instruments.js';
@@ -19,6 +20,7 @@ import { preloadInstruments } from './instruments.js';
 const POSE = { postoj: 'hranik', maluje: 'hranik-hraje', napad: 'hranik-troubi', premysli: 'hranik-posloucha', odpociva: 'hranik-spi' };
 export function music() { const s = S(); return (s.music ||= { seen: {}, prog: {}, done: {}, facts: {}, song: null }); }
 export const MUSIC = {
+  passed: cardDone('gazebo'),
   steps: STEPS, me: music, finished: (id) => { const m = music(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Hraník', who: 'hranik', pose: (p) => POSE[p] || p, icon: musicPic, open: (paper) => nav.musicAcademy(paper), lesson: (id) => nav.musicLesson(id),
   title: '🎓 Hudební akademie', back: ['Zpět do altánu', () => nav.music()], pause: true, cls: '.mu-hall',
   hello: 'Vítej v Hudební akademii! Tady spolu zjistíme, jak hudba funguje. Začneme tichem.', soon: 'Tuhle lekci teprve chystám.',

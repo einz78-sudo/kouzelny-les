@@ -5,10 +5,12 @@ import { puppet } from './puppet.js';
 import { stop, speak, sfx } from './speech.js';
 import { nav } from './nav.js';
 import { parentGear } from './screens.js';
-import { planOn, plan } from './plan.js';
+import { planOn, plan, picking, inPlan, toggle } from './plan.js';
+import { roads, mark, lure, tripBar } from './trip.js';
+import { questionFor } from './questions.js';
 import { planBoard } from './plan-art.js';
 import { bossBeaten } from './progress.js';
-import { S } from './state.js';
+import { S, save, today } from './state.js';
 import { GUIDES, guideReady } from './guides.js';
 import { MAP, places, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
 
@@ -33,9 +35,10 @@ const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y}" r="36" 
 
 // Cedule, tabule s plánem a plochy na ťuknutí. Všechno ostatní jsou prvky pod nimi.
 function signs() {
+  const on = planOn(); const call = on && lure(PLACES.filter((s) => s.go).map((s) => s.id));
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wm" viewBox="0 0 ${MW} ${MH}" fill="${PLUM}" text-anchor="middle">` + PLACES.map((s) => { const [x, y, w, ht] = s.hit;
-    return `<g class="wm-place" data-id="${s.id}" ${s.go ? `data-go="${s.go}" role="button" aria-label="${s.title}"` : 'data-fog="1" role="button" aria-label="Místo v mlze"'}>${s.go ? board(...s.sign, s.title, s.sub) : riddle(...s.sign)}<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill-opacity="0"/></g>`; }).join('') +
-    (planOn() ? `<g transform="translate(${PLAN.at.join(' ')}) scale(${PLAN.scale})">${planBoard(0, 0, plan().todo, plan().done)}</g>` : '') + '</svg>';
+    return `<g class="wm-place${s.id === call ? ' lure' : ''}" data-id="${s.id}" ${s.go ? `data-go="${s.go}" role="button" aria-label="${s.title}"` : 'data-fog="1" role="button" aria-label="Místo v mlze"'}>${s.go ? board(...s.sign, s.title, s.sub) : riddle(...s.sign)}${on && s.go ? mark(s.id, s.sign) : ''}<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill-opacity="0"/></g>`; }).join('') +
+    (on ? `<g transform="translate(${PLAN.at.join(' ')}) scale(${PLAN.scale})">${planBoard(0, 0, plan().todo, plan().size)}</g>` : '') + '</svg>';
 }
 
 // Prvek se středem v bodě mapy; velikost v jednotkách mapy.
@@ -58,7 +61,9 @@ export function worldScreen() {
   stop(); PLACES = places((area) => S().settings.unlockAll || bossBeaten(area), guideReady); // co je po posledním strážci otevřené
   const folk = PLACES.flatMap((s) => (s.folk || []).map(([p, x, y, height]) => { const doll = puppet(p); Object.assign(doll.el.style, { left: `${(x / MW) * 100}%`, top: `${(y / MH) * 100}%`, height: `${(height / MH) * 100}%` }); return { id: s.id, doll }; }));
   const clouds = [0, 1].map((k) => h('img.wm-cloud', { src: 'img/mrak.webp', alt: '', style: `top:${[2, 88][k]}%;width:${[130, 110][k]}px;animation-duration:${[110, 140][k]}s;animation-delay:-${[20, 95][k]}s` }));
-  const land = h('div.wm-land', h('img.wm-art', { src: MAP.src, alt: '', draggable: 'false' }), ...life(), ...folk.map((f) => f.doll.el), ...PLACES.filter((s) => s.fog).map(fogOver), spot('wm-beam', ...BEAM, 420), h('div', { html: signs() }));
+  const trail = h('div'); // stopy výpravy vedou po zemi, postavičky a cedule jsou nad nimi
+  const land = h('div.wm-land', h('img.wm-art', { src: MAP.src, alt: '', draggable: 'false' }), trail, ...life(), ...folk.map((f) => f.doll.el), ...PLACES.filter((s) => s.fog).map(fogOver), spot('wm-beam', ...BEAM, 420)); const boards = h('div'); land.append(boards);
+  const redraw = () => { boards.innerHTML = signs(); trail.innerHTML = planOn() ? `<svg class="wm wm-trail" viewBox="0 0 ${MW} ${MH}">${roads()}</svg>` : ''; };
   const sea = h('div.wm-sea', land); let placed = false;
   // Celý ostrov naráz, na šířku i s kouskem moře navíc. Na úzkém displeji zůstane větší a posouvá se prstem.
   function fit() {
@@ -69,27 +74,38 @@ export function worldScreen() {
     Object.assign(land.style, { width: `${LW}px`, height: `${LH}px`, left: `${mid(w, MW, X, W)}px`, top: `${BAR + mid(ht, MH, Y, H)}px` });
     sea.classList.toggle('roam', roam); if (roam && !placed) { sea.scrollLeft = w / k < 1250 ? 110 * k : (LW - w) / 2; } placed = true; // na telefonu začíná u lesa, ať je aspoň jedno místo vidět celé
   }
-  // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř.
-  const card = h('div.wm-card'); let shown = ''; let timer = 0;
+  // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř, při vybírání výpravy přidá zastávku.
+  const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0;
   function tell(id) {
     if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
-    const lines = who.lines; card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h('p', who.text)), ...(s.go ? [h('button.btn.green', { onclick: () => enter(id) }, 'Vejít ▶')] : []));
+    const met = (S().met ||= {}); // kdo na místě bydlí, se napoprvé představí, potom už se jen ptá
+    // Výprava: místo, kde ještě není hotovo, láká otázkou. Odpověď je v lekci, do které vede tlačítko.
+    const q = planOn() && s.go && !plan().todo.some((c) => c.k === id && c.did) ? questionFor(id) : null; const trip = q && picking();
+    const lines = q ? [...(met[id] ? [] : who.lines), [who.lines[0][0], q.text]] : who.lines; if (q && !met[id]) { met[id] = 1; save(); }
+    const pickIt = () => { const r = toggle(id); if (r === 'full') { shut(); return bar.full(); } sfx.pop(); shut(); redraw(); bar.refresh(); };
+    const into = h(`button.btn${q ? '' : '.green'}`, { onclick: () => enter(id) }, 'Vejít ▶');
+    card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h(`p${q ? '.wm-ask' : ''}`, q ? q.text : who.text)),
+      ...(s.go ? [h('div.wm-acts', trip ? h(`button.btn${inPlan(id) ? '' : '.green'}`, { onclick: pickIt }, inPlan(id) ? '✕ Vyndat' : '➕ Do výpravy') : q ? h('button.btn.green', { onclick: () => { stop(); sfx.tap(); q.go(); } }, 'Zjistit to ➜') : null, into)] : [])); act = trip ? pickIt : null;
     card.classList.toggle('low', s.sign[1] < MH / 2); card.classList.add('on'); // karta nezakryje místo, o kterém mluví
     (async () => { for (const [k, t] of lines) { const d = dolls[Math.min(lines.findIndex((l) => l[0] === k), dolls.length - 1)]; d.talk(true); const ok = await speak(t, k); d.talk(false); if (!ok || shown !== id) return; } })();
   }
+  const shut = () => { shown = ''; act = null; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); };
   function enter(id) {
     const p = sea.querySelector(`[data-id=${id}]`); if (!p?.dataset.go || p.classList.contains('tapped')) return;
     sfx.tap(); p.classList.add('tapped'); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 380);
   }
+  // Při vybírání druhé ťuknutí zastávku přidá nebo vyndá.
   sea.addEventListener('click', (e) => {
-    const p = e.target.closest('.wm-place'); if (!p) { shown = ''; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); return; }
-    if (!p.dataset.id) { if (!p.classList.contains('tapped')) { sfx.tap(); p.classList.add('tapped'); setTimeout(() => { if (sea.isConnected) nav[p.dataset.go](); }, 280); } return; } // plánovací tabulka vysvětlivku nemá
-    clearTimeout(timer); if (shown === p.dataset.id) { enter(shown); return; } if (p.dataset.fog) { cheer(p.querySelector('.wm-sign')); const f = sea.querySelector(`[data-fog-of=${p.dataset.id}]`); f.classList.remove('stir'); void f.offsetWidth; f.classList.add('stir'); } sfx.tap(); tell(p.dataset.id);
+    const p = e.target.closest('.wm-place'); if (!p) return shut();
+    if (!p.dataset.id) { sfx.tap(); shut(); bar.repeat(); return; } // tabule jen zopakuje, co je dál
+    clearTimeout(timer); if (shown === p.dataset.id) { if (act) act(); else enter(shown); return; }
+    if (p.dataset.fog) { cheer(p.querySelector('.wm-sign')); const f = sea.querySelector(`[data-fog-of=${p.dataset.id}]`); f.classList.remove('stir'); void f.offsetWidth; f.classList.add('stir'); } sfx.tap(); tell(p.dataset.id);
   });
   sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
-  const screen = h('div.screen.worldscr', { style: `--sea:${MAP.sea}` }, h('div.wm-waves'), ...clouds, sea, birds(), h('div.wm-title', 'Kouzelný ostrov'), card, parentGear());
-  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen);
+  const bar = planOn() ? tripBar({ ids: PLACES.filter((s) => s.go).map((s) => s.id), redraw, open: (id) => { shut(); const r = sea.querySelector(`[data-id=${id}] .wm-sign`).getBoundingClientRect(); sea.scrollBy({ left: r.left + r.width / 2 - innerWidth / 2, top: r.top - sea.clientHeight / 2, behavior: 'smooth' }); tell(id); } }) : null; redraw();
+  const screen = h(`div.screen.worldscr${bar ? '.has-trip' : ''}`, { 'data-day': today(), style: `--sea:${MAP.sea}` }, h('div.wm-waves'), ...clouds, sea, birds(), h('div.wm-title', 'Kouzelný ostrov'), bar?.el, card, parentGear());
+  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) bar.start(); }
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
   const clock = setInterval(() => { if (sea.isConnected) dusk(); else clearInterval(clock); }, 60000);
 }

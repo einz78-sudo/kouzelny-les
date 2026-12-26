@@ -19,6 +19,11 @@ export const PLACES = [
   { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
   { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1268, 700], hit: [990, 410, 500, 340], folk: [['postoj', 1062, 672, 156]] },
 ];
+// Cesta z náměstíčka k místu, po ní vedou stopy výpravy
+export const ROADS = {
+  gazebo: [[716, 560], [645, 476], [596, 427]], observatory: [[822, 500], [828, 430], [885, 300]], lighthouse: [[900, 535], [969, 504], [1082, 434], [1236, 325]], gallery: [[930, 604], [1025, 589], [1130, 612], [1240, 622]],
+  garden: [[850, 690], [898, 730], [960, 772], [1040, 800]], harbour: [[772, 694], [743, 758], [701, 860]], map: [[690, 612], [631, 631], [560, 668], [460, 712]],
+};
 export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
 
 // Jak vypadá místo v mlze, dokud nemá svoji postavičku (js/guides.js)
