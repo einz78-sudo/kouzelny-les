@@ -6,6 +6,7 @@ import { speak, sfx, stop, joinParts } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
 import { ART, wholeWay } from './academy.js';
+import { realButton } from './real.js';
 
 const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
@@ -58,7 +59,7 @@ export function partsLesson({ id, names, state, learned, again, exits, school = 
   function dots() { tabs.forEach((b, i) => { b.disabled = i > st.part; b.classList.toggle('full', i < st.part); b.classList.toggle('now', i === now); }); }
   function open(i, again) { L.run++; L.tidy?.(); stop(); L.locked = false; tips = null; L.helping(null); L.foot.querySelector('.fa-help[data-tips]')?.remove(); cleanUp = () => {}; now = i; next.hidden = true; L.screen.classList.remove('demo', 'fin', 'shown'); dots(); parts[i](again); }
   const leave = (go) => () => { L.run++; stop(); sfx.tap(); go(); };
-  L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)),
+  L.foot = h('div.wc-go', next, ...exits.map(([what, img, label]) => h('button.btn.green.wc-draw', { onclick: leave(() => (typeof what === 'function' ? what() : nav.paint(null, null, what))) }, h('img', { src: img.includes('/') ? img : `img/technika/${img}.webp`, alt: '' }), label)), ...(step.real ? [realButton(step, school, '.wc-draw')] : []),
     h('button.btn.mx-skip', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Přeskočit ukázku ➜'), ...(school.pause ? [h('button.btn.wc-replay', { onclick: () => { sfx.tap(); open(now, true); } }, '🔁 Ukázat znovu'), h('button.btn.green.wc-mine', { onclick: () => { sfx.tap(); stop(); release(); } }, 'Teď já ➜')] : []));
   L.screen = h(`div.screen.mx.wc${school.cls || ''}`,
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Zpět do akademie', onclick: leave(() => school.open()) }, '⬅️'), h('div.chip', step.name), h('div.wc-dots', ...tabs), h('div.spacer'), h('button.icon-btn', { 'aria-label': 'Ukázat znovu', onclick: () => { sfx.tap(); open(now, true); } }, '🔁')),
