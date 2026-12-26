@@ -22,7 +22,7 @@ export const needsLesson = () => partsLesson(lesson({
     const carry = carrier(L, { tap: () => {}, drop(el, s) { if (s === bank || day) return; const i = +s.dataset.spot; const q = sides.find((x) => x.id === el.dataset.k); if (placed[i]) bank.append(tool(placed[i])); placed[i] = q; el.remove(); sfx.pop(); paint(); const ok = placed[0] && placed[1]; next.disabled = !ok; if (ok) say(days, 'premysli'); } });
     const tool = (q) => carry.add(h('button.gd-card', { 'data-k': q.id, 'aria-label': q.name }, pic(bit(q.pic)), h('b', q.name)));
     async function tick() {
-      day++; sfx.pop(); paint(); L.waitMore(); if (day < 5) return; next.hidden = true; const run = ++L.run; L.locked = true; await wait(900); if (!L.alive(run)) return; L.locked = false; asking = true; spots.forEach((e) => e.classList.add('ask')); say(which, 'premysli');
+      day++; sfx.pop(); paint(); L.waitMore(); if (day < 5) return; next.hidden = true; const run = ++L.run; L.locked = true; await wait(900); if (!L.alive(run)) return; L.locked = false; asking = true; spots.forEach((e) => e.classList.add('gd-ask')); say(which, 'premysli');
     }
     async function answer(i) {
       if (placed[i].bad) return void say(wrong, 'premysli'); asking = false; L.locked = true; spots[i].classList.add('on'); const run = ++L.run; r.won(); await L.say(right, 'napad'); await wait(400); if (!L.alive(run)) return;

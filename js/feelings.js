@@ -8,5 +8,5 @@ export const FEEL = {
   strach: { name: 'strach', c: '#a07ae0', f: { out: -0.2, inn: -0.95, lid: 0, c: -0.45, o: 0.35 } }, stud: { name: 'stud', c: '#f29bb8', f: { out: 0.15, inn: -0.45, lid: 0.55, c: -0.2, o: 0 } },
 };
 export const mixFace = (a, b, k) => Object.fromEntries(Object.keys(CALM).map((q) => [q, a[q] + (b[q] - a[q]) * k])); // k = 0 je a, 1 je b
-export const facePic = (who, f) => draw('-20 -60 340 370', () => face(who, f), 'width="100%" height="100%"');
+export const facePic = (who, f) => draw('-40 -110 380 420', () => face(who, f), 'width="100%" height="100%"');
 export { CALM };

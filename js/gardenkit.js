@@ -2,13 +2,14 @@
 // Chybu pozná Bibi sama: věc nesedí do obrysu nebo ji na konci šnek vrátí s otázkou. Nic nebzučí.
 import { h, wait } from './ui.js';
 import { GARDEN } from './garden.js';
+import { STEPS } from './data/garden.js';
 import { nav } from './nav.js';
 import { save } from './state.js';
 import { sfx } from './speech.js';
 import { carrier, rounds, slots, pic } from './musickit.js'; // přenášení prstem a počítání úloh je společné s hudebními lekcemi
 export { sparing, rounds, tally, carrier, slots, pic, still } from './musickit.js';
 
-export const lesson = (o) => ({ school: GARDEN, exits: [[() => nav.garden(), 'img/zahrada/konev.webp', 'Jít na zahradu']], ...o });
+export const lesson = (o) => ({ school: GARDEN, exits: [[() => nav.garden(), 'img/zahrada/konev.webp', 'Jít na zahradu']], ...o, learned: `${o.learned} A nápad na doma: ${STEPS.find((t) => t.id === o.id).home}` });
 // Věc na kartičce: e = znak obrázku ke slovu, pic = adresa kresby
 export const face = (q) => (q.e ? h('span.emoji', q.e) : pic(q.pic));
 export const card = (q, tap) => h('button.gd-card', { 'data-k': q.id, 'aria-label': q.name, onclick: tap }, face(q), q.name ? h('b', q.name) : null);
