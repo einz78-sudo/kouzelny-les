@@ -11,7 +11,7 @@ export const MAP = {
 export const PLACES = [
   { id: 'gazebo', go: 'music', title: 'Hudební altán', sub: 'tóny, rytmus a noty', sign: [470, 470], hit: [296, 170, 384, 350], folk: [['hranik', 690, 440, 118]] },
   { id: 'observatory', sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
-  { id: 'lighthouse', sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
+  { id: 'lighthouse', go: 'lighthouse', title: 'Maják', sub: 'svět a angličtina', sign: [1258, 356], hit: [1100, 40, 330, 360], folk: [['papousek', 1366, 312, 104]] },
   { id: 'garden', sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },
   { id: 'harbour', sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
   { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
