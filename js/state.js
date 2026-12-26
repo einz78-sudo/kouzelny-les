@@ -14,7 +14,7 @@ const fresh = () => ({
   items: [],          // věci v domečku
   painting: '',       // obrázek na malířském stojanu (data URL)
   bosses: [],         // poražení strážci (stali se kamarády)
-  stats: {},          // 'r:a' -> { ok, err }  (r = čtení, w = psaní, m = počítání)
+  stats: {},          // 'r:a' -> { ok, err, last, at }  (r = čtení, w = psaní, m = počítání)
   days: {},           // 'YYYY-MM-DD' -> sekundy hraní
   lastArea: null,
   resume: {},         // rozdělaná cvičení: id -> kolik kol je hotových
@@ -75,6 +75,7 @@ export const today = () => {
 export function stat(key, ok) {
   const s = (state.stats[key] ||= { ok: 0, err: 0 });
   if (ok) s.ok++; else s.err++;
+  s.last = ((s.last || '') + (ok ? '1' : '0')).slice(-6); // poslední pokusy: starší chyby časem přestanou platit (js/overview.js)
   s.at = Date.now();
   save();
 }

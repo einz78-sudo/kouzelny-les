@@ -158,7 +158,7 @@ async function showReward({ area, node, boss, newBadges, log, bud, opened, plann
   const good = log.filter((x) => x.first); const later = log.filter((x) => !x.first);
   const list = (title, items, cls) => (items.length ? h('div.did', h('div.did-title', title), h('div.did-row', ...items.slice(0, 8).map((x) => h('span.did-chip' + cls, x.text)))) : null);
   const parts = [
-    h('h2', boss ? `${BOSSES[boss].name} je kamarád!` : 'Hotovo!'),
+    h('h2', boss ? `${BOSSES[boss].name} je ${/kamarádka/.test(BOSSES[boss].friend) ? 'kamarádka' : 'kamarád'}!` : 'Hotovo!'),
     boss ? null : h('div.bloom.pop', bud ? '🌷' : icon('kvitek')),
     list('Tohle ti šlo', good, ''), list('Tohle si ještě zopakujeme', later, '.later'),
   ].filter(Boolean);

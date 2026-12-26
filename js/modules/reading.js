@@ -1,7 +1,7 @@
 // Světlinka písmen – čtení (průvodkyně Posypka).
 // Montessori: třístupňová lekce, hlásky, pohyblivá abeceda, sebekontrola s nápovědou.
 import { h, shuffle, pickNew, pick, chance, wait, wiggle, cheer } from '../ui.js';
-import { LETTER_INFO, UPPER, wordsFor, withLetters, tokenize, base, ALL_LETTERS } from '../data/letters.js';
+import { LETTER_INFO, UPPER, wordsFor, othersFor, withLetters, actionsFor, DOES, tokenize, base, ALL_LETTERS } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
@@ -107,7 +107,7 @@ const short = (w) => tokenize(w).length <= 5; // na skládání z písmenek
 export function readRound(stage, api, known, ask = wordsFor(known)) {
   const words = wordsFor(known);
   const [w, pic] = pickNew(ask, ([x]) => `wd:${x}`);
-  const others = shuffle(words.filter(([x]) => x !== w)).slice(0, 2);
+  const others = shuffle(othersFor(words, w)).slice(0, 2);
   const opts = shuffle([[w, pic], ...others]);
   api.say('Přečti slovo a ukaž správný obrázek.');
   stage.append(h('div.card', { style: 'height:auto;padding:16px 44px;font-size:110px' }, L(w)));
@@ -177,11 +177,46 @@ export function build(node) {
   });
 }
 
+// --- Přečti a udělej: dvě slova na kartičce, dítě najde zvířátko a dá mu, co má dělat (montessori příkazové kartičky) ---
+export function actRound(stage, api, node, i = 1) {
+  return new Promise((resolve) => {
+    const all = actionsFor(node.known); const fresh = withLetters(all, node.letters || []);
+    const [text, pic, does] = pickNew(i % 2 === 0 && fresh.length >= 4 ? fresh : all, ([t]) => `do:${t}`);
+    const animals = [...new Set(all.map((x) => x[1]))]; const verbs = [...new Set(all.map((x) => x[2]))];
+    let busy = false; const found = new Set();
+    const row = (cls, right, pool, face) => h(`div.row.${cls}`, ...choices(right, pool).map((o) => {
+      const c = h('button.card.emoji', face(o));
+      c.addEventListener('click', async () => {
+        if (busy || found.has(cls)) return;
+        if (o !== right) { wiggle(c); api.miss(null, 'Přečti to ještě jednou, pomalu, písmenko po písmenku.', { help: ['Poslouchej:', `${text}.`], slow: `${text}.` }); return; }
+        found.add(cls); c.classList.add('ok'); sfx.pop();
+        if (found.size < 2) return;
+        busy = true; await wait(350);
+        rows.forEach((r) => r.remove()); // zvířátko to opravdu udělá
+        stage.append(h('div.doit', { 'data-does': does }, h('span.emoji.do-pic', pic), h('span.emoji.do-act', DOES[does])));
+        await wait(1300); await api.ok(`do:${text}`, null, text); resolve();
+      });
+      return c;
+    }));
+    const rows = [row('do-who', pic, animals, (o) => o), row('do-what', does, verbs, (o) => DOES[o])];
+    stage.append(h('div.card', { style: 'height:auto;padding:12px 44px;font-size:92px' }, L(text)), ...rows);
+    api.say('Přečti kartičku. Najdi zvířátko a dej mu, co má dělat.');
+  });
+}
+export function act(node) {
+  runExercise({
+    area: 'reading', node, rounds: 5,
+    intro: 'Mňau! Přečti, kdo a co dělá. Pak to zvířátko opravdu udělá!',
+    round: (stage, i, api) => actRound(stage, api, node, i),
+  });
+}
+
 // Strážce a záchrana: písmenka, čtení a skládání. Které je na řadě, řekne node.kinds (js/modules/boss.js).
-export const READING_KINDS = (node) => (node.type === 'rescue' && node.known.length < 8 ? ['pairs'] : ['pairs', 'read', 'build']);
+export const READING_KINDS = (node) => (node.type === 'rescue' && node.known.length < 8 ? ['pairs'] : ['pairs', 'read', 'build', ...(node.type === 'boss' ? ['act'] : [])]);
 export const readingBossRound = (stage, api, node) => {
   const kind = pick(node.kinds || READING_KINDS(node)); const i = chance(0.5) ? 0 : 1;
   if (kind === 'pairs') return (chance(0.5) ? pairsRound : fireflyRound)(stage, api, node.letters || node.known, node.known);
+  if (kind === 'act') return actRound(stage, api, node, i);
   if (kind === 'read') return (chance(0.5) ? readRound : hideRound)(stage, api, node.known, asked(node, i));
   return buildRound(stage, api, node.known, asked(node, i, short));
 };

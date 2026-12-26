@@ -38,10 +38,16 @@ function open(w, ht) {
 }
 
 // Do `out` nakreslí, jak by papír `paper` vypadal celý přetřený barvou `color`. Tah pak tenhle obrázek jen odkrývá.
-export function overpaint(paper, out, color) {
+// area = [x, y, šířka, výška]: přepočítá se jen tenhle kousek, zbytek v `out` zůstane.
+let piece = null;
+export function overpaint(paper, out, color, area) {
+  if (area) {
+    const [x, y, w, ht] = area; piece ||= [0, 1].map(() => document.createElement('canvas').getContext('2d')); for (const p of piece) { p.canvas.width = w; p.canvas.height = ht; }
+    piece[0].drawImage(paper, x, y, w, ht, 0, 0, w, ht); overpaint(piece[0].canvas, piece[1], color); out.globalCompositeOperation = 'source-over'; out.drawImage(piece[1].canvas, x, y); return;
+  }
   const w = paper.width; const ht = paper.height; const L = open(w, ht); out.globalCompositeOperation = 'source-over';
   if (!L) { out.drawImage(paper, 0, 0); out.globalCompositeOperation = 'multiply'; out.fillStyle = color; out.fillRect(0, 0, w, ht); out.globalCompositeOperation = 'source-over'; return; }
   const { c, g, ink } = L; g.viewport(0, 0, w, ht); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, paper);
   g.uniform3f(ink, ...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255)); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); out.drawImage(c, 0, 0);
 }
-export function putAway() { if (lab) lab.c.width = lab.c.height = 1; }
+export function putAway() { if (piece) for (const p of piece) p.canvas.width = p.canvas.height = 1; piece = null; if (lab) lab.c.width = lab.c.height = 1; }

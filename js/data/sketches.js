@@ -13,6 +13,7 @@ const STEM = [[860, 760], [1190, 760], [1160, 1000], [1260, 1300], [800, 1300], 
 const WING = [[50, 700], [180, 380], [470, 210], [720, 300], [730, 560], [520, 760], [50, 800], [50, 700]]; const TAIL = [[50, 830], [470, 830], [620, 1010], [520, 1260], [300, 1290], [130, 1080], [50, 830]];
 const SCOOPS = [[830, 640, 'ruzova', 'cervena'], [1220, 640, 'svetlezelena', 'zelena'], [1024, 370, 'svetlemodra', 'modra']]; const CONE = [[700, 800], [1350, 800], [1024, 1440], [700, 800]];
 const SNAIL = [[380, 1200], [520, 1090], [1500, 1090], [1560, 820], [1660, 740], [1780, 800], [1790, 960], [1690, 1200], [380, 1200]];
+const HEDGE = [[200, 985], [330, 860], [500, 740], [760, 640], [1100, 620], [1440, 740], [1620, 980], [1600, 1180], [1400, 1250], [700, 1250], [420, 1160], [200, 985]]; const quills = (P, rx, ry, n, c, w) => { for (let i = 0; i < n; i++) { const a = -2.35 + (i / (n - 1)) * 2.3; P.print('list', c, 1080 + Math.cos(a) * rx, 1090 + Math.sin(a) * ry, w, (a * 180) / Math.PI + 90, i % 2); } };
 const cloud = (x, y) => [...ring(x - 110, y, 95, 80, 3.6, 6.6), ...ring(x, y - 70, 120, 100, -1.2, 1.2), ...ring(x + 120, y, 95, 80, -0.3, 2.8)];
 const s = (k, x, y, w, h = w, r = 0) => ({ k, x, y, w, h, r });
 const BOT = { body: s('obd', 1024, 900, 560, 500), head: s('obd', 1024, 450, 420, 300), arms: [s('obd', 640, 870, 130, 420, 16), s('obd', 1408, 870, 130, 420, -16)], legs: [s('obd', 890, 1290, 150, 240), s('obd', 1158, 1290, 150, 240)], hat: s('troj', 1024, 220, 130, 120), eyes: [s('kruh', 930, 430, 96), s('kruh', 1118, 430, 96)] };
@@ -104,7 +105,7 @@ export const SKETCHES = [
     { kit: 'obliceje', say: 'Obočí a pusa jim dají náladu.', ms: 3600, draw: (P) => { const [a, b, c, d] = DROPS; const put = (q, k, dy, w) => P.part(k, q[0], q[1] + dy * q[2], w * q[2]); put(a, 'oboci-oblouk', -100, 210); put(a, 'pusa-zubata', 105, 160); put(b, 'oboci-dovnitr', -85, 220); put(b, 'pusa-dolu', 105, 130); put(c, 'pusa-kulata', 120, 60); put(d, 'pusa-nahoru', 85, 110); } },
     { kit: 'tuzka', size: 1, say: 'Nakonec měkkou tužkou stíny na zemi.', ms: 3000, draw: (P) => { for (const [x, y, k] of DROPS) for (let i = 0; i < 4; i++) P.stroke('tuzka', 'cerna', 15, [[x - 190 * k, y + (240 + i * 12) * k], [x + 190 * k, y + (240 + i * 12) * k]], { flat: 0.5 }); } },
   ] },
-  { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť, nebo ledové království.', steps: [
+  { id: 'zapad', name: 'Západ slunce', level: 3, idea: 'Zkus třeba horkou poušť nebo ledové království.', steps: [
     { kit: 'warm', say: 'Slunce zapadá, proto si vyberu teplou sadu barev.', ms: 900 },
     { kit: 'stetec', size: 2, say: 'Nebe maluju silným štětcem v pruzích, od korálové po žlutou.', ms: 6500, draw: (P) => ['#ff6b4a', '#ff8a2b', '#ffb74d', '#ffd428'].forEach((c, i) => P.fill('stetec', c, 54, rect(20, 15 + i * 220, 2008, 270), { turn: 0.02, gap: 74, miss: 16 })) },
     { kit: 'stetec', size: 1, say: 'Slunce je světle žluté, aby na nebi zářilo.', draw: (P) => { P.fill('stetec', '#fff0a0', 26, ring(1100, 700, 180), { gap: 38, turn: 0.3 }); P.stroke('stetec', '#fff0a0', 26, ring(1100, 700, 172)); } },
@@ -153,5 +154,21 @@ export const SKETCHES = [
     { kit: 'stetec', size: 1, say: 'Rozsvítím okna.', ms: 2500, draw: (P) => { for (const [x, y, w] of HOUSES) for (const k of [0.2, 0.8]) P.stroke('stetec', '#ffd428', 26, [...rect(x + w * k - 22, y + 100, 44, 50), [x + w * k, y + 125]], { shake: 2 }); } },
     { kit: 'tuzka', size: 1, say: 'Měkkou tužkou přidám kouř a stíny ve sněhu.', draw: (P) => { for (const [x, y, w, t] of HOUSES) { for (let i = 0; i < 3; i++) { P.stroke('tuzka', 'cerna', 9, Array.from({ length: 24 }, (_, k) => [x + w * 0.8 + Math.sin(k * 0.55) * (12 + k * 1.6), y - 240 - k * 11]), { flat: 0.4 }); P.stroke('tuzka', 'cerna', 15, [[x + 10, y + t + 30 + i * 14], [x + w + 90, y + t + 30 + i * 14]], { flat: 0.8 }); } } } },
     { kit: 'guma', size: 0, say: 'Gumou nakonec nechám padat sníh.', ms: 3000, draw: (P) => { for (let i = 0; i < 46; i++) { const x = 40 + P.rnd() * 1970; const y = 30 + P.rnd() * 1050; P.stroke('guma', 'cerna', 18, [[x, y], [x + 2, y + 2]], { shake: 0 }); } } },
+  ] },
+  { id: 'krajka', name: 'Krajka', level: 2, idea: 'Zkus v zrcadle nakreslit třeba hvězdu nebo pavučinu.', steps: [
+    { kit: 'zrcadlo', say: 'Zapnu kouzelné zrcadlo na šest dílů.', ms: 900 },
+    { kit: 'pastelka', size: 2, say: 'Kreslím jen půlku lístku. Zrcadla ji doplní a lístky jsou hned tři.', ms: 3500, draw: (P) => { P.mirror(6); const leaf = Array.from({ length: 21 }, (_, i) => { const t = i / 20; return [1024 + Math.sin(t * Math.PI) * 150, 640 - t * 420]; }); P.fill('pastelka', 'ruzova', 19, [[1024, 640], ...leaf, [1024, 220]], { gap: 28, turn: 0 }); P.stroke('pastelka', 'fialova', 19, leaf); } },
+    { kit: 'pastelka', size: 1, say: 'Mezi lístky přidám obloučky.', ms: 4000, draw: (P) => { P.mirror(6); for (const [r, c] of [[430, 'modra'], [500, 'svetlemodra'], [570, 'modra']]) P.stroke('pastelka', c, 11, Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + 0.36 + (i / 12) * 0.69; const q = r + Math.sin((i / 12) * Math.PI) * 60; return [1024 + Math.cos(a) * q, 768 + Math.sin(a) * q]; })); } },
+    { kit: 'stetec', size: 1, say: 'Štětcem udělám puntíky, hned se zopakují dokola.', ms: 3000, draw: (P) => { P.mirror(6); for (const [x, y, s, c] of [[1130, 660, 26, 'zluta'], [1024, 150, 26, 'oranzova'], [1250, 330, 26, 'zelena'], [1330, 210, 26, 'zluta']]) P.stroke('stetec', c, s, [[x, y], [x + 2, y + 2]], { shake: 0 }); } },
+    { kit: 'stetec', size: 0, say: 'Tenké čárky ji rozjasní až do krajů.', ms: 3000, draw: (P) => { P.mirror(6); for (const k of [0, 1, 2]) P.stroke('stetec', 'fialova', 12, [[1090 + k * 44, 190 + k * 26], [1110 + k * 60, 90 + k * 34]], { shake: 2 }); } },
+    { kit: 'stetec', size: 2, say: 'A doprostřed jeden velký puntík.', ms: 1500, draw: (P) => { P.stroke('stetec', 'zluta', 54, [[1024, 768], [1027, 770]], { shake: 0 }); } },
+  ] },
+  { id: 'jezek', name: 'Ježek z listů', level: 2, idea: 'Zkus z otisků složit třeba velkého ptáka nebo rybu.', steps: [
+    { kit: 'stetec', size: 2, say: 'Štětcem namaluju tělo a čumáček.', ms: 4000, draw: (P) => { P.fill('stetec', 'telova', 54, HEDGE, { gap: 46, turn: 0.1 }); P.stroke('stetec', 'telova', 60, HEDGE); } },
+    { kit: 'tiskatko', say: 'Místo bodlin otisknu listy. Vzadu začnu hnědou.', ms: 5000, draw: (P) => quills(P, 640, 520, 9, 'hneda', 300) },
+    { kit: 'tiskatko', say: 'Další řada je oranžová.', ms: 4500, draw: (P) => quills(P, 480, 385, 8, 'oranzova', 290) },
+    { kit: 'tiskatko', say: 'A poslední červená. Tiskátko pokaždé znovu namočím.', ms: 4000, draw: (P) => quills(P, 310, 245, 6, 'cervena', 280) },
+    { kit: 'tiskatko', say: 'Trávu otisknu na jedno namočení, proto bledne do dálky.', ms: 4000, draw: (P) => { for (let i = 0; i < 6; i++) P.print('list', 'zelena', 170 + i * 340, 1400 - i * 8, 230, i % 2 ? 24 : -24, i); } },
+    { kit: 'pastelka', size: 2, say: 'Pastelkou dokreslím oko, čumák, pusu a nožičky.', draw: (P) => { dot(P, 'stetec', 'cerna', 54, 215, 985); dot(P, 'stetec', '#fffdf8', 74, 480, 860); dot(P, 'stetec', 'cerna', 44, 472, 864); P.stroke('stetec', '#fffdf8', 12, [[472, 850], [474, 852]], { shake: 0 }); P.stroke('pastelka', 'hneda', 11, [[290, 1060], [360, 1090], [440, 1060]]); for (const x of [600, 760, 1240, 1400]) P.fill('pastelka', 'hneda', 19, ring(x, 1270, 70, 36), { gap: 22 }); } },
   ] },
 ];

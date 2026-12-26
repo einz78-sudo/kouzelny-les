@@ -7,18 +7,27 @@ import { nav } from './nav.js';
 import { parentGear } from './screens.js';
 import { planOn, plan } from './plan.js';
 import { planBoard } from './plan-art.js';
-import { MAP, PLACES, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
+import { bossBeaten } from './progress.js';
+import { S } from './state.js';
+import { GUIDES, guideReady } from './guides.js';
+import { MAP, places, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
 
 const PLUM = '#5b3a52';
 
 // Kdo se na místě představí: dolls = postavičky na kartě, text = co se tam dělá, lines = [kdo, věta] nahlas.
+const hello = (k) => ({ dolls: [GUIDES[k].who], text: GUIDES[k].about, lines: [[GUIDES[k].who, GUIDES[k].invite]] });
 const ABOUT = {
   map: { dolls: ['posypka', 'kumula'], text: 'Posypka a Kumula tě vezmou do lesa. Čte se tam, píše a počítá.', lines: [['posypka', 'Mňau! Ahoj {jmeno}! Já jsem Posypka.'], ['kumula', 'Vrrr! A já jsem Kumula! Hop hop, pojď s námi do kouzelného lesa.']] },
   gallery: { dolls: ['postoj'], text: 'U Muchomůrky se maluje a kreslí. V Akademii umění ti ukáže, jak na to.', lines: [['muchomurka', 'Ahoj {jmeno}! Já jsem Muchomůrka. Pojď se mnou malovat. V Akademii umění ti ukážu, jak na to.']] },
+  gazebo: { dolls: ['hranik'], text: 'Hraník má ocas jako xylofon. Můžeš si na něj hrát a v Hudební akademii zjistíš, jak hudba funguje.', lines: [['hranik', 'Ahoj {jmeno}! Já jsem Hraník. Pojď si se mnou zahrát. Můj ocas je xylofon!']] },
+  harbour: { dolls: ['claudie'], text: 'Claudie připlula s lodí plnou zboží. Zjistíš u ní, k čemu jsou peníze, a otevřeš si stánek.', lines: [['claudie', 'Ahoj {jmeno}! Já jsem Claudie. Pojď se podívat, co jsem přivezla.']] },
+  garden: hello('garden'),
+  observatory: hello('observatory'),
+  lighthouse: hello('lighthouse'),
   fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
 };
 
-const [MW, MH] = MAP.size;
+const [MW, MH] = MAP.size; let PLACES = [];
 const board = (x, y, t, sub) => `<g class="wm-sign"><rect x="${x - 160}" y="${y - 38}" width="320" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
 const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y}" r="36" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y + 16}" font-size="46" font-weight="900">?</text></g>`;
 
@@ -46,7 +55,7 @@ const RISE = [7.8, 7.1, 6.2, 6.1, 5.2, 4.9, 5.1, 5.8, 6.6, 7.3, 7.1, 7.8]; const
 export const isNight = (d = new Date()) => { const t = d.getHours() + d.getMinutes() / 60; return t < RISE[d.getMonth()] || t >= SET[d.getMonth()]; };
 
 export function worldScreen() {
-  stop();
+  stop(); PLACES = places((area) => S().settings.unlockAll || bossBeaten(area), guideReady); // co je po posledním strážci otevřené
   const folk = PLACES.flatMap((s) => (s.folk || []).map(([p, x, y, height]) => { const doll = puppet(p); Object.assign(doll.el.style, { left: `${(x / MW) * 100}%`, top: `${(y / MH) * 100}%`, height: `${(height / MH) * 100}%` }); return { id: s.id, doll }; }));
   const clouds = [0, 1].map((k) => h('img.wm-cloud', { src: 'img/mrak.webp', alt: '', style: `top:${[2, 88][k]}%;width:${[130, 110][k]}px;animation-duration:${[110, 140][k]}s;animation-delay:-${[20, 95][k]}s` }));
   const land = h('div.wm-land', h('img.wm-art', { src: MAP.src, alt: '', draggable: 'false' }), ...life(), ...folk.map((f) => f.doll.el), ...PLACES.filter((s) => s.fog).map(fogOver), spot('wm-beam', ...BEAM, 420), h('div', { html: signs() }));
@@ -63,7 +72,7 @@ export function worldScreen() {
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř.
   const card = h('div.wm-card'); let shown = ''; let timer = 0;
   function tell(id) {
-    if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = ABOUT[id] || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
+    if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
     const lines = who.lines; card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h('p', who.text)), ...(s.go ? [h('button.btn.green', { onclick: () => enter(id) }, 'Vejít ▶')] : []));
     card.classList.toggle('low', s.sign[1] < MH / 2); card.classList.add('on'); // karta nezakryje místo, o kterém mluví

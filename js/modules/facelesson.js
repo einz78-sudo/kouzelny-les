@@ -19,7 +19,6 @@ const MOODS = [
 ];
 const VIEW = [-20, -40, 340, 350]; // výřez velkého obličeje
 const PART = { out: 'obočí', inn: 'obočí', lid: 'víčko', c: 'koutek pusy', o: 'pusu' };
-const IDLE = 16000; // po jaké době bez pohybu přijde další nápověda
 
 // ---- 2. část: scénky v poli 360 × 320, hlava je vlevo dole (střed 130, 200, měřítko 0.62) ----
 const who = (k) => shadow(130, 312, 92, 9) + vol('M76 330Q72 262 130 262T184 330Z', '#8fb8e8', { w: 8, ink: INK }) + `<g transform="translate(37 102) scale(.62)">${head(k)}</g>`;
@@ -42,12 +41,7 @@ export const faceLesson = () => partsLesson({
   exits: [['obliceje', 'faces', 'Malovat s obličeji']],
 }, (L) => {
   const { st, doll, room, say, hint, keep, present, offer, passed } = L;
-  // Nápověda přidává po troškách: nejdřív otázka, pak kde hledat, nakonec co přesně udělat. Přijde sama, když se nedaří nebo se nic neděje, nebo si o ni Bibi řekne.
-  let level = 0; let idle = 0; let assist = null;
-  const waitMore = () => { clearTimeout(idle); const run = L.run; idle = setTimeout(() => { if (L.alive(run) && !L.locked) help(); }, IDLE); };
-  function help() { if (!assist || L.locked) return; level++; assist(level); if (level < 3) waitMore(); else clearTimeout(idle); }
-  const helping = (f) => { assist = f; level = 0; clearTimeout(idle); if (f) waitMore(); };
-  L.foot.prepend(h('button.btn.fa-help', { onclick: () => { sfx.tap(); help(); } }, '💡 Nápověda'));
+  const { helping, help, waitMore } = L; L.helpButton();
   const counter = (all) => { const b = h('div.wc-count'); return [b, (n) => b.replaceChildren(...Array.from({ length: all }, (_, i) => h(`i${i < n ? '.on' : ''}`)))]; };
 
   // ---- 1. Co udělá obočí a pusa? ----
@@ -66,7 +60,7 @@ export const faceLesson = () => partsLesson({
     function put(id, v) { const g = GRIPS[id]; f[id] = clamp(v, g.min, 1); paint(); }
     function rest() { // po každém pohybu: buď už obličej náladu má, nebo občas rada
       const q = MOODS[k]; if (!q) return; moves++; const ok = q.ok(f);
-      if (ok && !won) { won = true; clear(); helping(null); sfx.pop(); doll.react(); say(q.done, 'napad'); offer(k + 1 < MOODS.length ? 'Další nálada ➜' : 'Další část ➜', close); } else if (!ok && won) { won = false; moves = 0; L.hideNext(); helping(advise); } else if (!ok) { if (moves % 4 === 0 && level < 3) help(); else if (level > 1) { point(level); if (level > 2) advise(level); } waitMore(); }
+      if (ok && !won) { won = true; clear(); helping(null); sfx.pop(); doll.react(); say(q.done, 'napad'); offer(k + 1 < MOODS.length ? 'Další nálada ➜' : 'Další část ➜', close); } else if (!ok && won) { won = false; moves = 0; L.hideNext(); helping(advise); } else if (!ok) { if (moves % 4 === 0 && L.level < 3) help(); else if (L.level > 1) { point(L.level); if (L.level > 2) advise(L.level); } waitMore(); }
     }
     function close() {
       kept.push({ who: who1, f: { ...f } }); row.replaceChildren(...kept.map(card)); k++; if (!st.part) st.mood = Math.max(st.mood, k); tally(k); L.hideNext();
@@ -97,7 +91,7 @@ export const faceLesson = () => partsLesson({
       const t = STORIES[TALES[k]]; let n = 0; let asked = false; helping(advise); const words = h('div.fa-words');
       const p = stage(t, { locked: () => L.locked, onStroke: () => {
         n++; if (asked) return; const [eyes, mouth] = seen();
-        if (eyes && mouth) { mark(); helping(null); offer('Obličej je hotový', ask); } else { L.hideNext(); if (!assist) helping(advise); if (n % 4 === 0 && level < 3) help(); else { if (level > 1) mark(eyes, mouth); waitMore(); } }
+        if (eyes && mouth) { mark(); helping(null); offer('Obličej je hotový', ask); } else { L.hideNext(); if (!L.assist) helping(advise); if (n % 4 === 0 && L.level < 3) help(); else { if (L.level > 1) mark(eyes, mouth); waitMore(); } }
       } });
       const spots = h('div.fa-spots'); p.el.append(spots); const seen = () => [p.dark(EYES) > 0.006, p.dark(MOUTH) > 0.004];
       // Místa pro oči a pusu, bez tvaru, ať neprozradí náladu
@@ -128,9 +122,9 @@ export const faceLesson = () => partsLesson({
       const back = h('button.btn.fa-back', { onclick: () => { sfx.tap(); stopPlacing(); } }, 'Ještě kreslit');
       const eyes = () => items.some((q) => q.k.startsWith('oci')); const mouth = () => items.some((q) => q.k.startsWith('pusa'));
       const lit = (kind) => { for (const t of b.tiles.children) t.classList.toggle('tip', !!kind && t.dataset.k.startsWith(kind)); };
-      function ready() { if (eyes() && mouth()) { lit(); helping(null); offer('Mám hotovo ➜', close); } else { L.hideNext(); if (level > 1) lit(eyes() ? 'pusa' : 'oci'); if (assist !== fit) helping(fit); else waitMore(); } }
+      function ready() { if (eyes() && mouth()) { lit(); helping(null); offer('Mám hotovo ➜', close); } else { L.hideNext(); if (L.level > 1) lit(eyes() ? 'pusa' : 'oci'); if (L.assist !== fit) helping(fit); else waitMore(); } }
       function fit(l) { const miss = eyes() ? 'pusa' : 'oci'; if (l > 1) lit(miss); hint(l === 1 ? 'Co všechno je na obličeji? Podívej se, co ještě chybí.' : miss === 'oci' ? 'Vyber oči z těch, co blikají, a přetáhni je na postavičku.' : 'Ještě pusa. Vyber jednu z těch, co blikají.', 'premysli'); }
-      function start(l) { hint(l === 1 ? 'Může to být cokoli, zvířátko, strašidlo, nebo třeba ovoce.' : 'Začni jednoduchým tvarem, třeba kruhem, a pak ho vybarvi.', 'premysli'); }
+      function start(l) { hint(l === 1 ? 'Může to být cokoli, zvířátko, strašidlo nebo třeba ovoce.' : 'Začni jednoduchým tvarem, třeba kruhem, a pak ho vybarvi.', 'premysli'); }
       function dress() { placing = true; p.el.classList.add('placing'); b.select(null); p.el.append(b.el); under.replaceChildren(h('div.sl-row.fa-tiles', b.tiles, b.acts), back); ready(); say('Vyber oči, obočí a pusu a posuň je na místo. Jakou náladu má tvoje postavička?', 'postoj'); }
       function stopPlacing() { placing = false; p.el.classList.remove('placing'); b.select(null); helping(null); lit(); under.replaceChildren(inks); offer('Zpátky k obličeji ➜', dress); say('Dokresli, co ještě chybí.', 'maluje'); }
       async function close() { const run = ++L.run; b.select(null); L.hideNext(); L.locked = true; doll.react(); under.replaceChildren(); await say('Tohle je tvoje postavička a už něco cítí.', 'napad'); if (!L.alive(run)) return; L.locked = false; placing = true; b.el.style.pointerEvents = 'none'; L.offer('Dokončit lekci'); }

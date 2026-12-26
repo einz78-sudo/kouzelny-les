@@ -39,7 +39,7 @@ export const warmLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš teplé a studené barvy.', again: 'Jedna krajina hřeje a druhá chladí.',
   exits: [['warm', 'slunce', 'Malovat teplými'], ['cold', 'vlocka', 'Malovat studenými']],
 }, (L) => {
-  const { me, st, doll, room, say, hint, keep, present, offer, passed } = L;
+  const { me, st, doll, room, say, hint, keep, present, offer, passed, tips } = L;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- Barva, kterou jde přetáhnout, nebo na ni ťuknout a pak ťuknout na místo ----
@@ -89,7 +89,8 @@ export const warmLesson = () => partsLesson({
     }
     const tiles = TILES.map(([c, name]) => tile(c, name, put));
     room.replaceChildren(h('div.wc-pics', pics.warm, pics.cold), h('div.wc-bank', ...tiles), L.foot);
-    const mine = () => { fill.warm.sky = DEMO.warm[0]; fill.cold.sky = DEMO.cold[0]; paint('warm'); paint('cold'); refresh(); me.seen.warm = 1; keep(0); if (used().length === 10) return check(); say(used().length > 2 ? 'Tady jsme skončily. Vybarvi zbytek obrázků.' : 'Teď ty. Vyber barvu a vybarvi s ní obrázek, ke kterému patří.', 'postoj'); };
+    const mine = () => { fill.warm.sky = DEMO.warm[0]; fill.cold.sky = DEMO.cold[0]; paint('warm'); paint('cold'); refresh(); me.seen.warm = 1; keep(0); if (used().length === 10) return check(); say(used().length > 2 ? 'Tady jsme skončily. Vybarvi zbytek obrázků.' : 'Teď ty. Vyber barvu a vybarvi jí obrázek, ke kterému patří.', 'postoj'); tips(['Připomíná ti ta barva spíš sluníčko, nebo sníh?', () => { const [c] = ask(); return ['Podívej se na barvu, která bliká. Hřeje, nebo chladí?', tiles.find((t) => t.dataset.c === c)]; }, () => { const [c, name] = ask(); return [`${name[0].toUpperCase()}${name.slice(1)} ${WARM.has(c) ? 'hřeje. Dej ji do obrázku se sluníčkem' : 'chladí. Dej ji do obrázku s vločkou'}.`, tiles.find((t) => t.dataset.c === c)]; }]); };
+    const ask = () => TILES.find(([c]) => !used().includes(c)) || TILES.find(([c]) => !Object.values(fill[WARM.has(c) ? 'warm' : 'cold']).includes(c)) || TILES[0]; // barva, která ještě čeká nebo leží jinde
     if (me.seen.warm && !again) return mine();
     st.one.warm = fill.warm = {}; st.one.cold = fill.cold = {}; paint('warm'); paint('cold'); refresh();
     present([() => say('Některé barvy hřejí a jiné chladí.', 'postoj'), () => say('Dívej se.', 'napad'), ...SIDES.flatMap((s) => [() => fly(pics[s], DEMO[s][0]), () => { fill[s].sky = DEMO[s][0]; paint(s); }, () => say(DEMO[s][1]), () => wait(600)])], mine);
@@ -107,14 +108,14 @@ export const warmLesson = () => partsLesson({
     }
     async function judge() {
       if (on.warm !== pair[1]) return void hint('V každé barvě se skrývá kapka. Modrá kapka chladí. Je na správné straně? Barvy můžeš prohodit.', 'premysli');
-      L.locked = true; const run = ++L.run; if (k + 1 > st.pair && st.part < 2) st.pair = k + 1; if (st.pair >= PAIRS.length) passed(2); else keep(st.part > 1 ? 0 : st.pair / PAIRS.length); tally(k + 1);
+      tips(null); L.locked = true; const run = ++L.run; if (k + 1 > st.pair && st.part < 2) st.pair = k + 1; if (st.pair >= PAIRS.length) passed(2); else keep(st.part > 1 ? 0 : st.pair / PAIRS.length); tally(k + 1);
       await say(pair[3] === R ? 'V teplejší je kapka červené, v chladnější kapka modré.' : 'V teplejší je kapka žluté, v chladnější kapka modré.', 'napad'); await wait(500); if (!L.alive(run)) return;
       k++; if (k >= PAIRS.length) { offer('Další část ➜'); return void say('I dvě podobné barvy můžou být jedna teplejší a druhá chladnější.', 'postoj'); }
       L.locked = false; deal();
     }
     const tally = (n) => count.replaceChildren(...PAIRS.map((_, i) => h(`i${i < n ? '.on' : ''}`)));
     function lay(p) { pair = p; on = {}; pick(null); drawSpots(); const two = p === SHOW || k % 2 ? [p[2], p[1]] : [p[1], p[2]]; bank.replaceChildren(...two.map((c, i) => tile(c, `${i + 1}. barva`, put, false))); }
-    function deal() { lay(PAIRS[k]); say(`Dvě ${PAIRS[k][0]}. Která je teplejší?`, 'postoj'); }
+    function deal() { lay(PAIRS[k]); say(`Dvě ${PAIRS[k][0]}. Která je teplejší?`, 'postoj'); tips(['Porovnej je vedle sebe. Která je blíž modré?', 'Ta, která je blíž modré, patří k vločce.', () => ['Teplejší je ta, která bliká. Polož ji ke sluníčku.', bank.querySelector(`[data-c="${pair[1]}"]`)]]); }
     // Položená barva se ťuknutím vrátí, nebo se s vybranou prohodí.
     pics.forEach((p) => p.addEventListener('click', () => { const s = p.dataset.pic; if (L.locked) return; if (picked) put(s, null, picked); else if (on[s]) { if (on.warm && on.cold) { [on.warm, on.cold] = [on.cold, on.warm]; sfx.pop(); drawSpots(true); judge(); } else { delete on[s]; sfx.tap(); drawSpots(); refresh(); } } }));
     room.replaceChildren(h('div.wc-pics', ...pics), bank, count, L.foot); tally(k);
@@ -134,6 +135,7 @@ export const warmLesson = () => partsLesson({
     for (const s of SIDES) { pics[s] = board(s, s === 'warm' ? 'Horké léto' : 'Mrazivé ráno', h('div.wc-art')); pics[s].addEventListener('click', (e) => { if (!L.locked && picked) put(s, e.target.closest('[data-r]')?.dataset.r, picked); }); }
     room.replaceChildren(h('div.wc-pics', pics.warm, pics.cold), h('div.wc-bank.many', ...SHADES.map(([c, name]) => tile(c, name, put))), L.foot); paint('warm'); paint('cold');
     if (!left()) offer('Hotovo'); say(left() === 10 ? 'Stejná krajina, dvě nálady. Jedna je horké léto, druhá mrazivé ráno. Odstíny vybíráš ty.' : 'Tady jsou tvoje dvě krajiny. Jaké barvy k nim ještě patří?', 'postoj');
+    if (left()) tips(['Jaké barvy vidíš, když je horko? A jaké, když mrzne?', 'Vyber barvu a ťukni na bílé místo v obrázku.', 'Nebe, hora, voda, strom i plachta. Které místo je ještě bílé?']);
   }
   return [two, warmer, moods];
 });

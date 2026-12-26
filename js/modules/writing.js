@@ -1,11 +1,12 @@
 // Potůček psaní – psací písmo (průvodkyně Posypka).
 // Nejdřív obtahování prstem (jako smirková písmena), pak psaní Apple Pencil. Hra hlídá směr a pořadí tahů.
 import { h, wait, wiggle, pickNew } from '../ui.js';
-import { CURSIVE } from '../data/cursive.js';
+import { CURSIVE, DIGITS, CAPITALS } from '../data/cursive.js';
 import { LETTER_INFO } from '../data/letters.js';
 import { runExercise } from '../engine.js';
 import { S, stat } from '../state.js';
 import { sfx } from '../speech.js';
+import { NUM } from '../words-num.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const TOL = 24;      // jak blízko vodítka musí tah jít (v jednotkách písmene)
@@ -45,8 +46,9 @@ export function composeWord(word) {
     const [first, ...rest] = L.strokes;
     let d = shift(first, dx);
     if (prevEnd) { const [sx, sy] = startOf(d); d = `M ${prevEnd[0]} ${prevEnd[1]} L ${sx} ${sy} ` + d.replace(/^M -?[\d.]+ -?[\d.]+ /, ''); }
-    main.push(d); prevEnd = endOf(d);
-    for (const r of rest) extra.push(typeof r === 'string' ? shift(r, dx) : { dot: [r.dot[0] + dx, r.dot[1]] });
+    main.push(d); prevEnd = L.ends === false ? null : endOf(d);
+    if (CAPITALS[l]) main.push(...rest.map((r) => shift(r, dx))); // velké písmeno se dopíše celé, než se jde dál
+    else for (const r of rest) extra.push(typeof r === 'string' ? shift(r, dx) : { dot: [r.dot[0] + dx, r.dot[1]] });
     dx += L.w - 14;
   }
   return { w: dx + 14, desc, strokes: [...main, ...extra] };
@@ -220,9 +222,10 @@ export function writeLetter(stage, letter, mode, { onMiss, onHint } = {}) {
 }
 
 const LONG_NAMES = { 'á': 'dlouhé á', 'é': 'dlouhé é', 'í': 'dlouhé í', 'ó': 'dlouhé ó', 'ú': 'ú s čárkou', 'ů': 'ů s kroužkem', 'ý': 'dlouhé ypsilon' };
-export const NAMES = Object.fromEntries(Object.keys(CURSIVE).map((l) => [l, LONG_NAMES[l] || LETTER_INFO[l]?.sound || l]));
+export const NAMES = Object.fromEntries(Object.keys(CURSIVE).map((l) => [l, DIGITS[l] ? NUM[l] : CAPITALS[l] ? `velké ${l}` : LONG_NAMES[l] || LETTER_INFO[l]?.sound || l]));
+const thing = (l) => (DIGITS[l] ? 'číslici' : 'písmenko');
 const STEP_TEXT = {
-  finger: (l) => ['Obtáhni prstem písmenko', `${NAMES[l]}.`, 'Jako bys ho hladila. Začni u zelené tečky.'],
+  finger: (l) => [`Obtáhni prstem ${thing(l)}`, `${NAMES[l]}.`, 'Jako bys ho hladila. Začni u zelené tečky.'],
   guide: (l) => ['Teď vezmi tužku a napiš', `${NAMES[l]}.`, 'Jeď po šedé cestičce.'],
   faint: (l) => ['Výborně. Ještě jednou', `${NAMES[l]}.`, 'Cestička už je skoro neviditelná.'],
   free: (l) => ['A teď úplně sama', `${NAMES[l]}.`, 'Začni u zelené tečky.'],
@@ -235,7 +238,7 @@ export function write(node) {
   const plan = [...node.letters.flatMap((l) => steps.map((mode) => [l, mode])), ...node.letters.map((l) => [l, 'free'])];
   runExercise({
     area: node.area || 'writing', node, rounds: plan.length,
-    intro: node.area === 'mill' ? 'Mňau! Vítej v psacím mlýně! Naučíme se další psací písmenka.' : 'Mňau! Vítej u potůčku! Budeme psát psací písmenka, jako perem ve škole.',
+    intro: DIGITS[node.letters[0]] ? 'Mňau! Číslice už znáš, teď se je naučíme psát.' : CAPITALS[node.letters[0]] ? 'Mňau! Jména a začátky vět se píšou velkým písmenem. Naučíme se ho.' : node.area === 'mill' ? 'Mňau! Vítej v psacím mlýně! Naučíme se další psací písmenka.' : 'Mňau! Vítej u potůčku! Budeme psát psací písmenka, jako perem ve škole.',
     again: false,
     round: async (stage, i, api) => {
       const [l, mode] = plan[i];
@@ -261,7 +264,7 @@ export function write(node) {
 export const writingBossRound = async (stage, api, node) => {
   const l = pickNew(node.letters, (x) => `w:${x}`);
   const mode = node.practice ? 'faint' : 'free';
-  api.guide.say(node.practice ? STEP_TEXT.faint(l) : node.type === 'rescue' ? ['Napiš písmenko', `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : ['Vydra rozmazala písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
+  api.guide.say(node.practice ? STEP_TEXT.faint(l) : node.type === 'rescue' ? [`Napiš ${thing(l)}`, `${NAMES[l]}.`, 'Ustřihneš jeden šlahoun!'] : node.area === 'mill' ? ['Myšák snědl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!'] : [`Vydra rozmazala ${thing(l)}`, `${NAMES[l]}.`, 'Napiš ho znovu!']);
   await writeLetter(stage, l, mode, {
     onMiss: () => api.miss(`w:${l}`, 'Cestička utekla. Zkus to znovu od zelené tečky.'),
     onHint: (k) => api.guide.say(k === 'dot' ? 'Nezapomeň na tečku!' : 'Začni u zelené tečky.'),

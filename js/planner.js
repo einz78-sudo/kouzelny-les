@@ -3,15 +3,18 @@ import { h, show, cheer, wiggle } from './ui.js';
 import { S, save, today, limitReached } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
-import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot } from './plan.js';
+import { guideReady } from './guides.js';
+import { CARDS, plan, put, takeOut, ready, begin, edit, canEdit, addPair, finished, nextCard, putAside, sand, inPlan, extraSlot, needsForest } from './plan.js';
 import { cardUrl, glassSvg } from './plan-art.js';
 import { canPractise } from './practice.js';
+import { bossBeaten } from './progress.js';
 
 const SAY = {
   hello: 'Mňau! Co dnes budeme dělat? Vyber si tři kartičky a seřaď je, jak chceš.',
   weekend: 'Dnes je víkend. Jestli chceš, přidej si ještě jednu kartičku.',
   left: 'Minule ti něco zbylo. Kartička s lístečkem na tebe počkala.',
   pair: 'Vyber si jednu práci a jednu hru.',
+  forest: 'Vyber si ještě něco z lesa: čtení, psaní, nebo počítání.',
   moved: 'Hraní přijde na řadu po první práci.',
   next: 'Dál máš v plánu',
   aside: 'Hotovo! Přesuň kartičku na druhou stranu.',
@@ -58,7 +61,7 @@ export function planScreen() {
   // ---------- skládání plánu ----------
   function place(key, i) {
     const r = put(key, i); if (!r) { sfx.oops(); return draw(); }
-    sfx.pop(); draw(); if (r === 'moved') { wiggle(board.querySelector(`[data-k="${key}"]`)); say(SAY.moved); } else { last = text.textContent = plan().round ? SAY.pair : SAY.hello; speak(`${CARDS[key].name}.`, 'posypka'); }
+    sfx.pop(); draw(); if (needsForest()) say(SAY.forest); else if (r === 'moved') { wiggle(board.querySelector(`[data-k="${key}"]`)); say(SAY.moved); } else { last = text.textContent = plan().round ? SAY.pair : SAY.hello; speak(`${CARDS[key].name}.`, 'posypka'); }
   }
   const slotOf = (el) => el?.closest?.('[data-slot]')?.dataset.slot;
   function drawEdit(p) {
@@ -67,8 +70,8 @@ export function planScreen() {
       drop: (el) => { const i2 = slotOf(el); if (i2 !== undefined) place(c.k, Number(i2)); else if (el?.closest('.pln-shelf') && takeOut(c.k)) { sfx.tap(); draw(); } },
     }) : h('span', String(p.done.length + i + 1))));
     slots.forEach((el, i) => { if (p.todo[i]) el.firstChild.dataset.k = p.todo[i].k; });
-    const all = Object.keys(CARDS).filter((k) => k !== 'practice' || canPractise() || inPlan(k));
-    const shelf = h('div.pln-shelf', { style: `--n:${all.length}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
+    const all = Object.keys(CARDS).filter((k) => inPlan(k) || (guideReady(k) && (k === 'practice' ? canPractise() : k !== 'harbour' || S().settings.unlockAll || bossBeaten('bridge'))));
+    const shelf = h('div.pln-shelf' + (all.length > 7 ? '.many' : ''), { style: `--n:${all.length};--half:${Math.ceil(all.length / 2)}` }, ...all.map((k) => (inPlan(k) ? h('div.pln-gone') : card({ k }, {
       tap: () => place(k), drop: (el) => { const i = slotOf(el); if (i !== undefined) place(k, Number(i)); }, extra: p.old.includes(k) && !p.done.some((c) => c.k === k) ? h('i.pln-leaf', '🍃') : null,
     }))));
     board.replaceChildren(h('div.pln-main', h('div.pln-row', ...slots), shelf), ...(p.done.length ? [doneSide(p)] : []));
@@ -80,7 +83,7 @@ export function planScreen() {
     if (!putAside(key)) { sfx.oops(); return say(SAY.still); }
     sfx.ok(); draw(); talk();
   }
-  function go(c) { if (c.did) return aside(c.k); stop(); sfx.tap(); nav.map(undefined, { why: 'show', k: c.k }); } // cestu si dítě v lese najde samo
+  function go(c) { if (c.did) return aside(c.k); stop(); sfx.tap(); if (CARDS[c.k].away) return nav.world(); nav.map(undefined, { why: 'show', k: c.k }); } // cestu si dítě v lese najde samo
   function doneSide(p, pickFun = false) {
     return h('div.pln-done' + (pickFun ? '.asks' : ''), h('h3', '✔ Hotovo'), h('div.pln-stack', ...p.done.map((c, i) => card(c, { cls: '.small' + (p.fun === c.k ? '.fun' : ''), tap: pickFun ? () => { p.fun = c.k; save(); sfx.ok(); draw(); cheer(board.querySelectorAll('.pln-stack .pln-card')[i]); } : null, extra: p.fun === c.k ? h('i.pln-heart', '💛') : null }))));
   }

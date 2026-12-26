@@ -9,7 +9,6 @@ import { areaOpen, chapterOpen, maxChapter, festivalOpen, lockText, isUnlocked }
 import { forestHtml, forestFolk, fromOldRoom, roomSvg, cabinSvg, vanSvg, campSvg, placesOf, WALLS, SURFACES, CABIN_SURFACES, VAN_SURFACES, CAMP_SURFACES, FLOOR } from './scenes.js';
 import { PETS } from './data/pets.js';
 import { ALL_LETTERS, GROUPS, LETTER_INFO, WORDS, wordsFor } from './data/letters.js';
-import { CURSIVE } from './data/cursive.js';
 import { speak, sfx, stop, czechVoices, loadOwn, OWN } from './speech.js';
 import { nav } from './nav.js';
 import { pic, badgePic } from './pics.js';
@@ -24,6 +23,7 @@ import { CASTLE } from './modules/castle.js';
 import { talesScreen } from './modules/tale.js';
 import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
+import { puzzlesScreen } from './modules/puzzles.js';
 import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
 import { planGlass } from './modules/letter.js';
@@ -131,7 +131,7 @@ export function festivalScreen() {
   giveBadge('festival');
   const friends = Object.keys(BOSSES).map((b) => ['boss', b]);
   const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => ['pet', p.id]);
-  const paper = diploma({ id: 'les', title: 'Vysvědčení z Kouzelného lesa', text: 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a nakupovat za koruny.', sign: 'Posypka a Kumula', who: ['posypka', 'kumula'] });
+  const paper = diploma({ id: 'les', title: 'Vysvědčení z Kouzelného lesa', text: 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a poznat, kolik je hodin.', sign: 'Posypka a Kumula', who: ['posypka', 'kumula'] });
   const screen = h('div.screen.festival',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map(3) }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '☀️ Letní slavnost'), h('div.spacer'), h('button.btn.green', { onclick: () => { sfx.tap(); nav.house('tabor'); } }, '⛺ Do tábořiště ➜')),
     h('div.party-row', h('div', doll('posypka', 'raduje')), h('div.holka', doll('holka', 'raduje')), h('div', doll('kumula', 'raduje'))),
@@ -311,17 +311,17 @@ export function houseScreen(tab = null, id = homeId) {
   // Pokoj má souřadnice 1000 × 640. Věci se pokládají na nábytek (SURFACES) nebo na zem,
   // obrázky a balónky visí na zdi. Postavičky mají skutečnou velikost vůči nábytku.
   const place = (el, x, y) => { el.style.left = `${x / 10}%`; el.style.top = `${y / 6.4}%`; el.style.zIndex = el.dataset.kind === 'wall' ? 1 : Math.round(y); };
-  function snap(kind, x, y) {
+  function snap(kind, x, y, size) {
     x = Math.min(970, Math.max(30, x));
     if (kind === 'wall') return [x, Math.min(400, Math.max(50, y))];
     if (kind === 'small') {
-      let best = null;
-      for (const [x1, x2, sy] of home.surfaces) {
-        if (x < x1 + 8 || x > x2 - 8) continue;
-        const d = Math.abs(y - sy);
-        if (d < 70 && (!best || d < best[1])) best = [sy, d];
+      let best = null; const half = size * 0.45; // věc stojí na ploše celá, nic nečouhá přes hranu
+      for (const [x1, x2, y1, y2 = y1] of home.surfaces) {
+        const a = x1 + half; const b = x2 - half; const sx = a < b ? Math.min(b, Math.max(a, x)) : (x1 + x2) / 2;
+        const sy = y1 + ((sx - x1) / (x2 - x1)) * (y2 - y1); const d = Math.hypot(sx - x, sy - y);
+        if (Math.abs(sx - x) < 50 && Math.abs(sy - y) < 70 && (!best || d < best[2])) best = [sx, sy, d];
       }
-      if (best) return [x, best[0]];
+      if (best) return best.slice(0, 2);
     }
     return [x, Math.min(floor[1], Math.max(floor[0], y))]; // jinak spadne na zem
   }
@@ -329,6 +329,7 @@ export function houseScreen(tab = null, id = homeId) {
     el.dataset.kind = kind;
     el.style.setProperty('--size', size);
     let [x, y] = s.itemPos2[key] || def;
+    if (kind === 'small') [x, y] = snap(kind, x, y, size); // i dřív uložené věci si stoupnou přesně na nábytek
     place(el, x, y);
     let drag = null; let moved = false; let hit = null; let guest = null; // guest = kde je věc jen na návštěvě (tanec, hostina)
     el.moveTo = (gx, gy) => { guest = [gx, gy]; place(el, gx, gy); };
@@ -350,7 +351,7 @@ export function houseScreen(tab = null, id = homeId) {
       if (moved) {
         if (el.onDrop?.(e)) { drag = null; el.goHome(); return; }
         const [px, py] = toRoom(e);
-        [x, y] = snap(kind, px + drag[2], py + drag[3]);
+        [x, y] = snap(kind, px + drag[2], py + drag[3], size);
         el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 300);
         s.itemPos2[key] = [Math.round(x), Math.round(y)]; save(); sfx.pop();
         el.onMoved?.();
@@ -382,6 +383,7 @@ export function houseScreen(tab = null, id = homeId) {
   const tabs = { shop: '🔨 Dílna', box: '📦 Krabice', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
   const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)),
+    id === 'tabor' && h('button.btn.puzzle-btn', { onclick: () => { stop(); sfx.tap(); puzzlesScreen(); } }, '🧩 Hlavolamy'),
     canPractise() && h('button.btn.green.practice', { onclick: () => { stop(); sfx.tap(); startPractice(id); } }, practisedToday() ? '🌿 Procvičit ještě něco' : '🌿 Procvičování na dnešní den'));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
   const make = (what, take, name) => {
@@ -471,11 +473,18 @@ export async function parentScreen() {
   const screen = h('div.screen.parent', h('div.topbar', back, h('div.spacer'), h('div', { style: 'font-size:20px;font-weight:800' }, 'Rodičovský koutek')), content);
   show(screen);
 
-  // Přehled
+  // Co jde samo, co se plete a co dlouho odpočívá (js/overview.js), a pracovní listy (js/sheet-screen.js). Načítá se až tady.
+  const [ov, sheets] = await Promise.all([import('./overview.js'), import('./sheet-screen.js')]).catch(() => []); // bez internetu před uložením hry: zbytek koutku jede dál
+  if (!screen.isConnected) return;
+  const print = (id, items) => { sfx.tap(); sheets.sheetScreen([{ id, focus: items }]); };
+  if (ov) content.append(h('h2', 'Jak jde učení'), h('p.ov-note', 'Není to známka, jen podklad pro rodiče. Všechno zůstává v tomhle iPadu.'), ...ov.overviewPanels(print), ov.details(),
+    h('h3', 'Pracovní listy k vytištění'), sheets.sheetPanel());
+
+  // Kde v lese je
   const doneNodes = Object.values(s.nodes).filter((n) => n.stars).length;
   const totalNodes = Object.values(AREAS).reduce((a, x) => a + x.nodes.length, 0);
-  content.append(h('h2', 'Přehled'), h('div.panel',
-    h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnes hrála ${fmt(playedToday())}`),
+  content.append(h('h3', 'Cesta lesem'), h('div.panel',
+    h('div', `Splněno ${doneNodes} z ${totalNodes} úkolů · dnešní hraní ${fmt(playedToday())}`),
     h('div', `Zachránění mazlíčci: ${Object.keys(s.pets || {}).length} z ${PETS.length} · Strážci: ${s.bosses.length}`),
     h('div', ...Object.values(AREAS).map((a) => h('div', `${a.name} (${a.subject.toLowerCase()}): ${areaProgress(a.id)}`)))));
 
@@ -491,29 +500,6 @@ export async function parentScreen() {
     const days = [...(s.planLog || []), ...(p.begun ? [{ date: p.date, done: [...p.done, ...p.todo.filter((c) => c?.did)].map((c) => c.k), left: p.todo.filter((c) => c && !c.did).map((c) => c.k), fun: p.fun }] : [])].slice(-7).reverse();
     content.append(h('h3', 'Plány dne'), h('div.panel', ...(days.length ? days.map((d) => h('div', h('b', `${Number(d.date.slice(8))}. ${Number(d.date.slice(5, 7))}. `), [d.done.length && `hotovo: ${names(d.done)}`, d.left.length && `zbylo: ${names(d.left)}`, d.fun && `nejvíc bavilo: ${CARDS[d.fun].name}`].filter(Boolean).join(' · '))) : [h('div', 'Zatím žádný plán.')])));
   }
-
-  // Co teď procvičovat
-  const rate = Object.entries(s.stats).filter(([, v]) => v.ok + v.err >= 2).map(([k, v]) => [k, v.err / (v.ok + v.err)]).filter(([, r]) => r > 0.3).sort((a, b) => b[1] - a[1]);
-  const weak = (...pre) => rate.filter(([k]) => pre.some((p) => k.startsWith(p))).slice(0, 6).map(([k]) => k.slice(k.indexOf(':') + 1).replace(/^10-(\d+)$/, 'doplnit $1 do 10').replace('-', ' − ').replace('+', ' + '));
-  const tips = [
-    ['Písmena a slabiky', weak('r:', 's:'), 'Hledejte spolu doma věci, které na ně začínají.'],
-    ['Slova', weak('wd:', 'wb:', 'ph:'), 'Napište je na lístečky a přiřaďte k věcem nebo obrázkům.'],
-    ['Psaní', weak('w:', 'd:'), 'Zkuste je prstem do mouky nebo krupice.'],
-    ['Příklady', weak('ex:', 'sp:'), 'Vyložte je z fazolí nebo knoflíků, po pěti v řadě.'],
-  ].filter(([, items]) => items.length);
-  content.append(h('h3', 'Co si teď zopakovat'), h('div.panel', ...(tips.length
-    ? tips.map(([t, items, tip]) => h('p', { style: 'margin:6px 0' }, h('b', `${t}: `), `${items.join(', ')}. ${tip}`))
-    : [h('div', 'Zatím nic zvláštního. Objeví se tu, co se {jmeno} plete, a nápad, jak to zkusit i bez iPadu.')])));
-
-  // Písmena
-  const cell = (key, label) => {
-    const st = s.stats[key]; const tot = st ? st.ok + st.err : 0;
-    const cls = !tot ? '' : st.err / tot > 0.3 ? '.bad' : '.good';
-    return h('div' + cls, label, h('small', tot ? `${st.ok}✓ ${st.err}✗` : '–'));
-  };
-  content.append(h('h3', 'Čtení – malá písmena (zelená = jde, červená = chybuje)'), h('div.panel', h('div.letter-grid', ...ALL_LETTERS.map((l) => cell(`r:${l}`, l)))));
-  content.append(h('h3', 'Psaní – psací písmena'), h('div.panel', h('div.letter-grid', ...Object.keys(CURSIVE).map((l) => cell(`w:${l}`, l)))));
-  content.append(h('h3', 'Počítání – čísla'), h('div.panel', h('div.letter-grid', ...Array.from({ length: 21 }, (_, n) => cell(`m:${n}`, n)))));
 
   // Hlásky vlastním hlasem: když Posypčina nezní dobře, namluví ji někdo doma.
   const ownBox = h('div.letter-grid.sounds');
@@ -544,11 +530,11 @@ export async function parentScreen() {
 
   // Nahrávky
   const recBox = h('div.rec-list');
-  content.append(h('h3', 'Nahrávky čtení'), h('div.panel', recBox));
+  content.append(h('h3', 'Nahrávky čtení a odpovědí'), h('div.panel', recBox));
   const allRecs = (await listRecs().catch(() => [])).filter((r) => !r.word.startsWith(OWN));
   const recs = allRecs.filter((r) => !r.blob.type.startsWith('image/'));
   const dict = allRecs.filter((r) => r.blob.type.startsWith('image/'));
-  if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna.'));
+  if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna, u pohádek a u slovních úloh.'));
   for (const r of recs.slice(0, 30)) {
     const url = URL.createObjectURL(r.blob);
     recBox.append(h('div', h('button.btn', { onclick: () => new Audio(url).play() }, '▶'), h('b', r.word), h('span', new Date(r.at).toLocaleString('cs-CZ')),

@@ -1,4 +1,5 @@
 import './pan.js';
+import './fit.js';
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
 import { S, addTime, giveBadge, limitReached, today } from './state.js';
@@ -15,9 +16,19 @@ import { mixLesson } from './modules/mixlesson.js';
 import { hatchLesson } from './modules/hatchlesson.js';
 import { shapesLesson } from './modules/shapeslesson.js';
 import { faceLesson } from './modules/facelesson.js';
+import { mirrorLesson } from './modules/mirrorlesson.js';
+import { printLesson } from './modules/printlesson.js';
 import { sketchbook, sketchScreen } from './sketchbook.js';
 import { waterLesson } from './modules/waterlesson.js';
 import { warmLesson } from './modules/warmlesson.js';
+import { musicScreen, musicAcademy } from './music.js';
+import { LESSONS } from './modules/musiclessons.js';
+import { harbourScreen, harbourSchool } from './harbour.js';
+import { LESSONS as HARBOUR_LESSONS } from './modules/harbourlessons.js';
+import { gardenScreen, gardenAcademy } from './garden.js';
+import { GARDEN_LESSONS } from './modules/gardenlessons.js';
+import { skyScreen, skyAcademy } from './sky.js';
+import { LESSONS as SKY_LESSONS } from './modules/skylessons.js';
 import { warm } from './preload.js';
 import { initLetter, letterDone } from './modules/letter.js';
 
@@ -28,9 +39,30 @@ nav.world = () => { inParent = false; worldScreen(); };
 nav.photo = () => { inParent = false; photoScreen(); };
 nav.gallery = (fresh) => { inParent = false; galleryScreen(typeof fresh === 'string' ? fresh : null); };
 nav.paint = (id, page, open) => { away = true; inParent = false; paintScreen(typeof id === 'string' ? id : null, page, open); };
-nav.academy = () => { inParent = false; academyScreen(); };
+nav.academy = (paper) => { inParent = false; academyScreen(undefined, paper === true); };
 nav.sketchbook = () => { inParent = false; sketchbook(); }; nav.sketch = (id, back) => { inParent = false; sketchScreen(id, back); };
-nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, water: waterLesson }[id] || mixLesson)(id); };
+nav.lesson = (id) => { inParent = false; ({ warm: warmLesson, hatch: hatchLesson, shapes: shapesLesson, faces: faceLesson, print: printLesson, mirror: mirrorLesson, water: waterLesson }[id] || mixLesson)(id); };
+// Hudební altán je jako galerie: volné hraní bez limitu a vedle něj akademie.
+nav.music = () => { away = true; inParent = false; musicScreen(); };
+nav.musicAcademy = (paper) => { inParent = false; musicAcademy(paper); };
+nav.musicLesson = (id) => { inParent = false; LESSONS[id](); };
+// Přístav: stánek bez limitu a vedle něj Lodní škola.
+nav.harbour = () => { away = true; inParent = false; harbourScreen(); };
+nav.harbourSchool = () => { inParent = false; harbourSchool(); };
+nav.harbourLesson = (id) => { inParent = false; HARBOUR_LESSONS[id](); };
+// Zahrada: volná péče o záhon bez limitu a vedle ní akademie.
+nav.garden = () => { away = true; inParent = false; gardenScreen(); };
+nav.gardenAcademy = (paper) => { inParent = false; gardenAcademy(paper); };
+nav.gardenLesson = (id) => { inParent = false; GARDEN_LESSONS[id](); };
+// Hvězdárna: laboratoř a dalekohled na volné hraní, vedle Akademie objevů.
+nav.sky = () => { away = true; inParent = false; skyScreen(); };
+nav.skyAcademy = (paper) => { inParent = false; skyAcademy(paper); };
+nav.skyLesson = (id) => { inParent = false; SKY_LESSONS[id](); };
+// Maják se načte, až když se do něj jde (mapy světa jsou velké).
+const tower = (f) => import('./lighthouse.js').then((m) => { inParent = false; f(m); }).catch((e) => { console.error(e); nav.world(); });
+nav.lighthouse = () => { away = true; tower((m) => m.lighthouseScreen()); };
+nav.lightSchool = (paper) => tower((m) => m.lightSchool(paper));
+nav.lightLesson = (id) => tower((m) => m.LESSONS[id]());
 // Po návratu z úkolu, z hraní nebo z malování mapa jednou připomene, co v plánu ještě zbývá.
 let away = false;
 nav.map = (ch, hint) => {
@@ -61,7 +93,7 @@ let lastTouch = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 setInterval(() => {
   // Čas v domečku a na Paloučku si dítě zvolilo v plánu, proto se do denního limitu nepočítá.
-  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
+  const resting = document.querySelector(`.screen.enough, .screen.worldscr, .screen.planscr, .screen.gal, .screen.mus, .screen.hb, .screen.gdn, .screen.mj, .screen.ptscr${planOn() ? ', .screen.housescr' : ''}`);
   if (document.visibilityState === 'visible' && !inParent && !resting && Date.now() - lastTouch < 60000) {
     addTime(15);
     const days = Object.values(S().days).filter((v) => v >= 60).length;
@@ -83,9 +115,20 @@ setInterval(wakeUp, 15000);
 
 initSpeech();
 initLetter();
-nav.start();
+const go = sessionStorage.getItem('go'); sessionStorage.removeItem('go'); // po výměně verze se pokračuje tam, kam se šlo
+(nav[go] || nav.start)();
 
-// Nejdřív obrázky, které budou hned potřeba, potom teprve uložení celé hry do iPadu: ať se o linku neperou.
-warm().then(() => {
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-});
+// Uložení celé hry do iPadu a nové verze. Poprvé až po obrázcích, které budou hned potřeba, ať se o linku neperou.
+// Nová verze se stáhne stranou a hra se kvůli ní sama načte znovu jen tam, kde to nic nepřeruší.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const sw = navigator.serviceWorker; let had = !!sw.controller; let fresh = false; let touched = false; let checked = 0;
+  addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+  const swap = (go) => { fresh = false; if (go) sessionStorage.setItem('go', go); location.reload(); return true; };
+  sw.addEventListener('controllerchange', () => { if (!had) { had = true; return; } fresh = true; if (!touched && document.querySelector('.screen.start')) swap(); });
+  for (const k of ['start', 'world']) { const open = nav[k]; nav[k] = () => { if (!(fresh && swap(k))) open(); }; }
+  const check = () => { if (Date.now() - checked > 6e5) { checked = Date.now(); sw.register('sw.js').then((r) => r.update()).catch(() => {}); } };
+  if (had) check(); else warm().then(check);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !checked) return; if (fresh && document.querySelector('.screen.start, .screen.worldscr, .screen.enough')) swap(); else check(); });
+}
+if (navigator.serviceWorker?.controller || location.protocol !== 'https:') warm();
+navigator.storage?.persist?.().catch(() => {}); // ať iPad uloženou hru sám neuklidí

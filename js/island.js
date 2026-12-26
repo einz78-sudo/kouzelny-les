@@ -1,5 +1,7 @@
 // Kouzelný ostrov: jeden obrázek a místa na něm. Když přijde nový obrázek ostrova, mění se jen tento soubor.
 // Souřadnice jsou v mapě 1600 × 1200 (poměr 4 : 3) bez ohledu na skutečnou velikost obrázku. Nové rozměření: tools/ostrov-mrizka.js.
+import { GUIDES } from './guides.js';
+
 export const MAP = {
   src: 'img/ostrov.webp', size: [1600, 1200],
   safe: [40, 46, 1520, 1084], // [x, y, šířka, výška] část, která musí být vždy vidět; zbytek je moře a smí se oříznout
@@ -9,15 +11,24 @@ export const MAP = {
 // sign = střed cedule, hit = [x, y, šířka, výška] plocha na ťuknutí, go = kam se jde (js/nav.js), bez go je místo v mlze.
 // folk = kdo tu bydlí: [postavička, x, y chodidel, výška]; fog = [x, y, poloměr] chomáče mlhy.
 export const PLACES = [
-  { id: 'gazebo', sign: [492, 316], hit: [296, 170, 384, 280], fog: [[392, 356, 118], [492, 262, 136], [596, 352, 122], [492, 392, 118]] },
-  { id: 'observatory', sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
-  { id: 'lighthouse', sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
-  { id: 'garden', sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },
-  { id: 'harbour', sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
+  { id: 'gazebo', go: 'music', title: 'Hudební altán', sub: 'tóny, rytmus a noty', sign: [470, 470], hit: [296, 170, 384, 350], folk: [['hranik', 690, 440, 118]] },
+  { id: 'observatory', go: 'sky', title: 'Hvězdárna', sub: 'vesmír a pokusy', sign: [914, 350], hit: [760, 90, 330, 310], folk: [[GUIDES.observatory.who, 1026, 306, 104]] },
+  { id: 'harbour', after: 'bridge', go: 'harbour', title: 'Přístav', sub: 'mince a obchůdek', folk: [['claudie', 846, 1010, 120]], sign: [664, 936], hit: [430, 820, 480, 300], fog: [[556, 900, 112], [680, 876, 116], [806, 926, 116], [620, 1006, 118]] },
+  { id: 'garden', go: 'garden', title: 'Zahrada', sub: 'rostliny, tělo, pocity', sign: [1156, 1010], hit: [920, 740, 480, 320], folk: [[GUIDES.garden.who, 1004, 960, 96]] },
+  { id: 'lighthouse', go: 'lighthouse', title: 'Maják', sub: 'svět a angličtina', sign: [1280, 356], hit: [1100, 40, 330, 360], folk: [[GUIDES.lighthouse.who, 1366, 312, 104]] },
   { id: 'map', go: 'map', title: 'Kouzelný les', sub: 'čtení, psaní, počítání', sign: [350, 806], hit: [100, 440, 580, 380], folk: [['posypka', 512, 758, 112], ['kumula', 614, 748, 120]] },
   { id: 'gallery', go: 'gallery', title: 'Kouzelná galerie', sub: 'malování a kreslení', sign: [1268, 700], hit: [990, 410, 500, 340], folk: [['postoj', 1062, 672, 156]] },
 ];
 export const PLAN = { at: [801, 534], scale: 0.78 }; // tabule na náměstíčku: střed a zvětšení kartiček
+
+// Jak vypadá místo v mlze, dokud nemá svoji postavičku (js/guides.js)
+const MIST = {
+  observatory: { sign: [924, 206], hit: [760, 90, 320, 230], fog: [[832, 238, 104], [924, 170, 116], [1024, 236, 108], [924, 256, 100]] },
+  lighthouse: { sign: [1258, 222], hit: [1130, 50, 270, 310], fog: [[1208, 280, 98], [1258, 146, 108], [1312, 280, 100], [1258, 214, 112]] },
+  garden: { sign: [1156, 872], hit: [920, 770, 480, 250], fog: [[1030, 886, 116], [1140, 820, 112], [1270, 858, 124], [1160, 946, 116]] },
+};
+// after = dokud Bibi neporazí posledního strážce téhle části lesa, je místo v mlze
+export const places = (open, ready) => PLACES.map(({ after, go, folk, title, sub, fog, ...s }) => (!ready(s.id) ? { id: s.id, ...MIST[s.id] } : after && !open(after) ? { ...s, fog } : { ...s, go, folk, title, sub, fog: go ? undefined : fog }));
 
 // Co se na ostrově hýbe a svítí
 export const SMOKE = [[334, 540, 0.8]]; // komín: [x, y, velikost]

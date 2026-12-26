@@ -12,7 +12,7 @@ const DONE = 'A teď ty. Dostaneš jiné příklady.';
 
 const SHOWS = {
   // ---------- Houbový kopec ----------
-  split: ({ total }) => ({ tape: [2], id: `sp:${total}-2`, async play(d) {
+  split: ({ total: t }, total = [t].flat()[0]) => ({ tape: [2], id: `sp:${total}-2`, async play(d) {
     await d.asked; await d.say('Spočítám modré korálky.'); await d.count(lit(d, '.bead.blue')); await d.tap(at(d, total - 2, 0));
   } }),
   compare: () => ({ tape: [false, [6, 4]], id: 'cp:6,4', async play(d) {
@@ -56,6 +56,18 @@ const SHOWS = {
     await d.say('Mám odebrat pět, takže z desítky vezmu ještě tři.');
     for (let k = 0; k < 3; k++) { await d.tap(lit(d, '.movable')[0]); await d.pause(500); }
     await d.count(lit(d, '.tenbar i:not(.gone)')); await d.tap(at(d, 7, 1));
+  } }),
+  // ---------- Hodinářství ----------
+  clock: () => ({ tape: [true, 4], id: 'ho:4', async play(d) {
+    await d.asked; await d.point(lit(d, '.small-hand')[0]); await d.say('Malá červená ručička ukazuje na čtyřku. Jsou čtyři hodiny.'); await d.tap(at(d, 4, 1));
+  } }),
+  setclock: () => ({ tape: [7, 5], id: 'hn:7', async play(d) {
+    await d.asked; const face = lit(d, '.clockface')[0]; await d.point(lit(d, '.small-hand')[0]); await d.say('Chytím malou ručičku a otočím ji k sedmičce.');
+    for (let v = 5; v <= 7.01; v += 0.05) { face.set(v); await d.pause(35); }
+    face.turned(7); await d.tap(lit(d, '.btn')[0]);
+  } }),
+  later: () => ({ tape: [[4, 2]], id: 'hz:4+2', async play(d) {
+    await d.asked; await d.say('Začnu u čtyřky a skočím o dvě čísla dál.'); await d.tap(at(d, 6, 1));
   } }),
   // ---------- Kouzelná knihovna ----------
   phono: ({ set }) => ({ 1: [soft(['kotě', '🐱', 'tě', 'te'])], 2: [soft(['pěna', '🫧', 'pě', 'pje'])],

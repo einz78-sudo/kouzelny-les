@@ -6,6 +6,8 @@ import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { Stroke, flatness, ICON } from './paint.js';
 import { draw, vol, line, el, box } from '../art.js';
+import { copies, together } from '../mirror.js';
+import { printOn } from '../prints.js';
 
 const INK = '#5b3a52'; const PAPER = '#fffdf8'; const GROUND = 320; const X = 320;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -44,11 +46,13 @@ const finishedArt = (k) => { const s = SHAPES[k]; const n = Math.hypot(...s.sun)
   return `<svg viewBox="0 0 360 320" width="100%" height="100%"><defs><radialGradient id="hlr${k}" gradientUnits="userSpaceOnUse" cx="${s.c[0] + x * s.r * 0.42}" cy="${s.c[1] + y * s.r * 0.42}" r="${s.r * 1.55}"><stop offset=".12" stop-color="#fffdf8"/><stop offset=".5" stop-color="#c9c4ce"/><stop offset="1" stop-color="#4b4453"/></radialGradient></defs>${s.extra && k === 'hruska' ? s.extra : ''}<path d="${s.d}" fill="url(#hlr${k})" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${s.extra && k === 'hrnek' ? s.extra : ''}${sunMark(s.sun)}</svg>`; };
 
 // Papír, na který se opravdu kreslí. Kreslí se jen dovnitř obrysů, aby šlo soustředit se na stínování.
-export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
+// folds() = na kolik dílů kreslí kouzelné zrcadlo (js/mirror.js), 1 = bez něj
+export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink, folds = () => 1 }) {
+  const many = (make) => together(make, folds() > 1 ? copies(folds(), w, ht) : [(...q) => q]);
   const cv = h('canvas', { width: w * 2, height: ht * 2 }); const x = cv.getContext('2d', { willReadFrequently: true }); x.scale(2, 2);
   const clip = new Path2D(); areas.forEach((d) => clip.addPath(new Path2D(d))); x.fillStyle = PAPER; x.fill(clip); x.clip(clip); x.scale(0.5, 0.5);
   const box = h('div.hl-pad', { style: `aspect-ratio:${w} / ${ht}` }, cv, h('div.hl-over', { html: over })); const main = ink ? 'pastelka' : 'tuzka'; let tool = main; let s = null; let id = null; let penSeen = false; let frame = null;
-  const brush = () => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, main, ink?.() || '', size)); // ink = barva pastelky, bez ní se kreslí tužkou
+  const brush = () => many(() => (tool === 'guma' ? new Stroke(x, 'guma', PAPER, 26) : new Stroke(x, main, ink?.() || '', size))); // ink = barva pastelky, bez ní se kreslí tužkou
   const add = (e) => s.add(((e.clientX - frame.left) / frame.width) * w * 2, ((e.clientY - frame.top) / frame.height) * ht * 2, e.timeStamp, flatness(e));
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); if (e.pointerType === 'pen') penSeen = true; else if (e.pointerType === 'touch' && penSeen && S().settings.penOnly) return; // dlaň opřená o papír
@@ -62,6 +66,7 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
   const use = (t) => { tool = t; tools.childNodes.forEach((b) => b.classList.toggle('on', b.dataset.t === t)); if (ink) tools.firstChild.innerHTML = ICON.pastelka(ink()).replaceAll('#2a2233', INK); }; use(main);
   return {
     el: box, tools, use,
+    stamp(o) { printOn(x, { ...o, x: o.x * 2, y: o.y * 2, w: o.w * 2 }); }, // otisk (js/prints.js)
     // průměrná tmavost bodů, pro které test(x, y) platí: 0 = čistý papír, 1 = černá
     dark(test) {
       sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; let sum = 0; let n = 0;
@@ -71,12 +76,12 @@ export function pad(w, ht, areas, over, { locked, onStroke, size = 13, ink }) {
     // jaký díl zadaných bodů má do vzdálenosti r nějakou čáru
     near(points, r) {
       sx.clearRect(0, 0, small.width, small.height); sx.drawImage(cv, 0, 0, small.width, small.height); const p = sx.getImageData(0, 0, small.width, small.height).data; const q = Math.ceil(r / 4);
-      const inked = ([u, v]) => { const a = Math.round(u / 4); const b = Math.round(v / 4); for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const o = ((b + j) * small.width + a + i) * 4; if (a + i >= 0 && a + i < small.width && p[o + 3] > 250 && p[o] < 225) return true; } return false; };
+      const inked = ([u, v]) => { const a = Math.round(u / 4); const b = Math.round(v / 4); for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const o = ((b + j) * small.width + a + i) * 4; if (a + i >= 0 && a + i < small.width && p[o + 3] > 250 && Math.min(p[o], p[o + 1], p[o + 2]) < 225) return true; } return false; };
       return points.filter(inked).length / points.length;
     },
     // Muchomůrka kreslí sama: body v souřadnicích papíru
     async auto(points, on, flat = 1) {
-      const a = new Stroke(x, main, ink?.() || '', size); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const a = many(() => new Stroke(x, main, ink?.() || '', size)); let t = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       for (let i = 0; i < points.length; i++) { if (!on()) return; const [q, r] = points[i]; const [q0, r0] = points[i - 1] || points[i]; for (let k = 1; k <= 4; k++) a.add((q0 + ((q - q0) * k) / 4) * 2, (r0 + ((r - r0) * k) / 4) * 2, (t += 5), flat); if (!still) await new Promise((ok) => requestAnimationFrame(ok)); }
       a.end();
     },
@@ -89,18 +94,18 @@ export const hatchLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš měkkou tužku.', again: 'Kde je světlo, tam zůstává papír. Kde je stín, tam tužka přidá.',
   exits: [['tuzka', 'hatch', 'Malovat tužkou']],
 }, (L) => {
-  const { st, doll, room, say, hint, keep, present, offer, passed } = L; let timer = 0; const later = (f, ms) => { clearTimeout(timer); const run = L.run; timer = setTimeout(() => { if (L.alive(run)) f(); }, ms); };
+  const { st, doll, room, say, hint, keep, present, offer, passed, tips } = L; let timer = 0; const later = (f, ms) => { clearTimeout(timer); const run = L.run; timer = setTimeout(() => { if (L.alive(run)) f(); }, ms); };
 
   // ---- 1. Odkud svítí světlo? ----
   function light(again) {
     let name = 'houba'; let t = -0.8; let tip = null; let rays = false; let mode = ''; let seen = {}; let k = 0; const view = h('div.hl-scene'); const count = h('div.wc-count'); room.replaceChildren(view, count, L.foot);
     const paint = () => { view.innerHTML = scene(name, t, mode === 'place' || mode === 'done' ? tip : tipOf(name, t), rays); };
     const tally = (n) => count.replaceChildren(...FOUR.map((_, i) => h(`i${i < n ? '.on' : ''}`)));
-    function explore() { name = 'domecek'; mode = 'sun'; t = -0.5; seen = {}; rays = false; paint(); say('Teď ty. Posouvej sluníčko. Kam uhýbá stín?', 'postoj'); }
-    function deal() { [name, t] = FOUR[k]; tip = X; rays = false; mode = 'place'; paint(); tally(k); say(k ? 'Kam dopadne stín teď?' : 'Teď udělej stín ty. Táhni po zemi na stranu, kam dopadne.', 'postoj'); }
+    function explore() { name = 'domecek'; mode = 'sun'; t = -0.5; seen = {}; rays = false; paint(); say('Teď ty. Posouvej sluníčko. Kam uhýbá stín?', 'postoj'); tips(['Co udělá stín, když se sluníčko pohne?', 'Chyť sluníčko a táhni ho do strany.', 'Posuň sluníčko až úplně doleva a pak úplně doprava.']); }
+    function deal() { [name, t] = FOUR[k]; tip = X; rays = false; mode = 'place'; paint(); tally(k); say(k ? 'Kam dopadne stín teď?' : 'Teď udělej stín ty. Táhni po zemi na stranu, kam dopadne.', 'postoj'); tips(['Odkud teď svítí sluníčko?', 'Stín leží na opačné straně než sluníčko.', () => { rays = true; paint(); return `Polož prst na zem a táhni ho ${t < 0 ? 'doprava' : 'doleva'}, až k paprsku.`; }]); }
     async function judge() {
       rays = true; paint(); if (Math.abs(tip - tipOf(name, t)) > 38) return void hint('Podívej, kam dopadl paprsek. Přitáhni stín až k němu.', 'premysli');
-      mode = 'done'; tip = tipOf(name, t); paint(); const run = ++L.run; k++; if (st.part < 1) st.thing = Math.max(st.thing, k); if (k >= FOUR.length) passed(1); else keep(st.part ? 0 : k / FOUR.length); tally(k); doll.react(); sfx.pop();
+      tips(null); mode = 'done'; tip = tipOf(name, t); paint(); const run = ++L.run; k++; if (st.part < 1) st.thing = Math.max(st.thing, k); if (k >= FOUR.length) passed(1); else keep(st.part ? 0 : k / FOUR.length); tally(k); doll.react(); sfx.pop();
       await say('Stín sahá tam, kam dopadl paprsek.', 'napad'); await wait(600); if (!L.alive(run)) return;
       if (k < FOUR.length) deal(); else { offer('Další část ➜'); say('Stín je vždycky na opačné straně než světlo.', 'postoj'); }
     }
@@ -134,6 +139,7 @@ export const hatchLesson = () => partsLesson({
       }
       room.replaceChildren(h('div.hl-sample', { 'aria-label': 'Vzorník' }, ...['#e6e3e8', '#c4bfc9', '#9d97a4', '#746d7d', '#4b4453'].map((c) => h('i', { style: `background:${c}` }))), h('div.hl-strip', p.el), p.tools, L.foot);
       say('Teď ty. Vybarvi pět políček. První lehce a každé další o kousek tmavší.', 'postoj');
+      tips(['Které políčko má být nejsvětlejší?', 'První vybarvi lehce. Do každého dalšího přidej o vrstvu víc.', () => { const d = levels(); const i = d.findIndex((v, n) => v <= 0.04 || (n && v <= d[n - 1] + 0.01)); return i < 0 ? 'Porovnej políčka se vzorníkem.' : `Přidej vrstvu do ${['prvního', 'druhého', 'třetího', 'čtvrtého', 'pátého'][i]} políčka.`; }]);
     };
     if (st.tones && !again) return own();
     const d = box(8, 8, 224, 144, 14); const p = pad(240, 160, [d], frame([d], 240), { locked: () => true }); room.replaceChildren(h('div.hl-strip.one', p.el), L.foot);
@@ -155,7 +161,7 @@ export const hatchLesson = () => partsLesson({
       function close() { clearTimeout(timer); k++; if (st.part < 3) st.shape = Math.min(ORDER.length - 1, Math.max(st.shape, k)); L.hideNext(); keep(Math.min(0.95, k / ORDER.length)); tally(k); if (k < ORDER.length) deal(); else { k = 0; L.offer('Mám hotovo'); room.querySelector('.wc-next').click(); } }
       const model = h('div.hl-model', { hidden: true, html: finishedArt(q) }); const peek = h('button.btn.hl-peek', { onclick: () => { sfx.tap(); model.hidden = !model.hidden; peek.textContent = model.hidden ? 'Ukázat hotový' : 'Schovat hotový'; } }, 'Ukázat hotový');
       room.replaceChildren(h('div.hl-round', h('div.hl-side', p.tools), h('div.hl-card', p.el), h('div.hl-side', model, peek)), count, L.foot); tally(k);
-      say(k ? `Teď ${s.name}. Pozor, sluníčko svítí odjinud.` : 'Teď ty. Z kruhu udělej míč. Přidej stín na stranu, kam sluníčko nesvítí.', 'postoj');
+      say(k ? `Teď ${s.name}. Pozor, sluníčko svítí odjinud.` : 'Teď ty. Z kruhu udělej míč. Přidej stín na stranu, kam sluníčko nesvítí.', 'postoj'); tips(['Kde je sluníčko? A na které straně bude tma?', () => ['Prohlédni si hotový předmět a porovnej.', peek], `Vybarvi ${s.sun[0] < 0 ? 'pravou' : 'levou'} stranu. Ke kraji přidej ještě jednu vrstvu.`]);
     }
     if (st.round && !again) return deal();
     const p = pad(360, 320, [SHAPES.vejce.d], outline('vejce'), { locked: () => true }); room.replaceChildren(h('div.hl-round', h('div.hl-card', p.el)), L.foot);

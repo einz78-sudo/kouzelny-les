@@ -1,18 +1,18 @@
 // Poštovní věž – 3. kapitola psaní (průvodkyně Posypka).
 // Spojování písmen do slov, opis slova a diktát. Montessori: kontrola chyby dělá dítě samo –
 // po diktátu se ukáže vzor a hráčka sama porovná, jestli napsala slovo stejně.
-import { h, pickNew, pick, wait } from '../ui.js';
+import { h, pickNew, pick, wait, wiggle } from '../ui.js';
 import { WORDS } from '../data/letters.js';
 import { CURSIVE } from '../data/cursive.js';
 import { runExercise } from '../engine.js';
 import { S, stat } from '../state.js';
 import { speak, sfx } from '../speech.js';
 import { saveRec } from '../rec.js';
-import { writeLetter, composeWord } from './writing.js';
+import { writeLetter, composeWord, write, NAMES } from './writing.js';
 
 const say = (t) => speak(t, 'posypka');
 const SVGNS = 'http://www.w3.org/2000/svg';
-const EXTRA_PICS = { 'čepice': '🧢', 'řeka': '🏞️', ahoj: '👋', pusinka: '🍥' };
+const EXTRA_PICS = { 'čepice': '🧢', 'řeka': '🏞️', ahoj: '👋', pusinka: '🍥', Leo: '🦁', 'Líza': '🦊', Sofie: '🦉', Zuzka: '🦓', 'Míša': '🧸' };
 const picOf = (w) => EXTRA_PICS[w] || (WORDS.find(([x]) => x === w) || [])[1] || '✉️';
 
 // Volné psaní na linkách. Po „Hotovo“ se ukáže vzor a dítě samo rozhodne, jestli to má stejně.
@@ -38,8 +38,8 @@ function freeWrite(stage, word, api) {
     const ctx = ink.getContext('2d');
     requestAnimationFrame(() => { const r = ink.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
     let drawing = false; let last = null; let penSeen = false; let inkLen = 0;
-    // Kolik čáry slovo potřebuje. Tečka nebo klikyhák nestačí, malé písmo ano.
-    const enough = () => { const r = box.getBoundingClientRect(); return inkLen > 0.35 * Math.min(r.width / (vbW + extra * 2), r.height / vbH) * [...model.querySelectorAll('path')].reduce((a, p) => a + p.getTotalLength(), 0); };
+    // Stačí opravdu malé písmo, třeba tiskací v rohu. Jestli je slovo správně, posoudí dítě samo podle vzoru, tady se pozná jen prázdný papír nebo tečka.
+    const enough = () => inkLen > 14 * [...word].length;
     ink.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'pen') penSeen = true;
       if (S().settings.penOnly && penSeen && e.pointerType === 'touch') return;
@@ -57,7 +57,7 @@ function freeWrite(stage, word, api) {
     const row = h('div.row', clear, done);
     stage.append(box, row);
     done.addEventListener('click', async () => {
-      if (!enough()) { api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
+      if (!enough()) { wiggle(box); sfx.oops(); api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
       sfx.tap(); model.style.display = '';
       api.guide.say('Podívej se na zelený vzor. Napsala jsi to stejně?');
       const yes = h('button.btn.big.green', '👍 Ano, stejně');
@@ -133,10 +133,23 @@ export function dictate(node) {
   });
 }
 
-export const BOSS_MODES = ['dictate', 'copy'];
+// Velké písmeno bez cestičky
+async function capitalRound(stage, api, node) {
+  const l = pickNew(node.letters, (x) => `w:${x}`);
+  api.guide.say(['Fičák odfoukl písmenko', `${NAMES[l]}.`, 'Napiš ho znovu!']);
+  await writeLetter(stage, l, node.practice ? 'faint' : 'free', {
+    onMiss: () => api.miss(`w:${l}`, 'Cestička utekla. Zkus to znovu od zelené tečky.'),
+    onHint: () => api.guide.say('Začni u zelené tečky.'),
+  });
+  stat(`w:${l}`, true);
+}
+
+export const BOSS_MODES = ['dictate', 'copy', 'capital'];
 export const towerBossRound = async (stage, api, node) => {
+  const mode = node.type === 'boss' ? pick(node.modes || BOSS_MODES) : 'copy';
+  if (mode === 'capital') { await capitalRound(stage, api, node); return api.ok(null); }
   const w = pickNew(node.words.filter((x) => [...x].every((c) => CURSIVE[c] || c === 'h')), (x) => `d:${x}`);
-  if (node.type === 'boss' && pick(node.modes || BOSS_MODES) === 'dictate') {
+  if (mode === 'dictate') {
     stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, picOf(w)), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
     api.guide.say(['Fičák odfoukl slovo', `${w}.`, 'Napiš ho sama.'], { hide: `${w}.` });
     await freeWrite(stage, w, api);
@@ -146,4 +159,4 @@ export const towerBossRound = async (stage, api, node) => {
   }
   await api.ok(null);
 };
-export const TOWER = { word, copy, dictate };
+export const TOWER = { word, copy, dictate, write };

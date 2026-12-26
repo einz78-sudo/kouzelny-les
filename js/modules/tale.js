@@ -2,7 +2,8 @@
 // Žádná věta není špatně. Kontrolou čtení je obrázek: co dítě vybralo, to uvidí. Hotové knížky zůstanou v hradu.
 import { h, show, guide, cheer } from '../ui.js';
 import { runExercise } from '../engine.js';
-import { speak, sfx, stop } from '../speech.js';
+import { tell, sfx, stop } from '../speech.js';
+import { recordBox, TALE } from '../readaloud.js';
 import { S, save } from '../state.js';
 import { nav } from '../nav.js';
 import { picUrl, petUrl } from '../pics.js';
@@ -37,7 +38,7 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const levelOf = (p) => (p.when ? 2 : 1);
 export const sentence = (p) => cap(ORDER[levelOf(p)].map((s) => word(s, p[s])).join(' ')) + '.';
 const parts = (p) => ORDER[levelOf(p)].map((s) => (s === 'where' ? `${word(s, p[s])}.` : word(s, p[s])));
-const readOut = (p) => speak(parts(p), 'posypka');
+const readOut = (p) => tell(parts(p), 'posypka', undefined, 60);
 const choices = (slot, p) => ({
   who: Object.keys(WHO).filter((k) => k !== 'ja' || S().name), does: Object.keys(DOES), where: Object.keys(WHERE), when: Object.keys(WHEN),
   with: Object.keys(WHO).filter((k) => WHO[k].with && k !== p.who),
@@ -104,6 +105,10 @@ export function tale(node) {
       if (i < 4) return pageRound(stage, api, node.level, i, (p) => { pages()[i] = p; save(); });
       return new Promise((resolve) => {
         stage.append(book(pages(), async () => {
+          // Knížku si nejdřív prolistuje, potom ji celou přečte a nahraje.
+          const box = recordBox({ label: `Moje pohádka: ${sentence(pages()[0])}`, shortest: 4000, texts: TALE, say: (t, o) => api.say(t, o) });
+          stage.replaceChildren(h('div.storytext', ...pages().map((p) => h('span', `${sentence(p)} `))), box.el);
+          api.say('A teď mi ji přečti celou nahlas a nahraj ji. Ťukni na mikrofon.'); await box.done;
           (s.tales ||= []).push({ at: Date.now(), pages: pages() }); s.tales = s.tales.slice(-24); delete s.taleDraft[node.id]; save();
           await api.ok(null, 'Mňau, to byla krásná pohádka! Schovám ji do tvých knížek.', 'Moje pohádka'); resolve();
         }, 'Přečetla jsem ✔'));

@@ -10,6 +10,7 @@ const upTo = (g) => GROUPS.slice(0, g + 1).flat();
 
 // ---------- 1. kapitola: Podzimní les ----------
 const READING_RESCUES = { 0: 'r-rescue-0', 2: 'r-rescue-2', 5: 'r-rescue-5', 6: 'r-rescue-6' };
+const READING_ACTS = [3, 5, 7]; // za kterými skupinkami písmen je „přečti a udělej“
 function readingNodes() {
   const n = [];
   GROUPS.forEach((grp, g) => {
@@ -18,6 +19,7 @@ function readingNodes() {
     n.push({ id: `r-pairs-${g}`, type: 'pairs', icon: `${grp[0].toUpperCase()}${grp[0]}`, name: 'Velké a malé', letters: grp, known: upTo(g) });
     if (g >= 1) n.push({ id: `r-read-${g}`, type: 'read', icon: '👀', name: 'Přečti a ukaž', letters: grp, known: upTo(g) });
     if (g >= 1) n.push({ id: `r-build-${g}`, type: 'build', icon: '🧩', name: 'Pohyblivá abeceda', letters: grp, known: upTo(g) });
+    if (READING_ACTS.includes(g)) n.push({ id: `r-act-${g}`, type: 'act', icon: '👉', name: 'Přečti a udělej', letters: grp, known: upTo(g) });
     if (READING_RESCUES[g]) n.push({ ...rescue(READING_RESCUES[g]), letters: grp, known: upTo(g) });
     if (g === 3) n.push({ id: 'r-boss-1', type: 'boss', boss: 'skritek', icon: '🧝', name: 'Popletený skřítek', known: upTo(g) });
     if (g === 7) n.push({ id: 'r-boss-2', type: 'boss', boss: 'zmatlik', icon: '🧙', name: 'Kouzelník Zmatlík', known: upTo(g) });
@@ -98,41 +100,57 @@ function castleNodes() {
     { ...rescue('c-rescue-2'), kinds: ['sentence', 'order', 'storyq'] },
     { id: 'c-story-3', type: 'story', icon: '📖', name: 'Pohádka 3', story: 2 },
     { id: 'c-story-4', type: 'story', icon: '📖', name: 'Pohádka 4', story: 3 },
+    { id: 'c-story-5', type: 'story', icon: '📖', name: 'Pohádka 5', story: 4 },
+    { id: 'c-story-6', type: 'story', icon: '📖', name: 'Pohádka 6', story: 5 },
     { id: 'c-tale-2', type: 'tale', icon: '🪄', name: 'Vlastní pohádka 2', level: 2 },
+    { id: 'c-story-7', type: 'story', icon: '📖', name: 'Pohádka 7', story: 6 },
+    { id: 'c-story-8', type: 'story', icon: '📖', name: 'Pohádka 8', story: 7 },
     { id: 'c-boss', type: 'boss', boss: 'drak', icon: '🐲', name: 'Drak Zapomněnec', kinds: ['sentence', 'order', 'storyq', 'command'] },
   ];
 }
 
 // Poštovní věž: spojování písmen do slov, opis a diktát se sebekontrolou.
+// Velká psací písmena po skupinkách podle podobného tvaru.
+const caps = (k, ...letters) => ({ id: `t-cap-${k}`, type: 'write', icon: letters[0], name: `Velká psací ${letters.join(' ')}`, letters });
 function towerNodes() {
   return [
     { id: 't-word-1', type: 'word', icon: '✍️', name: 'Spoj písmenka', words: ['máma', 'lev', 'les', 'oko', 'pes'] },
     { id: 't-word-2', type: 'word', icon: '✍️', name: 'Krátká slova', words: ['sova', 'ryba', 'koza', 'voda', 'nos'] },
+    caps(1, 'O', 'C', 'E'),
     { id: 't-copy-1', type: 'copy', icon: '📝', name: 'Opiš slovo', words: ['dům', 'kolo', 'vlak', 'auto', 'med'] },
+    caps(2, 'A', 'N', 'M'),
     { ...rescue('t-rescue-1'), words: ['máma', 'les', 'ryba', 'koza', 'dům', 'kolo'] },
+    caps(3, 'U', 'V', 'Y'),
     { id: 't-word-3', type: 'word', icon: '✍️', name: 'Slova s háčkem', words: ['myš', 'žába', 'čepice', 'řeka', 'šnek'] },
+    caps(4, 'L', 'S', 'Z'),
+    { id: 't-names', type: 'copy', icon: '📝', name: 'Jména kamarádů', words: ['Leo', 'Líza', 'Sofie', 'Zuzka', 'Míša'] },
     { id: 't-dict-1', type: 'dictate', icon: '👂', name: 'Diktát', words: ['máma', 'táta', 'pes', 'les', 'oko'] },
+    caps(5, 'I', 'J', 'G'),
     { id: 't-copy-2', type: 'copy', icon: '📝', name: 'Opiš slovo 2', words: ['jahoda', 'kniha', 'strom', 'tygr', 'slon'] },
     { ...rescue('t-rescue-2'), words: ['myš', 'žába', 'kniha', 'strom', 'slon', 'táta'] },
+    caps(6, 'P', 'B', 'R'),
     { id: 't-dict-2', type: 'dictate', icon: '👂', name: 'Diktát 2', words: ['ryba', 'sova', 'vlak', 'dům', 'kůň'] },
+    caps(7, 'T', 'F', 'D'),
+    caps(8, 'H', 'K'),
     { id: 't-dict-3', type: 'dictate', icon: '💌', name: 'Dopis pro Posypku', words: ['ahoj', 'máma', 'kočka', 'pusinka', 'les'] },
-    { id: 't-boss', type: 'boss', boss: 'ficak', icon: '🌬️', name: 'Vítr Fičák', words: ['les', 'pes', 'oko', 'sova', 'ryba', 'dům', 'myš', 'kolo', 'vlak'] },
+    { id: 't-boss', type: 'boss', boss: 'ficak', icon: '🌬️', name: 'Vítr Fičák', words: ['les', 'pes', 'oko', 'sova', 'ryba', 'dům', 'myš', 'kolo', 'vlak'], letters: ['O', 'C', 'E', 'A', 'N', 'M', 'U', 'V', 'Y', 'L', 'S', 'Z', 'I', 'J', 'G', 'P', 'B', 'R', 'T', 'F', 'D', 'H', 'K'] },
   ];
 }
 
-// Tržiště: koruny a mince, nakupování, slovní úlohy, tvary.
+// Hodinářství: celé hodiny, slovní úlohy, tvary. Dřív tu bylo tržiště s mincemi, ty teď učí přístav.
+// Id části i úkolů zůstala (market, k-coins-1, k-pay-…), jsou v uloženém postupu.
 function marketNodes() {
   return [
-    { id: 'k-coins-1', type: 'coins', icon: '🪙', name: 'Poznej mince', level: 1 },
-    { id: 'k-pay-1', type: 'pay', icon: '🧺', name: 'Zaplať přesně', level: 1 },
+    { id: 'k-coins-1', type: 'clock', icon: '🕐', name: 'Kolik je hodin' },
+    { id: 'k-pay-1', type: 'setclock', icon: '🔄', name: 'Natoč hodiny' },
     { id: 'k-shapes', type: 'shapes', icon: '🔺', name: 'Tvary', level: 1 },
-    { ...rescue('k-rescue-1'), kinds: ['coins', 'pay', 'shapes'] },
-    { id: 'k-pay-2', type: 'pay', icon: '🛒', name: 'Nákup za víc korun', level: 2 },
+    { ...rescue('k-rescue-1'), kinds: ['clock', 'setclock', 'shapes'] },
+    { id: 'k-pay-2', type: 'later', icon: '⏩', name: 'Kolik bude za chvíli' },
     { id: 'k-word-1', type: 'wordprob', icon: '🧮', name: 'Slovní úlohy', level: 1 },
     { id: 'k-word-2', type: 'wordprob', icon: '🧮', name: 'Slovní úlohy 2', level: 2 },
-    { ...rescue('k-rescue-2'), kinds: ['pay', 'wordprob', 'shapes'] },
+    { ...rescue('k-rescue-2'), kinds: ['later', 'wordprob', 'shapes'] },
     { id: 'k-shapes-2', type: 'shapes', icon: '🟦', name: 'Tvary kolem nás', level: 2 },
-    { id: 'k-boss', type: 'boss', boss: 'straka', icon: '🐦‍⬛', name: 'Straka Blyštivka', kinds: ['coins', 'pay', 'wordprob', 'shapes'] },
+    { id: 'k-boss', type: 'boss', boss: 'straka', icon: '🐦‍⬛', name: 'Straka Blyštivka', kinds: ['clock', 'setclock', 'later', 'wordprob', 'shapes'] },
   ];
 }
 
@@ -145,10 +163,14 @@ export const AREAS = {
       { id: 'w-1', type: 'write', icon: 'i', name: 'Psací i u', letters: ['i', 'u'] },
       { id: 'w-2', type: 'write', icon: 'e', name: 'Psací e l', letters: ['e', 'l'] },
       { ...rescue('w-rescue-1'), letters: ['i', 'u', 'e', 'l'] },
+      { id: 'w-num-1', type: 'write', icon: '1', name: 'Číslice 1 2 3', letters: ['1', '2', '3'] },
       { id: 'w-3', type: 'write', icon: 't', name: 'Psací t o', letters: ['t', 'o'] },
+      { id: 'w-num-2', type: 'write', icon: '4', name: 'Číslice 4 5 6', letters: ['4', '5', '6'] },
       { id: 'w-4', type: 'write', icon: 'a', name: 'Psací a m n', letters: ['a', 'm', 'n'] },
       { ...rescue('w-rescue-2'), letters: ['t', 'o', 'a', 'm', 'n'] },
-      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🦦', name: 'Vydra Kaňka', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n'] },
+      { id: 'w-num-3', type: 'write', icon: '7', name: 'Číslice 7 8', letters: ['7', '8'] },
+      { id: 'w-num-4', type: 'write', icon: '9', name: 'Číslice 9 0', letters: ['9', '0'] },
+      { id: 'w-boss-1', type: 'boss', boss: 'chobotnicka', icon: '🦦', name: 'Vydra Kaňka', letters: ['i', 'u', 'e', 'l', 't', 'o', 'a', 'm', 'n', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] },
     ] },
   math: { id: 'math', chapter: 1, kind: 'math', name: 'Houbový kopec čísel', subject: 'Počítání', guide: 'kumula',
     nodes: [
@@ -158,7 +180,9 @@ export const AREAS = {
       { id: 'm-more-5', type: 'more', icon: '⚖️', name: 'Kde je víc?', max: 5 },
       { id: 'm-count-10', type: 'count', icon: '10', name: 'Korálky do 10', max: 10 },
       { id: 'm-split-5', type: 'split', icon: '✂️', name: 'Rozlož pětku', total: 5 },
+      { id: 'm-split-67', type: 'split', icon: '✂️', name: 'Rozlož 6 a 7', total: [6, 7] },
       { id: 'm-compare-10', type: 'compare', icon: '<>', name: 'Větší, menší, rovná se', max: 10 },
+      { id: 'm-split-89', type: 'split', icon: '✂️', name: 'Rozlož 8 a 9', total: [8, 9] },
       { id: 'm-add-10', type: 'add', icon: '+', name: 'Sčítání do 10', max: 10 },
       { id: 'm-sub-10', type: 'sub', icon: '−', name: 'Odčítání do 10', max: 10 },
       { ...rescue('m-rescue-3'), max: 10, kinds: ['compare', 'add', 'sub'] },
@@ -170,7 +194,7 @@ export const AREAS = {
   bridge: { id: 'bridge', chapter: 2, kind: 'math', needs: 'math', name: 'Most přes desítku', subject: 'Počítání', guide: 'kumula', nodes: bridgeNodes() },
   castle: { id: 'castle', chapter: 3, kind: 'reading', needs: 'library', name: 'Pohádkový hrad', subject: 'Čtení', guide: 'posypka', nodes: castleNodes() },
   tower: { id: 'tower', chapter: 3, kind: 'writing', needs: 'mill', name: 'Poštovní věž', subject: 'Psaní', guide: 'posypka', nodes: towerNodes() },
-  market: { id: 'market', chapter: 3, kind: 'math', needs: 'bridge', name: 'Tržiště', subject: 'Počítání', guide: 'kumula', nodes: marketNodes() },
+  market: { id: 'market', chapter: 3, kind: 'math', needs: 'bridge', name: 'Hodinářství', subject: 'Počítání', guide: 'kumula', nodes: marketNodes() },
 };
 for (const a of Object.values(AREAS)) for (const n of a.nodes) n.area = a.id;
 
@@ -185,7 +209,7 @@ export const lastBoss = (areaId) => [...AREAS[areaId].nodes].reverse().find((n) 
 
 export const BOSSES = {
   skritek: { name: 'Popletený skřítek', face: '🧝', hp: 6, intro: 'Hihi! Já jsem Popletený skřítek a zamíchal jsem všechna písmenka. Rozmotáš je?', friend: 'Popletený skřítek se směje a chce být tvůj kamarád!' },
-  zmatlik: { name: 'Kouzelník Zmatlík', face: '🧙', hp: 8, intro: 'Abraka dabra! Kouzelník Zmatlík začaroval slova. Odčaruješ je?', friend: 'Kouzelník Zmatlík ti děkuje a přidává se do lesa!' },
+  zmatlik: { name: 'Kouzelník Zmatlík', face: '🧙', hp: 8, intro: 'Abrakadabra! Kouzelník Zmatlík začaroval slova. Odčaruješ je?', friend: 'Kouzelník Zmatlík ti děkuje a přidává se do lesa!' },
   chobotnicka: { name: 'Vydra Kaňka', face: '🦦', hp: 5, intro: 'Šplouch! Já jsem vydra Kaňka a packou jsem rozmazala písmenka v potůčku. Napíšeš je znovu?', friend: 'Vydra Kaňka si od tebe nechala napsat dopis a je tvoje kamarádka!' },
   brucoun: { name: 'Medvěd Bručoun', face: '🐻', hp: 7, intro: 'Brum brum! Medvěd Bručoun snědl med a poplete se mu každé číslo. Pomůžeš mu?', friend: 'Medvěd Bručoun tě objímá a je tvůj kamarád!' },
   prehazal: { name: 'Trpaslík Přeházal', face: '🧙', hp: 8, intro: 'Brr, to je zima! Já jsem trpaslík Přeházal a přeházel jsem slabiky ve všech knížkách. Dáš je do pořádku?', friend: 'Trpaslík Přeházal slíbil, že už bude knížky jen číst. Je tvůj kamarád!' },
@@ -193,7 +217,7 @@ export const BOSSES = {
   mostnik: { name: 'Trol Mostník', face: '🧌', hp: 8, intro: 'Hrrr! Přes můj most pustím jen toho, kdo umí počítat přes desítku!', friend: 'Trol Mostník se usmál a pustí tě přes most kdykoliv. Je tvůj kamarád!' },
   drak: { name: 'Drak Zapomněnec', face: '🐲', hp: 8, intro: 'Uáá! Já jsem drak Zapomněnec a zapomněl jsem, jak končí všechny pohádky. Přečteš mi je?', friend: 'Drak Zapomněnec si teď pohádky pamatuje a je tvůj kamarád!' },
   ficak: { name: 'Vítr Fičák', face: '🌬️', hp: 6, intro: 'Fíí! Vítr Fičák rozfoukal dopisy na poště. Napíšeš je znovu?', friend: 'Vítr Fičák teď nosí tvoje dopisy do celého lesa. Je tvůj kamarád!' },
-  straka: { name: 'Straka Blyštivka', face: '🐦‍⬛', hp: 8, intro: 'Krá krá! Straka Blyštivka sbírá všechno, co se blyští, i korunky z tržiště!', friend: 'Straka Blyštivka vrátila všechny mince a je tvoje kamarádka!' },
+  straka: { name: 'Straka Blyštivka', face: '🐦‍⬛', hp: 8, intro: 'Krá krá! Straka Blyštivka sbírá všechno, co se blyští, i ručičky z hodin! Umíš je spravit?', friend: 'Straka Blyštivka vrátila všechny ručičky a je tvoje kamarádka!' },
 };
 
 export const BADGES = [
@@ -208,7 +232,7 @@ export const BADGES = [
   { id: 'boss-mostnik', e: '🧌', name: 'Přes desítku' },
   { id: 'boss-drak', e: '🐲', name: 'Čtenářka pohádek' },
   { id: 'boss-ficak', e: '🌬️', name: 'Poštovní písařka' },
-  { id: 'boss-straka', e: '🐦‍⬛', name: 'Šikovná nákupčí' },
+  { id: 'boss-straka', e: '🐦‍⬛', name: 'Šikovná hodinářka' },
   { id: 'days3', e: '📅', name: '3 dny v lese' },
   { id: 'days10', e: '🗓️', name: '10 dní v lese' },
   { id: 'letters', e: '🔤', name: 'Všechna písmenka' },
@@ -233,13 +257,13 @@ export const CABIN_ITEMS = [
   { id: 'palanda', e: '🛏️', name: 'Palanda', kind: 'floor', x: 846, y: 592, size: 312 },
   { id: 'kreslo', e: '🪑', name: 'Křeslo', kind: 'floor', x: 628, y: 590, size: 250 },
   { id: 'stromecek', e: '🎄', name: 'Stromeček', kind: 'floor', x: 628, y: 560, size: 262 },
-  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 92, y: 448, size: 62 },
+  { id: 'kakao', e: '☕', name: 'Kakao', kind: 'small', x: 92, y: 445, size: 62 },
   { id: 'kytara', e: '🎸', name: 'Kytara', kind: 'wall', x: 596, y: 214, size: 120 },
   { id: 'darek', e: '🎁', name: 'Dárek', kind: 'small', x: 700, y: 612, size: 66 },
-  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 860, y: 187, size: 64 },
-  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 182, y: 433, size: 54 },
-  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 268, y: 418, size: 66 },
-  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 746, y: 187, size: 80 },
+  { id: 'snezitko', e: '🔮', name: 'Sněžítko', kind: 'small', x: 850, y: 186, size: 64 },
+  { id: 'pernicek', e: '🍪', name: 'Perníček', kind: 'small', x: 186, y: 433, size: 54 },
+  { id: 'svicka', e: '🕯️', name: 'Svíčka', kind: 'small', x: 276, y: 414, size: 66 },
+  { id: 'sova', e: '🦉', name: 'Sova', kind: 'small', x: 742, y: 186, size: 80 },
 ];
 
 // Věci do karavanu v Jarním lese (scenes.js: vanSvg). Schválně jich je málo, ať je na podlaze místo.
@@ -251,8 +275,8 @@ export const VAN_ITEMS = [
   { id: 'tulipany', e: '🌷', name: 'Tulipány', kind: 'small', x: 566, y: 366, size: 78 },
   { id: 'harmonika', e: '🪗', name: 'Harmonika', kind: 'small', x: 104, y: 632, size: 84 },
   { id: 'lampion', e: '🏮', name: 'Lampion', kind: 'wall', x: 226, y: 118, size: 92 },
-  { id: 'dalekohled', e: '🔭', name: 'Dalekohled', kind: 'small', x: 756, y: 166, size: 78 },
-  { id: 'zabka', e: '🐸', name: 'Žabka', kind: 'small', x: 822, y: 166, size: 60 },
+  { id: 'dalekohled', e: '🔭', name: 'Dalekohled', kind: 'small', x: 756, y: 164, size: 78 },
+  { id: 'zabka', e: '🐸', name: 'Žabka', kind: 'small', x: 822, y: 164, size: 60 },
   { id: 'drak', e: '🪁', name: 'Drak', kind: 'wall', x: 934, y: 170, size: 116 },
 ];
 
@@ -272,33 +296,33 @@ export const CAMP_ITEMS = [
 // kind: wall = na zeď, floor = velký kus na podlahu, small = na nábytek nebo na zem.
 // x, y = výchozí místo v pokoji 1000 × 640 (y = spodek věci, u věcí na zeď střed), size = výška.
 export const ITEMS = [
-  { id: 'medvidek', e: '🧸', name: 'Medvídek', kind: 'small', x: 152, y: 382, size: 66 },
-  { id: 'susenky', e: '🍪', name: 'Sušenky', kind: 'small', x: 178, y: 382, size: 56 },
+  { id: 'medvidek', e: '🧸', name: 'Medvídek', kind: 'small', x: 172, y: 376, size: 66 },
+  { id: 'susenky', e: '🍪', name: 'Sušenky', kind: 'small', x: 153, y: 450, size: 56 },
   { id: 'lucerna', e: '🏮', name: 'Lucernička', kind: 'wall', x: 760, y: 170, size: 60 },
   { id: 'zidlicka', e: '🪑', name: 'Židlička', kind: 'floor', x: 312, y: 552, size: 146 },
   { id: 'gauc', e: '🛋️', name: 'Gauč', kind: 'floor', x: 168, y: 632, size: 250 },
-  { id: 'dort', e: '🎂', name: 'Dort', kind: 'small', x: 930, y: 200, size: 64 },
-  { id: 'muffin', e: '🧁', name: 'Muffin pro Posypku', kind: 'small', x: 126, y: 382, size: 46 },
-  { id: 'akvarium', e: '🐠', name: 'Akvárium', kind: 'small', x: 560, y: 402, size: 78 },
+  { id: 'dort', e: '🎂', name: 'Dort', kind: 'small', x: 968, y: 186, size: 64 },
+  { id: 'muffin', e: '🧁', name: 'Muffin pro Posypku', kind: 'small', x: 126, y: 378, size: 46 },
+  { id: 'akvarium', e: '🐠', name: 'Akvárium', kind: 'small', x: 560, y: 401, size: 78 },
   { id: 'stojan', e: '🎨', name: 'Malířský stojan', kind: 'floor', x: 300, y: 548, size: 196 },
   { id: 'klavir', e: '🎹', name: 'Klavír', kind: 'floor', x: 300, y: 536, size: 188 },
   { id: 'postel', e: '🛏️', name: 'Postel s nebesy', kind: 'floor', x: 850, y: 634, size: 300 },
-  { id: 'radio', e: '📻', name: 'Rádio', kind: 'small', x: 126, y: 212, size: 80 },
-  { id: 'bublifuk', e: '🫧', name: 'Bublifuk', kind: 'small', x: 794, y: 292, size: 60 },
-  { id: 'lampicka', e: '🔮', name: 'Lampička', kind: 'small', x: 756, y: 292, size: 64 },
-  { id: 'divadlo', e: '🎭', name: 'Divadlo', kind: 'small', x: 458, y: 402, size: 118 },
-  { id: 'kostky', e: '🧱', name: 'Kostky', kind: 'small', x: 150, y: 307, size: 66 },
+  { id: 'radio', e: '📻', name: 'Rádio', kind: 'small', x: 78, y: 204, size: 80 },
+  { id: 'bublifuk', e: '🫧', name: 'Bublifuk', kind: 'small', x: 796, y: 286, size: 60 },
+  { id: 'lampicka', e: '🔮', name: 'Lampička', kind: 'small', x: 738, y: 286, size: 64 },
+  { id: 'divadlo', e: '🎭', name: 'Divadlo', kind: 'small', x: 458, y: 401, size: 118 },
+  { id: 'kostky', e: '🧱', name: 'Kostky', kind: 'small', x: 150, y: 298, size: 66 },
   { id: 'vlacek', e: '🚂', name: 'Vláček', kind: 'small', x: 548, y: 633, size: 76 },
   { id: 'kocicka', e: '🐱', name: 'Kočička', kind: 'small', x: 548, y: 633, size: 64 },
   // Starší věci jen na ozdobu. Nově se nevyrábějí; kdo je má, najde je v krabici a může si je vyndat.
-  { id: 'kyticka', e: '🌸', name: 'Kytička', kind: 'small', x: 502, y: 402, size: 60, old: true },
-  { id: 'kvetinac', e: '🪴', name: 'Květináč', kind: 'small', x: 84, y: 212, size: 64, old: true },
+  { id: 'kyticka', e: '🌸', name: 'Kytička', kind: 'small', x: 502, y: 401, size: 60, old: true },
+  { id: 'kvetinac', e: '🪴', name: 'Květináč', kind: 'small', x: 78, y: 204, size: 64, old: true },
   { id: 'obrazek', e: '🖼️', name: 'Obrázek', kind: 'wall', x: 270, y: 300, size: 90, old: true },
   { id: 'balonky', e: '🎈', name: 'Balónky', kind: 'wall', x: 700, y: 190, size: 90, old: true },
-  { id: 'kniha', e: '📚', name: 'Knížky', kind: 'small', x: 150, y: 307, size: 58, old: true },
+  { id: 'kniha', e: '📚', name: 'Knížky', kind: 'small', x: 150, y: 298, size: 58, old: true },
   { id: 'masle', e: '🎀', name: 'Mašle', kind: 'wall', x: 300, y: 170, size: 56, old: true },
-  { id: 'drahokam', e: '💎', name: 'Drahokam pro Kumulu', kind: 'small', x: 757, y: 292, size: 50, old: true },
-  { id: 'jednorozec', e: '🦄', name: 'Plyšový jednorožec', kind: 'small', x: 930, y: 200, size: 72, old: true },
+  { id: 'drahokam', e: '💎', name: 'Drahokam pro Kumulu', kind: 'small', x: 757, y: 286, size: 50, old: true },
+  { id: 'jednorozec', e: '🦄', name: 'Plyšový jednorožec', kind: 'small', x: 968, y: 186, size: 72, old: true },
   { id: 'duha', e: '🌈', name: 'Duha na zeď', kind: 'wall', x: 240, y: 170, size: 90, old: true },
 ];
 

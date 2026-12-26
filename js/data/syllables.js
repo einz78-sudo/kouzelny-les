@@ -37,15 +37,17 @@ export const LONG_WORDS = {
   1: [
     [['ja', 'ho', 'da'], '🍓'], [['ko', 'ru', 'na'], '👑'], [['ra', 'ke', 'ta'], '🚀'], [['ba', 'ná', 'ny'], '🍌'],
     [['te', 'le', 'fon'], '☎️'], [['me', 'lo', 'un'], '🍉'], [['po', 'me', 'ranč'], '🍊'], [['ve', 'ver', 'ka'], '🐿️'],
-    [['ko', 'lo', 'běž', 'ka'], '🛴'], [['be', 'ruš', 'ka'], '🐞'], [['ži', 'ra', 'fa'], '🦒'], [['ra', 'jče'], '🍅'],
+    [['ko', 'lo', 'běž', 'ka'], '🛴'], [['be', 'ruš', 'ka'], '🐞'], [['ži', 'ra', 'fa'], '🦒'], [['raj', 'če'], '🍅'],
   ],
   2: [
-    [['kra', 'va'], '🐄'], [['stro', 'my'], '🌳'], [['kro', 'ko', 'dýl'], '🐊'], [['kvě', 'ti', 'na'], '🌷'], [['pla', 'ně', 'ta'], '🪐'],
+    [['kra', 'va'], '🐄'], [['stro', 'my'], '🌳'], [['kro', 'ko', 'dýl'], '🐊'], [['kvě', 'ti', 'na'], '🌷'], [['pla', 'ne', 'ta'], '🪐'],
     [['čo', 'ko', 'lá', 'da'], '🍫'], [['mo', 'tor', 'ka'], '🏍️'], [['le', 'tad', 'lo'], '✈️'], [['au', 'to', 'bus'], '🚌'],
     [['zmrz', 'li', 'na'], '🍦'], [['cho', 'bot', 'ni', 'ce'], '🐙'], [['slu', 'níč', 'ko'], '☀️'], [['prs', 'tý', 'nek'], '💍'],
   ],
 };
 
+// Další možnosti do nabídky, aby se nedalo hádat ze dvou.
+export const PHONO_MORE = { 1: ['dě', 'tě', 'ně', 'de', 'te', 'ne'], 2: ['bě', 'pě', 'vě', 'mě'], 3: ['ni', 'di', 'ti', 'ny', 'dy', 'ty'] };
 // Těžší slabiky: [slovo, obrázek, správně, špatně]. Ve slově se správná slabika nahradí okénkem.
 export const PHONO = {
   1: [['děti', '🧒', 'dě', 'de'], ['dědeček', '👴', 'dě', 'de'], ['kotě', '🐱', 'tě', 'te'], ['štěně', '🐶', 'tě', 'te'], ['dýně', '🎃', 'ně', 'ne'], ['koně', '🐴', 'ně', 'ne']],

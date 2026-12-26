@@ -22,7 +22,7 @@ export const waterLesson = () => partsLesson({
   learned: 'Lekce je hotová. V editoru teď najdeš vodovky, kelímek a sluníčko.', again: 'Víc vody, světlejší barva. A další vrstva až na suché.',
   exits: [['voda', 'water', 'Malovat vodovkami']],
 }, (L) => {
-  const { st, doll, room, say, hint, keep, present, offer, passed } = L; let pad = null;
+  const { st, doll, room, say, hint, keep, present, offer, passed, tips } = L; let pad = null;
   // Barvy, kelímek a tlačítka vedle papíru
   function table(colors, use = ['cup', 'drop', 'light']) {
     const set = waterSet({ color: C[colors[0]], sun: () => pad.shine(), onChange: () => face() }); const inks = colors.map((k) => h('button.pt-ink', { 'aria-label': NAME[C[k]], title: NAME[C[k]], style: `--c:${C[k]}`, onclick: () => { sfx.tap(); set.pick(C[k]); face(); } }));
@@ -39,7 +39,7 @@ export const waterLesson = () => partsLesson({
     };
     function free() { // nejdřív volné zkoušení
       const T = table(['modra', 'zelena', 'fialova'], ['cup']); const used = new Set(); pad = washPad(640, 240, svg(640, 240, lines([box(4, 4, 632, 232, 14)])), { set: T.set, size: 22, locked: () => L.locked, onStroke: () => { used.add(T.set.S.dip); if (used.size > 2) offer('Malovat kapky ➜', () => { L.run++; L.hideNext(); five(); }); else if (used.size === 1 && !L.told) { L.told = 1; say('A teď štětec namoč v kelímku a zkus to vedle.', 'postoj'); } } }); T.again.act = () => { pad.wash.clear(); pad.wash.render(); };
-      room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); L.told = 0; say('Teď ty. Vyber barvu a maluj. Co udělá voda z kelímku?', 'postoj');
+      room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); L.told = 0; say('Teď ty. Vyber barvu a maluj. Co udělá voda z kelímku?', 'postoj'); tips(['Co se stane s barvou, když přidáš vodu?', () => ['Namaluj čáru, ťukni na kelímek a namaluj další vedle.', T.set.cup], () => ['Zkus tři různé čáry. Před každou další ťukni na kelímek.', T.set.cup]]);
     }
     function five() {
       const T = table(['modra', 'zelena', 'fialova'], ['cup']); const how = DROPS.map(() => null); let now = -1; let masks = null; let ok = false; let tries = 0;
@@ -54,6 +54,7 @@ export const waterLesson = () => partsLesson({
         if (how.every((q, i) => !i || q.dip > how[i - 1].dip)) { if (ok) return; ok = true; doll.react(); passed(1); offer('Další část ➜'); say('Z jedné barvy je pět odstínů, a stačila na to voda.', 'napad'); } else { ok = false; L.hideNext(); if (tries++ % 2 === 0) hint('Porovnej kapky vedle sebe. Je každá o kousek světlejší než ta před ní? Kterou chceš, můžeš přemalovat.', 'premysli'); }
       }
       room.replaceChildren(h('div.wt-sheet', pad.el), T.el, L.foot); say('Namaluj pět kapek. První nejsytější a každou další o kousek světlejší.', 'postoj');
+      tips(['Ve které kapce bude vody nejvíc?', () => ['Před každou další kapkou ťukni na kelímek.', T.set.cup], () => { const i = how.findIndex((q, n) => !q || pad.wash.painted(masks[n]) <= 0.55 || (n && q.dip <= (how[n - 1]?.dip ?? -1))); return i < 1 ? 'První kapku vybarvi celou, bez vody.' : [`${['Druhá', 'Třetí', 'Čtvrtá', 'Pátá'][i - 1]} kapka potřebuje víc vody než ta před ní. Namoč štětec a vybarvi ji celou.`, T.set.cup]; }]);
     }
     if (st.water && !again) free(); else demo();
   }
@@ -86,7 +87,7 @@ export const waterLesson = () => partsLesson({
         },
       });
       masks = { left: pad.wash.cells(WINGS.left), right: pad.wash.cells(WINGS.right) }; masks.all = masks.left.map((v, i) => v | masks.right[i]); T.again.act = () => { pad.wash.clear(); pad.wash.render(); if (!ok) { dry = new Set(); wet = new Set(); fill(count, dry, wet); } };
-      room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď ty. Levá křídla vážky vymaluj na suchém papíře dvěma barvami vedle sebe.', 'postoj');
+      room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď ty. Levá křídla vážky vymaluj na suchém papíře dvěma barvami vedle sebe.', 'postoj'); tips(['Která křídla mají být suchá a která mokrá?', () => ['Levá nech suchá. Pravá nejdřív natři čistou vodou.', T.set.drop], () => (dry.size < 2 ? 'Vyber dvě barvy a namaluj je vedle sebe na levá křídla.' : ['Ťukni na kapku vody, natři pravá křídla a hned přidej dvě barvy.', T.set.drop])]);
     }
     function pond() {
       const T = table(['svetlemodra', 'modra', 'zelena', 'fialova'], ['drop', 'light']); const count = tally(1); let mask = null; let wet = new Set(); let ok = false; let dryTries = 0;
@@ -96,7 +97,7 @@ export const waterLesson = () => partsLesson({
         else return void hint(dryTries++ ? 'Vezmi kapku čisté vody, natři rybník a hned přidej barvu.' : 'Tady se barva nerozpila. Co papíru chybí?', 'premysli');
         ok = true; doll.react(); passed(2); offer('Další část ➜'); say('Voda v rybníku se maluje sama. Můžeš přidat další barvy, nebo jít dál.', 'napad');
       } });
-      mask = pad.wash.cells(POND); T.again.act = () => { pad.wash.clear(); pad.wash.render(); if (!ok) { wet = new Set(); fill(count, wet); } }; room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď rybník. Jak to uděláš, aby se v něm barvy samy rozpily?', 'postoj');
+      mask = pad.wash.cells(POND); T.again.act = () => { pad.wash.clear(); pad.wash.render(); if (!ok) { wet = new Set(); fill(count, wet); } }; room.replaceChildren(h('div.wt-sheet', pad.el), count, T.el, L.foot); say('Teď rybník. Jak to uděláš, aby se v něm barvy samy rozpily?', 'postoj'); tips(['Kdy se barvy na křídlech rozpily?', 'Rybník musí být mokrý.', () => ['Ťukni na kapku vody, natři rybník a hned přidej dvě barvy.', T.set.drop]]);
     }
     if (st.wet && !again) fly(); else demo();
   }
@@ -113,7 +114,7 @@ export const waterLesson = () => partsLesson({
         ['Nebe je suché. Teď vzdálené kopce, o kousek tmavší.', FAR, lines([FAR])], ['A nakonec blízké kopce. Ty jsou nejtmavší.', NEAR, lines([FAR, NEAR])],
       ]; let k = 0; let mask = null; let full = false; let strokes = 0; const count = h('div.wc-count', ...plan.map(() => h('i')));
       pad = washPad(640, 400, '', { set: T.set, size: 32, locked: () => L.locked, begin: () => mask, onStroke: () => check(), onDry: () => dried() }); const over = pad.el.querySelector('.hl-over');
-      function begin() { mask = pad.wash.cells(plan[k][1]); full = false; strokes = 0; over.innerHTML = svg(640, 400, plan[k][2]); if (!k) over.innerHTML = svg(640, 400, `<g opacity=".25">${lines([FAR, NEAR])}</g>`); say(plan[k][0], 'postoj'); }
+      function begin() { mask = pad.wash.cells(plan[k][1]); full = false; strokes = 0; over.innerHTML = svg(640, 400, plan[k][2]); if (!k) over.innerHTML = svg(640, 400, `<g opacity=".25">${lines([FAR, NEAR])}</g>`); say(plan[k][0], 'postoj'); tips([() => (full ? 'Je papír už suchý?' : 'Co je v krajině nejdál a co nejblíž?'), () => (full ? ['Počkej chvilku, nebo přisviť sluníčkem.', T.set.light] : ['Barvu zesvětlíš vodou z kelímku.', T.set.cup]), () => (full ? ['Ťukni na sluníčko.', T.set.light] : k ? 'Vymaluj celé kopce, až k dolnímu okraji.' : 'Vymaluj celé nebe, od kraje ke kraji.')]); }
       const cover = () => { let n = 0; for (let i = 0; i < mask.length; i++) if (mask[i] && done[i] === k + 1) n++; return n / mask.count; }; const done = new Uint8Array(pad.wash.n);
       function check() {
         for (let i = 0; i < done.length; i++) if (pad.wash.s[i] > 0.3) done[i] = k + 1; if (full) return; if (cover() < 0.6) { if (++strokes % 3 === 0) hint(k ? 'Vymaluj ještě zbytek kopců.' : 'Vymaluj ještě bílá místa na nebi.', 'premysli'); return; } full = true; count.children[k].classList.add('on'); if (st.part < 3) keep((k + 1) / 3.2);

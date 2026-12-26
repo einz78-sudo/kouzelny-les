@@ -9,7 +9,7 @@ import { confetti } from './ui.js';
 
 const TASKS = 4; const ROUNDS = 2; // úkolů celkem, kol v jednom
 // Jen úkoly, které se dají zkrátit na dvě kola. Příběhy, lektvary a mosty jsou celky, ty se nekrájejí.
-const SHORT = ['pairs', 'read', 'build', 'write', 'syl', 'sylpic', 'sylbuild', 'long', 'phono', 'count', 'collect', 'more', 'compare', 'split', 'add', 'sub', 'teen', 'teenbuild', 'line', 'compare20', 'add20', 'sub20', 'make10', 'cross', 'crosssub', 'sentence', 'command', 'order', 'word', 'copy', 'dictate', 'coins', 'pay', 'wordprob', 'shapes'];
+const SHORT = ['pairs', 'read', 'build', 'act', 'write', 'syl', 'sylpic', 'sylbuild', 'long', 'phono', 'count', 'collect', 'more', 'compare', 'split', 'add', 'sub', 'teen', 'teenbuild', 'line', 'compare20', 'add20', 'sub20', 'make10', 'cross', 'crosssub', 'sentence', 'command', 'order', 'word', 'copy', 'dictate', 'clock', 'setclock', 'later', 'wordprob', 'shapes'];
 const DAY = 86400000;
 
 let task = null; // rozehrané procvičování: { list, at, from }, from = id domečku, nebo číslo části lesa na mapě
@@ -51,5 +51,5 @@ function done() {
 // Rámec cvičení (js/engine.js) se sem zeptá, jestli je tohle cvičení součást procvičování, a podle toho ho zkrátí.
 export function shorten(spec) {
   if (!task?.armed) return spec; task.armed = false; const { at, list, from } = task;
-  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ze ${list.length}`, exit: () => { task = null; back(from); } };
+  return { ...spec, rounds: Math.min(ROUNDS, spec.rounds), intro: null, tapes: null, onDone: step, label: `${at + 1}. úkol ${[2, 3, 4].includes(list.length) ? 'ze' : 'z'} ${list.length}`, exit: () => { task = null; back(from); } };
 }

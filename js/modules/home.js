@@ -2,7 +2,7 @@
 // Rádio je roztancuje, dort sní společně a na klavír se dá opravdu hrát.
 import { h, cheer, confetti, wait, setRich } from '../ui.js';
 import { S, save } from '../state.js';
-import { speak, sfx, note, stop } from '../speech.js';
+import { speak, tell, sfx, note, playSound, stop } from '../speech.js';
 import { pic } from '../pics.js';
 import { sound, key, drums } from '../instruments.js';
 
@@ -32,15 +32,16 @@ Object.assign(SPOT, {
   klada: { grow: 1.1, anchor: SEAT, slots: { posypka: [54, 116, 0.28], holka: [104, 109, 0.5], kumula: [164, 98, 0.28] }, mood: 'sitting' },
   lodka: { parts: true, grow: 1.35, water: 446, anchor: SEAT, slots: { posypka: [154, 112, 0.19], holka: [101, 124, 0.3], kumula: [48, 128, 0.2] }, mood: 'sitting', move: 'camp-sail' },
 });
+const EAT = { posypka: 1.12, kumula: 0.86, holka: 1 }; // každý jí a pije trochu jinak
 const FOOD = ['dort', 'susenky', 'muffin', 'pernicek', 'palacinky'];
 const STORIES = [
-  'Byl jednou jeden ježek a ten hledal čepici. Měl ji celou dobu na bodlinách!',
-  'Liška a zajíc stavěli sněhuláka. V noci ožil a uvařil jim kakao.',
-  'Malá hvězdička spadla do lesa. Kamarádi ji vysadili na nejvyšší strom, a zase svítila.',
+  ['Byl jednou jeden ježek a ten hledal čepici.', 'Měl ji celou dobu na bodlinách!'],
+  ['Liška a zajíc stavěli sněhuláka.', 'V noci ožil a uvařil jim kakao.'],
+  ['Malá hvězdička spadla do lesa.', 'Kamarádi ji vysadili na nejvyšší strom, a zase svítila.'],
 ];
 const CAMPFIRE = [
-  'Jednou v noci v lese něco zahoukalo. Hú! Byl to jen sýček, který si zpíval do spánku.',
-  'Žabka chtěla doskočit na měsíc. Skákala, skákala, až skočila do jezera, kde měsíc plaval.',
+  ['Jednou v noci v lese něco zahoukalo.', 'Hú!', 'Byl to jen sýček, který si zpíval do spánku.'],
+  ['Žabka chtěla doskočit na měsíc.', 'Skákala, skákala, až skočila do jezera, kde měsíc plaval.'],
 ];
 // Loutkové hry: kdo mluví a co říká.
 const PLAYS = [
@@ -212,12 +213,12 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     } else if (id === 'klada') {
       if (n < 3) return;
       if (things.ohnik) campfire(true);
-      const done = await speak(CAMPFIRE[story++ % CAMPFIRE.length], 'posypka');
+      const done = await tell(CAMPFIRE[story++ % CAMPFIRE.length], 'posypka');
       if (done && my === visit && stage.isConnected) puffs(['💗', '⭐', '💗'], spots.klada.el);
     } else if (id === 'gauc') {
       if (n < 3) return;
       const book = h('div.storybook', pic('item', 'kniha')); spots.gauc.el.append(book);
-      const done = await speak(STORIES[story++ % STORIES.length], 'posypka');
+      const done = await tell(STORIES[story++ % STORIES.length], 'posypka');
       book.remove(); if (done && my === visit && stage.isConnected) puffs(['💗', '⭐', '💗'], spots.gauc.el);
     } else if (id === 'divadlo') {
       if (n < 3) return;
@@ -225,7 +226,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
       for (const [who, line] of PLAYS[act++ % PLAYS.length]) {
         if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
         el.querySelectorAll('.slot3').forEach((x) => x.classList.toggle('talks', x.dataset.who === who));
-        if (!(await speak(line, who))) return;
+        if (!(await tell([line], who))) return;
       }
       if (my !== visit || inside(id).length < 3 || !stage.isConnected) return;
       confetti(['🌸', '⭐', '💗']); sfx.win(); el.querySelectorAll('.slot3').forEach((x) => x.classList.remove('talks')); await wait(1800);
@@ -281,9 +282,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     await wait(650);
     for (const [k, w] of ['posypka', 'kumula', 'holka'].entries()) {
       if (!stage.isConnected) return;
-      cheer(people[w]); await wait(180); food.classList.add(`bite${k + 1}`); note(180 + k * 30, 0, 0.07, 'square', 0.05); note(140, 0.09, 0.07, 'square', 0.05);
+      cheer(people[w]); await wait(180); food.classList.add(`bite${k + 1}`); playSound('jidlo', EAT[w]);
       for (let c = 0; c < 4; c++) puff('•', 460 + shift + Math.random() * 80, 540, '.crumb');
-      await wait(560);
+      await wait(860);
     }
     if (!stage.isConnected) return;
     food.remove(); ALL.forEach((w) => puffs(['💗'], people[w])); sfx.win();
@@ -416,9 +417,9 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     await wait(700);
     for (let r = 0; r < 3; r++) for (const [k, w] of ALL.entries()) {
       if (!stage.isConnected) return;
-      cups[k].classList.remove('sip'); void cups[k].offsetWidth; cups[k].classList.add('sip'); note(320 + k * 60, 0, 0.12, 'sawtooth', 0.03); note(420 + k * 60, 0.1, 0.1, 'sawtooth', 0.03);
+      cups[k].classList.remove('sip'); void cups[k].offsetWidth; cups[k].classList.add('sip'); if (r < 2) playSound(id === 'limonada' ? 'brcko' : 'piti', EAT[w], 0.8);
       if (r === 2) puffs(['💗'], people[w]);
-      await wait(330);
+      await wait(r < 2 ? 560 : 330);
     }
     await speak(yum, 'posypka');
     if (!stage.isConnected) return;
@@ -551,7 +552,7 @@ export function enliven({ home: homeId, screen, stage, people, things }) {
     });
     speak('Opékáme buřty! Pomalu otáčet.', 'posypka');
     for (let k = 0; k < 9; k++) { await wait(480); if (!stage.isConnected) return; note(2200 + Math.random() * 900, 0, 0.12, 'sawtooth', 0.012); if (k % 3 === 1) puff('💨', fx + (k - 4) * 8, 470); sticks.forEach((s) => s.style.setProperty('--done', (k + 1) / 9)); }
-    for (const [k, w] of ALL.entries()) { if (!stage.isConnected) return; sticks[k].remove(); cheer(people[w]); note(180 + k * 30, 0, 0.07, 'square', 0.05); note(140, 0.09, 0.07, 'square', 0.05); puffs(['💗'], people[w]); await wait(420); }
+    for (const [k, w] of ALL.entries()) { if (!stage.isConnected) return; sticks[k].remove(); cheer(people[w]); playSound('jidlo', EAT[w]); puffs(['💗'], people[w]); await wait(760); }
     sfx.win(); await speak('Mňam mňam, to je dobrota!', 'posypka');
     if (!stage.isConnected) return;
     things.burty.classList.remove('eaten'); busy = false; home();

@@ -110,6 +110,9 @@ const CESTA = [
   ['opis', 'Opiš slovo', () => V(box(10, 10, 62, 80, 7), '#fffaf0') + line('M22 28H58M22 44H58M22 60H42', '#8fb2e6', 5) + rot(40, V('M62 26H78V76L70 90L62 76Z', '#ffcf3a', { w: 3 }) + `<path d="M66 82h8l-4 8Z" fill="${INK}"/>`, 70, 60)],
   ['ucho', 'Diktát', () => V('M30 46Q24 10 54 8Q84 10 80 42Q78 56 66 64Q60 70 58 80Q54 94 40 90Q30 86 34 74Z', '#fbd0ae') + line('M42 42Q40 22 54 22Q68 24 66 40Q64 50 54 54Q46 58 52 66', INK, 5)],
   ['mince', 'Mince', () => V(el(38, 60, 28), '#c3cbe0') + V(el(62, 42, 30), '#ffcf3a') + `<circle cx="62" cy="42" r="20" fill="none" stroke="#c98a1e" stroke-width="3.5"/>` + `<path d="${star(62, 43, 13)}" fill="#c98a1e"/>`],
+  ['hodiny', 'Kolik je hodin', () => V(el(50, 50, 43), '#c98f62') + V(el(50, 50, 33), '#fffaf0', { w: 3, sw: 4 }) + line('M50 50V26', INK, 6) + line('M50 50L67 58', '#f0504a', 8)],
+  ['natocit', 'Natoč hodiny', () => V(el(50, 54, 36), '#fffaf0') + line('M50 54V32', INK, 6) + line('M50 54L34 62', '#f0504a', 8) + P('M14 36Q26 6 58 10', '#5aa2f5', 6) + V('M54 0L76 14L52 26Z', '#5aa2f5', { w: 3 })],
+  ['zachvili', 'Kolik bude za chvíli', () => V(el(34, 50, 28), '#fffaf0') + line('M34 50V32M34 50L46 56', INK, 5) + V('M64 26L94 50L64 74Z', '#6bb56e')],
   ['tvary', 'Tvary', () => V('M34 8L62 52H6Z', '#f0604d') + V(box(46, 46, 46, 46, 5), '#5aa2f5') + V(el(28, 74, 18), '#ffcf3a')],
   ['pocitadlo', 'Slovní úlohy', () => P('M12 10V90M88 10V90M12 14H88M12 86H88', '#c98f62', 5) + [[32, '#f0604d', [28, 44, 72]], [51, '#ffcf3a', [28, 56, 72]], [70, '#5aa2f5', [28, 44, 60]]].map(([y, c, xs]) => line(`M14 ${y}H86`, INK, 3.5) + xs.map((x) => V(el(x, y, 8, 8.5), c, { w: 3, sw: 4 })).join('')).join('')],
   ['houba', 'Houby', () => V('M38 50H62Q62 74 70 88Q50 96 30 88Q38 74 38 50Z', '#fff0d6') + V('M6 54Q8 12 50 10Q92 12 94 54Q50 66 6 54Z', '#f0604d', { w: 8, tex: [[30, 34, 8], [56, 24, 7], [74, 42, 8], [48, 48, 5]].map(([x, y, r]) => dot(x, y, r, '#fffaf0')).join('') })],
@@ -128,6 +131,7 @@ export function icon(id) { const i = new Image(); i.src = iconUrl(id); i.classNa
 export const iconName = (id) => VSE[id].name;
 
 const ZNAK = {
+  '🕐': 'hodiny', '🔄': 'natocit', '⏩': 'zachvili',
   '⬅': 'zpet', '➜': 'dal', '🔊': 'poslech', '🎤': 'mikrofon', '⏹': 'stop', '🚫': 'bezmikrofonu', '🗺': 'mapa', '🏝': 'ostrov', '🗓': 'plan', '⚙': 'nastaveni', '🔒': 'zamek', '✔': 'hotovo', '✕': 'krizek', '🔁': 'znovu',
   '↩': 'vratit', '📷': 'fotak', '👃': 'cumak', '✏': 'upravit', '✍': 'upravit', '➕': 'pridat', '🗑': 'kos', '🧽': 'smazat', '🧹': 'smazat', '💾': 'ulozit', '👍': 'ano', '📖': 'kniha', '📚': 'knizky', '🔨': 'dilna', '🎨': 'malovani', '🧺': 'obchod', '🛒': 'obchod', '🏅': 'odznak', '🎁': 'darek', '📦': 'krabice', '✉': 'dopis', '💌': 'dopis',
   '🍂': 'podzim', '❄': 'zima', '🌸': 'jaro', '☀': 'leto', '🌙': 'noc', '💤': 'spi', '💗': 'srdicko', '💛': 'srdicko', '❤': 'srdicko', '🤍': 'srdickoprazdne', '⭐': 'hvezda', '✨': 'jiskry', '🌱': 'sazenice', '🌷': 'pupen', '🌼': 'kvitek', '🐾': 'tlapka', '💧': 'kapka', '🌲': 'stromek', '🍃': 'zvadlylist',

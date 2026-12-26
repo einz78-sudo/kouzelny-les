@@ -39,7 +39,7 @@ const WINTER = {
   house: { x: 780, y: 905, lx: 800, ly: 944, w: 390, h: 330, me: [560, 930], smoke: [844, 590] },
   meadow: { x: 1270, y: 925, lx: 1270, ly: 952, w: 440, h: 280, me: [1040, 962], py: -122 },
 };
-// Jarní mapa (img/les/mapa-jaro.webp)
+// Jarní mapa (img/les/mapa-jaro-hodiny.webp)
 const SPRING = {
   castle: { x: 305, y: 640, lx: 300, ly: 702, w: 440, h: 440, me: [590, 700], who: ['posypka', 520, 726, 114] },
   tower: { x: 775, y: 410, lx: 775, ly: 462, w: 280, h: 370, me: [640, 524] },
@@ -47,7 +47,7 @@ const SPRING = {
   house: { x: 780, y: 905, lx: 780, ly: 948, w: 350, h: 250, me: [520, 905] },
   meadow: { x: 1270, y: 930, lx: 1270, ly: 956, w: 440, h: 250, me: [1010, 965], py: -132 },
 };
-const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro' };
+const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro-hodiny' };
 export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER, spring: SPRING }[season] || AUTUMN);
 
 // Co v kterém ročním období padá a poletuje.
@@ -95,7 +95,7 @@ export function forestFolk(season, places, lastArea) {
 // ---------------- Pozadí cvičení: každé místo na mapě má vlastní krajinu ----------------
 // Místa s vlastním malovaným pozadím img/les/<místo>.webp, na výšku <místo>-vyska.webp.
 export const VIEW = { reading: 1, writing: 1, math: 1, library: 1, mill: 1, bridge: 1, castle: 1, tower: 1, market: 1 };
-export const backdrop = (area, tall = false) => `img/les/${area}${tall ? '-vyska' : ''}.webp`;
+export const backdrop = (area, tall = false) => `img/les/${area === 'market' ? 'hodinar' : area}${tall ? '-vyska' : ''}.webp`;
 
 // ---------------- Palouček: pět míst vedle sebe, posouvá se prstem ----------------
 // Šířky míst ve scéně vysoké 640, obrázky img/les/paloucek-*.webp (tools/krajiny.py). Zvířátko bydlí tam, kam patří, a má kolem sebe volno (spots: x v místě, y nohou).
@@ -106,6 +106,8 @@ export const MEADOW = [
   { id: 'lesik', icon: '🌲', name: 'Lesík', w: 1400, spots: { fanynka: [140, 560], sofie: [330, 384], verka: [620, 565], dobik: [900, 470], jenik: [1180, 560] } },
   { id: 'zima', icon: '❄️', name: 'Zimní koutek', w: 950, spots: { tonda: [370, 505], misa: [650, 575] } },
 ];
+// Kde se Palouček otevře podle toho, ze které části lesa se do něj jde
+export const MEADOW_AT = { autumn: 'lesik', winter: 'zima', spring: 'louka' };
 export const MEADOW_OVER = 130; // o kolik obrázek každého dalšího místa přesahuje doleva a prolíná se s předchozím
 MEADOW.reduce((x, p) => { p.x = x; return x + p.w; }, 0);
 export const MEADOW_W = MEADOW.reduce((n, p) => n + p.w, 0);
@@ -120,11 +122,12 @@ export const WALLS = {
 
 // Pokoj má souřadnice 1000 × 640. Podlaha je od y = 500.
 // Plochy nábytku, na které se dají pokládat věci: [x od, x do, y horní hrany].
+// Plocha = [odkud, kam, výška vlevo, výška vpravo]. Šikmé hrany nábytku v perspektivě mají výšky dvě, rovné jednu.
 export const SURFACES = [
-  [50, 200, 212], [104, 200, 307], [104, 200, 382], [104, 200, 452], // knihovna: vršek a 3 police
-  [396, 606, 402],                                                   // komoda pod oknem
-  [684, 830, 292],                                                   // police na zdi
-  [872, 990, 200],                                                   // skříň nahoře
+  [44, 112, 204], [107, 199, 295, 302], [107, 199, 381, 371], [107, 199, 462, 437], // knihovna: vršek (jen rovná část) a 3 police
+  [394, 608, 401],                                                                  // komoda pod oknem
+  [682, 830, 286],                                                                  // police na zdi
+  [936, 1000, 186],                                                                 // skříň nahoře, kde je hrana rovná
 ];
 // Kde byly tytéž plochy v dřívějším kresleném pokoji: podle nich se převezme, co kam dítě postavilo.
 const OLD_SURFACES = [[50, 220, 150], [50, 220, 240], [50, 220, 330], [50, 220, 420], [390, 610, 360], [665, 835, 380], [680, 820, 228], [872, 978, 130]];
@@ -132,8 +135,8 @@ export function fromOldRoom([x, y], kind) {
   if (kind === 'wall') return [x, y];
   const k = OLD_SURFACES.findIndex(([a, b, t]) => Math.abs(y - t) < 2 && x > a - 2 && x < b + 2);
   if (k < 0) return [x, Math.max(y, 530)];
-  const [a, b] = OLD_SURFACES[k]; const [c, d, t] = SURFACES[k < 5 ? k : k - 1]; // stůl (k = 5) už v pokoji není, věci z něj jdou na komodu
-  return [Math.round(c + ((x - a) / (b - a)) * (d - c)), t];
+  const [a, b] = OLD_SURFACES[k]; const [c, d, t, u = t] = SURFACES[k < 5 ? k : k - 1]; // stůl (k = 5) už v pokoji není, věci z něj jdou na komodu
+  const part = (x - a) / (b - a); return [Math.round(c + part * (d - c)), Math.round(t + part * (u - t))];
 }
 export const FLOOR = [470, 630];
 
@@ -151,13 +154,13 @@ export function roomSvg(wallId = 'ruzova') {
 
 // ---------------- Srub (Zimní les) ----------------
 export const CABIN_SURFACES = [
-  [40, 142, 448], [142, 222, 433], [222, 318, 418], // skříňka pod oknem jde šikmo dozadu
-  [694, 892, 187],                                  // police na zdi nad palandou
+  [36, 140, 449, 442], [140, 328, 442, 404], // skříňka pod oknem jde šikmo dozadu
+  [690, 892, 186],                                  // police na zdi nad palandou
 ];
 export const cabinSvg = () => '<img class="room-bg" alt="" draggable="false" src="img/les/pokoj-srub.webp">';
 export const VAN_SURFACES = [
   [384, 616, 366], // výklopný stolek pod oknem
-  [716, 862, 166], // police na zdi
+  [714, 853, 164], // police na zdi
 ];
 // Stěna karavanu má místo oken díry, za nimi jede krajina: stejné díly vedle sebe na sebe navazují (css .land).
 export const vanSvg = () => `<div class="outside"><div class="land">${'<img src="img/les/karavan-krajina.webp" alt="" draggable="false">'.repeat(4)}</div></div><img class="room-bg" alt="" draggable="false" src="img/les/pokoj-karavan.webp">`;

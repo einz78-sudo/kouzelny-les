@@ -2,7 +2,7 @@
 // Montessori: spojování hlásek do slabik na pohyblivé abecedě, slova barevně po slabikách,
 // kouzelná krabička (fonetická krabička: kartička ke správnému předmětu) a sebekontrola s nápovědou.
 import { h, shuffle, pick, pickNew, wait, wiggle, cheer } from '../ui.js';
-import { SYL_PICS, SYL_WORDS, LONG_WORDS, PHONO, VOWELS } from '../data/syllables.js';
+import { SYL_PICS, SYL_WORDS, LONG_WORDS, PHONO, PHONO_MORE, VOWELS } from '../data/syllables.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
 import { shine } from '../calm.js';
@@ -181,16 +181,17 @@ export function objbox(node) {
 export function phonoRound(stage, api, set) {
   const [w, pic, right, wrong] = pickNew(PHONO[set], ([x]) => `ph:${x}`);
   const at = w.indexOf(right);
+  const more = 'ůú'.includes(right) ? ['u'] : shuffle(PHONO_MORE[set].filter((x) => x !== right && x !== wrong)).slice(0, 2);
   const gap = h('span.gapbox', '?');
   api.say(['Poslouchej:', `${w}.`, 'Co patří do okénka?'], { hide: `${w}.` });
   stage.append(h('div.row', { style: 'align-items:center' }, h('button.pic', { onclick: () => say(`${w}.`) }, pic), h('button.icon-btn', { onclick: () => say(`${w}.`) }, '🔊')));
   stage.append(h('div.card', { style: 'height:auto;padding:12px 40px;font-size:96px' }, h('span.letter', w.slice(0, at), gap, w.slice(at + right.length))));
-  stage.append(h('div.row', ...shuffle([right, wrong]).map((o) => {
+  stage.append(h('div.row', ...shuffle([right, wrong, ...more]).map((o) => {
     const c = h('button.card.wide', L(o));
     c.addEventListener('click', () => {
       if (o === right) { gap.textContent = right; gap.classList.add('ok'); c.classList.add('ok'); api.ok(`ph:${right}`, ['Ano!', `${w}.`]); } else {
         wiggle(c);
-        const rule = right === 'ů' ? 'Uprostřed slova píšeme u s kroužkem.' : right === 'ú' ? 'Na začátku slova píšeme u s čárkou.' : `Slyšíš to měkce. Píšeme ${right}.`;
+        const rule = right.length === 2 && o[0] !== right[0] ? 'Poslechni si slovo ještě jednou. Kterou hláskou ta slabika začíná?' : right === 'ů' ? 'Uprostřed slova píšeme u s kroužkem.' : right === 'ú' ? 'Na začátku slova píšeme u s čárkou.' : `Slyšíš to měkce. Píšeme ${right}.`;
         api.miss(`ph:${right}`, rule);
       }
     });
