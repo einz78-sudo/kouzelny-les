@@ -26,7 +26,7 @@ export function planScreen() {
   stop();
   const board = h('div.pln-board'); const text = h('span'); let last = '';
   const say = (t) => { last = t; text.textContent = [t].flat().join(' '); return speak(t, 'posypka'); };
-  const cat = h('button.pln-cat', { 'aria-label': 'Posypka', onclick: () => { sfx.tap(); cheer(cat); speak(last, 'posypka'); } }, h('img', { src: 'img/postavy/posypka.webp', alt: '', draggable: 'false' }));
+  const cat = h('button.pln-cat', { 'aria-label': 'Posypka', onclick: () => { sfx.tap(); cheer(cat); speak(last, 'posypka'); } }, h('img', { src: 'img/postavicky/posypka-dela.webp', alt: '', draggable: 'false' }));
   const acts = h('div.pln-acts');
   const screen = h('div.screen.planscr',
     h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => { sfx.tap(); nav.world(); } }, '🏝️'), h('div.chip', '🗓️ Můj plán'), h('div.spacer'), h('div.chip.pln-day', new Date().toLocaleDateString('cs-CZ', { weekday: 'long' }))),

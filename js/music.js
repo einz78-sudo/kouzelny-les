@@ -22,7 +22,7 @@ export const MUSIC = {
   steps: STEPS, me: music, finished: (id) => { const m = music(); m.done[id] = 1; m.prog[id] = 1; save(); }, name: 'Hraník', who: 'hranik', pose: (p) => POSE[p] || p, icon: musicPic, open: (paper) => nav.musicAcademy(paper), lesson: (id) => nav.musicLesson(id),
   title: '🎓 Hudební akademie', back: ['Zpět do altánu', () => nav.music()], pause: true, cls: '.mu-hall',
   hello: 'Vítej v Hudební akademii! Tady spolu zjistíme, jak hudba funguje. Začneme tichem.', soon: 'Tuhle lekci teprve chystám.',
-  diploma: { id: 'hudba', title: 'Diplom z Hudební akademie', text: 'umí číst noty, držet rytmus, poznat nástroje a složit vlastní písničku.', sign: 'Hraník', pose: 'napad', img: 'img/hranik/hraje.webp', say: 'Prošla jsi celou Hudební akademii. Tenhle diplom je tvůj. V altánu na tebe čeká celá kapela.' },
+  diploma: { id: 'hudba', title: 'Diplom z Hudební akademie', text: 'umí číst noty, držet rytmus, poznat nástroje a složit vlastní písničku.', sign: 'Hraník', pose: 'napad', img: 'img/postavicky/hranik-dela.webp', say: 'Prošla jsi celou Hudební akademii. Tenhle diplom je tvůj. V altánu na tebe čeká celá kapela.' },
 };
 export const musicAcademy = (paper) => academyScreen(MUSIC, paper);
 

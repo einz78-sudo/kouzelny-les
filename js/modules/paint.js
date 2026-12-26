@@ -285,7 +285,7 @@ export async function paintScreen(id = null, page = null, open = false) {
   // ---- Výzva: obě techniky svítí, nápověda přidává po troškách ----
   const lit = quest ? quest.light.map((k) => ({ sady: setB, obliceje: faceB, zrcadlo: mirrorB })[k] || tools[kinds.indexOf(k)]).filter(Boolean) : []; let tips = 0; for (const b of lit) b.classList.add('lit');
   const askB = quest ? btn('Nápověda', '💡', () => { sfx.tap(); if (tips === 1) for (const b of lit) { b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); } tell(quest.tips[tips]); tips = Math.min(tips + 1, quest.tips.length - 1); }, '.pt-ask') : null;
-  function tell(t) { screen.querySelector('.pt-idea')?.remove(); const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/muchomurka/napad.webp', alt: '' }), h('span', t)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(t, 'muchomurka'); }
+  function tell(t) { screen.querySelector('.pt-idea')?.remove(); const tip = h('button.pt-idea', { onclick: () => tip.remove() }, h('img', { src: 'img/postavicky/muchomurka-napad.webp', alt: '' }), h('span', t)); screen.append(tip); setTimeout(() => tip.remove(), 9000); sheet.addEventListener('pointerdown', () => tip.remove(), { once: true }); speak(t, 'muchomurka'); }
   const inked = () => mine.tool === 'pastelka' || mine.tool === 'stetec' || mine.tool === 'voda' || mine.tool === 'tiskatko'; // tužka a guma svou barvu nemění
   let lastInk = inked() ? mine.tool : 'pastelka';
   function paintUi() {

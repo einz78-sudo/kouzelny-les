@@ -34,7 +34,7 @@ export const chapterFlag = (ch) => planShown() && remaining().some((c) => chapte
 // Proužek na mapu. chapter = právě ukázaná část roku; vrací i funkci hint(), která řekne, proč se mapa otevřela.
 export function planStrip(screen, chapter) {
   if (!planShown()) return null;
-  const text = h('span'); const bubble = h('div.pls-say', h('img', { src: 'img/postavy/posypka.webp', alt: '' }), text); let timer = 0;
+  const text = h('span'); const bubble = h('div.pls-say', h('img', { src: 'img/postavicky/posypka-dela.webp', alt: '' }), text); let timer = 0;
   const say = (t, shown = t) => { text.textContent = shown; bubble.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('on'), 9000); return speak(t, 'posypka'); };
   const point = (c) => {
     if (CARDS[c.k].away) { nav.world(); return; } // není v lese, cestu ukáže mapa ostrova
