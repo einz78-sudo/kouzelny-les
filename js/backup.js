@@ -3,7 +3,7 @@
 // Uvnitř: postup.json, obrazky.json (co ke kterému obrázku patří), obrazky/*.png hotové k prohlížení, data/* pro hru.
 import { h, setRich } from './ui.js';
 import { S, save, today, exportState, parseBackup, restoreState } from './state.js';
-import { listPics, getPic, savePic } from './pictures.js';
+import { listPics, listGone, getPic, savePic } from './pictures.js';
 import { nav } from './nav.js';
 
 // ---- ZIP ----
@@ -96,7 +96,10 @@ export async function readBackup(file) {
   return { state, pics };
 }
 // Které obrázky ze zálohy v iPadu chybí nebo jsou tam starší. Novější se nikdy nepřepíšou a nic se nemaže.
-export async function missing(pics) { const here = new Map((await listPics()).map((p) => [p.id, p.at || 0])); return pics.filter((p) => !here.has(p.id) || here.get(p.id) < (p.at || 0)); }
+export async function missing(pics) {
+  const bin = new Map((await listGone()).map((p) => [p.id, p])); // co je v koši, vrátí se na stěnu, a to v novější podobě
+  pics = pics.map((p) => { const b = bin.get(p.id); return b && (b.at || 0) > (p.at || 0) ? { ...p, get: async () => { const { gone, ...rest } = b; return rest; } } : p; });
+  const here = new Map((await listPics()).map((p) => [p.id, p.at || 0])); return pics.filter((p) => !here.has(p.id) || here.get(p.id) < (p.at || 0)); }
 
 // ---- Rodičovský koutek ----
 // Na iPadu nabídne uložit do Fotek nebo Souborů, na počítači soubor stáhne. true = uloženo, false = zrušeno.
@@ -171,7 +174,7 @@ export async function backupPanel() {
 
   return [h('h3', 'Záloha'), h('div.panel',
     h('p', `V jednom souboru je postup ve hře${pics.length ? ` a ${pictures(pics.length)} z galerie` : ', obrázky v galerii zatím nejsou'}. Poslední záloha: `, last), all,
-    small('Když se hra smaže z plochy iPadu, zmizí i postup a obrázky. Soubor si uložte třeba do Souborů, hra ho nikam neposílá. Nahrávky a diktáty v něm nejsou.'),
+    small('Když se hra smaže z plochy iPadu, zmizí i postup a obrázky. Soubor si uložte třeba do Souborů, hra ho nikam neposílá. Nahrávky, diktáty a obrázky v koši v něm nejsou.'),
     h('label.bk-file', 'Vrátit ze zálohy:', file), out),
   ...(pics.length ? [h('h3', 'Obrázky z galerie'), h('div.panel', grid, one)] : [])];
 }
