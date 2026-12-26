@@ -35,6 +35,7 @@ export const SKILLS = [
   { id: 'minus20', subject: 'Počítání', name: 'Odčítání do 20', test: ex('-', (a, b) => a > 10 && a - b >= 10), sheet: 'do-20', tip: 'Desítku nechte ležet stranou a ubírejte jen ze zbytku.' },
   { id: 'pres10', subject: 'Počítání', name: 'Přes desítku: plus', test: ex('+', (a, b) => a <= 10 && a + b > 10), sheet: 'pres-10', tip: 'Doplňte nejdřív desítku v krabičce od vajec a potom přidejte zbytek.' },
   { id: 'pres10m', subject: 'Počítání', name: 'Přes desítku: mínus', test: ex('-', (a, b) => a > 10 && a - b < 10), sheet: 'pres-10-minus', tip: 'Uberte nejdřív k desítce a potom zbytek.' },
+  { id: 'hodiny', subject: 'Počítání', name: 'Hodiny', test: starts('ho:', 'hn:', 'hz:'), sheet: 'hodiny', tip: 'Ptejte se spolu při celé hodině, kolik je hodin.' },
   { id: 'koruny', subject: 'Počítání', name: 'Koruny', test: starts('kc:', 'kp:'), sheet: 'mince', tip: 'Zahrajte si na obchod s opravdovými mincemi.' },
   { id: 'ulohy', subject: 'Počítání', name: 'Slovní úlohy', test: starts('u:'), sheet: 'ulohy', tip: 'Zahrajte příběh s hračkami a pak ho spočítejte.', plain: true },
   { id: 'tvary', subject: 'Počítání', name: 'Tvary', test: starts('sh:'), tip: 'Hledejte doma kruhy, čtverce a trojúhelníky.' },

@@ -37,7 +37,7 @@ export function calm(stage, { only = TILES, mixing = true } = {}) {
 }
 
 // Počítání: po chybě jen krátký klid, aby šlo korálky v klidu přepočítat.
-export const calmMath = (stage) => calm(stage, { only: 'button.card, button.group, .row > button.coinbtn, .step, .stay', mixing: false });
+export const calmMath = (stage) => calm(stage, { only: 'button.card, button.group, .row > button.clockpick, .step, .stay', mixing: false });
 
 // Nápověda: správné tlačítko se rozzáří, dokud se na něj neťukne.
 export function shine(el) {

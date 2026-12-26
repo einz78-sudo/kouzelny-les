@@ -1,69 +1,15 @@
-// Tržiště – 3. kapitola počítání (průvodce Kumula).
-// Montessori: skutečné mince (koruny), nakupování jako praktický život, slovní úlohy s obrázky
-// a geometrické tvary (geometrická skříňka). Kontrola chyby: dítě samo vidí, kolik položilo.
+// Hodinářství – 3. kapitola počítání (průvodce Kumula). Dřív tu bylo tržiště; peníze teď učí přístav, klíče úkolů zůstaly.
+// Montessori: hodiny, kterými se dá točit (čas patří k praktickému životu), slovní úlohy s obrázky
+// a geometrické tvary (geometrická skříňka). Kontrola chyby: dítě samo vidí, kam ručička ukazuje.
 import { h, shuffle, rand, wiggle, wait, pick, pickNew, chance } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
-import { NUM, numberChoices, numberButtons, form, range } from './math.js';
+import { NUM, numberChoices, numberButtons, form } from './math.js';
+import { clock, setclock, later, clockRound, setClockRound, laterRound } from './clock.js';
+import { recordBox, ANSWER } from '../readaloud.js';
 
 const sayK = (t) => speak(t, 'kumula');
-const COINS = [1, 2, 5, 10, 20];
 const korun = (n) => `${NUM[n]} ${form(n, 'koruna', 'koruny', 'korun')}`;
-const korunAcc = (n) => `${n === 1 ? 'jednu' : NUM[n]} ${form(n, 'korunu', 'koruny', 'korun')}`;
-const coin = (v, small = false) => h('div.coin' + (v >= 10 ? '.gold' : '') + (small ? '.small' : ''), h('b', String(v)), h('small', 'Kč'));
-
-// --- Poznej mince / kolik je to korun ---
-export function coinsRound(stage, api, level = 1) {
-  if (level === 1 && chance(0.5)) {
-    const v = pickNew(COINS, (x) => `kc:${x}`);
-    api.say(['Ukaž minci', `${korunAcc(v)}.`]);
-    stage.append(h('div.row', ...shuffle(COINS).map((o) => {
-      const c = h('button.coinbtn', coin(o));
-      c.addEventListener('click', () => { if (o === v) { c.classList.add('ok'); api.ok(`kc:${v}`, ['Ano!', `${korun(v)}.`]); } else { wiggle(c); api.miss(null, 'Podívej se na číslo na minci.'); } });
-      return c;
-    })));
-    return;
-  }
-  let cs; let sum;
-  do { cs = Array.from({ length: rand(2, 3) }, () => pick([1, 2, 5, 10].slice(0, level === 1 ? 3 : 4))); sum = cs.reduce((a, b) => a + b, 0); } while (sum > 20); // počítáme jen do dvaceti
-  api.say('Kolik je to dohromady korun?');
-  stage.append(h('div.row', ...cs.map((v) => coin(v))));
-  numberButtons(stage, api, sum, numberChoices(sum, 1, 20), 'k:sum', () => 'Sečti čísla na mincích.', `${cs.join(' + ')} = ${sum} Kč`);
-}
-export function coins(node) {
-  runExercise({ area: node.area, node, rounds: 5, intro: 'Vrrr! Vítej na tržišti! Tady se platí korunami. Podíváme se na mince.', round: (s, i, api) => coinsRound(s, api, node.level) });
-}
-
-// --- Zaplať přesně: dej do misky mince za zboží ---
-const GOODS = [['🍎', 'jablíčko'], ['🥕', 'mrkev'], ['🍞', 'chleba'], ['🧀', 'sýr'], ['🍓', 'jahody'], ['🥚', 'vajíčka'], ['🍯', 'med'], ['🌻', 'slunečnice'], ['🎈', 'balónek'], ['🧸', 'medvídek']];
-export function payRound(stage, api, level = 1) {
-  return new Promise((resolve) => {
-    const [e, name] = pick(GOODS); const price = pickNew(level === 1 ? range(2, 9) : range(10, 20), (x) => `kp:${x}`);
-    const dish = h('div.dish'); let paid = 0;
-    const total = h('b', '0');
-    const redraw = () => { total.textContent = paid; };
-    const pay = h('button.btn.big.pink', 'Zaplatit ✔');
-    stage.append(
-      h('div.goods', h('span.emoji', e), h('div.price-tag', `${price} Kč`)),
-      h('div.row', { style: 'align-items:center;gap:24px' }, dish, h('div.paid', 'V misce: ', total, ' Kč')),
-      h('div.row', ...COINS.filter((v) => level === 2 || v <= 5).map((v) => {
-        const b = h('button.coinbtn', coin(v));
-        b.addEventListener('click', () => {
-          sfx.pop(); paid += v; redraw();
-          const c = coin(v, true); c.addEventListener('click', () => { paid -= v; c.remove(); sfx.pop(); redraw(); });
-          dish.append(c);
-        });
-        return b;
-      })), pay);
-    pay.addEventListener('click', async () => {
-      if (paid === price) { await api.ok(`kp:${price}`, ['Přesně', `${korun(price)}.`, 'Děkuju!'], `${price} Kč`); resolve(); } else { wiggle(dish); api.miss(null, paid > price ? 'To je moc. Ťukni na minci v misce a vrátí se.' : 'Ještě málo. Přidej minci.'); }
-    });
-    api.say([name[0].toUpperCase() + name.slice(1), 'stojí', `${korun(price)}.`, 'Dej do misky přesně tolik.']);
-  });
-}
-export function pay(node) {
-  runExercise({ area: node.area, node, rounds: 5, intro: node.level === 1 ? 'Hop hop! Jdeme nakupovat. Zaplať přesně, kolik věc stojí.' : 'Vrrr! Teď dražší věci. Použij i velké mince.', round: (s, i, api) => payRound(s, api, node.level) });
-}
 
 // --- Slovní úlohy ---
 const was = (n) => (n >= 2 && n <= 4 ? 'byla' : 'bylo');
@@ -90,16 +36,40 @@ const TEMPLATES = [
   (max) => { const [a, b] = plus(max); return { pic: '🐰💨🐈‍⬛', ans: a + b, hint: 'Posypka udělala stejně skoků jako Kumula a ještě něco navíc.', text: `Kumula udělal ${a} ${form(a, 'skok', 'skoky', 'skoků')}. Posypka udělala o ${b} víc. Kolik skoků udělala Posypka?`, parts: ['Kumula udělal', `${skoku(a)}.`, 'Posypka udělala o', NUM[b], 'víc.', 'Kolik skoků udělala Posypka?'] }; },
   (max) => { const [a, b] = minus(max, 6); return { pic: '🌳🌷🏞️', ans: a - b, hint: 'U řeky jich roste míň než v lese.', text: `V lese roste ${a} květin. U řeky jich roste o ${b} míň. Kolik květin roste u řeky?`, parts: ['V lese roste', `${NUM[a]} květin.`, 'U řeky jich roste o', NUM[b], 'míň.', 'Kolik květin roste u řeky?'] }; },
 ];
+// Celá odpověď ke každé úloze, ve stejném pořadí. Ukáže se, až dítě řekne a nahraje svoji.
+const lone = (n, one, few) => (n === 1 || n > 4 ? one : few); // zbyla 1 houba, zbyly 2 houby, zbylo 5 hub
+const ANSWERS = [
+  (n) => `Věrka má ${n} ${form(n, 'oříšek', 'oříšky', 'oříšků')}.`,
+  (n) => `Na stromě ${lone(n, 'zůstalo', 'zůstala')} ${n} ${form(n, 'jablko', 'jablka', 'jablek')}.`,
+  (n) => `Dohromady mají ${n} ${form(n, 'pusinku', 'pusinky', 'pusinek')}.`,
+  (n) => `Kumulovi ${form(n, 'zbyla', 'zbyly', 'zbylo')} ${n} ${form(n, 'houba', 'houby', 'hub')}.`,
+  (n) => `Dál ${lone(n, 'pojede', 'pojedou')} ${n} ${form(n, 'člověk', 'lidé', 'lidí')}.`,
+  (n) => `V pokladničce ${lone(n, 'bude', 'budou')} ${n} ${form(n, 'koruna', 'koruny', 'korun')}.`,
+  (n) => `Líza má o ${n} ${form(n, 'houbu', 'houby', 'hub')} víc.`,
+  (n) => `Ještě chybí ${n} ${form(n, 'dítě', 'děti', 'dětí')}.`,
+  (n) => `Posypka udělala ${n} ${form(n, 'skok', 'skoky', 'skoků')}.`,
+  (n) => `U řeky ${lone(n, 'roste', 'rostou')} ${n} ${form(n, 'květina', 'květiny', 'květin')}.`,
+];
 const EASY = 6; // kolik úloh ze začátku seznamu patří do první úrovně
-export function wordprobRound(stage, api, level = 1) {
-  const t = pickNew(level === 1 ? TEMPLATES.slice(0, EASY) : TEMPLATES, (x) => `u:${TEMPLATES.indexOf(x)}`)(level === 1 ? 10 : 20);
+// aloud = po spočítání řekne dítě celou odpověď a nahraje ji (u strážce ne, tam se jen počítá)
+export function wordprobRound(stage, api, level = 1, aloud = false) {
+  const chosen = pickNew(level === 1 ? TEMPLATES.slice(0, EASY) : TEMPLATES, (x) => `u:${TEMPLATES.indexOf(x)}`); const t = chosen(level === 1 ? 10 : 20);
   sayK(t.parts);
   api.guide.say(t.text, { silent: true });
   stage.append(h('div.pic', t.pic), h('div.card.readcard', { style: 'font-size:40px' }, h('span.letter', t.text), h('button.icon-btn.mini', { onclick: () => sayK(t.parts) }, '🔊')));
-  numberButtons(stage, api, t.ans, numberChoices(t.ans, 0, 20), 'k:uloha', () => t.hint || 'Představ si to na korálcích. Přibývá, nebo ubývá?');
+  numberButtons(stage, api, t.ans, numberChoices(t.ans, 0, 20), 'k:uloha', () => t.hint || 'Představ si to na korálcích. Přibývá, nebo ubývá?', undefined, aloud ? () => answerAloud(stage, api, ANSWERS[TEMPLATES.indexOf(chosen)](t.ans)) : null);
+}
+// Kontrola chyby: dítě porovná svoji nahranou odpověď s Kumulovou.
+async function answerAloud(stage, api, sentence) {
+  sfx.ok(); stage.querySelector('.numrow').classList.add('answered');
+  const model = h('div.answer-model', { style: 'visibility:hidden' }, h('span', 'Třeba takhle: '), h('b.letter', sentence));
+  const show = () => { model.style.visibility = 'visible'; model.classList.add('pop'); };
+  const box = recordBox({ label: `Odpověď: ${sentence}`, texts: ANSWER, onRecorded: show, say: (t, o) => api.guide.say(t, o) });
+  stage.append(model, box.el); api.guide.say('Ano, to je ono! Teď odpověz celou větou a nahraj ji.');
+  await box.done; show(); await wait(box.el.querySelector('.rec-btn').hidden ? 1600 : 0);
 }
 export function wordprob(node) {
-  runExercise({ area: node.area, node, rounds: 5, intro: 'Hop hop! Slovní úlohy. Poslechni si příběh a spočítej ho.', round: (s, i, api) => wordprobRound(s, api, node.level) });
+  runExercise({ area: node.area, node, rounds: 5, intro: 'Hop hop! Slovní úlohy. Poslechni si příběh a spočítej ho.', round: (s, i, api) => wordprobRound(s, api, node.level, true) });
 }
 
 // --- Tvary (geometrická skříňka) ---
@@ -134,12 +104,12 @@ export function shapesRound(stage, api, level = 1) {
   })));
 }
 export function shapes(node) {
-  runExercise({ area: node.area, node, rounds: 5, intro: node.level === 1 ? 'Vrrr! Na tržišti prodávají i tvary. Kruh, čtverec, trojúhelník a obdélník.' : 'Hop hop! Tvary jsou všude kolem nás. Najdeme je!', round: (s, i, api) => shapesRound(s, api, node.level) });
+  runExercise({ area: node.area, node, rounds: 5, intro: node.level === 1 ? 'Vrrr! Z tvarů se dají vyrobit hodiny. Kruh, čtverec, trojúhelník a obdélník.' : 'Hop hop! Tvary jsou všude kolem nás. Najdeme je!', round: (s, i, api) => shapesRound(s, api, node.level) });
 }
 
 const KINDS = {
-  coins: (s, a) => coinsRound(s, a, pick([1, 2])), pay: (s, a) => payRound(s, a, pick([1, 2])),
+  clock: (s, a) => clockRound(s, a), setclock: (s, a) => setClockRound(s, a), later: (s, a) => laterRound(s, a),
   wordprob: (s, a) => wordprobRound(s, a, pick([1, 2])), shapes: (s, a) => shapesRound(s, a, pick([1, 2])),
 };
 export const marketBossRound = (stage, api, node) => KINDS[pick(node.kinds || Object.keys(KINDS))](stage, api);
-export const MARKET = { coins, pay, wordprob, shapes };
+export const MARKET = { clock, setclock, later, wordprob, shapes };

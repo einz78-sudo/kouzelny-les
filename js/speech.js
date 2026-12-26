@@ -181,7 +181,29 @@ export async function speakEnglish(text) {
 }
 const englishVoice = () => { const gb = english.filter((v) => /en.gb/i.test(v.lang)); const at = (l) => l.find((v) => /premium|enhanced|vylepš/i.test(v.name)) || l.find((v) => /serena|kate|daniel|samantha/i.test(v.name)); return at(gb) || gb[0] || at(english) || english[0] || null; };
 
-function tts(text, who) {
+// Vyprávění: pomaleji než pokyny a po každé větě oddech. Celý příběh čte jeden hlas: když některá věta nemá nahrávku, čte všechno hlas iPadu.
+// onPart(k) = právě se čte k-tá věta, onPart(-1) = konec. Vrátí true, když se příběh dočetl.
+const TELL = { rate: 0.8, voice: 0.75, gap: 750 };
+// gap = oddech mezi kousky; krátký je pro větu složenou z několika nahrávek (vlastní pohádka), hlas iPadu ji pak čte najednou.
+export async function tell(parts, who = 'posypka', onPart = () => {}, gap = TELL.gap) {
+  stop();
+  if (COLLECT) parts.forEach((p) => window.__phrases.add(`${who}|${p}`));
+  if (FAST) return true;
+  const my = seq; const files = parts.map((p) => fileFor(p, who)); const recorded = files.every(Boolean);
+  if (!recorded && gap < TELL.gap) parts = [joinParts(parts)];
+  if (recorded) for (const f of files) clip(f).catch(() => {});
+  for (const [k, p] of parts.entries()) {
+    if (k) await new Promise((r) => { setTimeout(r, gap); });
+    if (seq !== my) break;
+    onPart(k);
+    if (recorded) await playFile(files[k], TELL.rate); else await tts(personalize(p), who, TELL.voice);
+    if (seq !== my) break;
+  }
+  onPart(-1);
+  return seq === my;
+}
+
+function tts(text, who, rate) {
   const synth = window.speechSynthesis;
   if (!synth) return Promise.resolve();
   return new Promise((res) => {
@@ -190,12 +212,12 @@ function tts(text, who) {
     const v = who === 'english' ? englishVoice() : pickVoice();
     if (v) u.voice = v;
     const st = VOICE_STYLE[who] || VOICE_STYLE.narrator;
-    u.pitch = st.pitch; u.rate = st.rate;
+    u.pitch = st.pitch; u.rate = rate || st.rate;
     let done = false;
     const end = () => { if (!done) { done = true; if (hush === end) hush = null; res(); } };
     hush = end;
     u.onend = end; u.onerror = end;
-    setTimeout(end, 1500 + text.length * 120);
+    setTimeout(end, 1500 + text.length * (rate ? 170 : 120));
     synth.speak(u);
   });
 }

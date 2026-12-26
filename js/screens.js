@@ -23,6 +23,7 @@ import { CASTLE } from './modules/castle.js';
 import { talesScreen } from './modules/tale.js';
 import { TOWER } from './modules/post.js';
 import { MARKET } from './modules/market.js';
+import { puzzlesScreen } from './modules/puzzles.js';
 import { workshop } from './modules/workshop.js';
 import { enliven } from './modules/home.js';
 import { planGlass } from './modules/letter.js';
@@ -130,7 +131,7 @@ export function festivalScreen() {
   giveBadge('festival');
   const friends = Object.keys(BOSSES).map((b) => ['boss', b]);
   const pets = PETS.filter((p) => s.pets?.[p.id]).map((p) => ['pet', p.id]);
-  const paper = diploma({ id: 'les', title: 'Vysvědčení z Kouzelného lesa', text: 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a nakupovat za koruny.', sign: 'Posypka a Kumula', who: ['posypka', 'kumula'] });
+  const paper = diploma({ id: 'les', title: 'Vysvědčení z Kouzelného lesa', text: 'umí číst věty a pohádky, psát psacím písmem, počítat do dvaceti a poznat, kolik je hodin.', sign: 'Posypka a Kumula', who: ['posypka', 'kumula'] });
   const screen = h('div.screen.festival',
     h('div.topbar', h('button.icon-btn', { onclick: () => nav.map(3) }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '☀️ Letní slavnost'), h('div.spacer'), h('button.btn.green', { onclick: () => { sfx.tap(); nav.house('tabor'); } }, '⛺ Do tábořiště ➜')),
     h('div.party-row', h('div', doll('posypka', 'raduje')), h('div.holka', doll('holka', 'raduje')), h('div', doll('kumula', 'raduje'))),
@@ -382,6 +383,7 @@ export function houseScreen(tab = null, id = homeId) {
   const tabs = { shop: '🔨 Dílna', box: '📦 Krabice', ...(id === 'dum' && { walls: '🎨 Tapety' }), badges: '🏅 Odznaky' };
   const tray = h('div.tray-content');
   const tabBar = h('div.tray-tabs', ...Object.entries(tabs).map(([k, v]) => h('button.tab' + (k === tab ? '.on' : ''), { onclick: () => { sfx.tap(); houseScreen(k === tab ? null : k); } }, v)),
+    id === 'tabor' && h('button.btn.puzzle-btn', { onclick: () => { stop(); sfx.tap(); puzzlesScreen(); } }, '🧩 Hlavolamy'),
     canPractise() && h('button.btn.green.practice', { onclick: () => { stop(); sfx.tap(); startPractice(id); } }, practisedToday() ? '🌿 Procvičit ještě něco' : '🌿 Procvičování na dnešní den'));
   // Vyrob si to v dílně, nebo (kdo má dárek z dřívějška) si to rovnou vezmi.
   const make = (what, take, name) => {
@@ -528,11 +530,11 @@ export async function parentScreen() {
 
   // Nahrávky
   const recBox = h('div.rec-list');
-  content.append(h('h3', 'Nahrávky čtení'), h('div.panel', recBox));
+  content.append(h('h3', 'Nahrávky čtení a odpovědí'), h('div.panel', recBox));
   const allRecs = (await listRecs().catch(() => [])).filter((r) => !r.word.startsWith(OWN));
   const recs = allRecs.filter((r) => !r.blob.type.startsWith('image/'));
   const dict = allRecs.filter((r) => r.blob.type.startsWith('image/'));
-  if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna.'));
+  if (!recs.length) recBox.append(h('div', 'Zatím žádné. {jmeno} může nahrávat v části Světlinka písmen → 🎤 Nahrávárna, u pohádek a u slovních úloh.'));
   for (const r of recs.slice(0, 30)) {
     const url = URL.createObjectURL(r.blob);
     recBox.append(h('div', h('button.btn', { onclick: () => new Audio(url).play() }, '▶'), h('b', r.word), h('span', new Date(r.at).toLocaleString('cs-CZ')),

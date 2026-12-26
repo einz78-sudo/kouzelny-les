@@ -317,10 +317,25 @@ export const SHEETS = [
   { id: 'pres-10-minus', subject: 'Počítání', name: 'Přes desítku: mínus', about: 'Nejdřív ubrat k desítce, potom zbytek.', ready: 'b-crosssub',
     make: (focus) => sumSheet({ title: 'Přes desítku: mínus', say: 'Škrtej od konce: nejdřív modré k desítce, potom z desítky.', focus, label: minus, n: 6, pool: pairs(range(11, 18), (a) => range(a - 9, 9)), answer: ([a, b]) => `${a} − ${b} = ${a - b}`,
       sample: (p, [a, b], x, y) => { beads(p, x, y - 5, 10, a - 10, { r: 2.2, gone: b }); sumLine(p, [a, '−', b, '=', '_'], x + 60, y + 3, 9, [a - b]); }, row: (p, [a, b], x, y) => { beads(p, x + 2, y, 10, a - 10, { r: 3 }); sumLine(p, [a, '−', b, '=', '_'], x + 3, y + 28, 10); sumLine(p, [a, '−', '_', '−', '_', '=', '_'], x + 3, y + 45, 7.6); } }) },
-  { id: 'mince', subject: 'Počítání', name: 'Koruny', about: 'Kolik korun je v peněžence.', ready: 'k-coins-1',
+  { id: 'hodiny', subject: 'Počítání', name: 'Hodiny', about: 'Celé hodiny: přečíst a dokreslit.', ready: 'k-coins-1',
+    make() {
+      const [sample, ...items] = shuffle(range(1, 12)).slice(0, 9); // první polovina se čte, druhá kreslí
+      const face = (p, t, x, y, r, hands) => {
+        p.dot(x, y, r, '#fffaf0', INK, 0.6);
+        for (let n = 1; n <= 12; n++) { const a = (n * Math.PI) / 6; p.text(String(n), x + Math.sin(a) * r * 0.8, y - Math.cos(a) * r * 0.8 + r * 0.09, r * 0.27, { align: 'center' }); }
+        if (hands) { const a = (t * Math.PI) / 6; p.line(x, y, x, y - r * 0.62, INK, 0.9); p.line(x, y, x + Math.sin(a) * r * 0.42, y - Math.cos(a) * r * 0.42, '#d23c36', 1.6); }
+        p.dot(x, y, r * 0.05, INK, INK, 0.2);
+      };
+      return async (p) => {
+        await head(p, 'kumula', 'Hodiny', 'Napiš, kolik je hodin. Dole dokresli ručičky.', async (x, y) => { face(p, sample, x + 9, y - 1, 9, true); p.text(`${sample} h`, x + 26, y + 3, 9); });
+        await grid(items, 4, TOP + 6, (END - TOP) / 2, async (t, x, y, k) => { face(p, t, x + 21, y + 24, 19, k < 4); if (k < 4) sumLine(p, ['_', 'h'], x + 10, y + 62, 11); else p.text(`${t} h`, x + 21, y + 60, 11, { align: 'center' }); });
+        check(p, items.slice(0, 4).map((t) => `${t} h`));
+      };
+    } },
+  { id: 'mince', subject: 'Počítání', name: 'Koruny', about: 'Kolik korun je v peněžence.', ready: 'b-boss',
     make() {
       const purse = (max) => { const coins = max > 10 ? [1, 2, 2, 5, 5, 10, 10] : [1, 1, 2, 2, 5, 5]; const out = shuffle(coins).slice(0, 2 + Math.floor(Math.random() * 3)).sort((a, b) => b - a); const total = out.reduce((a, b) => a + b, 0); return total > max ? purse(max) : { total, out }; };
-      const max = done('k-pay-2') ? 20 : 10; const list = []; while (list.length < 7) { const x = purse(max); if (!list.some((y) => y.total === x.total)) list.push(x); } const [sample, ...items] = shuffle(list);
+      const max = done('k-boss') ? 20 : 10; const list = []; while (list.length < 7) { const x = purse(max); if (!list.some((y) => y.total === x.total)) list.push(x); } const [sample, ...items] = shuffle(list);
       const coins = (p, out, x, y, r) => out.reduce((cx, v) => { const q = r * (v >= 10 ? 1.1 : v === 5 ? 1.05 : v === 2 ? 0.95 : 0.88); p.dot(cx + q, y, q, v >= 10 ? '#ffe08a' : '#e6eaf2', INK, 0.45); p.text(String(v), cx + q, y + q * 0.28, q * 1.05, { align: 'center' }); p.text('Kč', cx + q, y + q * 0.75, q * 0.4, { align: 'center' }); return cx + q * 2 + 1.5; }, x);
       return async (p) => {
         await head(p, 'kumula', 'Koruny', 'Spočítej mince v peněžence. Začni od největší.', async (x, y) => { coins(p, sample.out, x, y, 5.4); sumLine(p, ['=', '_', 'Kč'], x + 84, y + 3, 8, [sample.total]); });

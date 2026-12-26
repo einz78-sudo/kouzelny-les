@@ -171,7 +171,7 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .card:active { transform: translateY(4px); box-shadow: none; }
 /* Po chybě u čtení tlačítka na chvilku usnou (js/calm.js); nápověda = správné tlačítko září. */
 .stage button.card, .hideout, .firefly { transition: opacity .25s, filter .25s; }
-.napping button.card, .napping .hideout, .napping .firefly, .napping .group, .napping .row > .coinbtn, .napping .step, .napping .stay { opacity: .5; filter: grayscale(.7); cursor: default; }
+.napping button.card, .napping .hideout, .napping .firefly, .napping .group, .napping .row > .clockpick, .napping .step, .napping .stay { opacity: .5; filter: grayscale(.7); cursor: default; }
 .napping button.card:active { transform: none; box-shadow: var(--shadow); }
 .card.shining { background: var(--sun); animation: shining 1s ease-in-out infinite alternate; }
 @keyframes shining { to { box-shadow: 0 0 0 10px rgba(255, 207, 58, .55); } }
@@ -426,17 +426,40 @@ button { font-family: inherit; color: inherit; border: none; background: none; p
 .storytext.small { font-size: 26px; padding: 10px 18px; }
 .slot.word { width: auto; min-width: 120px; padding: 0 14px; font-size: 44px; height: 90px; }
 
-/* ---------- Tržiště ---------- */
-.coin { width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 60%, #8d939c); box-shadow: 0 4px 0 rgba(42,34,51,.25); }
-.coin.gold { background: radial-gradient(circle at 35% 30%, #fff6c0, #f0b400 60%, #b98400); }
-.coin b { font-size: 34px; line-height: 1; } .coin small { font-size: 14px; font-weight: 800; }
-.coin.small { width: 56px; height: 56px; } .coin.small b { font-size: 20px; } .coin.small small { font-size: 10px; }
-.coinbtn { background: none; border: none; padding: 4px; border-radius: 50%; }
-.coinbtn.ok .coin { outline: 6px solid var(--leaf-dark); }
-.dish { min-width: 320px; min-height: 90px; border-radius: 0 0 160px 160px; border: 5px solid var(--ink); background: #fffaf0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; padding: 8px 20px 18px; }
-.paid { font-size: 34px; font-weight: 800; }
-.goods { position: relative; font-size: 120px; line-height: 1; }
-.price-tag { position: absolute; right: -90px; top: 10px; font-size: 32px; font-weight: 900; background: var(--sun); border: 4px solid var(--ink); border-radius: 12px; padding: 4px 12px; transform: rotate(8deg); }
+/* ---------- Hodinářství ---------- */
+.clockface { width: min(300px, 38vh); aspect-ratio: 1; filter: drop-shadow(0 6px 8px rgba(74, 44, 60, .25)); } .clockface svg { width: 100%; height: 100%; display: block; }
+.clockface.turning { width: min(430px, 50vh); touch-action: none; cursor: grab; }
+.clockpick { background: none; border: none; padding: 6px; border-radius: 50%; } .clockpick .clockface { width: min(250px, 27vw, 40vh); } .clockpick.ok { box-shadow: 0 0 0 8px var(--leaf-dark); }
+.later-ask { font-size: 38px; font-weight: 900; background: #fffaf0; border: 4px solid var(--ink); border-radius: 18px; padding: 4px 22px; }
+
+/* ---------- Čtení a odpověď do mikrofonu ---------- */
+.recbox { display: flex; gap: 20px; align-items: center; justify-content: center; min-height: 100px; } .recbox [hidden] { display: none; }
+.reading-now { background: #ffe9a8; border-radius: 10px; box-shadow: 0 0 0 6px #ffe9a8; }
+.answer-model { font-size: 30px; background: #fffaf0; border: 4px solid var(--ink); border-radius: 18px; padding: 8px 22px; } .answer-model b { font-size: 38px; }
+.numrow.answered .card:not(.ok), .stage:has(.answered) > .pic { display: none; } .stage:has(.answered) { gap: 16px; justify-content: flex-start; }
+
+/* ---------- Hlavolamy v tábořišti ---------- */
+.puzzles { background: linear-gradient(rgba(255, 250, 228, .45), rgba(255, 250, 228, .45)), url(../img/les/pokoj-tabor.webp) center / cover; }
+.tray-tabs .puzzle-btn { margin: 0; font-size: 20px; padding: 8px 18px; } .tray-tabs .puzzle-btn + .practice { margin-left: 0; }
+.pz-menu { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; max-width: 900px; }
+.pz-game { width: 250px; height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; background: #fffaf0; border: 5px solid var(--ink); border-radius: 26px; box-shadow: var(--shadow); font-size: 24px; color: var(--ink); } .pz-game .pic { font-size: 86px; line-height: 1; }
+.pz-steps { display: flex; gap: 6px; } .pz-steps i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; } .pz-steps i.on { background: var(--sun); }
+.pz-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pz-cell { width: 92px; height: 92px; font-size: 62px; line-height: 1; display: flex; align-items: center; justify-content: center; background: #fffaf0; border: 4px solid var(--ink); border-radius: 16px; padding: 0; } .pz-cell.empty { border-style: dashed; } .pz-cell.now { background: #ffe9a8; box-shadow: 0 0 0 5px var(--sun); } .pz-cell.clash { background: #ffd0c8; } .pz-cell.given { background: #eef6e4; opacity: 1; }
+.pz-row .pz-cell { width: min(92px, 8.6vw); height: min(92px, 8.6vw); font-size: min(62px, 6vw); }
+.pz-square { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; } .pz-square .pz-cell { width: min(100px, 11vh); height: min(100px, 11vh); font-size: min(68px, 7.4vh); }
+.pz-bank { min-height: 112px; } .pz-bank .card.emoji { width: 104px; height: 104px; font-size: 66px; } .pz-bank .sel { box-shadow: 0 0 0 6px var(--sun); }
+.pz-ferry { display: flex; width: min(1040px, 94vw); height: min(360px, 44vh); border: 5px solid var(--ink); border-radius: 26px; overflow: hidden; } .pz-bank-side { width: 24%; background: #bfe08f; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; } .pz-bank-side .card.emoji, .pz-boat .card.emoji { width: min(100px, 12vh); height: min(100px, 12vh); font-size: min(64px, 7.6vh); padding: 0; }
+.pz-river { flex: 1; position: relative; background: repeating-linear-gradient(0deg, #8fd0f2 0 26px, #7cc3ea 26px 52px); border: solid var(--ink); border-width: 0 5px; }
+.pz-boat { position: absolute; left: 4%; bottom: 18%; width: 48%; min-height: 54%; display: flex; gap: 8px; align-items: flex-end; justify-content: center; padding: 0 12px 34px; transition: left .85s ease-in-out; } .pz-boat::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: linear-gradient(#c98f62, #9a6440); border: 5px solid var(--ink); border-radius: 10px 10px 60px 60px; } .pz-boat > * { position: relative; } .pz-river.over .pz-boat { left: 48%; } .pz-pilot { width: min(120px, 14vh); height: min(120px, 14vh); } .pz-boat > .pz-pilot, .pz-boat > .card { z-index: 0; margin-bottom: 8px; }
+.pz-pegs { display: flex; gap: 22px; align-items: flex-end; } .pz-peg { position: relative; width: min(290px, 29vw); height: min(330px, 42vh); display: flex; flex-direction: column-reverse; align-items: center; background: rgba(255, 250, 240, .75); border: 5px solid var(--ink); border-radius: 26px; padding: 0 0 26px; } .pz-peg::before { content: ''; position: absolute; left: 14px; right: 14px; bottom: 12px; height: 16px; border-radius: 8px; background: #a8683c; border: 4px solid var(--ink); }
+.pz-peg.goal { background: rgba(255, 233, 168, .9); } .pz-peg.goal::after { content: ''; position: absolute; right: 18px; top: 14px; width: 44px; height: 32px; background: #f0504a; border: 4px solid var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.pz-stone { position: relative; height: min(58px, 8vh); border: 5px solid var(--ink); border-radius: 46% 46% 40% 40%; box-shadow: inset -10px -10px 0 rgba(43, 26, 90, .16), inset 8px 8px 0 rgba(255, 255, 255, .4); transition: transform .2s; margin-bottom: -4px; } .pz-stone.up { transform: translateY(-26px); } .s1.pz-stone { width: 34%; background: #ffc53a; } .s2.pz-stone { width: 52%; background: #8fc6ea; } .s3.pz-stone { width: 70%; background: #b7a4dc; } .s4.pz-stone { width: 88%; background: #a9b3c4; }
+.pz-peg.icon { width: 120px; height: 100px; background: none; border: none; padding-bottom: 6px; } .pz-peg.icon::before { display: none; } .pz-peg.icon .pz-stone { height: 32px; border-width: 4px; }
+.pz-clues { display: flex; flex-direction: column; gap: 8px; } .pz-clue { display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 32px; font-weight: 700; background: #fffaf0; border: 4px solid var(--ink); border-radius: 16px; padding: 4px 10px 4px 20px; } .pz-clue.good { background: #dff3cf; } .pz-clue.bad { background: #ffd9d2; } .pz-clue .mini { position: static; }
+.pz-tents { display: flex; gap: 18px; } .pz-tent { position: relative; width: min(190px, 20vw); height: min(160px, 21vh); background: none; border: none; padding: 0; display: flex; align-items: flex-end; justify-content: center; } .pz-roof { position: absolute; inset: 0; background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .pz-roof::before { content: ''; position: absolute; inset: 8px 12px 6px; background: var(--tent); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .pz-roof::after { content: ''; position: absolute; inset: 34% 27% 6px; background: #5a3d33; clip-path: polygon(50% 0, 100% 100%, 0 100%); } .pz-tent .emoji { position: relative; font-size: min(76px, 10vh); line-height: 1.05; margin-bottom: 6px; }
+.pz-end { position: absolute; bottom: 4px; z-index: 5; } .puzzles .shining { outline: 7px solid var(--sun); outline-offset: 3px; }
+
 .card.shape { width: 150px; height: 150px; padding: 10px; }
 .card.shape svg { width: 100%; height: 100%; }
 

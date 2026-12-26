@@ -1,7 +1,7 @@
 // Poštovní věž – 3. kapitola psaní (průvodkyně Posypka).
 // Spojování písmen do slov, opis slova a diktát. Montessori: kontrola chyby dělá dítě samo –
 // po diktátu se ukáže vzor a hráčka sama porovná, jestli napsala slovo stejně.
-import { h, pickNew, pick, wait } from '../ui.js';
+import { h, pickNew, pick, wait, wiggle } from '../ui.js';
 import { WORDS } from '../data/letters.js';
 import { CURSIVE } from '../data/cursive.js';
 import { runExercise } from '../engine.js';
@@ -38,8 +38,8 @@ function freeWrite(stage, word, api) {
     const ctx = ink.getContext('2d');
     requestAnimationFrame(() => { const r = ink.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; ink.width = r.width * dpr; ink.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
     let drawing = false; let last = null; let penSeen = false; let inkLen = 0;
-    // Kolik čáry slovo potřebuje. Tečka nebo klikyhák nestačí, malé písmo ano.
-    const enough = () => { const r = box.getBoundingClientRect(); return inkLen > 0.35 * Math.min(r.width / (vbW + extra * 2), r.height / vbH) * [...model.querySelectorAll('path')].reduce((a, p) => a + p.getTotalLength(), 0); };
+    // Stačí opravdu malé písmo, třeba tiskací v rohu. Jestli je slovo správně, posoudí dítě samo podle vzoru, tady se pozná jen prázdný papír nebo tečka.
+    const enough = () => inkLen > 14 * [...word].length;
     ink.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'pen') penSeen = true;
       if (S().settings.penOnly && penSeen && e.pointerType === 'touch') return;
@@ -57,7 +57,7 @@ function freeWrite(stage, word, api) {
     const row = h('div.row', clear, done);
     stage.append(box, row);
     done.addEventListener('click', async () => {
-      if (!enough()) { api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
+      if (!enough()) { wiggle(box); sfx.oops(); api.guide.say('Nejdřív napiš slovo tužkou na linky.'); return; }
       sfx.tap(); model.style.display = '';
       api.guide.say('Podívej se na zelený vzor. Napsala jsi to stejně?');
       const yes = h('button.btn.big.green', '👍 Ano, stejně');

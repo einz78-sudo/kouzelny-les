@@ -39,7 +39,7 @@ const WINTER = {
   house: { x: 780, y: 905, lx: 800, ly: 944, w: 390, h: 330, me: [560, 930], smoke: [844, 590] },
   meadow: { x: 1270, y: 925, lx: 1270, ly: 952, w: 440, h: 280, me: [1040, 962], py: -122 },
 };
-// Jarní mapa (img/les/mapa-jaro.webp)
+// Jarní mapa (img/les/mapa-jaro-hodiny.webp)
 const SPRING = {
   castle: { x: 305, y: 640, lx: 300, ly: 702, w: 440, h: 440, me: [590, 700], who: ['posypka', 520, 726, 114] },
   tower: { x: 775, y: 410, lx: 775, ly: 462, w: 280, h: 370, me: [640, 524] },
@@ -47,7 +47,7 @@ const SPRING = {
   house: { x: 780, y: 905, lx: 780, ly: 948, w: 350, h: 250, me: [520, 905] },
   meadow: { x: 1270, y: 930, lx: 1270, ly: 956, w: 440, h: 250, me: [1010, 965], py: -132 },
 };
-const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro' };
+const PAINTED_MAP = { autumn: 'mapa-podzim', winter: 'mapa-zima', spring: 'mapa-jaro-hodiny' };
 export const placesOf = (season) => ({ autumn: AUTUMN, winter: WINTER, spring: SPRING }[season] || AUTUMN);
 
 // Co v kterém ročním období padá a poletuje.
@@ -95,7 +95,7 @@ export function forestFolk(season, places, lastArea) {
 // ---------------- Pozadí cvičení: každé místo na mapě má vlastní krajinu ----------------
 // Místa s vlastním malovaným pozadím img/les/<místo>.webp, na výšku <místo>-vyska.webp.
 export const VIEW = { reading: 1, writing: 1, math: 1, library: 1, mill: 1, bridge: 1, castle: 1, tower: 1, market: 1 };
-export const backdrop = (area, tall = false) => `img/les/${area}${tall ? '-vyska' : ''}.webp`;
+export const backdrop = (area, tall = false) => `img/les/${area === 'market' ? 'hodinar' : area}${tall ? '-vyska' : ''}.webp`;
 
 // ---------------- Palouček: pět míst vedle sebe, posouvá se prstem ----------------
 // Šířky míst ve scéně vysoké 640, obrázky img/les/paloucek-*.webp (tools/krajiny.py). Zvířátko bydlí tam, kam patří, a má kolem sebe volno (spots: x v místě, y nohou).

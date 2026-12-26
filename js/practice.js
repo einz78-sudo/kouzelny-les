@@ -9,7 +9,7 @@ import { confetti } from './ui.js';
 
 const TASKS = 4; const ROUNDS = 2; // úkolů celkem, kol v jednom
 // Jen úkoly, které se dají zkrátit na dvě kola. Příběhy, lektvary a mosty jsou celky, ty se nekrájejí.
-const SHORT = ['pairs', 'read', 'build', 'act', 'write', 'syl', 'sylpic', 'sylbuild', 'long', 'phono', 'count', 'collect', 'more', 'compare', 'split', 'add', 'sub', 'teen', 'teenbuild', 'line', 'compare20', 'add20', 'sub20', 'make10', 'cross', 'crosssub', 'sentence', 'command', 'order', 'word', 'copy', 'dictate', 'coins', 'pay', 'wordprob', 'shapes'];
+const SHORT = ['pairs', 'read', 'build', 'act', 'write', 'syl', 'sylpic', 'sylbuild', 'long', 'phono', 'count', 'collect', 'more', 'compare', 'split', 'add', 'sub', 'teen', 'teenbuild', 'line', 'compare20', 'add20', 'sub20', 'make10', 'cross', 'crosssub', 'sentence', 'command', 'order', 'word', 'copy', 'dictate', 'clock', 'setclock', 'later', 'wordprob', 'shapes'];
 const DAY = 86400000;
 
 let task = null; // rozehrané procvičování: { list, at, from }, from = id domečku, nebo číslo části lesa na mapě

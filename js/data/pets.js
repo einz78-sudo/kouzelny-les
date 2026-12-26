@@ -21,8 +21,8 @@ export const PETS = [
   { id: 'emil', ch: 3, e: '🦋', name: 'motýlek Matýsek', node: 'c-rescue-2', why: 'za pohádky', line: 'Ahoj! Já jsem motýlek Matýsek. Poletím s tebou do každé pohádky!' },
   { id: 'bara', ch: 3, e: '🐝', name: 'včelka Vendulka', node: 't-rescue-1', why: 'za spojená slova', line: 'Bzzz! Já jsem včelka Vendulka. Písmenka spojuješ jako já kytičky!' },
   { id: 'cipik', ch: 3, e: '🐤', name: 'kuřátko Kvído', node: 't-rescue-2', why: 'za opisování slov', line: 'Píp! Já jsem kuřátko Kvído. Napíšeš mi dopis?' },
-  { id: 'olinka', ch: 3, e: '🐑', name: 'ovečka Olinka', node: 'k-rescue-1', why: 'za mince a tvary', line: 'Bé! Já jsem ovečka Olinka. Za pět korun si koupím jetel!' },
-  { id: 'gabinka', ch: 3, e: '🦒', name: 'žirafka Žaneta', node: 'k-rescue-2', why: 'za slovní úlohy', line: 'Ahoj! Já jsem žirafka Žaneta. Vidím celé tržiště!' },
+  { id: 'olinka', ch: 3, e: '🐑', name: 'ovečka Olinka', node: 'k-rescue-1', why: 'za hodiny a tvary', line: 'Bé! Já jsem ovečka Olinka. V pět hodin mám večeři, sladký jetel!' },
+  { id: 'gabinka', ch: 3, e: '🦒', name: 'žirafka Žaneta', node: 'k-rescue-2', why: 'za slovní úlohy', line: 'Ahoj! Já jsem žirafka Žaneta. Dohlédnu až na hodiny na věži!' },
 ];
 
 export const petForNode = (nodeId) => PETS.find((p) => p.node === nodeId) || null;
