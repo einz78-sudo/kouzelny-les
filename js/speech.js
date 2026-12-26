@@ -193,7 +193,9 @@ const englishVoice = () => { const gb = english.filter((v) => /en.gb/i.test(v.la
 
 // Vyprávění: pomaleji než pokyny a po každé větě oddech. Celý příběh čte jeden hlas: když některá věta nemá nahrávku, čte všechno hlas iPadu.
 // onPart(k) = právě se čte k-tá věta, onPart(-1) = konec. Vrátí true, když se příběh dočetl.
+// Nahrávky ve složce pohadky/ jsou klidné už od namluvení, zpomalují se jen ty starší.
 const TELL = { rate: 0.8, voice: 0.75, gap: 750 };
+const tellRate = (f) => (f.includes('/pohadky/') ? 1 : TELL.rate);
 // gap = oddech mezi kousky; krátký je pro větu složenou z několika nahrávek (vlastní pohádka), hlas iPadu ji pak čte najednou.
 export async function tell(parts, who = 'posypka', onPart = () => {}, gap = TELL.gap) {
   stop();
@@ -206,7 +208,7 @@ export async function tell(parts, who = 'posypka', onPart = () => {}, gap = TELL
     if (k) await new Promise((r) => { setTimeout(r, gap); });
     if (seq !== my) break;
     onPart(k);
-    if (recorded) await playFile(files[k], TELL.rate); else await tts(personalize(p), who, TELL.voice);
+    if (recorded) await playFile(files[k], tellRate(files[k])); else await tts(personalize(p), who, TELL.voice);
     if (seq !== my) break;
   }
   onPart(-1);
