@@ -8,7 +8,7 @@ import { sparing, rounds } from '../musickit.js';
 import { lesson, clink } from '../harbour.js';
 import { GOODS, STOCK } from '../data/harbour.js';
 import { BIG, COIN, VALUES, coin, bar, korun, total } from '../coins.js';
-import { ware, track, tray, auto, solved, btn, big } from '../harbour-kit.js';
+import { ware, track, tray, auto, solved, btn } from '../harbour-kit.js';
 
 const SUMS = [[3, 10], [6, 10], [11, 15], [12, 20], [14, 20]]; // [nejméně, nejvíc] korun v úloze
 const PRICES = [[3, 6], [7, 9], [11, 14], [15, 18], [19, 20]];
@@ -56,7 +56,7 @@ export const countLesson = () => partsLesson(lesson({
     const r = rounds(L, 2, 'exact', PRICES.length); const desk = h('div.hb-till'); const line = track(10); let price = 0; let coins = VALUES; let lastGood = ''; const peek = (on) => { line.style.visibility = on ? '' : 'hidden'; };
     const t = tray(L, () => peek(false), 30); const ok = btn('Zaplatit', () => { if (L.locked) return; if (!t.list.length) return void L.write('Nejdřív dej do misky mince.', 'postoj'); sfx.tap(); line.set(0, t.sum()); peek(true); if (t.sum() !== price) return void L.write(t.sum() > price ? 'Korálky přečnívají, to je moc. Něco uber.' : 'V řadě je ještě místo. Něco přidej.', 'premysli'); solved(L, say, r, deal, `Přesně. Zaplatila jsi ${korunu(price)}.`, 'Mám hotovo', 'Když zaplatíš přesně, nemusí ti nikdo vracet.'); }); room.replaceChildren(desk, line, t.el, t.bank, ok, r.count, L.foot);
     const lay = (g, n, values) => { price = n; coins = values; line.n = n; line.set(0); peek(false); desk.replaceChildren(ware(g, n)); t.set(values); };
-    const deal = () => { let g; do g = pick(STOCK); while (g === lastGood || g === '🎈'); lastGood = g; let n; do n = rand(...PRICES[r.k]); while (n === 8); lay(g, n, n < 10 ? [1, 2, 5] : BIG); L.tips(['Jaká největší mince se do ceny vejde?', () => { line.set(0, t.sum()); peek(true); return 'Tady je řada korálků. Doplň ji přesně do konce.'; }, () => [t.sum() === price ? 'Teď zaplať.' : t.sum() < price ? 'Přidej tuhle minci.' : 'Uber minci z misky.', t.sum() === price ? ok : t.next(price, coins)]]); say(r.k ? `${big(GOODS[g][0])} stojí ${korun(n)}.` : `Teď ty. ${big(GOODS[g][0])} stojí ${korun(n)}. Zaplať přesně.`, 'postoj'); };
+    const deal = () => { let g; do g = pick(STOCK); while (g === lastGood || g === '🎈'); lastGood = g; let n; do n = rand(...PRICES[r.k]); while (n === 8); lay(g, n, n < 10 ? [1, 2, 5] : BIG); L.tips(['Jaká největší mince se do ceny vejde?', () => { line.set(0, t.sum()); peek(true); return 'Tady je řada korálků. Doplň ji přesně do konce.'; }, () => [t.sum() === price ? 'Teď zaplať.' : t.sum() < price ? 'Přidej tuhle minci.' : 'Uber minci z misky.', t.sum() === price ? ok : t.next(price, coins)]]); say(`${r.k ? '' : 'Teď ty. '}Kupuješ ${GOODS[g][1]}. Stojí ${korun(n).replace('jedna koruna', 'jednu korunu')}. Zaplať přesně.`, 'postoj'); };
     if (st.met3 && !again) return deal();
     lay('🎈', 8, [1, 2, 5]); present([() => L.say('Balónek stojí osm korun. Chci zaplatit přesně.', 'postoj'), () => { t.add(5); return wait(600); }, () => { t.add(2); return wait(600); }, () => L.say('To je sedm. Ještě jedna.', 'premysli'), () => { t.add(1); return wait(500); }, () => { line.set(0, 8); peek(true); sfx.ok(); return L.say('Řada je plná. Přesně osm.', 'napad'); }, () => wait(300)], () => { st.met3 = 1; save(); deal(); });
   }
