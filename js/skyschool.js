@@ -1,5 +1,5 @@
 // Akademie objevů ve hvězdárně: průvodkyně sova, uložený postup a společný základ lekcí. Obrazovka cesty (js/academy.js) a základ lekcí (js/parts.js) jsou stejné jako v ostatních akademiích.
-import { h, show } from './ui.js';
+import { h } from './ui.js';
 import { S, save } from './state.js';
 import { speak, sfx } from './speech.js';
 import { nav } from './nav.js';
@@ -46,4 +46,4 @@ export function trials(L, { part, key, list, says, truth, stage, say, start, rig
   function next() { tip = null; on(true); const t = list[r.k]; stage.ready(t); L.tips(['Hádej, jak to dopadne. Potom to vyzkoušíme.']); say(t.ask, 'premysli'); }
   return { book: h('div.hv-book', ...cols), ask, count: r.count, next, off: () => on(false), note };
 }
-export { show };
+
