@@ -6,6 +6,7 @@ import { partsLesson } from '../parts.js';
 import { bar, drum, triangle, now, until } from '../tones.js';
 import { play, preloadInstruments } from '../instruments.js';
 import { musicPic } from '../music-art.js';
+import { fresh, isOld, moreCards, reorder, MORE_LINES } from '../music-tasks.js';
 import { lesson, sparing, rounds, pic, carrier } from '../musickit.js';
 import { parse, SEMI } from '../notes.js';
 
@@ -15,9 +16,9 @@ export const WHO = {
   buben: ['Buben', 'img/hudba/buben.webp', 'bici'], triangl: ['Triangl', 'img/hudba/triangl.webp', 'bici'], xylofon: ['Xylofon', musicPic('vyska'), 'bici'], klavir: ['Klavír', 'img/veci/klavir.webp', 'struny'],
 };
 const PHRASE = { fletna: '4 5 6 7:2', trubka: '0 0 2 4:2', housle: '4:2 5 4:2', kytara: '0 2 4 7:2', klavir: '7 4 2 0:2', xylofon: '0 2 4 6 7' };
-const QUIZ = ['housle', 'buben', 'klavir', 'fletna', 'trubka']; const SORT = ['trubka', 'kytara', 'buben', 'fletna', 'xylofon', 'triangl'];
+const QUIZ1 = ['housle', 'buben', 'klavir', 'fletna', 'trubka']; const SORT1 = ['trubka', 'kytara', 'buben', 'fletna', 'xylofon', 'triangl'];
 const FAMILY = { dech: ['Fouká se do nich', 'roh'], struny: ['Mají struny', 'housle'], bici: ['Bije se do nich', 'rytmus'] };
-const BAND = ['fletna', 'housle', 'trubka', 'buben']; const LINES = { fletna: '7 6 5 4 5 6 7:2', housle: '4:4 3:2 4:2', trubka: '0 - 0 - 1 - 0:2' }; const GONE = ['buben', 'fletna', 'housle'];
+const BAND = ['fletna', 'housle', 'trubka', 'buben']; const LINES1 = { fletna: '7 6 5 4 5 6 7:2', housle: '4:4 3:2 4:2', trubka: '0 - 0 - 1 - 0:2' }; const GONE1 = ['buben', 'fletna', 'housle'];
 // Krátká ukázka nástroje, vrací délku v sekundách
 export function sample(w, at = now() + 0.03) {
   if (w === 'buben') { [0, 0.5, 0.75, 1, 1.5].forEach((t) => drum(at + t * 0.8)); return 1.6; } if (w === 'triangl') { triangle(at, 0.4); triangle(at + 0.6, 0.4); return 1.7; }
@@ -34,7 +35,7 @@ export const instrumentLesson = () => partsLesson(lesson({
 
   // ---- 1. Nejdřív si Bibi všechny nástroje vyzkouší, potom je poznává po sluchu ----
   function guess(again) {
-    const r = rounds(L, 0, 'known', QUIZ.length); const met = new Set(); let quiz = false; const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout nástroj', onclick: () => { if (!L.locked && quiz) hear(); } }, h('span', '👂')); const cards = ['fletna', 'housle', 'klavir', 'trubka', 'buben'].map((w) => card(w, pick)); const of = (w) => cards.find((c) => c.dataset.w === w);
+    const QUIZ = fresh(L, 0, QUIZ1, moreCards); const r = rounds(L, 0, 'known', QUIZ.length); const met = new Set(); let quiz = false; const ear = h('button.mu-ear.small', { 'aria-label': 'Poslechnout nástroj', onclick: () => { if (!L.locked && quiz) hear(); } }, h('span', '👂')); const cards = (isOld(L, 0) ? reorder(QUIZ) : ['fletna', 'housle', 'klavir', 'trubka', 'buben']).map((w) => card(w, pick)); const of = (w) => cards.find((c) => c.dataset.w === w);
     room.replaceChildren(ear, h('div.mu-cards', ...cards), r.count, L.foot);
     const hear = () => { const run = ++L.run; cards.forEach((c) => c.classList.remove('on')); return show(ear, QUIZ[r.k], run); };
     async function pick(w) {
@@ -51,7 +52,7 @@ export const instrumentLesson = () => partsLesson(lesson({
 
   // ---- 2. Rodiny. V ruce je vždycky jen jeden nástroj, na konci se košíky ukážou celé. ----
   function sort(again) {
-    const r = rounds(L, 1, 'sorted', 1); const bank = h('div.mu-one', { 'data-spot': 'bank' }); let queue = []; let open = false;
+    const SORT = fresh(L, 1, SORT1, reorder); const r = rounds(L, 1, 'sorted', 1); const bank = h('div.mu-one', { 'data-spot': 'bank' }); let queue = []; let open = false;
     const basket = Object.fromEntries(Object.entries(FAMILY).map(([k, [t]]) => [k, h('div.mu-basket.mn-fam', { 'data-spot': k }, h('b', t), h('div.mu-in'))])); room.replaceChildren(h('div.mu-baskets', ...Object.values(basket)), bank, r.count, L.foot);
     const carry = carrier(L, { tap: (el) => sample(el.dataset.w), drop(el, s) { if (s === bank || el.closest('[data-spot]') === s) return; s.querySelector('.mu-in').append(el); el.classList.remove('off'); sfx.pop(); if (!bank.children.length) { if (queue.length) hand(); else check(); } } });
     const item = (w) => carry.add(h('button.mn-item', { 'data-w': w, 'aria-label': WHO[w][0] }, pic(WHO[w][1]))); const hand = () => { bank.append(item(queue.shift())); };
@@ -67,7 +68,7 @@ export const instrumentLesson = () => partsLesson(lesson({
 
   // ---- 3. Kapela: všichni hrají dokola a jeden z nich přestane ----
   function band(again) {
-    const r = rounds(L, 2, 'missed', GONE.length); const cards = BAND.map((w) => card(w, pick)); const of = (w) => cards.find((c) => c.dataset.w === w); const more = h('button.btn.mu-more', { onclick: () => { if (!L.locked) concert(GONE[r.k]); } }, '👂 Ještě jednou'); room.replaceChildren(h('div.mu-cards.band', ...cards), more, r.count, L.foot); const B = 0.42;
+    const GONE = fresh(L, 2, GONE1, reorder); const LINES = isOld(L, 2) ? MORE_LINES : LINES1; const r = rounds(L, 2, 'missed', GONE.length); const cards = BAND.map((w) => card(w, pick)); const of = (w) => cards.find((c) => c.dataset.w === w); const more = h('button.btn.mu-more', { onclick: () => { if (!L.locked) concert(GONE[r.k]); } }, '👂 Ještě jednou'); room.replaceChildren(h('div.mu-cards.band', ...cards), more, r.count, L.foot); const B = 0.42;
     const loop = (t0, out) => { for (const w of BAND) { if (w === out) continue; if (w === 'buben') { for (let i = 0; i < 8; i++) drum(t0 + i * B, i % 4 ? 0.4 : 0.85); continue; } let t = t0; for (const [n, d] of parse(LINES[w])) { if (n !== null) play(w, SEMI[n], t, d * B * 0.92, { fletna: 0.9, housle: 1, trubka: 0.8 }[w]); t += d * B; } } };
     // Obrázky se pohupují všechny, aby neprozradily, kdo mlčí.
     async function concert(out, see) { const run = see ? L.run : ++L.run; L.locked = true; const t0 = now() + 0.2; loop(t0); cards.forEach((c) => c.classList.add('plays')); await until(t0 + 7.5 * B); if (!L.alive(run)) return false; loop(t0 + 8 * B, out); if (see) of(out).classList.replace('plays', 'dim'); await until(t0 + 16 * B + 0.3); cards.forEach((c) => c.classList.remove('plays', 'dim')); L.locked = false; if (!L.alive(run)) return false; if (!see) say('Jeden v půlce přestal hrát. Který?', 'premysli'); return true; }

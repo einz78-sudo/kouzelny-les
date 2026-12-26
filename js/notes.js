@@ -37,8 +37,8 @@ export const beats = wide;
 const Y = (n) => 96 - (n - 2) * 7;
 const CLEF = `<path d="M27 118Q19 121 18 113Q20 106 26 110M27 118Q34 116 32 104L25 40Q22 24 32 18Q40 26 32 40L16 60Q4 76 14 90Q26 100 38 90Q44 76 32 72Q20 72 20 82" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 const LEFT = 52;
-// list = [[tón, délka, {color, dim}]…], step = šířka jednoho sloupce, bars = kolik dob má takt (kreslí taktové čáry)
-export function staff({ list = [], cols = list.length, step = 40, color = false, bars = 0, up = 0, on = -1, clef = true } = {}) {
+// list = [[tón, délka, {color, dim}]…], step = šířka jednoho sloupce, bars = kolik dob má takt (kreslí taktové čáry), words = slabiky pod notami
+export function staff({ list = [], cols = list.length, step = 40, color = false, bars = 0, up = 0, on = -1, clef = true, words = null } = {}) {
   const left = clef ? LEFT : 14; const w = left + cols * step + 10; const X = (i) => left + (i + 0.5) * step; let out = ''; let t = up ? bars - up : 0; // up = kolik dob má předtaktí
   for (let i = 0; i < list.length; i++) {
     const it = list[i]; if (!it) continue; const [n, d] = it; const x = X(i); const c = color || it[2]?.color ? COLORS[n] : INK;
@@ -49,7 +49,8 @@ export function staff({ list = [], cols = list.length, step = 40, color = false,
     }
     t += d; if (bars && t % bars === 0 && i < list.length - 1) out += `<path d="M${x + step / 2} 40V96" stroke="${INK}" stroke-width="2.4"/>`;
   }
-  return `<svg viewBox="0 0 ${w} 130">${[40, 54, 68, 82, 96].map((y) => `<path d="M6 ${y}H${w - 6}" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}${clef ? CLEF : ''}${bars ? `<path d="M${w - 6} 40V96" stroke="${INK}" stroke-width="5"/>` : ''}${out}</svg>`;
+  if (words) words.forEach((s, i) => { out += `<text x="${X(i)}" y="147" text-anchor="middle" font-size="17" font-weight="800" fill="${i === on ? '#c2410c' : INK}">${s}</text>`; });
+  return `<svg viewBox="0 0 ${w} ${words ? 156 : 130}">${[40, 54, 68, 82, 96].map((y) => `<path d="M6 ${y}H${w - 6}" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}${clef ? CLEF : ''}${bars ? `<path d="M${w - 6} 40V96" stroke="${INK}" stroke-width="5"/>` : ''}${out}</svg>`;
 }
 
 // Osnova, na kterou Bibi píše prstem: každý sloupec drží jednu notu, při posouvání nahoru a dolů zní.
