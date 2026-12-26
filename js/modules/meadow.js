@@ -3,7 +3,7 @@
 import { h, show, guide, confetti, cheer, wiggle, pick, setRich } from '../ui.js';
 import { S, save, today } from '../state.js';
 import { PETS, FOODS, HATS, FEEDS_PER_DAY } from '../data/pets.js';
-import { AREAS } from '../data/curriculum.js';
+import { AREAS, CHAPTERS } from '../data/curriculum.js';
 import { maxChapter, festivalOpen } from '../progress.js';
 import { speak, sfx, stop } from '../speech.js';
 import { nav } from '../nav.js';
@@ -11,7 +11,7 @@ import { atLeast } from '../plan.js';
 import { planGlass } from './letter.js';
 import { pic } from '../pics.js';
 import { petDoll } from '../puppet.js';
-import { MEADOW, MEADOW_W, MEADOW_OVER } from '../scenes.js';
+import { MEADOW, MEADOW_W, MEADOW_OVER, MEADOW_AT } from '../scenes.js';
 import { workshop } from './workshop.js';
 
 // Kde které zvířátko bydlí, v procentech celé krajiny.
@@ -37,7 +37,8 @@ export function meadowScreen(focusId = null, tab = 'food') {
   const world = h('div.meadow-world', { style: `aspect-ratio:${MEADOW_W} / 640` },
     ...MEADOW.map((pl) => { const over = pl.x ? MEADOW_OVER : 0; return h('img.meadow-bg', { alt: '', draggable: 'false', src: `img/les/paloucek-${pl.id}.webp`, style: `left:${((pl.x - over) / MEADOW_W) * 100}%;width:calc(${((pl.w + over) / MEADOW_W) * 100}% + 2px)` }); }));
   const field = h('div.meadow', world);
-  let selected = focusId && s.pets[focusId] ? focusId : (mine[0]?.id || null);
+  const here = MEADOW.find((pl) => pl.id === MEADOW_AT[CHAPTERS[(s.mapChapter || maxChapter()) - 1]?.season]) || MEADOW[1]; // roční období, ze kterého se přišlo
+  let selected = focusId && s.pets[focusId] ? focusId : ((mine.find((p) => HOME[p.id].place === here) || mine[0])?.id || null);
   const els = {};
 
   const floatUp = (el, txt) => {
@@ -146,7 +147,7 @@ export function meadowScreen(focusId = null, tab = 'food') {
   const top = h('div.topbar', h('button.icon-btn', { onclick: () => nav.map() }, '🗺️'), h('div.chip', { style: 'font-size:26px' }, '🐾 Palouček'), h('div.spacer'), placeBar, h('div.spacer'), planGlass('meadow'));
   const screen = h('div.screen.housescr.meadowscr', top, field, h('div.tray', tabBar, tray), g.el);
   show(screen);
-  const start = HOME[selected]; goTo(start?.place || MEADOW[1], false, start && (start.x / 100) * MEADOW_W); mark();
+  const start = HOME[selected]; if (start && (focusId || start.place === here)) goTo(start.place, false, (start.x / 100) * MEADOW_W); else goTo(here, false); mark();
   setTimeout(() => g.el.classList.add('hide'), 6000);
   g.say(mine.length ? 'Mňau! Tady bydlí tvoji kamarádi! Pohlaď je a dej jim něco dobrého.' : 'Mrrr. Tady budou bydlet zvířátka, která zachráníš z trní. Podívej se, kdo na tebe čeká!');
 }

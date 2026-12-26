@@ -1,5 +1,5 @@
 // Vaření lektvaru – hra Kouzelné knihovny. Čtení a počítání, které k něčemu je: dítě přečte recept, samo odměří vodu
-// a nasype přísady a Kumula lektvar ochutná. Poslední lektvar si vymyslí celý samo a recept se napíše podle něj.
+// a nasype přísady a Posypka, průvodkyně čtením, lektvar ochutná. Poslední lektvar si vymyslí celý samo a recept se napíše podle něj.
 import { h, rand, pick, pickNew, shuffle, wait, wiggle, cheer } from '../ui.js';
 import { runExercise } from '../engine.js';
 import { speak, sfx } from '../speech.js';
@@ -10,7 +10,7 @@ import { NUM, form } from './math.js';
 
 const INK = '#2a2233';
 const star = (x, y, r) => `M${Array.from({ length: 10 }, (_, i) => { const a = i * 0.628 - 1.571, q = i % 2 ? r * 0.5 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L')}Z`;
-// Přísady: tvary slova [1, 2–4, 5 a víc, 4. pád jednotného čísla], název lektvaru a co s Kumulou udělá.
+// Přísady: tvary slova [1, 2–4, 5 a víc, 4. pád jednotného čísla], název lektvaru a co s Posypkou udělá.
 export const STUFF = {
   houba: { f: ['houba', 'houby', 'hub', 'houbu'], potion: 'Lektvar na růst', art: () => at(50, 88, 0.98, mushroom('#f0463c')) },
   pirko: { f: ['pírko', 'pírka', 'pírek', 'pírko'], potion: 'Létací lektvar', art: () => `<g transform="rotate(28 50 50)">${vol('M50 4Q82 34 66 70Q58 82 50 82Q42 82 34 70Q18 34 50 4Z', '#8fd0ff', { w: 6, sw: 4, tex: line('M50 30L30 44M50 46L30 60M50 30L70 44M50 46L70 60', '#3f86d8', 3, 0.6) })}${line('M50 22V97', INK, 7)}${line('M50 22V96', '#fff', 3)}</g>` },
@@ -30,8 +30,8 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const CAULDRON = () => shadow(160, 214, 130, 15) + [70, 250].map((x) => vol(box(x - 11, 178, 22, 38, 8), '#4a4060', { w: 5, sw: 5 })).join('') +
   vol('M26 62Q6 196 104 202H216Q314 196 294 62Z', '#5d5378', { w: 20, sw: 6, hi: 0.45 }) + vol(el(160, 60, 146, 34), '#756a94', { w: 8, sw: 6 });
 
-function kumulaFx() { // každý účinek má svou vrstvu, takže se ve vlastním lektvaru dají skládat
-  const el0 = h('div.fx', h('div.fx-lift', h('div.fx-grow', h('div.fx-spin', h('div.fx-tint', doll('kumula'))))));
+function taster() { // každý účinek má svou vrstvu, takže se ve vlastním lektvaru dají skládat
+  const el0 = h('div.fx', h('div.fx-lift', h('div.fx-grow', h('div.fx-spin', h('div.fx-tint', doll('posypka'))))));
   el0.apply = (bag) => {
     for (const [k, n] of Object.entries(bag)) if (n) { el0.classList.add(k); el0.style.setProperty(`--${k}`, Math.min(n, 6)); }
     if (bag.hvezda) for (let i = 0; i < 7; i++) el0.append(h('i.spark', { style: `left:${8 + i * 13}%;top:${[30, 4, 22, -6, 16, 2, 34][i]}%;animation-delay:${i * 0.17}s` }, '✨'));
@@ -68,12 +68,12 @@ export function potionRound(stage, api, level = 1, free = false) {
 
     // Kotlík: co v něm plave, jde ťuknutím zase vyndat.
     const soup = h('div.soup'); const pot = h('div.pot', img(still(draw('0 0 320 230', CAULDRON, 'width="640" height="460"'))), h('div.brew'), soup);
-    const kumula = kumulaFx();
+    const cat = taster();
     const changed = () => { if (free) writeOwn(); else [...lines.children].forEach((x) => x.classList.remove('look')); };
     const add = (k) => {
       if (busy) return;
       if (soup.children.length >= 18) { wiggle(pot); return; }
-      bag[k] = (bag[k] || 0) + 1; sfx.pop(); speak(`${NUM[bag[k]]}.`, 'kumula');
+      bag[k] = (bag[k] || 0) + 1; sfx.pop(); speak(`${NUM[bag[k]]}.`, 'posypka');
       const b = h('button.bit.pop', { 'aria-label': `Vyndat: ${STUFF[k].f[0]}` }, img(stuffUrl(k)));
       b.addEventListener('click', () => { if (busy) return; bag[k]--; b.remove(); sfx.tap(); changed(); });
       soup.append(b); changed();
@@ -105,14 +105,14 @@ export function potionRound(stage, api, level = 1, free = false) {
       }
       busy = true; clearInterval(hold); mix.style.visibility = 'hidden';
       pot.classList.add('mixing'); sfx.pop(); await wait(1500); if (!stage.isConnected) return;
-      pot.classList.add('done'); cheer(kumula); sfx.win(); await wait(350);
-      kumula.apply(free ? bag : { [r.main]: r.need[r.main] });
+      pot.classList.add('done'); cheer(cat); sfx.win(); await wait(350);
+      cat.apply(free ? bag : { [r.main]: r.need[r.main] });
       await wait(1700); if (!stage.isConnected) return;
       await api.ok(free ? null : `pt:${r.main}`, free ? 'Prrr, takový lektvar ještě nikdo neuvařil!' : 'Podívej, co lektvar umí!', free ? 'Vlastní lektvar' : STUFF[r.main].potion);
       resolve();
     });
 
-    stage.append(h('div.kitchen' + (level === 2 ? '.hard' : ''), card, pot, kumula),
+    stage.append(h('div.kitchen' + (level === 2 ? '.hard' : ''), card, pot, cat),
       h('div.shelf', h('div.measure', jug, h('div.measure-side', num, tap(1, 'Přilít vodu', '💧+'), tap(-1, 'Odlít vodu', '💧−'))),
         ...shelf.map((k) => { const b = h('button.jar', { 'aria-label': STUFF[k].f[0] }, img(stuffUrl(k))); b.addEventListener('click', () => add(k)); return b; })), mix);
     api.say(free ? 'Teď vymysli vlastní lektvar! Dej do kotlíku, co chceš. Recept se napíše sám.' : 'Přečti recept a uvař lektvar.');
@@ -122,7 +122,7 @@ export function potionRound(stage, api, level = 1, free = false) {
 export function potion(node) {
   runExercise({
     area: node.area, node, rounds: 4, again: false,
-    intro: node.level === 1 ? 'Mňau! V knihovně jsem našla knihu kouzel! Přečti recept a dej do kotlíku přesně to, co se v něm píše. Kumula lektvar ochutná.' : 'Mrrr. Těžší kouzla! Někdy si musíš sama spočítat, kolik čeho dát.',
+    intro: node.level === 1 ? 'Mňau! V knihovně jsem našla knihu kouzel! Přečti recept a dej do kotlíku přesně to, co se v něm píše. Hotový lektvar ochutnám.' : 'Mrrr. Těžší kouzla! Někdy si musíš sama spočítat, kolik čeho dát.',
     round: (s, i, api) => potionRound(s, api, node.level, i === 3),
   });
 }

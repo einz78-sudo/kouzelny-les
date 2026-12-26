@@ -1,10 +1,10 @@
 // Offline: hra se po prvním načtení uloží do iPadu a funguje i bez internetu.
-const CACHE = 'kouzelny-les-v71'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
+const CACHE = 'kouzelny-les-v73'; // zvednout při KAŽDÉ změně hry: bez nového čísla zůstane v iPadech stará verze
 const VOICES = 'kouzelny-les-hlasy-2'; // nahrávky; číslo zvednout, když se změní obsah už vydaných souborů
 const PICKER = 'kouzelny-les-vyber-1'; // velké soubory pro omalovánku z fotky (vendor/, 36 MB): stáhnou se až při první fotce a pak zůstanou
 const FILES = [
   'js/modules/photo.js', 'js/photo/pick.js', 'js/photo/worker.js', 'js/photo/convert.js', 'js/photo/net.js', 'js/photo/lines.js', 'js/photo/face.js', 'js/photo/demo.js',
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json',
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'audio/manifest.json', 'audio/zvuky/jidlo.mp3', 'audio/zvuky/piti.mp3', 'audio/zvuky/brcko.mp3',
   'js/art.js', 'js/calm.js', 'js/show.js', 'js/words-num.js', 'js/data/curriculum.js', 'js/data/cursive.js', 'js/data/letters.js', 'js/data/pets.js',
   'js/data/stories.js', 'js/data/tales.js', 'js/data/syllables.js', 'js/engine.js', 'js/practice.js', 'js/instruments.js', 'js/diploma.js', 'js/gallery.js', 'js/main.js', 'js/overview.js', 'js/sheets.js', 'js/sheet-screen.js', 'js/pdf.js', 'js/modules/boss.js',
   'js/modules/bridge.js', 'js/modules/castle.js', 'js/modules/home.js', 'js/modules/letter.js', 'js/modules/library.js', 'js/modules/market.js', 'js/modules/math.js',
