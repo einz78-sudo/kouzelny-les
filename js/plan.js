@@ -2,6 +2,7 @@
 // Hranice jsou v pravidlech, ne v napomínání: tři kartičky, z toho dvě pracovní, a volná až po práci.
 // Když kartička někam nesmí, sama popojede na nejbližší místo, kde být může.
 import { S, save, today } from './state.js';
+import { guideReady } from './guides.js';
 
 export const CARDS = {
   reading: { name: 'Čtení', work: true }, writing: { name: 'Psaní', work: true }, math: { name: 'Počítání', work: true }, practice: { name: 'Opakování', work: true },
@@ -25,12 +26,17 @@ const least = (p) => (p.round ? { all: 2, work: 1 } : { all: 3, work: 2 });
 // Dnešní plán. Nový den začíná čistou tabulkou; co včera zbylo, je v old a hra to jen nabídne.
 export function plan() {
   const s = S(); const last = s.plan;
-  if (last?.date === today()) return last;
+  if (last?.date === today()) {
+    // Kartička místa, které se mezitím schovalo do mlhy, z plánu zmizí a dítě si na její místo vybere jinou.
+    if (last.todo.some((c) => c && !c.did && !guideReady(c.k))) { last.todo = last.todo.map((c) => (c && !c.did && !guideReady(c.k) ? null : c)); last.started = false; save(); }
+    return last;
+  }
   // Minuty nasbírané ve starém „hraní za úkoly“ se nabídnou jednou navíc.
   if (s.playLeft != null) { s.bonus = Math.min(30, Math.round(s.playLeft / 60)); s.playLeft = null; }
   let old = [];
   if (last) {
     const used = last.begun; old = used ? last.todo.filter((c) => c && !c.did && !c.min).map((c) => c.k) : last.old;
+    old = old.filter(guideReady);
     if (used) s.planLog = [...(s.planLog || []), { date: last.date, done: [...last.done, ...last.todo.filter((c) => c?.did)].map((c) => c.k), left: old, fun: last.fun }].slice(-LOG);
   }
   s.plan = { date: today(), todo: [], done: [], from: 0, round: 0, started: false, begun: false, fun: null, old };
