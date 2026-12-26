@@ -2,7 +2,8 @@ import './pan.js';
 import './fit.js';
 import { nav } from './nav.js';
 import { initSpeech } from './speech.js';
-import { S, addTime, giveBadge, limitReached, today } from './state.js';
+import { listPics } from './pictures.js';
+import { S, save, addTime, giveBadge, limitReached, today } from './state.js';
 import { planOn, playState } from './plan.js';
 import { chooseTime } from './plan-strip.js';
 import { startScreen, mapScreen, areaScreen, openNode, houseScreen, parentScreen, enoughScreen } from './screens.js';
@@ -67,7 +68,7 @@ nav.lighthouse = () => { away = true; tower((m) => m.lighthouseScreen()); };
 nav.lightSchool = (paper) => tower((m) => m.lightSchool(paper));
 nav.lightLesson = (id) => tower((m) => m.LESSONS[id]());
 // Místo v mlze se neotevře žádnou cestou, vždycky se zůstane na ostrově.
-for (const [place, ways] of Object.entries({ harbour: ['harbour', 'harbourSchool', 'harbourLesson'], garden: ['garden', 'gardenAcademy', 'gardenLesson'], observatory: ['sky', 'skyAcademy', 'skyLesson'], lighthouse: ['lighthouse', 'lightSchool', 'lightLesson'] }))
+for (const [place, ways] of Object.entries({ gallery: ['gallery', 'paint', 'photo', 'academy', 'lesson', 'challenges', 'challenge', 'challengeDone', 'sketchbook', 'sketch'], gazebo: ['music', 'musicAcademy', 'musicLesson'], harbour: ['harbour', 'harbourSchool', 'harbourLesson'], garden: ['garden', 'gardenAcademy', 'gardenLesson'], observatory: ['sky', 'skyAcademy', 'skyLesson'], lighthouse: ['lighthouse', 'lightSchool', 'lightLesson'] }))
   for (const w of ways) { const open = nav[w]; nav[w] = (...a) => (guideReady(place) ? open(...a) : nav.world()); }
 // Po návratu z úkolu nebo z hraní mapa jednou připomene, že je zastávka v lese hotová.
 let away = false;
@@ -120,6 +121,8 @@ setInterval(wakeUp, 15000);
 
 initSpeech();
 initLetter();
+// Kdo měl v galerii obrázky dřív, než se začala otevírat po strážci, tomu zůstane otevřená (js/guides.js).
+if (S().pics == null) listPics().then((l) => { S().pics = l.length ? 1 : 0; save(); if (l.length && document.querySelector('.screen.worldscr')) nav.world(); }).catch(() => {});
 const go = sessionStorage.getItem('go'); sessionStorage.removeItem('go'); // po výměně verze se pokračuje tam, kam se šlo
 (nav[go] || nav.start)();
 

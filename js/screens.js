@@ -573,7 +573,7 @@ export async function parentScreen() {
 
   content.append(h('h3', 'Nastavení'), h('div.panel',
     h('label', 'Denní limit hraní v Kouzelném lese:', lim, extra, zero),
-    h('div', { style: 'font-size:15px;opacity:.7' }, 'Malování v Kouzelné galerii se do limitu nepočítá. Při plánování dne ani čas, který si {jmeno} zvolí v domečku a na Paloučku.'),
+    h('div', { style: 'font-size:15px;opacity:.7' }, 'Malování v Začarované galerii se do limitu nepočítá. Při plánování dne ani čas, který si {jmeno} zvolí v domečku a na Paloučku.'),
     h('label', day, 'Plánování dne (tři kartičky, z toho dvě pracovní; bez plánu jsou domeček a Palouček pořád otevřené)'),
     h('label', 'Dopis z lesa zve zpátky k úkolům (jen bez plánování dne):', mail),
     h('label', pen, 'Psaní: když {jmeno} píše Apple Pencil, ignorovat dotyky dlaně'),
@@ -582,5 +582,5 @@ export async function parentScreen() {
     h('label', unlock, 'Odemknout všechny úkoly ({jmeno} může přeskakovat)'),
     h('label', 'Jméno hráčky:', name),
     h('div', { style: 'margin-top:14px' }, reset)),
-    h('p', { style: 'font-size:14px;opacity:.7' }, 'Nahrávky nástrojů v Hudebním altánu: tonejs-instruments, Nicholaus P. Brosowsky, licence CC BY 3.0, upravené.'));
+    h('p', { style: 'font-size:14px;opacity:.7' }, 'Nahrávky nástrojů ve Zpívajícím altánu: tonejs-instruments, Nicholaus P. Brosowsky, licence CC BY 3.0, upravené.'));
 }

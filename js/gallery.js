@@ -11,7 +11,7 @@ import { openChallenges } from './challenges.js';
 export const PAGES = [
   ['Kamarádi', [['muchomurka', 'Muchomůrka'], ['posypka', 'Posypka'], ['kumula', 'Kumula'], ['kamaradi', 'Všichni spolu'], ['kumula-leti', 'Kumula letí'], ['muchomurka-odpociva', 'Odpočinek'], ['hranik', 'Slůně Hraník']]],
   ['Strážci lesa', [['skritek-podzim', 'Popletený skřítek'], ['vydra', 'Vydra Kaňka'], ['brucoun', 'Medvěd Bručoun'], ['trpaslik', 'Trpaslík Přeházal'], ['mlsalek-sala', 'Myšák Mlsálek'], ['mostnik-cepice', 'Trol Mostník'], ['drak', 'Drak Zapomněnec'], ['straka', 'Straka Blyštivka']]],
-  ['Zvířátka a místa', [['zviratka', 'Zvířátka z lesa'], ['galerie', 'Kouzelná galerie'], ['domecek', 'Domeček']]],
+  ['Zvířátka a místa', [['zviratka', 'Zvířátka z lesa'], ['galerie', 'Začarovaná galerie'], ['domecek', 'Domeček']]],
 ];
 const FRAMES = ['#e8a13a', '#d9607f', '#5c8fe6', '#5fae5a', '#9a6fd0', '#b8763f'];
 const TALK = [
@@ -119,7 +119,7 @@ export async function galleryScreen(fresh = null, news = '') {
   const book = h('button.gal-book', { 'aria-label': 'Muchomůrčin skicák', onclick: () => leave(nav.sketchbook) }, h('span', h('img', { src: 'img/skicak/motyl.webp', alt: '', draggable: 'false' })), h('b', 'Skicák'));
   const box = openChallenges().length ? h('button.gal-box', { 'aria-label': 'Výzvy', onclick: () => leave(nav.challenges) }, h('img', { src: 'img/vyzvy.webp', alt: '', draggable: 'false' }), h('b', 'Výzvy')) : null;
   const screen = h(`div.screen.gal${box ? '.boxed' : ''}`, garland(), academy, thing('right', 'rostlina2', 'Kytka', [587, 740, 880]), thing('jar-b', 'kelimek', 'Štětce', [784, 988, 1175]),
-    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Kouzelná galerie'), h('div.spacer'), gone.length ? h('button.icon-btn.gal-bin', { 'aria-label': 'Koš', onclick: () => bin() }, '🗑️') : null),
+    h('div.topbar', h('button.icon-btn', { 'aria-label': 'Kouzelný ostrov', onclick: () => leave(nav.world) }, '🏝️'), h('div.chip', '🎨 Začarovaná galerie'), h('div.spacer'), gone.length ? h('button.icon-btn.gal-bin', { 'aria-label': 'Koš', onclick: () => bin() }, '🗑️') : null),
     wall, ...arrows, book, box, h('div.gal-floor', girl, h('div.bubble', h('button.say', { 'aria-label': 'Přečíst znovu', onclick: () => { sfx.tap(); voice(last); } }, '🔊'), text), easel));
   show(screen); hang(); const ro = new ResizeObserver(() => { if (screen.isConnected) hang(); else ro.disconnect(); }); ro.observe(wall); butterfly(screen);
 

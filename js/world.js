@@ -10,9 +10,10 @@ import { roads, mark, tripBar } from './trip.js';
 import { questionFor } from './questions.js';
 import { planBoard } from './plan-art.js';
 import { areaOpen } from './progress.js';
+import { AREAS } from './data/curriculum.js';
 import { S, save, today } from './state.js';
-import { GUIDES, AFTER, guideReady } from './guides.js';
-import { MAP, MIST, places, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
+import { GUIDES, AFTER, guideReady, kept } from './guides.js';
+import { MAP, MIST, PLACES as WHOLE, places, PLAN, SMOKE, WINDOWS, LAMPS, BEAM, WAVES } from './island.js';
 
 const PLUM = '#5b3a52';
 
@@ -27,12 +28,15 @@ const ABOUT = {
   observatory: hello('observatory'),
   lighthouse: hello('lighthouse'),
   fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
-  // Přístav v mlze ukáže, kdo ho otevře
-  'fog-harbour': { title: 'Přístav je zatím v mlze', dolls: ['posypka', 'mostnik'], text: 'Mlha se zvedne, až v Zimním lese porazíš Trola Mostníka.', lines: [['posypka', 'Přístav je zatím v mlze. Zvedne se, až v Zimním lese porazíš Trola Mostníka.']] },
 };
+// Místo v mlze ukáže, který strážce ho otevře: [postavička, koho porazit]. V mlze i po otevření se říká celé jméno místa.
+const GUARD = { gallery: ['chobotnicka', 'Vydru Kaňku'], gazebo: ['brucoun', 'Medvěda Bručouna'], garden: ['prehazal', 'Trpaslíka Přeházala'], harbour: ['mostnik', 'Trola Mostníka'], observatory: ['straka', 'Straku Blyštivku'], lighthouse: ['drak', 'Draka Zapomněnce'] };
+const LAND = [, 'Podzimním lese', 'Zimním lese', 'Jarním lese']; const nameOf = (id) => WHOLE.find((s) => s.id === id).title;
+const inFog = (id) => { const [doll, whom] = GUARD[id]; const title = `${nameOf(id)} je zatím v mlze`; const how = `až v ${LAND[AREAS[AFTER[id]].chapter]} porazíš ${whom}.`; return { title, dolls: ['posypka', doll], text: `Mlha se zvedne, ${how}`, lines: [['posypka', `${title}. Zvedne se, ${how}`]] }; };
+const risen = (id) => `Mlha je pryč! ${nameOf(id)} je ${/a$|e$/.test(nameOf(id)) ? 'otevřená' : 'otevřený'}. Pojď se podívat!`;
 
 const [MW, MH] = MAP.size; let PLACES = [];
-const board = (x, y, t, sub) => `<g class="wm-sign"><rect x="${x - 160}" y="${y - 38}" width="320" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
+const board = (x, y, t, sub, w = t.length > 15 ? 352 : 320) => `<g class="wm-sign"><rect x="${x - w / 2}" y="${y - 38}" width="${w}" height="84" rx="26" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y}" font-size="32" font-weight="800">${t}</text><text x="${x}" y="${y + 29}" font-size="20" font-weight="700" opacity=".75">${sub}</text></g>`;
 const riddle = (x, y) => `<g class="wm-sign"><circle cx="${x}" cy="${y}" r="36" fill="#fdf1d6" stroke="${PLUM}" stroke-width="4"/><text x="${x}" y="${y + 16}" font-size="46" font-weight="900">?</text></g>`;
 
 // Kdo Bibi dlouho neviděl, má u hlavy bublinu, že by se rád na něco zeptal. Otazník mají místa v mlze.
@@ -83,7 +87,7 @@ export function worldScreen() {
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř, při vybírání výpravy přidá zastávku.
   const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0; let calm = Date.now() + 1500; // po otevření mapy a chvilku po vybrání zastávky myš novou kartu neotevře, jinak by zakryla lištu
   function tell(id) {
-    if (shown === id) return; land.querySelector('.wm-call')?.remove(); shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go ? ABOUT[id] : ABOUT[`fog-${id}`]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
+    if (shown === id) return; land.querySelector('.wm-call')?.remove(); shown = id; const s = PLACES.find((q) => q.id === id); const who = s.go ? ABOUT[id] : AFTER[id] ? inFog(id) : ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
     const met = (S().met ||= {}); // kdo na místě bydlí, se napoprvé představí, potom už se jen ptá
     // Otázkou láká jen místo, kde Bibi dlouho nebyla. Odpověď je v lekci, do které vede tlačítko.
@@ -92,7 +96,7 @@ export function worldScreen() {
     const pickIt = () => { const r = toggle(id); if (r === 'full') { shut(); return bar.full(); } sfx.pop(); shut(); calm = Date.now() + 700; redraw(); bar.refresh(); };
     const into = h(`button.btn${q || trip ? '' : '.green'}`, { onclick: () => enter(id) }, 'Vejít ▶');
     card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || who.title || 'Tady je zatím mlha'), h(`p${q ? '.wm-ask' : ''}`, q ? q.text : who.text)),
-      ...(s.go ? [h('div.wm-acts', trip ? h(`button.btn${inPlan(id) ? '' : '.green'}`, { onclick: pickIt }, inPlan(id) ? '✕ Vyndat' : '➕ Do výpravy') : q ? h('button.btn.green', { onclick: () => { stop(); sfx.tap(); q.go(); } }, 'Zjistit to ➜') : null, into)] : AFTER[id] && areaOpen(AFTER[id]) ? [h('div.wm-acts', h('button.btn.green', { onclick: () => { stop(); sfx.tap(); nav.map(2); } }, 'Do Zimního lesa ➜'))] : [])); act = trip ? pickIt : null;
+      ...(s.go ? [h('div.wm-acts', trip ? h(`button.btn${inPlan(id) ? '' : '.green'}`, { onclick: pickIt }, inPlan(id) ? '✕ Vyndat' : '➕ Do výpravy') : q ? h('button.btn.green', { onclick: () => { stop(); sfx.tap(); q.go(); } }, 'Zjistit to ➜') : null, into)] : AFTER[id] && areaOpen(AFTER[id]) ? [h('div.wm-acts', h('button.btn.green', { onclick: () => { stop(); sfx.tap(); nav.map(AREAS[AFTER[id]].chapter); } }, 'Do lesa ➜'))] : [])); act = trip ? pickIt : null;
     card.classList.toggle('low', s.sign[1] < MH / 2); card.classList.add('on'); // karta nezakryje místo, o kterém mluví
     (async () => { for (const [k, t] of lines) { const d = dolls[Math.min(lines.findIndex((l) => l[0] === k), dolls.length - 1)]; d.talk(true); const ok = await speak(t, k); d.talk(false); if (!ok || shown !== id) return; } })();
   }
@@ -110,7 +114,7 @@ export function worldScreen() {
   // Místo, které se právě otevřelo: mlha se před očima rozplyne a kdo tu bydlí, se ozve. Jen jednou.
   async function lift(id) {
     (S().clear ||= {})[id] = 1; save(); const fog = fogOver({ id, fog: MIST[id].fog }); land.append(fog); await new Promise((r) => setTimeout(r, 900)); fog.classList.add('lift'); setTimeout(() => fog.remove(), 3200);
-    await new Promise((r) => setTimeout(r, 1600)); if (!sea.isConnected || shown) return; await bubble(PLACES.find((q) => q.id === id), folk.find((x) => x.id === id), 'Mlha je pryč! Přístav je otevřený. Pojď se podívat!', 'claudie');
+    await new Promise((r) => setTimeout(r, 1600)); if (!sea.isConnected || shown) return; await bubble(PLACES.find((q) => q.id === id), folk.find((x) => x.id === id), risen(id), ABOUT[id].lines[0][0]);
   }
   const shut = () => { shown = ''; act = null; card.classList.remove('on'); sea.querySelector('.picked')?.classList.remove('picked'); stop(); };
   function enter(id) {
@@ -127,8 +131,9 @@ export function worldScreen() {
   sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || Date.now() < calm) return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
   const bar = planOn() ? tripBar({ ids: PLACES.filter((s) => s.go).map((s) => s.id), redraw, open: (id) => { shut(); const r = sea.querySelector(`[data-id=${id}] .wm-sign`).getBoundingClientRect(); sea.scrollBy({ left: r.left + r.width / 2 - innerWidth / 2, top: r.top - sea.clientHeight / 2, behavior: 'smooth' }); tell(id); } }) : null; redraw();
   const screen = h(`div.screen.worldscr${bar ? '.has-trip' : ''}`, { 'data-day': today(), style: `--sea:${MAP.sea}` }, h('div.wm-waves'), ...clouds, sea, birds(), h('div.wm-title', 'Kouzelný ostrov'), bar?.el, card, parentGear());
-  const fresh = Object.keys(AFTER).find((id) => guideReady(id) && !window.ukazkaMist && !S().clear?.[id]);
-  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) { const said = fresh ? lift(fresh).then(() => sea.isConnected && !shown && bar.start()) : bar.start(); setTimeout(async () => { await said; if (!fresh && sea.isConnected && !shown) callOut(); }, 900); } else if (fresh) lift(fresh); } else if (fresh) lift(fresh);
+  const open = Object.keys(AFTER).filter((id) => guideReady(id) && !window.ukazkaMist && !S().clear?.[id]); for (const id of open.filter(kept)) (S().clear ||= {})[id] = 1; // co zůstalo otevřené z dřívějška, v mlze nikdy nebylo
+  const fresh = open.filter((id) => !kept(id)); const reveal = async () => { for (const id of fresh) if (sea.isConnected) await lift(id); };
+  const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) { const said = fresh.length ? reveal().then(() => sea.isConnected && !shown && bar.start()) : bar.start(); setTimeout(async () => { await said; if (!fresh.length && sea.isConnected && !shown) callOut(); }, 900); } else reveal(); } else reveal();
   fit(); const ro = new ResizeObserver(() => { if (sea.isConnected) fit(); else ro.disconnect(); }); ro.observe(sea);
   const clock = setInterval(() => { if (sea.isConnected) dusk(); else clearInterval(clock); }, 60000);
 }
