@@ -19,6 +19,7 @@ const ABOUT = {
   gallery: { dolls: ['postoj'], text: 'U Muchomůrky se maluje a kreslí. V Akademii umění ti ukáže, jak na to.', lines: [['muchomurka', 'Ahoj {jmeno}! Já jsem Muchomůrka. Pojď se mnou malovat. V Akademii umění ti ukážu, jak na to.']] },
   gazebo: { dolls: ['hranik'], text: 'Hraník má ocas jako xylofon. Můžeš si na něj hrát a v Hudební akademii zjistíš, jak hudba funguje.', lines: [['hranik', 'Ahoj {jmeno}! Já jsem Hraník. Pojď si se mnou zahrát. Můj ocas je xylofon!']] },
   harbour: { dolls: ['claudie'], text: 'Claudie připlula s lodí plnou zboží. Zjistíš u ní, k čemu jsou peníze, a otevřeš si stánek.', lines: [['claudie', 'Ahoj {jmeno}! Já jsem Claudie. Pojď se podívat, co jsem přivezla.']] },
+  garden: { dolls: ['snek'], text: 'Šnek má na zádech květináč. Naučí tě starat se o rostliny, o tělo i o to, jak se cítíš.', lines: [['snek', 'Ahoj {jmeno}! Já jsem šnek zahradník. Pojď se mnou na zahradu. Něco si spolu zasadíme.']] },
   fog: { dolls: ['posypka'], text: 'Časem se tu něco otevře.', lines: [['posypka', 'Tohle místo je zatím v mlze. Časem se otevře.']] },
 };
 

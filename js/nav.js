@@ -1,4 +1,4 @@
 // Navigace mezi obrazovkami. Funkce doplní main.js (aby se moduly navzájem necyklily).
 export const nav = {
-  start: () => {}, world: () => {}, plan: () => {}, gallery: () => {}, paint: () => {}, photo: () => {}, academy: () => {}, lesson: () => {}, music: () => {}, musicAcademy: () => {}, musicLesson: () => {}, harbour: () => {}, harbourSchool: () => {}, harbourLesson: () => {}, map: () => {}, area: () => {}, node: () => {}, house: () => {}, parent: () => {}, enough: () => {}, meadow: () => {},
+  start: () => {}, world: () => {}, plan: () => {}, gallery: () => {}, paint: () => {}, photo: () => {}, academy: () => {}, lesson: () => {}, music: () => {}, musicAcademy: () => {}, musicLesson: () => {}, harbour: () => {}, harbourSchool: () => {}, harbourLesson: () => {}, garden: () => {}, gardenAcademy: () => {}, gardenLesson: () => {}, map: () => {}, area: () => {}, node: () => {}, house: () => {}, parent: () => {}, enough: () => {}, meadow: () => {},
 };
