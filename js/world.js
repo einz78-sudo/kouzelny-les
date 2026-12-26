@@ -75,7 +75,7 @@ export function worldScreen() {
     sea.classList.toggle('roam', roam); if (roam && !placed) { sea.scrollLeft = w / k < 1250 ? 110 * k : (LW - w) / 2; } placed = true; // na telefonu začíná u lesa, ať je aspoň jedno místo vidět celé
   }
   // Vysvětlivka: ukáže se, až když se na místo ťukne nebo najede myší. Druhé ťuknutí (nebo tlačítko) vede dovnitř, při vybírání výpravy přidá zastávku.
-  const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0;
+  const card = h('div.wm-card'); let act = null; let shown = ''; let timer = 0; let calm = 0; // chvilku po vybrání zastávky myš novou kartu neotevře, jinak by zakryla lištu
   function tell(id) {
     if (shown === id) return; shown = id; const s = PLACES.find((q) => q.id === id); const who = (s.go && ABOUT[id]) || ABOUT.fog; const dolls = who.dolls.map((d) => puppet(d));
     sea.querySelectorAll('.wm-place').forEach((p) => p.classList.toggle('picked', p.dataset.id === id)); folk.filter((f) => f.id === id).forEach((f) => f.doll.react());
@@ -83,7 +83,7 @@ export function worldScreen() {
     // Výprava: místo, kde ještě není hotovo, láká otázkou. Odpověď je v lekci, do které vede tlačítko.
     const q = planOn() && s.go && !plan().todo.some((c) => c.k === id && c.did) ? questionFor(id) : null; const trip = q && picking();
     const lines = q ? [...(met[id] ? [] : who.lines), [who.lines[0][0], q.text]] : who.lines; if (q && !met[id]) { met[id] = 1; save(); }
-    const pickIt = () => { const r = toggle(id); if (r === 'full') { shut(); return bar.full(); } sfx.pop(); shut(); redraw(); bar.refresh(); };
+    const pickIt = () => { const r = toggle(id); if (r === 'full') { shut(); return bar.full(); } sfx.pop(); shut(); calm = Date.now() + 700; redraw(); bar.refresh(); };
     const into = h(`button.btn${q ? '' : '.green'}`, { onclick: () => enter(id) }, 'Vejít ▶');
     card.replaceChildren(h('div.wm-who', ...dolls.map((d) => d.el)), h('div.wm-text', h('b', s.title || 'Tady je zatím mlha'), h(`p${q ? '.wm-ask' : ''}`, q ? q.text : who.text)),
       ...(s.go ? [h('div.wm-acts', trip ? h(`button.btn${inPlan(id) ? '' : '.green'}`, { onclick: pickIt }, inPlan(id) ? '✕ Vyndat' : '➕ Do výpravy') : q ? h('button.btn.green', { onclick: () => { stop(); sfx.tap(); q.go(); } }, 'Zjistit to ➜') : null, into)] : [])); act = trip ? pickIt : null;
@@ -102,7 +102,7 @@ export function worldScreen() {
     clearTimeout(timer); if (shown === p.dataset.id) { if (act) act(); else enter(shown); return; }
     if (p.dataset.fog) { cheer(p.querySelector('.wm-sign')); const f = sea.querySelector(`[data-fog-of=${p.dataset.id}]`); f.classList.remove('stir'); void f.offsetWidth; f.classList.add('stir'); } sfx.tap(); tell(p.dataset.id);
   });
-  sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
+  sea.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || Date.now() < calm) return; clearTimeout(timer); const p = e.target.closest('.wm-place'); if (p?.dataset.id) timer = setTimeout(() => { if (sea.isConnected) tell(p.dataset.id); }, 250); });
   const bar = planOn() ? tripBar({ ids: PLACES.filter((s) => s.go).map((s) => s.id), redraw, open: (id) => { shut(); const r = sea.querySelector(`[data-id=${id}] .wm-sign`).getBoundingClientRect(); sea.scrollBy({ left: r.left + r.width / 2 - innerWidth / 2, top: r.top - sea.clientHeight / 2, behavior: 'smooth' }); tell(id); } }) : null; redraw();
   const screen = h(`div.screen.worldscr${bar ? '.has-trip' : ''}`, { 'data-day': today(), style: `--sea:${MAP.sea}` }, h('div.wm-waves'), ...clouds, sea, birds(), h('div.wm-title', 'Kouzelný ostrov'), bar?.el, card, parentGear());
   const dusk = () => screen.classList.toggle('wm-night', isNight()); dusk(); show(screen); if (bar) { const room = () => screen.style.setProperty('--trip', `${bar.el.offsetHeight + 8}px`); room(); new ResizeObserver(room).observe(bar.el); if (Object.keys(S().nodes).length) bar.start(); }
