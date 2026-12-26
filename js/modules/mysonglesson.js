@@ -5,13 +5,14 @@ import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
 import { loudness } from '../music-art.js';
+import { fresh, moreAsks } from '../music-tasks.js';
 import { lesson, sparing, rounds, carrier, pic } from '../musickit.js';
 import { pad, staff, playNotes } from '../notes.js';
 import { VOICE, BACK, playPiece } from '../band.js';
 import { preloadInstruments } from '../instruments.js';
 import { WHO } from './instrumentlesson.js';
 
-const ASK_DEMO = [[0, 2, 4, 1], [4, 2, 1, 0]]; const ASK = [[2, 3, 4, 4], [4, 5, 4, 1]];
+const ASK_DEMO = [[0, 2, 4, 1], [4, 2, 1, 0]]; const ASK1 = [[2, 3, 4, 4], [4, 5, 4, 1]];
 export const TITLES = [['☀️', 'Sluníčková'], ['🌧️', 'Dešťová'], ['🐻', 'Medvědí'], ['🦋', 'Motýlí'], ['⭐', 'Hvězdná'], ['🚂', 'Vláčková']];
 export const MAX = 12; // kolik písniček se vejde do Skladatelny
 
@@ -25,7 +26,7 @@ export const mySongLesson = () => partsLesson(lesson({
 
   // ---- 1. Hraník se notami ptá, Bibi odpovídá a vrací melodii domů na tón C ----
   function answer(again) {
-    const r = rounds(L, 0, 'asked', ASK.length); const place = h('div.mn-wide'); let p = null; const btn = h('button.btn.green.mu-more', { onclick: () => { if (!L.locked && p.full()) test(); } }, '▶ Zahrát'); room.replaceChildren(place, btn, r.count, L.foot); if (!st.a || !st.b) { r.k = 0; r.count.set(0); }
+    const ASK = fresh(L, 0, ASK1, moreAsks); const r = rounds(L, 0, 'asked', ASK.length); const place = h('div.mn-wide'); let p = null; const btn = h('button.btn.green.mu-more', { onclick: () => { if (!L.locked && p.full()) test(); } }, '▶ Zahrát'); room.replaceChildren(place, btn, r.count, L.foot); if (!st.a || !st.b) { r.k = 0; r.count.set(0); }
     const lay = (q) => { p = pad(L, { cols: 8, step: 58, open: (c) => c > 3, set: () => { btn.disabled = !p.full(); }, draw: () => ({ bars: 4 }) }); q.forEach((n, i) => { p.list[i] = [n, 1]; }); p.paint(); place.replaceChildren(p.el); btn.disabled = true; };
     async function test() {
       const run = ++L.run; L.locked = true; if (!await playNotes(L, run, p.list, { beat: 0.44, on: (i) => p.paint({ on: i }) })) return; const l = p.list.map(([n]) => n);
