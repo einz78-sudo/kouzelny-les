@@ -36,29 +36,15 @@ export function horn(freq = 349.23, vol = 0.24) {
   return { stop() { if (over) return; over = true; const e = c.currentTime; g.gain.cancelScheduledValues(e); g.gain.setTargetAtTime(0.0001, e, 0.035); os.forEach((o) => o.stop(e + 0.3)); } };
 }
 
-// Zvuky kolem nás pro lekci Ticho a zvuky
-export const SOUNDS = {
-  kukacka: (t) => { for (const k of [0, 1.1]) { wave(698, t + k, 0.3, 0.3, 'sine', 0.03); wave(1396, t + k, 0.24, 0.05, 'sine', 0.03); wave(587, t + k + 0.36, 0.46, 0.3, 'sine', 0.03); wave(1174, t + k + 0.36, 0.3, 0.05, 'sine', 0.03); } return 2; },
-  sova: (t) => { for (const [k, d] of [[0, 0.55], [0.8, 0.22], [1.08, 0.75]]) { wave(392, t + k, d, 0.42, 'sine', 0.09, 360); wave(784, t + k, d, 0.2, 'sine', 0.09, 720); wave(1176, t + k, d, 0.07, 'sine', 0.09, 1080); noise(t + k, d, 0.12, 'bandpass', 800, 3, 0.08); } return 2; },
-  vcela: (t) => { const c = bus(); if (!c) return 1; const g = c.createGain(); g.connect(out); const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; f.connect(g); const o = c.createOscillator(); o.type = 'sawtooth'; const v = c.createOscillator(); const w = c.createGain(); v.frequency.value = 23; w.gain.value = 14; v.connect(w).connect(o.frequency); o.frequency.setValueAtTime(205, t); o.frequency.linearRampToValueAtTime(250, t + 1); o.frequency.linearRampToValueAtTime(190, t + 2.1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.9); g.gain.linearRampToValueAtTime(0.0001, t + 2.1); o.connect(f); for (const q of [o, v]) { q.start(t); q.stop(t + 2.2); } return 2.2; },
-  hodiny: (t) => { for (let k = 0; k < 6; k++) { noise(t + k * 0.42, 0.05, 3.4, 'bandpass', k % 2 ? 1500 : 2300, 4); wave(k % 2 ? 900 : 1250, t + k * 0.42, 0.09, 0.7); } return 2.4; },
-  kapky: (t) => { [0, 0.38, 0.62, 1.15, 1.5, 1.7].forEach((k, i) => wave(480 + (i % 3) * 130, t + k, 0.1, 0.36, 'sine', 0.004, 1350 + (i % 3) * 300)); return 1.9; },
-  zvonek: (t) => { for (const [k, f] of [[0, 1], [0.55, 0.8]]) for (const [m, d, v] of [[1, 1.7, 0.3], [2.76, 0.9, 0.13], [5.4, 0.4, 0.07]]) wave(988 * f * m, t + k, d, v); return 2; },
-  dvere: (t) => { for (const k of [0, 0.28, 0.56]) { wave(230, t + k, 0.12, 0.5, 'sine', 0.002, 150); wave(620, t + k, 0.09, 0.8, 'triangle', 0.002, 430); noise(t + k, 0.05, 1.9, 'bandpass', 1100, 1.4); } return 0.9; },
-  zaba: (t) => { for (const s of [0, 0.75]) for (let k = 0; k < 9; k++) { noise(t + s + k * 0.032, 0.03, 4 + 1.6 * Math.sin(k / 2.6), 'bandpass', 700 + k * 45, 5); wave(720 + k * 40, t + s + k * 0.032, 0.03, 0.55, 'sawtooth', 0.003); } return 1.3; },
-  vitr: (t) => { noise(t, 2.4, 1.2, 'bandpass', 320, 1.6, 0.9, 900); return 2.4; },
-};
-// Pššt: zvuk se počítá, protože hlas iPadu tohle slovo hláskuje
-export function hush(at = now() + 0.05) { noise(at, 0.03, 0.5, 'highpass', 900); noise(at + 0.05, 0.75, 0.9, 'bandpass', 3400, 0.9, 0.08); noise(at + 0.1, 0.6, 0.5, 'bandpass', 5200, 1.2, 0.08); noise(at + 0.86, 0.04, 0.7, 'highpass', 2800); return 0.9; }
-
-// Krabičky: v každé je něco jiného a zazní potichu, nebo nahlas. Čísla srovnávají různé věci na stejnou hlasitost.
-const INSIDE = {
-  pisek: (t, v) => noise(t, 0.17, v * 0.72, 'highpass', 3200, 0.7, 0.05),
-  ryze: (t, v) => { for (let j = 0; j < 5; j++) noise(t + j * 0.022 + Math.random() * 0.008, 0.03, v * 2.2, 'bandpass', 2600, 2); },
-  mince: (t, v) => { [[2150, 0], [3380, 0.012], [2620, 0.05], [4300, 0.07]].forEach(([f, d]) => wave(f, t + d, 0.16, v * 0.3, 'sine', 0.002)); },
-  voda: (t, v) => { [[420, 0], [610, 0.07]].forEach(([f, d]) => wave(f, t + d, 0.1, v * 0.8, 'sine', 0.008, f * 2.3)); },
-  kulicky: (t, v) => { [[980, 0], [1240, 0.045], [860, 0.085]].forEach(([f, d]) => { wave(f, t + d, 0.05, v * 0.7, 'triangle', 0.001); noise(t + d, 0.012, v * 0.7, 'bandpass', 2600, 1); }); },
-  rolnicky: (t, v) => { [[3900, 0], [4650, 0.03], [5300, 0.06], [4200, 0.09]].forEach(([f, d]) => wave(f, t + d, 0.22, v * 0.3, 'sine', 0.002)); },
-  knofliky: (t, v) => { [0, 0.035, 0.08].forEach((d, i) => { noise(t + d, 0.03, v * 4, 'bandpass', 900 + i * 260, 3); wave(520 + i * 90, t + d, 0.05, v * 0.9, 'triangle', 0.001); }); },
-};
-export function shake(what, isLoud, at = now() + 0.02) { for (let k = 0; k < 4; k++) INSIDE[what](at + k * 0.24, isLoud ? 1 : 0.19); return 1.1; }
+// Skutečné nahrávky do lekce Ticho a zvuky, sestříhá je tools/zvuky.py. Číslo = délka v sekundách.
+const CLIPS = { sova: 3.8, kocka: 0.9, vcela: 2.4, hodiny: 3.1, kapky: 2.8, zvonek: 1.6, dvere: 0.9, zaba: 1.8, vitr: 3.4, pst: 1.5, pisek: 1.2, kostky: 1.3, mince: 1.4, voda: 1.3, retizek: 1.5, tamburina: 1.3, knofliky: 1.3 };
+const loaded = {}; let last = null;
+const load = (name) => (loaded[name] ||= (async () => { const r = await fetch(new URL(`../audio/hudba/${name}.mp3`, import.meta.url)); if (!r.ok) throw new Error(r.status); const b = await r.arrayBuffer(); return await new Promise((ok, no) => bus().decodeAudioData(b, ok, no)); })().catch(() => { delete loaded[name]; return null; }));
+export const preload = () => { if (bus()) return Promise.all(Object.keys(CLIPS).map(load)); }; // na začátku lekce, ať pak každý zvuk zazní hned
+// Přehraje nahrávku a vrátí, za jak dlouho dozní (v sekundách). Nová nahrávka předchozí ztiší, ať se nepřekrývají.
+export async function clip(name, vol = 1) {
+  const c = bus(); if (!c) return CLIPS[name]; quietClip(); const mine = last = {}; const b = await load(name); if (!b || last !== mine) return b ? 0 : CLIPS[name];
+  const s = c.createBufferSource(); const g = c.createGain(); g.gain.value = vol; s.buffer = b; s.connect(g).connect(out); s.start(); last = { s, g }; return CLIPS[name];
+}
+export function quietClip() { if (last?.s) { const t = out.context.currentTime; last.g.gain.setTargetAtTime(0.0001, t, 0.03); last.s.stop(t + 0.2); } last = null; }
+export const shake = (what, isLoud) => clip(what, isLoud ? 1 : 0.13); // krabička potichu, nebo nahlas

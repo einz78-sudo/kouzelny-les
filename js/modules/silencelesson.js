@@ -4,16 +4,16 @@ import { h, wait, shuffle } from '../ui.js';
 import { save } from '../state.js';
 import { sfx } from '../speech.js';
 import { partsLesson } from '../parts.js';
-import { SOUNDS, hush, shake, horn, now } from '../tones.js';
+import { clip, preload, quietClip, shake, horn } from '../tones.js';
 import { musicPic, loudness } from '../music-art.js';
 import { lesson, sparing, pic, tally, carrier, quiet } from '../musickit.js';
 
-// ---- 1. část: kukačku předvede Hraník, proto se mezi úlohami neozve ----
-const NAME = { kukacka: 'Kukačka', sova: 'Sova', vcela: 'Včela', hodiny: 'Hodiny', kapky: 'Kapky', zvonek: 'Zvonek', dvere: 'Klepání na dveře', zaba: 'Žába', vitr: 'Vítr' };
-const EMOJI = { kukacka: '🐦', sova: '🦉', vcela: '🐝', kapky: '💧', dvere: '🚪', zaba: '🐸', vitr: '🍃' };
+// ---- 1. část: kočku předvede Hraník, proto se mezi úlohami neozve ----
+const NAME = { kocka: 'Kočka', sova: 'Sova', vcela: 'Včela', hodiny: 'Hodiny', kapky: 'Kapky', zvonek: 'Zvonek', dvere: 'Klepání na dveře', zaba: 'Žába', vitr: 'Vítr' };
+const EMOJI = { kocka: '🐱', sova: '🦉', vcela: '🐝', kapky: '💧', dvere: '🚪', zaba: '🐸', vitr: '🍃' };
 const HEAR = [[['sova'], ['vcela', 'zvonek']], [['hodiny'], ['zaba', 'vitr']], [['zvonek', 'kapky'], ['sova', 'dvere']], [['zaba', 'vcela'], ['hodiny', 'kapky']], [['vitr', 'dvere', 'sova'], ['zvonek', 'vcela']]]; // [co se ozve, co na kartičkách přebývá]
 // ---- 2. část: v každé krabičce je něco jiného [co, nahlas?]; Hraník předvede písek, ten pak Bibi netřídí ----
-const BOXES = [['ryze', 0], ['mince', 1], ['voda', 0], ['kulicky', 1], ['knofliky', 1], ['rolnicky', 0]]; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
+const BOXES = [['kostky', 0], ['mince', 1], ['voda', 0], ['tamburina', 1], ['knofliky', 1], ['retizek', 0]]; const LIDS = ['#f29bb8', '#9cc7ee', '#9fd3a0', '#f7d27a', '#c3a8ea', '#f2b186'];
 // ---- 3. část: délky tónů v sekundách ----
 const HOLD = [[2], [0.35], [0.35, 1.7], [1.7, 0.35, 0.35], [0.35, 0.35, 1.7, 0.35]]; const long = (s) => s > 0.8;
 
@@ -21,10 +21,10 @@ export const silenceLesson = () => partsLesson(lesson({
   id: 'ticho', names: ['Kdo se ozval?', 'Potichu a nahlas', 'Dlouze a krátce'], state: { heard: 0, blown: 0 },
   learned: 'Lekce je hotová. V altánu teď najdeš triangl. Poslechni si, jak dlouho zní!', again: 'Kdo umí být potichu, ten toho nejvíc uslyší.',
 }), (L) => {
-  const { st, room, keep, present, offer, passed } = L; const done = (n) => st.part > n; const say = sparing(L);
+  const { st, room, keep, present, offer, passed } = L; const done = (n) => st.part > n; const say = sparing(L); preload();
   const face = (k) => (EMOJI[k] ? h('span.emoji', EMOJI[k]) : pic(musicPic(k)));
   const card = (k) => h('button.mu-card', { 'aria-label': NAME[k], 'data-k': k }, face(k));
-  const alone = async (k, run) => { const d = SOUNDS[k](now() + 0.05); await wait(d * 1000 + 250); return L.alive(run); };
+  const alone = async (k, run) => { const d = await clip(k); await wait(d * 1000 + 250); return L.alive(run); };
 
   // ---- 1. Kdo se ozval? ----
   function who(again) {
@@ -32,8 +32,8 @@ export const silenceLesson = () => partsLesson(lesson({
     let picked = new Set(); count.set(k); room.replaceChildren(ear, h('button.btn.mu-more', { onclick: () => { if (!L.locked) { sfx.tap(); ask(true); } } }, '👂 Ještě jednou'), bank, count, L.foot);
     async function ask(more) {
       const run = ++L.run; L.locked = true; room.classList.add('hush'); picked = new Set(); bank.querySelectorAll('.on').forEach((c) => c.classList.remove('on'));
-      if (more) { L.write('Poslouchej.', 'premysli'); hush(); await quiet(500); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; hush(); }
-      await quiet(1300); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
+      if (more) { L.write('Poslouchej.', 'premysli'); clip('pst'); await quiet(700); } else { if (!await say(k ? 'Zavři oči a poslouchej.' : 'Teď ty. Zavři oči a poslouchej, kdo se ozve.', 'premysli') || !L.alive(run)) return; clip('pst'); }
+      await quiet(2100); if (!L.alive(run)) return; ear.classList.add('on'); for (const s of HEAR[k][0]) if (!await alone(s, run)) return; ear.classList.remove('on');
       room.classList.remove('hush'); L.locked = false; const n = HEAR[k][0].length; say(n > 1 ? `Ozvaly se ${n} zvuky. Najdi je na kartičkách. Každá ti zahraje, jak zní.` : 'Kdo to byl? Ťukni na kartičku, zahraje ti, jak zní.', 'postoj');
     }
     function deal() {
@@ -51,8 +51,8 @@ export const silenceLesson = () => partsLesson(lesson({
       if (++k < HEAR.length) { L.locked = false; return deal(); } offer('Další část ➜'); say('Zvuky jsou pořád kolem nás. Slyšíš je, když jsi potichu.', 'postoj');
     }
     if (st.met1 && !again) return deal();
-    const demo = card('kukacka'); bank.replaceChildren(card('zaba'), demo); const run = () => L.run;
-    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => { L.write('Pšt.', 'premysli'); hush(); return quiet(1900); }, () => { ear.classList.add('on'); return alone('kukacka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kukačka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
+    const demo = card('kocka'); bank.replaceChildren(card('zaba'), demo); const run = () => L.run;
+    present([() => L.say('Hudba začíná tichem. Teprve v tichu uslyšíš všechny zvuky.', 'postoj'), () => { L.write('Pšt.', 'premysli'); clip('pst'); return quiet(2200); }, () => { ear.classList.add('on'); return alone('kocka', run()); }, () => { ear.classList.remove('on'); return L.say('To byla kočka.', 'napad'); }, () => { demo.classList.add('on'); return wait(900); }], () => { st.met1 = 1; ear.classList.remove('on'); save(); deal(); });
   }
 
   // ---- 2. Krabičky potichu a nahlas: vždycky jen jedna v ruce, v košících leží na porovnání písek od Hraníka ----
@@ -106,5 +106,5 @@ export const silenceLesson = () => partsLesson(lesson({
     if (st.met3 && !again) return ask();
     present([() => L.say('Na trubku se dá zahrát krátký tón, nebo dlouhý.', 'postoj'), () => blowHis([0.7, 1.2], L.run), () => L.say('Každý tón má svou stužku. Delší tón má delší stužku.', 'napad'), () => wait(500)], () => { st.met3 = 1; save(); ask(); });
   }
-  return [who, boxes, longs];
+  return [who, boxes, longs].map((f) => (again) => { quietClip(); f(again); });
 });
