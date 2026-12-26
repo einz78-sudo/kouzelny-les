@@ -84,7 +84,7 @@ export const floatLesson = () => partsLesson(lesson({
     }
     async function add(el) {
       if (!lod) return; el.remove(); load++; sfx.pop(); lod.querySelector('.hv-load').append(h('img', { src: skyPic('sklenenka'), alt: '' })); if (load <= LOAD) { lod.go(0.34 + load * 0.085); if (load === LOAD - 1) say('Lodička už je skoro celá ponořená. Uveze ještě jednu?', 'premysli'); return; }
-      L.locked = true; L.helping(null); const run = ++L.run; lod.classList.remove('bob'); lod.classList.add('sink'); lod.style.top = percent(95 - (lod.offsetHeight / t.el.clientHeight) * 100); note(300, 0, 0.3, 'sine', 0.12); note(180, 0.2, 0.4, 'sine', 0.12); await wait(1500); if (!L.alive(run)) return; r.won(); await say(`Potopila se! Uvezla ${LOAD} kuliček, sedmá už byla moc.`, 'napad'); if (!L.alive(run)) return; offer('Hotovo ➜');
+      L.locked = true; L.helping(null); const run = ++L.run; lod.classList.remove('bob'); lod.classList.add('sink'); lod.style.top = percent(94 - (lod.offsetHeight / t.el.clientHeight) * 69); note(300, 0, 0.3, 'sine', 0.12); note(180, 0.2, 0.4, 'sine', 0.12); await wait(1500); if (!L.alive(run)) return; r.won(); await say(`Potopila se! Uvezla ${LOAD} kuliček, sedmá už byla moc.`, 'napad'); if (!L.alive(run)) return; offer('Hotovo ➜');
     }
     const start = () => { L.locked = false; t.clear(); if (r.k === 1) return loading(); shape = 0; mould(); say('Tahle kulička z plastelíny se potopí. Dokážeš z plastelíny udělat něco, co bude plavat?', 'premysli'); L.tips(['Zmáčkni plastelínu a zkus jiný tvar.', 'Loď má vysoké kraje, aby do ní nenatekla voda.', () => ['Mačkej, dokud nevznikne miska.', bank.querySelector('.hv-press')]]); };
     if (st.met3 && !again) return start(); const el = lump(); bank.replaceChildren(el);

@@ -34,9 +34,10 @@ function trail({ allowed, got, won, lost }) {
   const mag = h('button.hv-mag.under', { 'aria-label': 'Magnet pod papírem' }, h('img', { src: skyPic('podkovovy'), alt: '', draggable: 'false' })); const bug = h('div.hv-bug', h('img', { src: skyPic('brouk'), alt: 'Beruška' })); const el = h('div.hv-table.paper', mag, bug);
   let b = [0.12, 0.8]; let m = [0.12, 0.8]; let goal = []; let rocks = []; let on = 0; let far = false;
   const put = (e, [x, y]) => { e.style.left = percent(x * 100); e.style.top = percent(y * 100); };
-  function tick() {
-    if (!on || !el.isConnected) { on = 0; return; } requestAnimationFrame(tick); const ar = el.clientWidth / el.clientHeight || 1.8; const dx = (m[0] - b[0]) * ar; const dy = m[1] - b[1]; const d = Math.hypot(dx, dy);
-    if (d > 0.34) { if (!far) { far = true; bug.classList.add('lonely'); lost(); } } else { if (far) { far = false; bug.classList.remove('lonely'); sfx.pop(); } if (d > 0.015) { const s = Math.min(0.011, d * 0.2); b = [b[0] + ((dx / d) * s) / ar, b[1] + (dy / d) * s]; bug.style.rotate = `${(Math.atan2(dy, dx) * 180) / Math.PI + 90}deg`; } }
+  let then = 0; // rychlost se počítá z času, ať je beruška stejně rychlá i na pomalejším tabletu
+  function tick(now) {
+    const pace = Math.min(3, Math.max(0.2, (now - then) / 16.7)); then = now; if (!on || !el.isConnected) { on = 0; return; } requestAnimationFrame(tick); const ar = el.clientWidth / el.clientHeight || 1.8; const dx = (m[0] - b[0]) * ar; const dy = m[1] - b[1]; const d = Math.hypot(dx, dy);
+    if (d > 0.34) { if (!far) { far = true; bug.classList.add('lonely'); lost(); } } else { if (far) { far = false; bug.classList.remove('lonely'); sfx.pop(); } if (d > 0.015) { const s = Math.min(d, 0.011 * pace, d * 0.2 * pace); b = [b[0] + ((dx / d) * s) / ar, b[1] + (dy / d) * s]; bug.style.rotate = `${(Math.atan2(dy, dx) * 180) / Math.PI + 90}deg`; } }
     for (const [x, y] of rocks) { const ex = (b[0] - x) * ar; const ey = b[1] - y; const q = Math.hypot(ex, ey) || 0.01; if (q < 0.17) b = [x + ((ex / q) * 0.17) / ar, y + (ey / q) * 0.17]; } put(bug, b);
     for (const g of goal) if (!g.done && Math.hypot((b[0] - g.x) * ar, b[1] - g.y) < 0.11) { g.done = 1; g.el.classList.add('got'); note(700 + goal.filter((q) => q.done).length * 120, 0, 0.2, 'triangle', 0.15); got?.(); if (goal.every((q) => q.done)) won(); }
   }

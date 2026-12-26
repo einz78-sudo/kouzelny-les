@@ -24,7 +24,7 @@ export function orbit({ moved = () => {}, allowed = () => true } = {}) {
   glide(moon, el, (x, y, end) => { e = norm((Math.atan2(y * 470 - CY, CX - x * 800) * 180) / Math.PI); lay(end); }, allowed); lay();
   return { el, moon, set(v) { e = v; lay(); }, get: () => norm(e), async slide(to, ms = 2200) { const f = e; const t0 = performance.now(); for (;;) { const q = Math.min(1, (performance.now() - t0) / ms); e = f + (to - f) * q; lay(); if (q === 1 || !el.isConnected) return; await wait(16); } } };
 }
-const WANT = [[180, 'Úplněk'], [90, 'Půlka vpravo'], [300, 'Srpek vlevo'], [0, 'Nov']]; const SIDES = [150, 270, 40, 215, 320, 90]; const ROWS = [[60, 90, 135, 180], [180, 225, 270, 315], [0, 50, 90, 180, 270, 315]];
+const WANT = [[180, 'Úplněk'], [90, 'Půlka vpravo'], [300, 'Srpek vlevo'], [0, 'Nov']]; const SIDES = [130, 270, 40, 232, 320, 90]; const ROWS = [[60, 90, 135, 180], [180, 225, 270, 315], [0, 50, 90, 180, 270, 315]];
 const near = (a, b) => { const d = Math.abs(norm(a) - norm(b)); return Math.min(d, 360 - d); };
 
 export const moonLesson = () => partsLesson(lesson({

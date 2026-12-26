@@ -11,7 +11,7 @@ import { lesson, sky, face, percent } from '../skyschool.js';
 // Hvězdy na ploše 800 × 470, way = pořadí spojování (smí se vracet), pic = obrázek, který v nich lidé viděli: [zdroj, x, y, šířka]
 export const CON = {
   kasiopeja: { name: 'Kasiopeja', pts: [[180, 170], [290, 300], [410, 200], [520, 320], [640, 180]], way: [0, 1, 2, 3, 4], pic: ['👑', 410, 240, 330] },
-  labut: { name: 'Labuť', pts: [[650, 130], [520, 190], [400, 245], [210, 335], [470, 70], [580, 330]], way: [0, 1, 2, 3], more: [4, 1, 5], pic: [skyPic('labut'), 440, 225, 380] },
+  labut: { name: 'Labuť', pts: [[650, 130], [520, 190], [400, 245], [210, 335], [470, 70], [580, 330]], way: [0, 1, 2, 3], more: [4, 1, 5], pic: [skyPic('labut'), 440, 235, 520] },
   vuz: { name: 'Velký vůz', pts: [[110, 130], [230, 122], [325, 172], [425, 215], [455, 335], [625, 325], [640, 195]], way: [0, 1, 2, 3, 4, 5, 6, 3], pic: [skyPic('vuz'), 420, 240, 420] },
   lev: { name: 'Lev', pts: [[600, 110], [545, 80], [500, 130], [520, 190], [560, 250], [240, 270], [130, 330], [235, 180]], way: [0, 1, 2, 3, 4, 5, 6, 7, 3], pic: ['🦁', 380, 210, 330] },
 };
