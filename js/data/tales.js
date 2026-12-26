@@ -6,7 +6,7 @@ export const WHO = {
   liska: { t: 'liška', with: 's liškou', pic: ['pet', 'fanynka'] },
   lev: { t: 'lev', with: 'se lvem', pic: ['pet', 'leo'] },
   kumula: { t: 'Kumula', with: 's Kumulou', char: 'kumula' },
-  ja: { t: '{jmeno}', char: 'holka' }, // hráčka sama, jen když je zadané jméno
+  ja: { t: '{jmeno}', char: 'holka' }, // hráčka sama, jen když je zadané jméno; pro kluka zatím není postavička
 };
 export const DOES = { spi: 'spí', tanci: 'tančí', leta: 'létá', skace: 'skáče', kouzli: 'kouzlí', ji: 'jí dort' };
 export const WHERE = { les: 'v lese', hrad: 'na hradě', mesic: 'na měsíci', voda: 'pod vodou', led: 'na ledu' };

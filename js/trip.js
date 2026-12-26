@@ -1,6 +1,6 @@
 // Výprava na mapě ostrova: stopy z náměstíčka k zastávkám, čísla u cedulí a dole Posypka, která provází vybíráním i dnem.
 import { h, cheer } from './ui.js';
-import { save } from './state.js';
+import { save, personalize } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { CARDS, plan, picking, missing, ready, needsForest, canAddMore, begin, edit, canEdit, finished, nextCard, addStop, playState, playing } from './plan.js';
@@ -33,7 +33,7 @@ export function tripBar({ ids, redraw, open }) {
   const cat = h('button.trip-cat', { 'aria-label': 'Posypka', onclick: () => { sfx.tap(); cheer(cat); speak(last, 'posypka'); } }, h('img', { src: 'img/postavicky/posypka-dela.webp', alt: '', draggable: 'false' }));
   const el = h('div.trip', cat, h('div.trip-say', text, row), acts);
   const btn = (cls, label, on, aria) => h(`button.btn${cls}`, { ...(aria ? { 'aria-label': aria } : {}), onclick: () => { stop(); sfx.tap(); on(); } }, label);
-  const say = (parts, loud = true) => { last = [parts].flat(); text.textContent = last.join(' '); const key = `${plan().date}${last.join()}`; if (loud && told !== key) { told = key; return speak(last, 'posypka'); } return null; };
+  const say = (parts, loud = true) => { last = [parts].flat(); text.textContent = personalize(last.join(' ')); const key = `${plan().date}${last.join()}`; if (loud && told !== key) { told = key; return speak(last, 'posypka'); } return null; };
   function words() {
     const p = plan(); const now = nextCard();
     if (needsForest()) return SAY.forest;

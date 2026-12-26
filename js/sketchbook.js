@@ -1,7 +1,7 @@
 // Muchomůrčin skicák: obrázky ve třech úrovních. Každý se namaluje znovu tah po tahu, u kroku svítí nástroj, který Muchomůrka drží.
 // Podle Montessori: předvádí jeden obrázek, Bibi si pak nástroj zkouší na jiném námětu. Úrovně nejsou zamčené a nic se neboduje.
 import { h, show, wait } from './ui.js';
-import { S } from './state.js';
+import { S, personalize } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { puppet } from './puppet.js';
@@ -46,7 +46,7 @@ export function sketchScreen(id, back = () => nav.sketchbook()) {
   const hand = new Hand(); hand.view.className = 'sk-paper'; const guides = h('div.sk-guide'); const doll = puppet('maluje', 'Muchomůrka'); const text = h('span'); const caption = h('b.sk-cap');
   let now = 0; let run = 0; let held = false; let ended = false; const snaps = [hand.snap()]; let last = '';
   const alive = (r) => r === run && screen.isConnected;
-  async function say(t) { last = t; text.textContent = t; doll.talk(true); const ok = await speak(t, 'muchomurka'); if (last === t) doll.talk(false); return ok; }
+  async function say(t) { last = t; text.textContent = personalize(t); doll.talk(true); const ok = await speak(t, 'muchomurka'); if (last === t) doll.talk(false); return ok; }
   const guideAt = (i) => { for (let k = i; k >= 0; k--) if ('guide' in steps[k]) return steps[k].guide; return null; };
   const showGuide = (list) => { guides.innerHTML = list ? draw(`0 0 ${W} ${H}`, () => list.map((q) => pale(q, 9)).join(''), 'width="100%" height="100%"') : ''; };
 

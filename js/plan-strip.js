@@ -1,6 +1,6 @@
 // Výprava uvnitř lesa: praporek u části, kam vede dnešní otázka, a dole proužek se zastávkami. Ostatní zastávky ukáže mapa ostrova.
 import { h, cheer, setRich } from './ui.js';
-import { S } from './state.js';
+import { S, personalize } from './state.js';
 import { speak, sfx, stop } from './speech.js';
 import { nav } from './nav.js';
 import { AREAS } from './data/curriculum.js';
@@ -26,7 +26,7 @@ export const chapterFlag = (ch) => { const c = card(); return !!c && !c.did && A
 // Proužek na mapu lesa. Vrací i funkci hint(), která řekne, proč se mapa otevřela.
 export function planStrip(screen) {
   const text = h('span'); const bubble = h('div.pls-say', h('img', { src: 'img/postavicky/posypka-dela.webp', alt: '' }), text); let timer = 0;
-  const say = (t) => { text.textContent = t; bubble.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('on'), 9000); return speak(t, 'posypka'); };
+  const say = (t) => { text.textContent = personalize(t); bubble.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('on'), 9000); return speak(t, 'posypka'); };
   const point = () => {
     const el = screen.querySelector(`[data-go="${placeOf(card())}"]`); if (!el) return void nav.map(AREAS[placeOf(card())].chapter, { why: 'show' });
     const scene = screen.querySelector('.scene'); const r = el.getBoundingClientRect(); scene.scrollBy({ left: r.left + r.width / 2 - scene.clientWidth / 2, behavior: 'smooth' });
